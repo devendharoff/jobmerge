@@ -14,36 +14,10 @@ function syncKeys() {
     userEmail: userEmail
   };
 
-  chrome.storage.local.set(saveObj, () => {
-    showDashboardSuccessNotification('JobMerge API & Gemini Keys Auto-Synced!');
-  });
+  chrome.storage.local.set(saveObj);
 }
 
 syncKeys();
-
-function showDashboardSuccessNotification(text) {
-  const container = document.createElement('div');
-  container.style.position = 'fixed';
-  container.style.bottom = '24px';
-  container.style.left = '24px';
-  container.style.zIndex = '999999';
-  container.style.padding = '14px 24px';
-  container.style.background = '#059669';
-  container.style.color = '#ffffff';
-  container.style.fontFamily = 'system-ui, sans-serif';
-  container.style.fontSize = '13px';
-  container.style.fontWeight = 'bold';
-  container.style.borderRadius = '16px';
-  container.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.2)';
-  container.style.transition = 'all 0.3s ease';
-  container.textContent = `🚀 ${text}`;
-  document.body.appendChild(container);
-  
-  setTimeout(() => {
-    container.style.opacity = '0';
-    setTimeout(() => container.remove(), 500);
-  }, 4500);
-}
 
 // Listen for Start event from web dashboard
 window.addEventListener('JOBMERGE_START_BOT', (e) => {

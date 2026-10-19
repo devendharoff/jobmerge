@@ -6,9 +6,9 @@
     body {
       width: 320px;
       margin: 0;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: #fafbfe;
-      color: #1e293b;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
     }
     .card {
       padding: 16px;
@@ -17,71 +17,133 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
       padding-bottom: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    .logo {
-      font-size: 16px;
-      font-weight: 800;
-      color: #3f37c9;
+    .logo-container {
       display: flex;
       align-items: center;
       gap: 6px;
     }
-    .status-badge {
+    .logo-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #3b82f6;
+      letter-spacing: -0.3px;
+    }
+    .version-tag {
+      font-size: 9px;
+      font-weight: 700;
+      background: #eff6ff;
+      color: #2563eb;
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid #dbeafe;
+    }
+    .status-pill {
       font-size: 10px;
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 9999px;
       background: #f1f5f9;
       color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
-    .status-badge.active {
+    .status-pill.active {
       background: #ecfdf5;
       color: #059669;
     }
-    .form-group {
-      margin-bottom: 12px;
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #94a3b8;
     }
-    label {
-      display: block;
+    .status-pill.active .status-dot {
+      background: #10b981;
+      box-shadow: 0 0 6px #10b981;
+    }
+    .account-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .account-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .account-label {
       font-size: 10px;
       font-weight: 700;
-      color: #475569;
+      color: #64748b;
       text-transform: uppercase;
-      margin-bottom: 4px;
+      letter-spacing: 0.5px;
     }
-    select, input {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 8px 12px;
+    .plan-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .account-email {
       font-size: 12px;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      background: #f8fafc;
-      color: #0f172a;
-      outline: none;
+      font-weight: 700;
+      color: #1e293b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 260px;
     }
-    select:focus, input:focus {
-      border-color: #3f37c9;
+    .session-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .session-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .session-details {
+      font-size: 11px;
+      color: #334155;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .session-portal {
+      font-weight: 700;
+      color: #2563eb;
     }
     .stats-grid {
       display: grid;
-      grid-template-cols: 1fr 1fr;
-      gap: 12px;
-      margin-top: 16px;
-      margin-bottom: 16px;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
     .stat-box {
       background: #f8fafc;
       border: 1px solid #f1f5f9;
-      border-radius: 12px;
-      padding: 10px;
+      border-radius: 10px;
+      padding: 8px;
       text-align: center;
     }
     .stat-val {
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 900;
       color: #0f172a;
     }
@@ -89,10 +151,15 @@
       font-size: 9px;
       color: #64748b;
       font-weight: 600;
+      text-transform: uppercase;
     }
     .btn {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       width: 100%;
+      box-sizing: border-box;
       padding: 10px;
       font-size: 12px;
       font-weight: 700;
@@ -100,144 +167,89 @@
       border: none;
       border-radius: 10px;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.2s ease;
     }
     .btn-primary {
-      background: #3f37c9;
-      color: white;
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
     }
     .btn-primary:hover {
-      background: #4895ef;
+      background: #1d4ed8;
     }
-    .btn-secondary {
-      background: #f1f5f9;
-      color: #475569;
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
       margin-top: 8px;
     }
-    .checkbox-group {
-      margin-bottom: 12px;
-      text-align: left;
+    .btn-danger:hover {
+      background: #fca5a5;
     }
-    .checkbox-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 500;
-      color: #334155;
-      text-transform: none;
-      margin-bottom: 4px;
-      margin-right: 12px;
-      cursor: pointer;
-    }
-    .checkbox-label input {
-      width: auto;
-      margin: 0;
+    .info-footer {
+      margin-top: 12px;
+      font-size: 10px;
+      color: #94a3b8;
+      text-align: center;
+      line-height: 1.4;
     }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="header">
-      <div class="logo">🚀 JobMerge <span style="font-size: 10px; color: #4338ca; background: #e0e7ff; padding: 2px 6px; border-radius: 4px; font-weight: 700; margin-left: 4px;">v2.2.0</span></div>
-      <div style="display: flex; gap: 4px;">
-        <div id="tierBadge" style="background: #e2e8f0; color: #475569;" class="status-badge">Free</div>
-        <div id="statusBadge" class="status-badge">Idle</div>
+      <div class="logo-container">
+        <div class="logo-title">🚀 JobMerge</div>
+        <div class="version-tag">v2.2.0</div>
       </div>
-    </div>
-    
-    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 10px; margin-bottom: 12px; font-size: 11px; display: flex; align-items: center; justify-content: space-between;">
-      <span style="color: #64748b; font-weight: 600;">Synced Account:</span>
-      <span id="userEmailBadge" style="color: #0f172a; font-weight: 700; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Checking sync...</span>
-    </div>
-    
-    <div class="form-group">
-      <label>Extension API Key</label>
-      <input type="password" id="tokenInput" placeholder="Paste dashboard API key">
-    </div>
-    <div class="form-group">
-      <label>Target Job Portal</label>
-      <select id="portalSelect">
-        <option value="LinkedIn">LinkedIn (Easy Apply - VIP)</option>
-        <option value="Indeed" id="optIndeed">Indeed (Direct Apply)</option>
-        <option value="ZipRecruiter" id="optZipRecruiter">ZipRecruiter</option>
-        <option value="Glassdoor">Glassdoor</option>
-        <option value="Naukri">Naukri.com</option>
-        <option value="Unstop">Unstop</option>
-        <option value="Lever">Lever.co (ATS Direct)</option>
-        <option value="Greenhouse">Greenhouse.io (ATS Direct)</option>
-      </select>
-    </div>
-    
-    <div class="form-group">
-      <label>Gemini AI API Key</label>
-      <input type="password" id="geminiApiKeyInput" value="" placeholder="Paste your Gemini API Key">
-    </div>
-    
-    <div class="form-group">
-      <label>Search Keyword</label>
-      <input type="text" id="keywordInput" value="Software Engineer" placeholder="e.g. Frontend Developer">
-    </div>
-
-    <div class="form-group">
-      <label>Location</label>
-      <input type="text" id="locationInput" value="United States" placeholder="e.g. San Francisco, CA">
-    </div>
-
-    <div class="form-group">
-      <label>Date Posted</label>
-      <select id="datePostedSelect">
-        <option value="any">Any Time</option>
-        <option value="month">Past Month</option>
-        <option value="week" selected>Past Week</option>
-        <option value="day">Past 24 Hours</option>
-      </select>
-    </div>
-
-    <div class="checkbox-group">
-      <label>Work Style</label>
-      <label class="checkbox-label"><input type="checkbox" id="workstyleOnSite" checked> On-site</label>
-      <label class="checkbox-label"><input type="checkbox" id="workstyleHybrid" checked> Hybrid</label>
-      <label class="checkbox-label"><input type="checkbox" id="workstyleRemote" checked> Remote</label>
-    </div>
-
-    <div class="checkbox-group">
-      <label>Job Type</label>
-      <label class="checkbox-label"><input type="checkbox" id="jobtypeFullTime" checked> Full-time</label>
-      <label class="checkbox-label"><input type="checkbox" id="jobtypePartTime"> Part-time</label>
-      <label class="checkbox-label"><input type="checkbox" id="jobtypeContract"> Contract</label>
-      <label class="checkbox-label"><input type="checkbox" id="jobtypeInternship"> Internship</label>
-    </div>
-
-    <div class="form-group">
-      <label>Resume File Name</label>
-      <input type="text" id="resumeInput" value="resume.pdf" placeholder="e.g. my_resume.pdf">
-    </div>
-
-    <div class="form-group">
-      <label>Application Limit</label>
-      <select id="limitSelect">
-        <option value="10">Apply to 10 jobs strictly</option>
-        <option value="15">Apply to 15 jobs strictly</option>
-        <option value="30" selected>Apply to 30 jobs strictly</option>
-        <option value="50">Apply to 50 jobs strictly</option>
-      </select>
-    </div>
-
-    <div class="stats-grid">
-      <div class="stat-box">
-        <div class="stat-val" id="appliedCount">0</div>
-        <div class="stat-label">Applied</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-val" id="failedCount">0</div>
-        <div class="stat-label">Skipped/Failed</div>
+      <div id="statusBadge" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="statusText">Idle</span>
       </div>
     </div>
 
-    <button id="startBtn" class="btn btn-primary">Start Auto-Applying</button>
-    <button id="stopBtn" class="btn btn-secondary" style="display:none;">Stop Bot</button>
+    <!-- Synced User Account Card -->
+    <div class="account-card">
+      <div class="account-row">
+        <span class="account-label">Dashboard Account</span>
+        <span id="tierBadge" class="plan-badge">Connected</span>
+      </div>
+      <div id="userEmailText" class="account-email">Connecting to Dashboard...</div>
+    </div>
+
+    <!-- Live Automation Session Stats -->
+    <div class="session-card">
+      <div class="session-title">Automation Session</div>
+      <div class="session-details" id="sessionDetails">
+        Portal: <span id="targetPortalText" class="session-portal">LinkedIn</span><br>
+        Targets: <span id="targetKeywordsText" style="color: #475569; font-weight: 600;">Configured on Dashboard</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="appliedCount">0</div>
+          <div class="stat-label">Jobs Applied</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="failedCount">0</div>
+          <div class="stat-label">Skipped / Filtered</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <button id="openDashboardBtn" class="btn btn-primary">
+      <span>Open JobMerge Dashboard</span>
+      <span>→</span>
+    </button>
+    <button id="stopBtn" class="btn btn-danger" style="display: none;">
+      <span>Stop Automation</span>
+    </button>
+
+    <div class="info-footer">
+      Configure search terms, filters, and resume targets directly in your dashboard. The extension executes applications automatically in the background.
+    </div>
   </div>
+
   <script src="popup.js"></script>
 </body>
 </html>
