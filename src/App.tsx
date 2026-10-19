@@ -17,7 +17,7 @@ import LandingPage from './components/LandingPage';
 import ExternalRedirectModal from './components/ExternalRedirectModal';
 import PricingModal from './components/PricingModal';
 import { supabase, getSupabaseClient } from './supabaseClient';
-import { useUser, useAuth, SignIn as ClerkSignIn, SignUp as ClerkSignUp, SignInButton } from '@clerk/clerk-react';
+import { useUser, useAuth, SignIn as ClerkSignIn, SignUp as ClerkSignUp, SignInButton } from '@clerk/nextjs';
 
 // High-concurrency bundle optimization: Lazy load heavy secondary tab components
 const SalaryInsights = lazy(() => import('./components/SalaryInsights'));
