@@ -3466,22 +3466,88 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
               </div>
             </div>
 
-            {/* Improvements Suggestions */}
+            {/* Improvements Suggestions (Grounded Before-and-After Bullets) */}
             <div className="bg-white border border-gray-200/80 p-6 rounded-3xl shadow-xs space-y-4">
-              <h3 className="font-extrabold text-slate-805 uppercase tracking-wide">Suggested Improvements</h3>
-              
-              <div className="space-y-3">
-                <div className="p-4.5 bg-amber-50/50 border border-amber-200 rounded-2xl flex justify-between items-start gap-4">
-                  <div className="space-y-1">
-                    <h4 className="font-extrabold text-amber-900">Add measurable outcomes</h4>
-                    <p className="text-amber-800 text-[10px] font-medium leading-relaxed">
-                      Your work experience details have 2 bullet points without measurable impact stats. Adding numeric metrics boosts recruiter interest.
-                    </p>
-                  </div>
-                  <button className="px-3 py-1.5 bg-amber-605 text-white rounded-xl text-[10px] font-black">
-                    Improve with AI
-                  </button>
+              <div className="flex justify-between items-start">
+                <div>
+                  <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">Actionable Enhancements</span>
+                  <h3 className="font-extrabold text-slate-800 text-base">Grounded Before-and-After Improvements</h3>
+                  <p className="text-[11px] text-gray-500 font-medium mt-0.5">
+                    Strictly grounded in your actual work history using the Google X-Y-Z formula: Accomplished [X], as measured by [Y], by doing [Z].
+                  </p>
                 </div>
+                {traceableScoreResult?.suggestedImprovements && (
+                  <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    {traceableScoreResult.suggestedImprovements.length} Tailored Opportunities
+                  </span>
+                )}
+              </div>
+              
+              <div className="space-y-4">
+                {traceableScoreResult && traceableScoreResult.suggestedImprovements && traceableScoreResult.suggestedImprovements.length > 0 ? (
+                  traceableScoreResult.suggestedImprovements.map((imp) => (
+                    <div key={imp.id} className="p-4 bg-slate-50/70 border border-gray-200 rounded-2xl space-y-3">
+                      <div className="flex justify-between items-center">
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-0.5 rounded-lg text-[9px] font-black uppercase bg-indigo-100 text-indigo-800">
+                            {imp.type.replace('_', ' ')}
+                          </span>
+                          <span className="text-[10px] text-gray-400 font-mono">
+                            Section: {imp.section}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleCopyBullet(imp.id, imp.suggestedBullet)}
+                            className="px-2.5 py-1 bg-white border border-gray-200 hover:bg-gray-100 rounded-lg text-[10px] font-bold text-gray-700 flex items-center gap-1 transition-colors cursor-pointer"
+                          >
+                            <Copy className="w-3 h-3" />
+                            <span>{copiedBulletId === imp.id ? 'Copied! ✓' : 'Copy'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleApplyImprovement(imp)}
+                            className="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[10px] font-black transition-colors cursor-pointer"
+                          >
+                            Apply to Resume
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Before / After side-by-side or stacked */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px]">
+                        <div className="p-3 bg-white rounded-xl border border-gray-200/80 space-y-1">
+                          <span className="text-[9px] font-black uppercase tracking-wider text-gray-400">Current Resume Text</span>
+                          <p className="text-gray-700 font-medium leading-relaxed">
+                            {imp.originalBullet}
+                          </p>
+                        </div>
+                        <div className="p-3 bg-emerald-50/50 rounded-xl border border-emerald-200/80 space-y-1">
+                          <span className="text-[9px] font-black uppercase tracking-wider text-emerald-700">Recommended Grounded Rewrite</span>
+                          <p className="text-slate-900 font-bold leading-relaxed">
+                            {imp.suggestedBullet}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Rationale */}
+                      <div className="p-2.5 bg-white/80 rounded-xl border border-gray-150 flex items-start gap-2 text-[10px] text-gray-600">
+                        <Info className="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5" />
+                        <p><strong className="text-slate-800">Scoring Impact:</strong> {imp.rationale}</p>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="p-4 bg-amber-50/50 border border-amber-200 rounded-2xl flex justify-between items-start gap-4">
+                    <div className="space-y-1">
+                      <h4 className="font-extrabold text-amber-900">Add measurable outcomes to bullets</h4>
+                      <p className="text-amber-800 text-[10px] font-medium leading-relaxed">
+                        Incorporate metrics like latency reductions (e.g. 35%), user volume (e.g. 10k+ DAU), or test coverage (e.g. 90%) to strengthen your Projects and Experience evidence score.
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 

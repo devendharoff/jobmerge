@@ -1,0 +1,123 @@
+{
+  "users": {
+    "avasarama04@gmail.com": {
+      "email": "avasarama04@gmail.com",
+      "plan": "VIP",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 100,
+        "autoAppliesUsed": 42,
+        "resumesCreated": 12
+      },
+      "lastActive": "2026-10-19T11:00:25.513Z",
+      "updatedAt": "2026-10-19T11:01:12.142Z",
+      "statusReason": "Verified active status"
+    },
+    "devender.kumar@gmail.com": {
+      "email": "devender.kumar@gmail.com",
+      "plan": "Pro",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 14,
+        "autoAppliesUsed": 25,
+        "resumesCreated": 4
+      },
+      "lastActive": "2026-10-19T11:00:25.514Z",
+      "updatedAt": "2026-10-19T11:00:25.514Z"
+    },
+    "candidate.test.1792407625787@jobmerge.ai": {
+      "email": "candidate.test.1792407625787@jobmerge.ai",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-10-19T11:00:25.797Z",
+      "updatedAt": "2026-10-19T11:00:25.798Z",
+      "statusReason": "Appealed and verified clean"
+    }
+  },
+  "auditLogs": [
+    {
+      "id": "audit_1792407672142_bsh1y",
+      "adminEmail": "system_test",
+      "targetUserEmail": "avasarama04@gmail.com",
+      "action": "unblock_user",
+      "details": "Account status updated from active to active",
+      "reason": "Verified active status",
+      "timestamp": "2026-10-19T11:01:12.142Z"
+    },
+    {
+      "id": "audit_1792407672140_08vv2",
+      "adminEmail": "system_test",
+      "targetUserEmail": "avasarama04@gmail.com",
+      "action": "promote_plan",
+      "details": "Plan changed from VIP to VIP",
+      "reason": "Automated test upgrade",
+      "timestamp": "2026-10-19T11:01:12.140Z"
+    },
+    {
+      "id": "audit_1792407625798_fy9mn",
+      "adminEmail": "avasarama04@gmail.com",
+      "targetUserEmail": "candidate.test.1792407625787@jobmerge.ai",
+      "action": "reset_usage",
+      "details": "Reset usage counters (all) to 0",
+      "timestamp": "2026-10-19T11:00:25.798Z"
+    },
+    {
+      "id": "audit_1792407625794_36sqy",
+      "adminEmail": "avasarama04@gmail.com",
+      "targetUserEmail": "candidate.test.1792407625787@jobmerge.ai",
+      "action": "unblock_user",
+      "details": "Account status updated from blocked to active",
+      "reason": "Appealed and verified clean",
+      "timestamp": "2026-10-19T11:00:25.794Z"
+    },
+    {
+      "id": "audit_1792407625793_9fqn8",
+      "adminEmail": "avasarama04@gmail.com",
+      "targetUserEmail": "candidate.test.1792407625787@jobmerge.ai",
+      "action": "block_user",
+      "details": "Account status updated from active to blocked",
+      "reason": "Suspicious bot activity detected",
+      "timestamp": "2026-10-19T11:00:25.793Z"
+    },
+    {
+      "id": "audit_1792407625791_i7uu5",
+      "adminEmail": "avasarama04@gmail.com",
+      "targetUserEmail": "candidate.test.1792407625787@jobmerge.ai",
+      "action": "demote_plan",
+      "details": "Plan changed from VIP to Free",
+      "reason": "Subscription lapsed",
+      "timestamp": "2026-10-19T11:00:25.791Z"
+    },
+    {
+      "id": "audit_1792407625790_wol1a",
+      "adminEmail": "avasarama04@gmail.com",
+      "targetUserEmail": "candidate.test.1792407625787@jobmerge.ai",
+      "action": "promote_plan",
+      "details": "Plan changed from Pro to VIP",
+      "reason": "Enterprise accelerator upgrade",
+      "timestamp": "2026-10-19T11:00:25.790Z"
+    },
+    {
+      "id": "audit_1792407625788_26dny",
+      "adminEmail": "avasarama04@gmail.com",
+      "targetUserEmail": "candidate.test.1792407625787@jobmerge.ai",
+      "action": "promote_plan",
+      "details": "Plan changed from Free to Pro",
+      "reason": "Customer subscription verified",
+      "timestamp": "2026-10-19T11:00:25.788Z"
+    },
+    {
+      "id": "audit_init_1",
+      "adminEmail": "system",
+      "targetUserEmail": "avasarama04@gmail.com",
+      "action": "promote_plan",
+      "details": "Initial system grant to VIP tier",
+      "timestamp": "2026-10-19T11:00:25.514Z"
+    }
+  ]
+}

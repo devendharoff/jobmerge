@@ -27,6 +27,7 @@ const AutoApplyBot = lazy(() => import('./components/AutoApplyBot'));
 import CoverLetterGenerator from './components/CoverLetterGenerator';
 import UserProfileManager from './components/UserProfileManager';
 import DeterministicResumeScanner from './components/DeterministicResumeScanner';
+import ResumeScoreChecker from './components/ResumeScoreChecker';
 import { AdminPanel } from './components/AdminPanel';
 import BetaNoJobsNotice from './components/BetaNoJobsNotice';
 
@@ -156,7 +157,7 @@ export function getPlatformInfo(job: Job) {
 
 export default function App() {
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>('Landing');
-  const [activeDashboardTab, setActiveDashboardTab] = useState<'Dashboard' | 'FindJobs' | 'Salaries' | 'JobStudio' | 'Applications' | 'Saved' | 'AutoApply' | 'Profile'>('Dashboard');
+  const [activeDashboardTab, setActiveDashboardTab] = useState<'Dashboard' | 'FindJobs' | 'Salaries' | 'JobStudio' | 'Applications' | 'Saved' | 'AutoApply' | 'Profile' | 'ResumeScoreChecker' | 'DeterministicExtractor'>('Dashboard');
   const [activeFilterCategory, setActiveFilterCategory] = useState<string>('Recommended');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   
@@ -1660,6 +1661,18 @@ export default function App() {
                     </button>
 
                     <button
+                      onClick={() => setActiveDashboardTab('ResumeScoreChecker')}
+                      className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
+                        activeDashboardTab === 'ResumeScoreChecker'
+                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] shadow-xs'
+                          : 'text-gray-400 hover:text-gray-800 hover:bg-gray-50'
+                      }`}
+                      title="Resume Score Checker (100-Point ATS)"
+                    >
+                      <ShieldCheck className="w-5 h-5 text-[#4f46e5]" />
+                    </button>
+
+                    <button
                       onClick={() => setActiveDashboardTab('Salaries')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
                         activeDashboardTab === 'Salaries'
@@ -1801,6 +1814,23 @@ export default function App() {
                         <Zap className="w-4 h-4 text-[#4f46e5]" />
                         <span>Resume Studio</span>
                       </div>
+                    </button>
+
+                    <button
+                      onClick={() => setActiveDashboardTab('ResumeScoreChecker')}
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                        activeDashboardTab === 'ResumeScoreChecker'
+                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
+                          : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <ShieldCheck className="w-4 h-4 text-[#4f46e5]" />
+                        <span>Score Checker</span>
+                      </div>
+                      <span className="px-1.5 py-0.5 bg-indigo-50 text-[#4f46e5] border border-indigo-150 rounded text-[9px] font-black uppercase">
+                        100-Pt ATS
+                      </span>
                     </button>
 
                     <button
@@ -1969,13 +1999,21 @@ export default function App() {
                       Find the right opportunity for your next career move
                     </h2>
                     <p className="text-xs md:text-sm font-medium text-indigo-100">Smart matches, curated for you</p>
-                    <div className="pt-2">
+                    <div className="pt-2 flex flex-wrap items-center gap-2.5 justify-center md:justify-start">
                       <button 
                         onClick={() => setActiveDashboardTab('FindJobs')}
                         className="px-6 py-2.5 bg-gray-900 hover:bg-black text-white text-xs font-black rounded-xl shadow-md flex items-center gap-2 transition-all cursor-pointer active:scale-95 inline-flex"
                       >
                         <span>Explore Jobs</span>
                         <ArrowRight className="w-4 h-4" />
+                      </button>
+
+                      <button 
+                        onClick={() => setActiveDashboardTab('ResumeScoreChecker')}
+                        className="px-5 py-2.5 bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-black rounded-xl shadow-xs flex items-center gap-2 transition-all cursor-pointer active:scale-95 inline-flex"
+                      >
+                        <ShieldCheck className="w-4 h-4 text-amber-300" />
+                        <span>Check Resume Score</span>
                       </button>
                     </div>
                   </div>
@@ -2274,6 +2312,19 @@ export default function App() {
                     onExtractionComplete={(canonical) => {
                       showToast(`Fact Extraction Completed for ${canonical.metadata.file_name}!`);
                     }}
+                  />
+                </div>
+              )}
+
+              {/* Standalone ATS Resume Score Checker View */}
+              {activeDashboardTab === 'ResumeScoreChecker' && (
+                <div className="flex-1 lg:overflow-y-auto pb-6">
+                  <ResumeScoreChecker
+                    userProfile={userProfile}
+                    availableJobs={jobs}
+                    onNavigateToResumeStudio={() => setActiveDashboardTab('JobStudio')}
+                    onUpdateUserProfile={handleUpdateProfile}
+                    onOpenPricing={() => { setIsOnboardingPlanSelection(false); setShowPricingModal(true); }}
                   />
                 </div>
               )}
