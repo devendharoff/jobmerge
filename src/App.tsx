@@ -1510,8 +1510,9 @@ export default function App() {
           <header className="lg:hidden sticky top-0 bg-white/95 backdrop-blur-md border-b border-gray-200/80 z-40 px-4 py-3 flex items-center justify-between shadow-xs">
             <div className="flex items-center gap-2">
               <button 
-                onClick={() => setActiveScreen('Landing')}
+                onClick={() => setIsMobileMenuOpen(prev => !prev)}
                 className="flex items-center gap-2 cursor-pointer focus:outline-none group"
+                title="Toggle Navigation Menu"
               >
                 <img src="/jobmerge-icon.png" alt="JobMerge Logo" className="h-7 w-auto object-contain" />
                 <span className="font-extrabold text-lg text-gray-900 tracking-tight font-display font-black">JobMerge</span>
@@ -1600,11 +1601,11 @@ export default function App() {
               /* COLLAPSED DOCK SIDEBAR MODE (Image 1 preference) */
               <div className="flex flex-col items-center justify-between h-full w-full">
                 <div className="space-y-6 flex flex-col items-center">
-                  {/* Top Logo Icon */}
+                  {/* Top Logo Icon (Click expands full sidebar) */}
                   <button 
-                    onClick={() => setActiveScreen('Landing')}
-                    className="w-10 h-10 rounded-2xl flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
-                    title="JobMerge Home"
+                    onClick={() => setIsSidebarCollapsed(false)}
+                    className="w-10 h-10 rounded-2xl flex items-center justify-center hover:scale-105 transition-transform cursor-pointer hover:bg-gray-100"
+                    title="Expand Full Sidebar"
                   >
                     <img src="/jobmerge-icon.png" alt="JobMerge Logo" className="h-8 w-auto object-contain" />
                   </button>
@@ -1711,8 +1712,9 @@ export default function App() {
                   {/* Logo Header */}
                   <div className="flex items-center justify-between">
                     <button 
-                      onClick={() => setActiveScreen('Landing')}
+                      onClick={() => setIsSidebarCollapsed(true)}
                       className="flex items-center gap-2 focus:outline-none cursor-pointer group"
+                      title="Collapse Sidebar"
                     >
                       <img src="/jobmerge-icon.png" alt="JobMerge Logo" className="h-8 w-auto object-contain group-hover:scale-105 transition-transform" />
                       <span className="font-extrabold text-xl text-gray-900 tracking-tight font-display font-black">JobMerge</span>

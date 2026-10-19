@@ -10,7 +10,7 @@
         "resumesCreated": 12
       },
       "lastActive": "2026-10-19T11:00:25.513Z",
-      "updatedAt": "2026-10-19T11:01:12.142Z",
+      "updatedAt": "2026-10-19T13:02:04.237Z",
       "statusReason": "Verified active status"
     },
     "devender.kumar@gmail.com": {
@@ -40,6 +40,24 @@
     }
   },
   "auditLogs": [
+    {
+      "id": "audit_1792414924237_9hv8b",
+      "adminEmail": "system_test",
+      "targetUserEmail": "avasarama04@gmail.com",
+      "action": "unblock_user",
+      "details": "Account status updated from active to active",
+      "reason": "Verified active status",
+      "timestamp": "2026-10-19T13:02:04.237Z"
+    },
+    {
+      "id": "audit_1792414924225_l3cvh",
+      "adminEmail": "system_test",
+      "targetUserEmail": "avasarama04@gmail.com",
+      "action": "promote_plan",
+      "details": "Plan changed from VIP to VIP",
+      "reason": "Automated test upgrade",
+      "timestamp": "2026-10-19T13:02:04.225Z"
+    },
     {
       "id": "audit_1792407672142_bsh1y",
       "adminEmail": "system_test",
