@@ -22,16 +22,15 @@ export async function saveDeterministicResume(
     const { data, error } = await supabase
       .from("resumes")
       .upsert({
-        id: resume.resume_id,
-        user_id: userId || null,
+        user_email: userId && userId.includes('@') ? userId : null,
+        title: resume.metadata.file_name || 'Uploaded Resume',
+        template_id: 'modern',
+        content: resume,
         file_name: resume.metadata.file_name,
-        file_type: resume.metadata.file_type,
         file_hash: resume.metadata.file_hash,
-        page_count: resume.metadata.page_count,
-        raw_text: resume.raw.full_text,
-        structured_json: resume,
         parser_version: resume.metadata.parser_version,
-        created_at: resume.metadata.extracted_at
+        created_at: resume.metadata.extracted_at || new Date().toISOString(),
+        updated_at: new Date().toISOString()
       });
 
     if (error) {
@@ -55,12 +54,12 @@ export async function getDeterministicResumeById(resumeId: string): Promise<Cano
   try {
     const { data, error } = await supabase
       .from("resumes")
-      .select("structured_json")
+      .select("content")
       .eq("id", resumeId)
       .single();
 
-    if (data && data.structured_json) {
-      return data.structured_json as CanonicalResume;
+    if (data && data.content) {
+      return data.content as CanonicalResume;
     }
   } catch (err: any) {
     console.warn("[DeterministicDB] Supabase DB lookup warning:", err.message);

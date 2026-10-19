@@ -269,8 +269,52 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
 
     fetchStatus();
     const interval = setInterval(fetchStatus, 3000);
-    return () => clearInterval(interval);
-  }, [totalApplicationsLimit]);
+
+    // Live Server-Sent Events (SSE) Stream for Instant Dashboard Sync
+    let eventSource: EventSource | null = null;
+    try {
+      if (typeof window !== 'undefined' && 'EventSource' in window) {
+        eventSource = new EventSource('/api/auto-apply/live-stream');
+        eventSource.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            if (data.status) {
+              setIsBotRunning(data.status.toLowerCase() === 'applying' || data.status.toLowerCase() === 'running');
+            }
+            if (data.log) {
+              setBotLogs(prev => [data.log, ...prev].slice(0, 100));
+            }
+            if (typeof data.applied === 'number') {
+              setStats(prev => ({
+                ...prev,
+                applied: data.applied,
+                remaining: Math.max(0, totalApplicationsLimit - data.applied)
+              }));
+            }
+            // Real-time dispatch to Application Tracker Kanban board
+            if (data.jobTitle && data.company && data.log && (data.log.includes('Successfully applied') || data.log.includes('Applied'))) {
+              onSyncApplications?.([{
+                id: `auto-${Date.now()}`,
+                jobId: `auto-${Date.now()}`,
+                jobTitle: data.jobTitle,
+                company: data.company,
+                appliedDate: 'Today',
+                status: 'Applied',
+                logoUrl: ''
+              }]);
+            }
+          } catch (e) {}
+        };
+      }
+    } catch (sseErr) {
+      console.warn('SSE live-stream connection fallback to polling:', sseErr);
+    }
+
+    return () => {
+      clearInterval(interval);
+      if (eventSource) eventSource.close();
+    };
+  }, [totalApplicationsLimit, onSyncApplications]);
 
   // Handle Start & Stop Bot Engine
   const handleStartBot = async () => {
@@ -292,7 +336,8 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
         keyword: targetJobTitles.join(', '),
         location: targetLocations.join(', '),
         limit: totalApplicationsLimit,
-        portal: targetPortal
+        portal: targetPortal,
+        userEmail: userProfile?.email || ''
       }
     }));
 

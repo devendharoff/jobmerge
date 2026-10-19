@@ -5,14 +5,18 @@
   let personalInfo = {};
   let hostUrl = 'http://localhost:3000';
 
-  chrome.storage.local.get(['isApplying', 'backendUrl'], (data) => {
+  let userEmail = '';
+
+  chrome.storage.local.get(['isApplying', 'backendUrl', 'userEmail'], (data) => {
     if (data.backendUrl) hostUrl = data.backendUrl;
+    if (data.userEmail) userEmail = data.userEmail;
 
     if (data.isApplying) {
       fetch(`${hostUrl}/api/user/profile`)
         .then(r => r.json())
         .then(profile => {
           personalInfo = profile;
+          if (profile.email && !userEmail) userEmail = profile.email;
           autoFillGreenhouseForm();
         })
         .catch(() => {
@@ -32,7 +36,7 @@
     if (lastInput) fillInput(lastInput, personalInfo.lastName || 'Candidate');
 
     const emailInput = document.querySelector('input#email');
-    if (emailInput) fillInput(emailInput, personalInfo.email || 'candidate@example.com');
+    if (emailInput) fillInput(emailInput, personalInfo.email || userEmail || 'candidate@example.com');
 
     const phoneInput = document.querySelector('input#phone');
     if (phoneInput) fillInput(phoneInput, personalInfo.phone || '9876543210');
@@ -40,8 +44,24 @@
     const submitBtn = document.querySelector('input#submit_app, button#submit_app');
     if (submitBtn) {
       showNotification('Submitting Greenhouse Application...', 'success');
+      const title = document.querySelector('.app-title, h1.app-title, h1')?.textContent?.trim() || 'Software Engineer';
+      const company = document.querySelector('.company-name, .logo img[alt]')?.getAttribute('alt') || document.querySelector('.company-name')?.textContent?.trim() || 'Company';
+
       submitBtn.click();
-      chrome.runtime.sendMessage({ action: 'JOB_APPLIED' });
+      chrome.runtime.sendMessage({ action: 'JOB_APPLIED', title, company });
+
+      fetch(`${hostUrl}/api/auto-apply/sync`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          appliedCount: 1,
+          log: `✅ Applied on Greenhouse: "${title} | ${company}"`,
+          jobTitle: title,
+          company: company,
+          platform: 'greenhouse',
+          userEmail: userEmail
+        })
+      }).catch(() => {});
     }
   }
 

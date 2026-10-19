@@ -5,11 +5,13 @@ function syncKeys() {
   const token = authSyncEl?.getAttribute('data-token') || 'jobmerge_vip_token_2026';
   const apiUrl = authSyncEl?.getAttribute('data-api-url') || window.location.origin || 'http://localhost:3000';
   const geminiKey = authSyncEl?.getAttribute('data-gemini-key') || '';
+  const userEmail = authSyncEl?.getAttribute('data-user-email') || '';
   
   const saveObj = {
     apiToken: token,
     backendUrl: apiUrl,
-    geminiApiKey: geminiKey
+    geminiApiKey: geminiKey,
+    userEmail: userEmail
   };
 
   chrome.storage.local.set(saveObj, () => {
@@ -45,7 +47,7 @@ function showDashboardSuccessNotification(text) {
 
 // Listen for Start event from web dashboard
 window.addEventListener('JOBMERGE_START_BOT', (e) => {
-  const { keyword, location, limit, portal } = e.detail || {};
+  const { keyword, location, limit, portal, userEmail } = e.detail || {};
   const targetLimit = parseInt(limit, 10) || 15;
   
   chrome.storage.local.set({
@@ -57,7 +59,8 @@ window.addEventListener('JOBMERGE_START_BOT', (e) => {
     appliedCount: 0,
     failedCount: 0,
     jobIndex: 0,
-    visitedJobIds: []
+    visitedJobIds: [],
+    ...(userEmail ? { userEmail } : {})
   }, () => {
     chrome.runtime.sendMessage({
       action: 'START_BOT',

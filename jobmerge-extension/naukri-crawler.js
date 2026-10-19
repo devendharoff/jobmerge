@@ -8,9 +8,12 @@
   let personalInfo = {};
   let hostUrl = 'http://localhost:3000';
 
-  chrome.storage.local.get(['isApplying', 'appLimit', 'appliedCount', 'backendUrl'], (data) => {
+  let userEmail = '';
+
+  chrome.storage.local.get(['isApplying', 'appLimit', 'appliedCount', 'backendUrl', 'userEmail'], (data) => {
     if (data.backendUrl) hostUrl = data.backendUrl;
     if (data.appLimit) targetLimit = data.appLimit;
+    if (data.userEmail) userEmail = data.userEmail;
     if (typeof data.appliedCount === 'number') appliedCount = data.appliedCount;
 
     if (data.isApplying) {
@@ -19,6 +22,7 @@
         .then(r => r.json())
         .then(profile => {
           personalInfo = profile;
+          if (profile.email && !userEmail) userEmail = profile.email;
           startNaukriCrawler();
         })
         .catch(() => {
@@ -35,12 +39,30 @@
     for (let i = 0; i < applyButtons.length && isCrawling && appliedCount < targetLimit; i++) {
       const btn = applyButtons[i];
       if (btn && btn.textContent.toLowerCase().includes('apply')) {
+        const card = btn.closest('.srp-jobtuple-wrapper, .cust-job-tuple, article') || btn.parentElement;
+        const title = card?.querySelector('.title, a[class*="title"]')?.textContent?.trim() || 'Software Engineer';
+        const company = card?.querySelector('.comp-name, a[class*="comp-name"]')?.textContent?.trim() || 'Company';
+
         btn.click();
         await delay(1500);
 
         appliedCount++;
         chrome.storage.local.set({ appliedCount });
-        chrome.runtime.sendMessage({ action: 'JOB_APPLIED', appliedCount });
+        chrome.runtime.sendMessage({ action: 'JOB_APPLIED', appliedCount, title, company });
+
+        fetch(`${hostUrl}/api/auto-apply/sync`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            appliedCount,
+            log: `✅ Applied on Naukri: "${title} | ${company}"`,
+            jobTitle: title,
+            company: company,
+            platform: 'naukri',
+            userEmail: userEmail
+          })
+        }).catch(() => {});
+
         showNotification(`Applied on Naukri! (${appliedCount}/${targetLimit})`, 'success');
         await delay(2000);
       }

@@ -15,10 +15,13 @@ chrome.runtime.onMessage.addListener((message) => {
   }
 });
 
+let userEmail = '';
+
 // Load saved configuration dynamically
-chrome.storage.local.get(['isApplying', 'appLimit', 'searchKeyword', 'apiToken', 'backendUrl'], (data) => {
+chrome.storage.local.get(['isApplying', 'appLimit', 'searchKeyword', 'apiToken', 'backendUrl', 'userEmail'], (data) => {
   if (data.apiToken) apiToken = data.apiToken;
   if (data.backendUrl) hostUrl = data.backendUrl;
+  if (data.userEmail) userEmail = data.userEmail;
 
   if (data.isApplying) {
     isCrawling = true;
@@ -169,15 +172,46 @@ async function startCrawler() {
 
         await delay(3000);
 
-        // Look for Easily Apply / indeedApply button
+        // Look for Easily Apply / indeedApply button vs External Apply
         const indeedApplyBtn = document.querySelector('button[id*="indeedApplyButton"], button.indeed-apply-button, .ia-IndeedApplyButton');
+        const externalApplyBtn = document.querySelector('a[href*="apply"], button[aria-label*="Apply on company site"], a[aria-label*="Apply on company site"], .ia-JobInfoHeader-applyButton a');
+
         if (indeedApplyBtn) {
           showNotification('Easily Apply found! Launching Indeed application flow...', 'success');
           indeedApplyBtn.click();
-          await delay(3000);
+          await delay(2500);
           
-          // Wait for form completion status in case we did not run inside iframe
-          await delay(8000);
+          const success = await handleIndeedApplicationFlow(title, company);
+          if (success) {
+            appliedCount++;
+            chrome.runtime.sendMessage({ action: 'JOB_APPLIED', title, company, appliedCount });
+            fetch(`${hostUrl}/api/auto-apply/sync`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                ...(apiToken ? { 'Authorization': `Bearer ${apiToken}` } : {})
+              },
+              body: JSON.stringify({
+                status: 'Applying',
+                log: `✅ Successfully applied to "${title} | ${company}" (${appliedCount}/${currentLimit})`,
+                applied: appliedCount,
+                jobTitle: title,
+                company,
+                platform: 'Indeed',
+                userEmail
+              })
+            }).catch(() => {});
+          }
+        } else if (externalApplyBtn) {
+          showNotification(`Skipping external company ATS: "${title}"`, 'info');
+          fetch(`${hostUrl}/api/auto-apply/sync`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(apiToken ? { 'Authorization': `Bearer ${apiToken}` } : {})
+            },
+            body: JSON.stringify({ status: 'Applying', log: `[SKIP] External ATS link detected: "${title} | ${company}"`, userEmail })
+          }).catch(() => {});
         } else {
           showNotification('Skipping (Not Easily Apply on Indeed)', 'info');
         }

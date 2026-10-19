@@ -15,10 +15,13 @@ chrome.runtime.onMessage.addListener((message) => {
   }
 });
 
+let userEmail = '';
+
 // Load saved configuration dynamically
-chrome.storage.local.get(['isApplying', 'appLimit', 'searchKeyword', 'apiToken', 'backendUrl'], (data) => {
+chrome.storage.local.get(['isApplying', 'appLimit', 'searchKeyword', 'apiToken', 'backendUrl', 'userEmail'], (data) => {
   if (data.apiToken) apiToken = data.apiToken;
   if (data.backendUrl) hostUrl = data.backendUrl;
+  if (data.userEmail) userEmail = data.userEmail;
 
   if (data.isApplying) {
     isCrawling = true;
@@ -30,6 +33,7 @@ chrome.storage.local.get(['isApplying', 'appLimit', 'searchKeyword', 'apiToken',
     })
       .then(r => r.json())
       .then(profileData => {
+        if (profileData.email && !userEmail) userEmail = profileData.email;
         personalInfo = {
           firstName: profileData.firstName || "Applicant",
           lastName: profileData.lastName || "Candidate",
@@ -141,7 +145,15 @@ async function startCrawler() {
             'Content-Type': 'application/json',
             ...(apiToken ? { 'Authorization': `Bearer ${apiToken}` } : {})
           },
-          body: JSON.stringify({ status: 'Applying', log: `✅ Successfully Quick Applied on ZipRecruiter: "${title} | ${company}"` })
+          body: JSON.stringify({
+            appliedCount: jobIndex + 1,
+            status: 'Applying',
+            log: `✅ Successfully Quick Applied on ZipRecruiter: "${title} | ${company}"`,
+            jobTitle: title,
+            company: company,
+            platform: 'ziprecruiter',
+            userEmail: userEmail
+          })
         }).catch(() => {});
 
         await delay(3000);

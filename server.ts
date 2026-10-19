@@ -2069,10 +2069,21 @@ app.get("/api/auto-apply/live-stream", (req, res) => {
 });
 
 app.post("/api/auto-apply/sync", async (req, res) => {
-  const { status, log, applied, failed, targetLimit, jobTitle, company, platform } = req.body;
+  const { status, log, applied, failed, targetLimit, jobTitle, company, platform, userEmail, email } = req.body;
 
-  // Broadcast to SSE clients for live web dashboard updates
-  const payload = JSON.stringify({ status, log, applied, failed, targetLimit, timestamp: Date.now() });
+  // 1. Keep backend polling stats and logs strictly in sync
+  if (typeof applied === 'number') autoApplyStats.applied = applied;
+  if (typeof failed === 'number') autoApplyStats.failed = failed;
+  if (log) {
+    autoApplyLogs.unshift(`[${new Date().toLocaleTimeString()}] ${log}`);
+    if (autoApplyLogs.length > 100) autoApplyLogs.pop();
+  }
+  if (status) {
+    autoApplyRunning = status.toLowerCase() === 'applying' || status.toLowerCase() === 'running';
+  }
+
+  // 2. Broadcast to SSE clients for real-time live web dashboard updates
+  const payload = JSON.stringify({ status, log, applied, failed, targetLimit, jobTitle, company, platform, timestamp: Date.now() });
   sseClients.forEach(client => {
     client.write(`data: ${payload}\n\n`);
   });
@@ -2110,14 +2121,15 @@ app.post("/api/auto-apply/sync", async (req, res) => {
 
     if (supabase) {
       try {
-        await supabase.from('job_applications').insert([{
+        await supabase.from('applications').insert([{
+          id: jobRecord.Job_ID,
           job_id: jobRecord.Job_ID,
           job_title: jobRecord.Title,
-          company_name: jobRecord.Company,
-          platform: jobRecord.Platform,
+          company: jobRecord.Company,
+          applied_date: new Date().toISOString().split('T')[0],
           status: 'Applied',
-          applied_at: new Date().toISOString(),
-          notes: 'Auto-applied via JobMerge Unstoppable Chrome Extension'
+          notes: `Auto-applied on ${jobRecord.Platform} via JobMerge Chrome Extension`,
+          ...(userEmail || email ? { user_email: userEmail || email } : {})
         }]);
         console.log(`[Supabase DB Sync] Saved application: ${jobRecord.Title} at ${jobRecord.Company}`);
       } catch (dbErr) {

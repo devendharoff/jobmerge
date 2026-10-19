@@ -5,14 +5,18 @@
   let personalInfo = {};
   let hostUrl = 'http://localhost:3000';
 
-  chrome.storage.local.get(['isApplying', 'backendUrl'], (data) => {
+  let userEmail = '';
+
+  chrome.storage.local.get(['isApplying', 'backendUrl', 'userEmail'], (data) => {
     if (data.backendUrl) hostUrl = data.backendUrl;
+    if (data.userEmail) userEmail = data.userEmail;
 
     if (data.isApplying) {
       fetch(`${hostUrl}/api/user/profile`)
         .then(r => r.json())
         .then(profile => {
           personalInfo = profile;
+          if (profile.email && !userEmail) userEmail = profile.email;
           autoFillLeverForm();
         })
         .catch(() => {
@@ -29,7 +33,7 @@
     if (nameInput) fillInput(nameInput, `${personalInfo.firstName || 'Applicant'} ${personalInfo.lastName || 'Candidate'}`);
 
     const emailInput = document.querySelector('input[name="email"]');
-    if (emailInput) fillInput(emailInput, personalInfo.email || 'candidate@example.com');
+    if (emailInput) fillInput(emailInput, personalInfo.email || userEmail || 'candidate@example.com');
 
     const phoneInput = document.querySelector('input[name="phone"]');
     if (phoneInput) fillInput(phoneInput, personalInfo.phone || '9876543210');
@@ -43,8 +47,24 @@
     const submitBtn = document.querySelector('button#btn-submit, button[type="submit"]');
     if (submitBtn) {
       showNotification('Submitting Lever Application...', 'success');
+      const title = document.querySelector('.posting-headline h2, h2.posting-headline, h2')?.textContent?.trim() || 'Software Engineer';
+      const company = document.querySelector('.main-header-logo img[alt]')?.getAttribute('alt') || 'Company';
+
       submitBtn.click();
-      chrome.runtime.sendMessage({ action: 'JOB_APPLIED' });
+      chrome.runtime.sendMessage({ action: 'JOB_APPLIED', title, company });
+
+      fetch(`${hostUrl}/api/auto-apply/sync`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          appliedCount: 1,
+          log: `✅ Applied on Lever: "${title} | ${company}"`,
+          jobTitle: title,
+          company: company,
+          platform: 'lever',
+          userEmail: userEmail
+        })
+      }).catch(() => {});
     }
   }
 

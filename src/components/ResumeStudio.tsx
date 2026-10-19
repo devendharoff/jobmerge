@@ -9,6 +9,7 @@ import ResumeTemplateRenderer from './ResumeTemplateRenderer';
 import { TemplateId } from './ResumeBuilder';
 import { extractKeywordsFromJD } from '../../services/jdAnalyzer';
 import { extractDocumentTextInBrowser } from '../utils/browserDocumentExtractor';
+import { supabase } from '../supabaseClient';
 
 interface WorkExp {
   company: string;
@@ -578,7 +579,80 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
   
   const [selectedResumeId, setSelectedResumeId] = useState<string>(resumes[0]?.id || 'resume-1');
   const [currentStep, setCurrentStep] = useState<StudioStep>('home');
-  const [autosaveIndicator, setAutosaveIndicator] = useState('Saved just now');
+  const [autosaveIndicator, setAutosaveIndicator] = useState('Saved locally');
+
+  // Hydrate from Supabase on mount and auto-migrate local drafts
+  useEffect(() => {
+    async function loadCloudResumes() {
+      const email = userProfile?.email;
+      if (!email) return;
+
+      try {
+        const { data: cloudResumes, error } = await supabase
+          .from('resumes')
+          .select('*')
+          .eq('user_email', email)
+          .order('updated_at', { ascending: false });
+
+        if (!error && cloudResumes && cloudResumes.length > 0) {
+          const mapped: Resume[] = cloudResumes.map(r => ({
+            id: r.id,
+            name: r.title || 'My Resume',
+            targetRole: r.content?.personal?.title || '',
+            targetCompany: '',
+            atsScore: 85,
+            lastUpdated: r.updated_at || new Date().toLocaleDateString(),
+            version: `v${r.version || 1}.0`,
+            personal: r.content?.personal || DEFAULT_RESUME.personal,
+            summary: r.content?.summary || '',
+            skills: r.content?.skills || DEFAULT_RESUME.skills,
+            experience: r.content?.experience || [],
+            education: r.content?.education || [],
+            projects: r.content?.projects || [],
+            certifications: r.content?.certifications || [],
+            versions: []
+          }));
+          setResumes(mapped);
+          setSelectedResumeId(mapped[0].id);
+          try {
+            localStorage.setItem('jobmerge_studio_resumes', JSON.stringify(mapped));
+          } catch (e) {}
+          setAutosaveIndicator('Cloud Synced');
+        } else {
+          // If no resumes in cloud yet, migrate any local drafts if present
+          try {
+            const localDraftsRaw = localStorage.getItem('jobmerge_studio_resumes');
+            if (localDraftsRaw) {
+              const localDrafts: Resume[] = JSON.parse(localDraftsRaw);
+              if (localDrafts.length > 0 && localDrafts[0].personal?.name !== 'Alex Morgan') {
+                for (const draft of localDrafts) {
+                  await supabase.from('resumes').insert([{
+                    user_email: email,
+                    title: draft.name || 'My Resume',
+                    template_id: 'modern',
+                    content: {
+                      personal: draft.personal,
+                      summary: draft.summary,
+                      skills: draft.skills,
+                      experience: draft.experience,
+                      education: draft.education,
+                      projects: draft.projects,
+                      certifications: draft.certifications
+                    }
+                  }]);
+                }
+                setAutosaveIndicator('Local Drafts Migrated to Cloud');
+              }
+            }
+          } catch (migrateErr) {}
+        }
+      } catch (err) {
+        console.warn('Supabase resume fetch error:', err);
+      }
+    }
+
+    loadCloudResumes();
+  }, [userProfile?.email]);
 
   // Active working states
   const activeResume = resumes.find(r => r.id === selectedResumeId) || DEFAULT_RESUME;
@@ -609,7 +683,6 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
   const [exportFeedback, setExportFeedback] = useState<{ type: 'pdf' | 'docx' | 'link'; message: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-
   // Sync to hooks when active resume changes
   useEffect(() => {
     setPersonal(activeResume.personal);
@@ -621,22 +694,74 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
     setCertifications(activeResume.certifications);
   }, [selectedResumeId]);
 
-  // Sync back to resumes list & localStorage
+  // Sync back to resumes list & localStorage & Supabase (debounced)
   useEffect(() => {
-    setResumes(prev => prev.map(r => r.id === selectedResumeId ? {
-      ...r,
-      personal,
-      summary,
-      skills: skillsGrouped,
-      experience,
-      education,
-      projects,
-      certifications
-    } : r));
+    setResumes(prev => {
+      const updated = prev.map(r => r.id === selectedResumeId ? {
+        ...r,
+        personal,
+        summary,
+        skills: skillsGrouped,
+        experience,
+        education,
+        projects,
+        certifications
+      } : r);
+      try {
+        localStorage.setItem('jobmerge_studio_resumes', JSON.stringify(updated));
+      } catch (e) {}
+      return updated;
+    });
+
     setAutosaveIndicator('Saving...');
-    const timer = setTimeout(() => setAutosaveIndicator('Saved just now'), 400);
+    const timer = setTimeout(async () => {
+      const email = userProfile?.email;
+      if (email && selectedResumeId) {
+        try {
+          const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(selectedResumeId);
+          if (isUuid) {
+            await supabase.from('resumes').update({
+              title: activeResume.name || 'My Resume',
+              content: {
+                personal,
+                summary,
+                skills: skillsGrouped,
+                experience,
+                education,
+                projects,
+                certifications
+              },
+              updated_at: new Date().toISOString()
+            }).eq('id', selectedResumeId);
+          } else {
+            const { data: newRow } = await supabase.from('resumes').insert([{
+              user_email: email,
+              title: activeResume.name || 'My Resume',
+              template_id: 'modern',
+              content: {
+                personal,
+                summary,
+                skills: skillsGrouped,
+                experience,
+                education,
+                projects,
+                certifications
+              }
+            }]).select().single();
+
+            if (newRow) {
+              setSelectedResumeId(newRow.id);
+            }
+          }
+          setAutosaveIndicator('Cloud Synced');
+          return;
+        } catch (e) {}
+      }
+      setAutosaveIndicator('Saved locally');
+    }, 1200);
+
     return () => clearTimeout(timer);
-  }, [personal, summary, skillsGrouped, experience, education, projects, certifications, selectedResumeId]);
+  }, [personal, summary, skillsGrouped, experience, education, projects, certifications, selectedResumeId, userProfile?.email]);
   
   // Job Match State
   const [jobDescription, setJobDescription] = useState(localStorage.getItem('jobmerge_last_jd') || '');

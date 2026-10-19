@@ -8,9 +8,12 @@
   let personalInfo = {};
   let hostUrl = 'http://localhost:3000';
 
-  chrome.storage.local.get(['isApplying', 'appLimit', 'appliedCount', 'backendUrl'], (data) => {
+  let userEmail = '';
+
+  chrome.storage.local.get(['isApplying', 'appLimit', 'appliedCount', 'backendUrl', 'userEmail'], (data) => {
     if (data.backendUrl) hostUrl = data.backendUrl;
     if (data.appLimit) targetLimit = data.appLimit;
+    if (data.userEmail) userEmail = data.userEmail;
     if (typeof data.appliedCount === 'number') appliedCount = data.appliedCount;
 
     if (data.isApplying) {
@@ -19,6 +22,7 @@
         .then(r => r.json())
         .then(profile => {
           personalInfo = profile;
+          if (profile.email && !userEmail) userEmail = profile.email;
           startGlassdoorCrawler();
         })
         .catch(() => {
@@ -30,25 +34,49 @@
 
   async function startGlassdoorCrawler() {
     showNotification('Starting Glassdoor Auto-Applier...', 'info');
-    const jobCards = document.querySelectorAll('li[data-[#test-id="job-listing"]], .JobCard_jobCard__vgkgB, div[id^="job-"]');
+    const jobCards = document.querySelectorAll('li[data-test="job-listing"], .JobCard_jobCard__vgkgB, div[id^="job-"]');
     
     for (let i = 0; i < jobCards.length && isCrawling && appliedCount < targetLimit; i++) {
       const card = jobCards[i];
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
       card.click();
       await delay(2000);
 
-      const easyApplyBtn = document.querySelector('button[aria-label*="Easy Apply"], button.EasyApplyButton');
-      if (easyApplyBtn) {
-        easyApplyBtn.click();
-        await delay(1500);
+      const title = card.querySelector('[data-test="job-title"], .JobCard_jobTitle___daqi, a[id^="job-title-"]')?.textContent?.trim() || 'Software Engineer';
+      const company = card.querySelector('[data-test="emp-name"], .EmployerProfile_compactEmployerName__LE242, span')?.textContent?.trim() || 'Company';
 
-        const submitted = await solveGlassdoorForm();
-        if (submitted) {
-          appliedCount++;
-          chrome.storage.local.set({ appliedCount });
-          chrome.runtime.sendMessage({ action: 'JOB_APPLIED', appliedCount });
-          showNotification(`Applied on Glassdoor! (${appliedCount}/${targetLimit})`, 'success');
-        }
+      const easyApplyBtn = document.querySelector('button[aria-label*="Easy Apply"], button.EasyApplyButton, button[data-easy-apply="true"]');
+      if (!easyApplyBtn) {
+        console.log(`[JobMerge Glassdoor] Skipping "${title} | ${company}" — external employer redirect.`);
+        showNotification(`Skipping external job: ${title}`, 'info');
+        await delay(1500);
+        continue;
+      }
+
+      easyApplyBtn.click();
+      await delay(1500);
+
+      const submitted = await solveGlassdoorForm();
+      if (submitted) {
+        appliedCount++;
+        chrome.storage.local.set({ appliedCount });
+        chrome.runtime.sendMessage({ action: 'JOB_APPLIED', appliedCount, title, company });
+
+        fetch(`${hostUrl}/api/auto-apply/sync`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            appliedCount,
+            log: `✅ Applied on Glassdoor: "${title} | ${company}"`,
+            jobTitle: title,
+            company: company,
+            platform: 'glassdoor',
+            userEmail: userEmail
+          })
+        }).catch(() => {});
+
+        showNotification(`Applied on Glassdoor! (${appliedCount}/${targetLimit})`, 'success');
+        await delay(2000);
       }
     }
   }

@@ -7,6 +7,7 @@ let failedCount = 0;
 let targetLimit = 15;
 let personalInfo = {};
 let apiToken = '';
+let userEmail = '';
 let hostUrl = 'http://localhost:3000';
 let visitedJobIds = new Set();
 
@@ -30,10 +31,11 @@ function initAndStartCrawler() {
   // Load persistent crawling session from chrome.storage.local
   chrome.storage.local.get([
     'isApplying', 'appLimit', 'appliedCount', 'failedCount', 'jobIndex', 
-    'visitedJobIds', 'apiToken', 'backendUrl'
+    'visitedJobIds', 'apiToken', 'backendUrl', 'userEmail'
   ], (data) => {
     if (data.apiToken) apiToken = data.apiToken;
     if (data.backendUrl) hostUrl = data.backendUrl;
+    if (data.userEmail) userEmail = data.userEmail;
     if (data.appLimit) targetLimit = data.appLimit;
     if (typeof data.appliedCount === 'number') appliedCount = data.appliedCount;
     if (typeof data.failedCount === 'number') failedCount = data.failedCount;
@@ -176,7 +178,8 @@ async function syncStateToDashboardAndStorage(statusText, logText, jobTitle = ''
         targetLimit: targetLimit,
         jobTitle,
         company,
-        platform: 'LinkedIn'
+        platform: 'LinkedIn',
+        userEmail: userEmail || personalInfo?.email || ''
       })
     });
   } catch (err) {
@@ -302,14 +305,61 @@ async function handleApplicationFlow(title, company) {
   while (attempts < 15) {
     const currentModal = document.querySelector('.jobs-easy-apply-modal');
     if (!currentModal) {
-      // Modal closed = application submitted!
-      return true;
+      // Check if submission confirmation banner or toast appeared
+      const bodyText = document.body.innerText.toLowerCase();
+      if (bodyText.includes('application sent') || bodyText.includes('your application was sent') || bodyText.includes('application submitted')) {
+        return true;
+      }
+      return attempts > 1;
     }
 
     attempts++;
 
+    // A. Auto-select first available resume if on Resume step and none is selected
+    const resumeSection = currentModal.querySelector('.jobs-resume-picker__resume-card, .jobs-resume-picker__resume-item, [data-test-resume-picker-item], input[type="radio"][name*="resume"]');
+    if (resumeSection) {
+      const isSelected = currentModal.querySelector('input[type="radio"][name*="resume"]:checked, .jobs-resume-picker__resume-card--selected');
+      if (!isSelected) {
+        const firstRadio = currentModal.querySelector('.jobs-resume-picker__resume-card input[type="radio"], input[type="radio"][name*="resume"], .jobs-resume-picker__resume-card');
+        if (firstRadio) {
+          console.log('[JobMerge Auto-Applier] Auto-selecting existing uploaded resume.');
+          firstRadio.click();
+          if (firstRadio.tagName === 'INPUT') {
+            firstRadio.checked = true;
+            firstRadio.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          await delay(800);
+        }
+      }
+    }
+
+    // B. Auto-check required checkboxes (Terms, privacy policy, agreements)
+    const uncheckedBoxes = currentModal.querySelectorAll('input[type="checkbox"]:not(:checked)');
+    uncheckedBoxes.forEach(cb => {
+      const label = getLabelText(cb).toLowerCase();
+      const parent = cb.closest('.fb-form-element, .jobs-easy-apply-form-element, div');
+      const isRequired = cb.required || 
+                         cb.getAttribute('aria-required') === 'true' || 
+                         label.includes('*') ||
+                         label.includes('agree') || 
+                         label.includes('terms') || 
+                         label.includes('privacy') || 
+                         label.includes('consent') || 
+                         label.includes('acknowledge') || 
+                         label.includes('certify') || 
+                         label.includes('authorization') ||
+                         !!parent?.querySelector('.artdeco-inline-feedback--error');
+
+      if (isRequired) {
+        console.log(`[JobMerge Auto-Applier] Auto-checking required checkbox: "${label.slice(0, 40)}"`);
+        cb.click();
+        cb.checked = true;
+        cb.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+
     // 1. Auto-fill common inputs
-    const textInputs = currentModal.querySelectorAll('input[type="text"], input[type="number"], textarea');
+    const textInputs = currentModal.querySelectorAll('input[type="text"], input[type="number"], input[type="email"], input[type="tel"], textarea');
     textInputs.forEach(input => {
       if (input.value && input.value.trim() !== '') return;
       const label = getLabelText(input);
@@ -410,18 +460,52 @@ async function handleApplicationFlow(title, company) {
     }
 
     // 4. Click Submit / Next / Review Button
-    const actionBtn = currentModal.querySelector('button[aria-label="Submit application"], button[aria-label="Continue to next step"], button[aria-label="Review your application"]');
-    if (actionBtn) {
-      actionBtn.click();
+    const submitBtn = currentModal.querySelector('button[aria-label="Submit application"], button[data-control-name="submit_unify"]');
+    const nextBtn = currentModal.querySelector('button[aria-label="Continue to next step"], button[aria-label="Review your application"]');
+
+    if (submitBtn) {
+      console.log('[JobMerge Auto-Applier] Clicking Submit application button...');
+      submitBtn.click();
+      await delay(2500);
+      dismissPostApplyUpgradePrompts();
+
+      // Verify that modal submitted or closed
+      const postModal = document.querySelector('.jobs-easy-apply-modal');
+      const bodyText = document.body.innerText.toLowerCase();
+      const isConfirmed = !postModal || 
+                          bodyText.includes('application sent') || 
+                          bodyText.includes('your application was sent') ||
+                          bodyText.includes('application submitted') ||
+                          !!document.querySelector('.artdeco-modal--post-apply');
+
+      if (isConfirmed) {
+        console.log('[JobMerge Auto-Applier] Application submission verified successfully!');
+        dismissPostApplyUpgradePrompts();
+        return true;
+      } else {
+        const errors = postModal.querySelectorAll('.artdeco-inline-feedback--error, [aria-invalid="true"]');
+        if (errors.length > 0) {
+          console.warn(`[JobMerge Auto-Applier] LinkedIn flagged ${errors.length} validation errors on submission.`);
+        }
+      }
+    } else if (nextBtn) {
+      nextBtn.click();
       await delay(1800);
       dismissPostApplyUpgradePrompts();
     } else {
+      console.warn('[JobMerge Auto-Applier] Neither Submit nor Next button found. Dismissing modal.');
       dismissModal(currentModal);
       return false;
     }
   }
-  
-  return true;
+
+  // If attempts reached 15 without confirmed submission, discard modal and return false
+  console.warn('[JobMerge Auto-Applier] Stepper attempts exhausted without confirmed submission. Discarding application.');
+  const staleModal = document.querySelector('.jobs-easy-apply-modal');
+  if (staleModal) {
+    dismissModal(staleModal);
+  }
+  return false;
 }
 
 function applyFieldValue(field, answerValue) {
@@ -581,27 +665,64 @@ function selectRadioButtonByText(fieldset, text) {
 
 function getUnansweredRequiredFields(modal) {
   const list = [];
+  const seenElements = new Set();
   
-  const inputs = modal.querySelectorAll('input[required], select[required], textarea[required]');
+  // 1. Inputs, selects, and textareas
+  const inputs = modal.querySelectorAll('input[type="text"], input[type="number"], input[type="email"], input[type="tel"], select, textarea');
   inputs.forEach(input => {
-    if (!input.value || input.value === 'Select an option') {
+    if (input.type === 'hidden' || input.style.display === 'none') return;
+    
+    const isEmpty = !input.value || input.value.trim() === '' || input.value === 'Select an option';
+    if (!isEmpty) return;
+
+    // Check if field is required via HTML, aria, asterisk in label, or flagged with validation error
+    const rawLabel = getRawLabelText(input);
+    const parentContainer = input.closest('.fb-form-element, .jobs-easy-apply-form-element, .artdeco-text-input--error, [data-test-form-element-error]');
+    const hasError = input.getAttribute('aria-invalid') === 'true' || 
+                     !!input.closest('.artdeco-inline-feedback--error') ||
+                     (parentContainer && !!parentContainer.querySelector('.artdeco-inline-feedback--error'));
+    const isRequired = input.required || 
+                       input.getAttribute('aria-required') === 'true' || 
+                       rawLabel.includes('*') || 
+                       hasError;
+
+    if (isRequired && !seenElements.has(input)) {
+      seenElements.add(input);
       list.push(input);
     }
   });
 
-  const radioContainers = modal.querySelectorAll('fieldset[required], fieldset');
+  // 2. Radio containers / Fieldsets
+  const radioContainers = modal.querySelectorAll('fieldset');
   radioContainers.forEach(container => {
     const legend = container.querySelector('legend');
-    const isRequired = legend && legend.textContent.includes('*');
+    const legendText = legend ? legend.textContent : '';
+    const hasError = !!container.querySelector('.artdeco-inline-feedback--error');
+    const isRequired = container.hasAttribute('required') || 
+                       legendText.includes('*') || 
+                       container.getAttribute('aria-required') === 'true' || 
+                       hasError;
+
     if (isRequired) {
       const checked = container.querySelector('input[type="radio"]:checked');
-      if (!checked) {
+      if (!checked && !seenElements.has(container)) {
+        seenElements.add(container);
         list.push(container);
       }
     }
   });
 
   return list;
+}
+
+function getRawLabelText(input) {
+  let parent = input.parentElement;
+  while (parent && parent !== document.body) {
+    const label = parent.querySelector('label, legend');
+    if (label) return label.textContent.trim();
+    parent = parent.parentElement;
+  }
+  return '';
 }
 
 function waitForUserSubmit(button, timeoutMs = 10000) {

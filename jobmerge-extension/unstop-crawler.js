@@ -8,9 +8,12 @@
   let personalInfo = {};
   let hostUrl = 'http://localhost:3000';
 
-  chrome.storage.local.get(['isApplying', 'appLimit', 'appliedCount', 'backendUrl'], (data) => {
+  let userEmail = '';
+
+  chrome.storage.local.get(['isApplying', 'appLimit', 'appliedCount', 'backendUrl', 'userEmail'], (data) => {
     if (data.backendUrl) hostUrl = data.backendUrl;
     if (data.appLimit) targetLimit = data.appLimit;
+    if (data.userEmail) userEmail = data.userEmail;
     if (typeof data.appliedCount === 'number') appliedCount = data.appliedCount;
 
     if (data.isApplying) {
@@ -19,6 +22,7 @@
         .then(r => r.json())
         .then(profile => {
           personalInfo = profile;
+          if (profile.email && !userEmail) userEmail = profile.email;
           startUnstopCrawler();
         })
         .catch(() => {
@@ -35,12 +39,30 @@
     for (let i = 0; i < registerBtns.length && isCrawling && appliedCount < targetLimit; i++) {
       const btn = registerBtns[i];
       if (btn) {
+        const card = btn.closest('.single_opportunity, .opportunity_card, article') || btn.parentElement;
+        const title = card?.querySelector('.opportunity_title, h3, h2')?.textContent?.trim() || 'Software Engineer';
+        const company = card?.querySelector('.organisation, .company_name, span')?.textContent?.trim() || 'Company';
+
         btn.click();
         await delay(1500);
 
         appliedCount++;
         chrome.storage.local.set({ appliedCount });
-        chrome.runtime.sendMessage({ action: 'JOB_APPLIED', appliedCount });
+        chrome.runtime.sendMessage({ action: 'JOB_APPLIED', appliedCount, title, company });
+
+        fetch(`${hostUrl}/api/auto-apply/sync`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            appliedCount,
+            log: `✅ Applied on Unstop: "${title} | ${company}"`,
+            jobTitle: title,
+            company: company,
+            platform: 'unstop',
+            userEmail: userEmail
+          })
+        }).catch(() => {});
+
         showNotification(`Applied on Unstop! (${appliedCount}/${targetLimit})`, 'success');
         await delay(2000);
       }
