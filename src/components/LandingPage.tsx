@@ -3,7 +3,7 @@ import {
   Sun, Search, MapPin, SlidersHorizontal, ArrowRight, Check, 
   Briefcase, Bolt, Users, ShieldCheck, Heart, Sparkles, 
   TrendingUp, Bookmark, MessageSquare, ArrowUpRight, Mail, Send, Globe, ChevronDown, Bell,
-  FileText, Cpu, BarChart3, Layers, Bot, CheckCircle2, DollarSign, Activity, FileSpreadsheet, Play, Lock, Laptop, Building2, Menu, X, Key, ExternalLink, ShieldAlert
+  FileText, Cpu, BarChart3, Layers, Bot, CheckCircle2, DollarSign, Activity, FileSpreadsheet, Play, Lock, Laptop, Building2, Menu, X, Key, ExternalLink, ShieldAlert, Compass
 } from 'lucide-react';
 import { ActiveScreen, Job } from '../types';
 import { sanitizeInput, sanitizeUrl, isValidEmail, checkRateLimit } from '../utils/security';
@@ -205,6 +205,14 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <button onClick={() => handleFeatureClick('jobs-showcase')} className="hover:text-[#4f46e5] transition-colors cursor-pointer flex items-center gap-1">
                 Find Jobs <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
               </button>
+              <button 
+                onClick={() => onNavigate('CareerPaths')} 
+                className="hover:text-[#4f46e5] transition-colors cursor-pointer flex items-center gap-1.5 text-indigo-600 font-extrabold"
+                id="nav-career-paths"
+              >
+                <Compass className="w-4 h-4 text-[#4f46e5]" />
+                <span>Career Paths</span>
+              </button>
               <button onClick={() => handleFeatureClick('top-companies')} className="hover:text-[#4f46e5] transition-colors cursor-pointer flex items-center gap-1">
                 Companies <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
               </button>
@@ -252,6 +260,17 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             >
               <span>Find Jobs</span>
               <ChevronDown className="w-4 h-4 text-gray-400" />
+            </button>
+            <button 
+              onClick={() => { onNavigate('CareerPaths'); setIsMobileNavOpen(false); }}
+              className="w-full text-left py-2 text-sm font-black text-[#4f46e5] hover:text-[#3f37c9] flex items-center justify-between"
+              id="mobile-nav-career-paths"
+            >
+              <span className="flex items-center gap-2">
+                <Compass className="w-4 h-4 text-[#4f46e5]" />
+                <span>Career Paths</span>
+              </span>
+              <span className="text-[10px] bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full font-black text-[#4f46e5]">Roadmaps</span>
             </button>
             <button 
               onClick={() => { handleFeatureClick('top-companies'); setIsMobileNavOpen(false); }}

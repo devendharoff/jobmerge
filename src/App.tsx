@@ -9,7 +9,7 @@ import {
   MoreHorizontal, MessageSquare, Video, Filter, Grid, List, Menu, Users
 } from 'lucide-react';
 import { 
-  ActiveScreen, Job, UserProfile, JobApplication, SalaryInsight 
+  ActiveScreen, Job, UserProfile, JobApplication, SalaryInsight, UserPlanTier 
 } from './types';
 import AdminSignIn from './components/AdminSignIn';
 import { INITIAL_JOBS, INITIAL_SALARY_INSIGHTS, DEFAULT_USER, getRoleRealisticSpecs } from './data';
@@ -24,6 +24,7 @@ const SalaryInsights = lazy(() => import('./components/SalaryInsights'));
 const ApplicationTracker = lazy(() => import('./components/ApplicationTracker'));
 const ResumeStudio = lazy(() => import('./components/ResumeStudio'));
 const AutoApplyBot = lazy(() => import('./components/AutoApplyBot'));
+import CareerPathsManager from './components/career-paths/CareerPathsManager';
 import CoverLetterGenerator from './components/CoverLetterGenerator';
 import UserProfileManager from './components/UserProfileManager';
 import DeterministicResumeScanner from './components/DeterministicResumeScanner';
@@ -157,7 +158,7 @@ export function getPlatformInfo(job: Job) {
 
 export default function App() {
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>('Landing');
-  const [activeDashboardTab, setActiveDashboardTab] = useState<'Dashboard' | 'FindJobs' | 'Salaries' | 'JobStudio' | 'Applications' | 'Saved' | 'AutoApply' | 'Profile' | 'ResumeScoreChecker' | 'DeterministicExtractor'>('Dashboard');
+  const [activeDashboardTab, setActiveDashboardTab] = useState<'Dashboard' | 'FindJobs' | 'Salaries' | 'JobStudio' | 'Applications' | 'Saved' | 'AutoApply' | 'Profile' | 'ResumeScoreChecker' | 'DeterministicExtractor' | 'CareerPaths'>('Dashboard');
   const [activeFilterCategory, setActiveFilterCategory] = useState<string>('Recommended');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   
@@ -1212,6 +1213,14 @@ export default function App() {
     setSelectedSalaryRange(params.f_SL);
     setSortBy(params.sort);
     setSelectedCategory(params.category);
+
+    if (typeof window !== 'undefined') {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('career') || urlParams.get('tab') === 'CareerPaths') {
+        setActiveScreen('CareerPaths');
+        setActiveDashboardTab('CareerPaths');
+      }
+    }
   }, []);
 
   // Sync filters to URL and show skeleton loader
@@ -1443,6 +1452,65 @@ export default function App() {
             );
           }}
         />
+      )}
+
+      {activeScreen === 'CareerPaths' && (
+        <div className="flex-1 flex flex-col h-screen overflow-hidden bg-[#f8f9fa] relative">
+          {/* Top JobMerge Navigation Bar */}
+          <header className="bg-white/95 backdrop-blur-md border-b border-gray-200/80 px-4 sm:px-6 py-3 flex items-center justify-between shrink-0 shadow-xs z-30">
+            <div className="flex items-center gap-3">
+              <button 
+                onClick={() => setActiveScreen('Landing')}
+                className="flex items-center gap-2 cursor-pointer focus:outline-none group"
+              >
+                <img src="/jobmerge-icon.png" alt="JobMerge Logo" className="h-8 w-auto object-contain group-hover:scale-105 transition-transform" />
+                <span className="font-extrabold text-xl text-gray-900 tracking-tight font-display font-black">JobMerge</span>
+              </button>
+              <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-indigo-50 text-[#4f46e5] border border-indigo-200/60">
+                Career Paths
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 sm:gap-3">
+              <button
+                onClick={() => setActiveScreen('Landing')}
+                className="px-3 py-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 transition-colors cursor-pointer"
+              >
+                Home
+              </button>
+              {isSignedIn || isLoggedIn ? (
+                <button
+                  onClick={() => {
+                    setActiveScreen('Dashboard');
+                    setActiveDashboardTab('CareerPaths');
+                  }}
+                  className="px-3.5 py-2 text-xs font-bold text-gray-700 hover:text-indigo-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors cursor-pointer"
+                >
+                  Dashboard
+                </button>
+              ) : (
+                <>
+                  <button
+                    onClick={() => setActiveScreen('SignIn')}
+                    className="px-3.5 py-2 text-xs font-bold text-gray-600 hover:text-gray-900 transition-colors cursor-pointer"
+                  >
+                    Sign in
+                  </button>
+                  <button
+                    onClick={() => setActiveScreen('SignUp')}
+                    className="px-4 py-2 bg-[#3f37c9] hover:bg-[#4f46e5] text-white rounded-xl font-bold text-xs shadow-xs hover:shadow-indigo-500/20 transition-all cursor-pointer"
+                  >
+                    Get Started Free
+                  </button>
+                </>
+              )}
+            </div>
+          </header>
+
+          <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
+            <CareerPathsManager onNavigateHome={() => setActiveScreen('Landing')} />
+          </main>
+        </div>
       )}
 
       {activeScreen === 'SignIn' && (
@@ -1685,6 +1753,18 @@ export default function App() {
                       <BarChart3 className="w-5 h-5" />
                     </button>
 
+                    <button
+                      onClick={() => setActiveDashboardTab('CareerPaths')}
+                      className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
+                        activeDashboardTab === 'CareerPaths'
+                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] shadow-xs'
+                          : 'text-gray-400 hover:text-gray-800 hover:bg-gray-50'
+                      }`}
+                      title="Career Paths Roadmaps"
+                    >
+                      <Layers className="w-5 h-5" />
+                    </button>
+
                   </nav>
                 </div>
 
@@ -1862,6 +1942,21 @@ export default function App() {
                         <BarChart3 className="w-4 h-4" />
                         <span>Salary Insights</span>
                       </div>
+                    </button>
+
+                    <button
+                      onClick={() => setActiveDashboardTab('CareerPaths')}
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                        activeDashboardTab === 'CareerPaths'
+                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
+                          : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <Compass className="w-4 h-4 text-[#4f46e5]" />
+                        <span>Career Paths</span>
+                      </div>
+                      <span className="px-2 py-0.5 bg-indigo-50 text-[#4f46e5] border border-indigo-100 rounded-full text-[10px] font-black">20</span>
                     </button>
 
 
@@ -2275,6 +2370,13 @@ export default function App() {
                     onViewJob={handleViewJob}
                     availableJobs={jobs}
                   />
+                </div>
+              )}
+
+              {/* Career Paths Mind Map View */}
+              {activeDashboardTab === 'CareerPaths' && (
+                <div className="flex-1 flex flex-col min-h-0 lg:overflow-hidden h-full">
+                  <CareerPathsManager />
                 </div>
               )}
 
