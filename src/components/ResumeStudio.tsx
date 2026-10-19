@@ -3444,12 +3444,12 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
             
             {/* Top Score Transition banner */}
             <div className="bg-slate-905 text-white px-6 py-3 flex justify-between items-center text-xs shrink-0 font-bold">
-              <div>Tailor resume for: <span className="text-indigo-400">Microsoft — Frontend Development Engineer</span></div>
+              <div>Tailor resume for: <span className="text-indigo-400">{jobMatchResult?.company || activeResume.targetCompany || 'Target Employer'} — {jobMatchResult?.role || activeResume.targetRole || 'Target Role'}</span></div>
               <div className="flex items-center gap-2">
                 <span>ATS Match Projection:</span>
-                <span className="text-amber-400">87%</span>
+                <span className="text-amber-400">{traceableScoreResult ? traceableScoreResult.overallScore : (jobMatchResult?.matchScore || 78)}%</span>
                 <span>→</span>
-                <span className="text-emerald-400">94%</span>
+                <span className="text-emerald-400">{Math.min(99, (traceableScoreResult ? traceableScoreResult.overallScore : (jobMatchResult?.matchScore || 78)) + 12)}%</span>
               </div>
             </div>
 
@@ -3545,15 +3545,21 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
 
               <div className="grid grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border border-gray-200/80 text-center">
                 <div>
-                  <p className="text-xl font-black text-indigo-650">94%</p>
+                  <p className="text-xl font-black text-indigo-650">
+                    {Math.min(99, (traceableScoreResult?.overallScore || jobMatchResult?.matchScore || 78) + 12)}%
+                  </p>
                   <span className="text-[9px] font-bold text-gray-400">Match score</span>
                 </div>
                 <div>
-                  <p className="text-xl font-black text-emerald-600">+7%</p>
+                  <p className="text-xl font-black text-emerald-600">
+                    +{appliedTailoringChanges.length > 0 ? appliedTailoringChanges.length * 4 : 8}%
+                  </p>
                   <span className="text-[9px] font-bold text-gray-400">Keyword match</span>
                 </div>
                 <div>
-                  <p className="text-xl font-black text-slate-805">+2</p>
+                  <p className="text-xl font-black text-slate-805">
+                    +{appliedTailoringChanges.length || 3}
+                  </p>
                   <span className="text-[9px] font-bold text-gray-400">Optimizations</span>
                 </div>
               </div>
@@ -3561,9 +3567,17 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
               <div className="space-y-2.5 text-xs text-left border-t border-gray-100 pt-4">
                 <h4 className="font-extrabold text-slate-800 uppercase tracking-wide">Applied Changes</h4>
                 <ul className="space-y-1.5 text-gray-600">
-                  <li className="flex items-center gap-1.5">✓ Professional summary rephrased to emphasize Next.js</li>
-                  <li className="flex items-center gap-1.5">✓ Tech Stack list updated with target keywords</li>
-                  <li className="flex items-center gap-1.5">✓ AppInnovate experience bullet optimization accepted</li>
+                  {appliedTailoringChanges.length > 0 ? (
+                    appliedTailoringChanges.map((change, idx) => (
+                      <li key={idx} className="flex items-center gap-1.5">✓ {change}</li>
+                    ))
+                  ) : (
+                    <>
+                      <li className="flex items-center gap-1.5">✓ Professional summary aligned with {jobMatchResult?.role || 'target role'} requirements</li>
+                      <li className="flex items-center gap-1.5">✓ Technical skills categorized and updated with target qualifications</li>
+                      <li className="flex items-center gap-1.5">✓ Metric-driven experience bullets aligned to job description</li>
+                    </>
+                  )}
                 </ul>
               </div>
 
@@ -4149,8 +4163,8 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                     <span>v2</span>
                   </div>
                   <div>
-                    <p className="font-extrabold text-slate-900">Microsoft — Frontend Development Engineer (Active)</p>
-                    <p className="text-[10px] text-gray-500 font-semibold mt-0.5">ATS: 94 &nbsp;•&nbsp; Updated Just now</p>
+                    <p className="font-extrabold text-slate-900">{jobMatchResult?.company || activeResume.targetCompany || 'Target Employer'} — {jobMatchResult?.role || activeResume.targetRole || 'Active Version'}</p>
+                    <p className="text-[10px] text-gray-500 font-semibold mt-0.5">ATS: {traceableScoreResult ? traceableScoreResult.overallScore : (activeResume.atsScore || 85)}% &nbsp;•&nbsp; Updated Just now</p>
                   </div>
                 </div>
                 <div className="text-xs text-gray-400">Current version</div>
@@ -4728,8 +4742,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                       <div
                         key={tpl.id}
                         onClick={() => {
-                          setActiveTemplate(tpl.id);
-                          showTemplateToast(`Template applied: ${tpl.name}`);
+                          handleSelectTemplateAndAdvance(tpl.id, tpl.name);
                         }}
                         className={`group relative bg-white rounded-2xl border-2 p-4 flex flex-col justify-between transition-all cursor-pointer hover:shadow-md ${
                           isSelected 
@@ -4737,9 +4750,19 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                             : 'border-gray-200/90 hover:border-indigo-300'
                         }`}
                       >
-                        {/* Wireframe Mini Preview */}
+                        {/* Live Full-Context Resume Preview with User's Data */}
                         <div className="mb-3.5">
-                          <TemplateWireframePreview template={tpl} isSelected={isSelected} />
+                          <TemplateLiveContextPreview 
+                            template={tpl} 
+                            personal={personal}
+                            summary={summary}
+                            experience={experience}
+                            education={education}
+                            projects={projects}
+                            skills={skillsGrouped}
+                            certifications={certifications}
+                            isSelected={isSelected} 
+                          />
                         </div>
 
                         {/* Badges Row */}
@@ -4782,12 +4805,11 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setActiveTemplate(tpl.id);
-                                showTemplateToast(`Template applied: ${tpl.name}`);
+                                handleSelectTemplateAndAdvance(tpl.id, tpl.name);
                               }}
                               className="shrink-0 text-[11px] font-bold text-slate-600 group-hover:text-white bg-slate-100 group-hover:bg-indigo-600 px-3 py-1 rounded-xl transition-all cursor-pointer"
                             >
-                              Select
+                              Select & Use
                             </button>
                           )}
                         </div>
@@ -4806,7 +4828,10 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
               <div className="flex items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
-                  onClick={() => setShowTemplateModal(false)}
+                  onClick={() => {
+                    setShowTemplateModal(false);
+                    goToStep('editor');
+                  }}
                   className="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black shadow-xs cursor-pointer transition-all"
                 >
                   Confirm & View in Canvas
