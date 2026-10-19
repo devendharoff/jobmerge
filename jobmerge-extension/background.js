@@ -62,7 +62,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     chrome.storage.local.set({ isApplying: false }, () => {
       chrome.tabs.query({}, (tabs) => {
         tabs.forEach(tab => {
-          if (tab.url && (tab.url.includes('linkedin.com') || tab.url.includes('indeed.com') || tab.url.includes('ziprecruiter.com'))) {
+          if (tab.id) {
             chrome.tabs.sendMessage(tab.id, { action: 'STOP_CRAWLING' }).catch(() => {});
           }
         });

@@ -31,6 +31,16 @@ import { runDeterministicExtractionEngine } from "./services/deterministicExtrac
 import { saveDeterministicResume, getDeterministicResumeById, getDeterministicResumeRaw, reprocessDeterministicResume, updateDeterministicResume } from "./services/deterministicDb.js";
 import { createJob, getJobByResumeId, processExtractionJobAsync } from "./services/extractionJobManager.js";
 import { createClient } from "@supabase/supabase-js";
+import { 
+  getUserGovernance, 
+  getAllUserGovernances, 
+  setUserPlan, 
+  setUserStatus, 
+  resetUserUsage, 
+  incrementUserUsage, 
+  getAuditLogs, 
+  isUserBlocked 
+} from "./services/adminStore.js";
 
 
 dotenv.config();
@@ -401,7 +411,18 @@ app.get("/api/auto-apply/report", (req, res) => {
 
 app.post("/api/auto-apply/stop", (req, res) => {
   autoApplyRunning = false;
-  autoApplyLogs.push("[SYSTEM] Chrome Extension Auto-Applier session stopped by user.");
+  const stopLog = "[SYSTEM] Auto-Applier session stopped by user.";
+  autoApplyLogs.unshift(`[${new Date().toLocaleTimeString()}] ${stopLog}`);
+  if (autoApplyLogs.length > 100) autoApplyLogs.pop();
+
+  // Broadcast stop state to all connected SSE web dashboard clients
+  const payload = JSON.stringify({ status: 'Idle', log: stopLog, timestamp: Date.now() });
+  sseClients.forEach(client => {
+    try {
+      client.write(`data: ${payload}\n\n`);
+    } catch (_) {}
+  });
+
   return res.json({ message: "Auto-Applier stopped successfully." });
 });
 
@@ -1803,105 +1824,474 @@ Return ONLY a valid JSON object matching this schema. No prose outside the JSON:
 });
 
 
-// Server-Sent Events (SSE) clients list
-// GET Real Registered Users from Supabase Database
-app.get("/api/admin/users", async (req, res) => {
+let sseClients: any[] = [];
+
+// Helper to broadcast administrative & system events via SSE
+function broadcastAdminEvent(event: any) {
+  const payload = JSON.stringify({ ...event, timestamp: Date.now() });
+  sseClients.forEach(client => {
+    try {
+      client.write(`data: ${payload}\n\n`);
+    } catch (_) {}
+  });
+}
+
+// 1. GET Real Authoritative Platform Metrics
+app.get("/api/admin/metrics", async (req, res) => {
   try {
-    let dbUsers: any[] = [];
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (data && data.length > 0) {
-        dbUsers = data.map((p: any) => ({
-          id: p.id || p.email,
-          name: p.name || 'Candidate',
-          email: p.email,
-          avatarUrl: p.avatar_url || 'https://lh3.googleusercontent.com/aida-public/AB6AXuDygoxBzgjRmZYQ4uIK-GWpjX_FRMByJYrQaV21iuO5-rVvqyFlrzVyxl_a1Vcm27q1W7sFuhkMlLVR0tTqYVJoQ_mPM9ClMRvetN0pCsTVbfoPUpak2f47mmUgJszUtvyU7xBedtbLVrFoIn914KkawqLINIJSkVz9Ued9DSm94XU2wea25YULzaNxYy7taAF-ScbG7PpLXXO0ds-Nvkdy27DQk0fsT8Ms7bQZIsO0Q25v5WbYfdSQB_bKWY4CWlCAwVzoiGXYg3RJ',
-          role: p.role || 'Software Engineer',
-          plan: p.plan || 'Free',
-          joinedDate: p.created_at ? new Date(p.created_at).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
-          atsScansUsed: p.usage?.atsScansUsed || 1,
-          autoApplyStatus: p.usage?.autoAppliesUsed ? 'Active' : 'Idle',
-          lastActive: p.updated_at ? new Date(p.updated_at).toLocaleTimeString() : 'Recently'
-        }));
-      }
-    }
-
-    if (dbUsers.length === 0) {
-      dbUsers = [
-        {
-          id: 'usr_admin',
-          name: 'Super Admin',
-          email: 'avasarama04@gmail.com',
-          avatarUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDygoxBzgjRmZYQ4uIK-GWpjX_FRMByJYrQaV21iuO5-rVvqyFlrzVyxl_a1Vcm27q1W7sFuhkMlLVR0tTqYVJoQ_mPM9ClMRvetN0pCsTVbfoPUpak2f47mmUgJszUtvyU7xBedtbLVrFoIn914KkawqLINIJSkVz9Ued9DSm94XU2wea25YULzaNxYy7taAF-ScbG7PpLXXO0ds-Nvkdy27DQk0fsT8Ms7bQZIsO0Q25v5WbYfdSQB_bKWY4CWlCAwVzoiGXYg3RJ',
-          role: 'Platform Owner',
-          plan: 'VIP',
-          joinedDate: new Date().toISOString().split('T')[0],
-          atsScansUsed: 100,
-          autoApplyStatus: 'Active',
-          lastActive: 'Just now'
-        },
-        {
-          id: 'usr_devender',
-          name: 'Devender Kumar',
-          email: 'candidate@jobmerge.ai',
-          avatarUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDygoxBzgjRmZYQ4uIK-GWpjX_FRMByJYrQaV21iuO5-rVvqyFlrzVyxl_a1Vcm27q1W7sFuhkMlLVR0tTqYVJoQ_mPM9ClMRvetN0pCsTVbfoPUpak2f47mmUgJszUtvyU7xBedtbLVrFoIn914KkawqLINIJSkVz9Ued9DSm94XU2wea25YULzaNxYy7taAF-ScbG7PpLXXO0ds-Nvkdy27DQk0fsT8Ms7bQZIsO0Q25v5WbYfdSQB_bKWY4CWlCAwVzoiGXYg3RJ',
-          role: 'Senior Software Engineer',
-          plan: 'Pro',
-          joinedDate: new Date().toISOString().split('T')[0],
-          atsScansUsed: 18,
-          autoApplyStatus: 'Active',
-          lastActive: '10 mins ago'
-        }
-      ];
-    }
-
-    return res.json(dbUsers);
-  } catch (err: any) {
-    console.error("Error fetching admin real users:", err);
-    return res.status(500).json({ error: err.message });
-  }
-});
-
-// Admin User Plan Promotion Endpoint (Real Database Update)
-app.post("/api/admin/promote-user", async (req, res) => {
-  try {
-    const { userId, email, newPlan } = req.body;
-    if (!userId && !email) {
-      return res.status(400).json({ error: "Missing userId or email parameter" });
-    }
+    let totalUsers = 0;
+    let totalApplications = 0;
+    let totalResumes = 0;
+    const governances = getAllUserGovernances();
 
     if (supabase) {
       try {
-        if (email) {
-          await supabase.from("profiles").update({ plan: newPlan, updated_at: new Date().toISOString() }).eq("email", email);
-        }
-        if (userId) {
-          await supabase.from("profiles").update({ plan: newPlan, updated_at: new Date().toISOString() }).eq("id", userId);
+        const { count: uCount } = await supabase.from("profiles").select("*", { count: "exact", head: true });
+        totalUsers = uCount || 0;
+      } catch (_) {}
+
+      try {
+        const { count: aCount } = await supabase.from("applications").select("*", { count: "exact", head: true });
+        totalApplications = aCount || 0;
+      } catch (_) {}
+
+      try {
+        const { count: rCount } = await supabase.from("resumes").select("*", { count: "exact", head: true });
+        totalResumes = rCount || 0;
+      } catch (_) {}
+    }
+
+    // Merge users from governance cache if totalUsers is 0
+    const govEmails = Object.keys(governances);
+    if (totalUsers < govEmails.length) {
+      totalUsers = Math.max(totalUsers, govEmails.length);
+    }
+
+    let proCount = 0;
+    let vipCount = 0;
+    let blockedCount = 0;
+    let totalScans = 0;
+    let totalAutoApplies = 0;
+
+    Object.values(governances).forEach(g => {
+      if (g.plan === 'Pro') proCount++;
+      if (g.plan === 'VIP') vipCount++;
+      if (g.status === 'blocked' || g.status === 'suspended') blockedCount++;
+      if (g.usage?.atsScansUsed) totalScans += g.usage.atsScansUsed;
+      if (g.usage?.autoAppliesUsed) totalAutoApplies += g.usage.autoAppliesUsed;
+    });
+
+    const freeCount = Math.max(0, totalUsers - (proCount + vipCount));
+    const paidSubscribers = proCount + vipCount;
+    const estimatedMRR = (proCount * 499) + (vipCount * 1499);
+
+    return res.json({
+      totalUsers,
+      freeCount,
+      proCount,
+      vipCount,
+      paidSubscribers,
+      blockedCount,
+      totalApplications,
+      totalResumes,
+      totalScans,
+      totalAutoApplies,
+      estimatedMRR,
+      conversionRate: totalUsers > 0 ? ((paidSubscribers / totalUsers) * 100).toFixed(1) + '%' : '0%'
+    });
+  } catch (err: any) {
+    console.error("Error computing admin metrics:", err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// 2. GET Real Registered Candidates with Unified Governance
+app.get("/api/admin/users", async (req, res) => {
+  try {
+    const { search, plan, status } = req.query;
+    let candidates: any[] = [];
+
+    // Fetch primary profiles from Supabase
+    if (supabase) {
+      try {
+        const { data: profiles, error: pError } = await supabase
+          .from("profiles")
+          .select("*")
+          .order("updated_at", { ascending: false });
+
+        if (profiles && profiles.length > 0) {
+          candidates = profiles;
         }
       } catch (sbErr) {
-        console.warn("Supabase profile update note:", sbErr);
+        console.warn("Supabase profiles query note:", sbErr);
       }
     }
 
-    return res.json({ success: true, message: `User promoted to ${newPlan} plan.` });
+    // Fetch application counts per user
+    const appCountMap: Record<string, number> = {};
+    if (supabase) {
+      try {
+        const { data: apps } = await supabase.from("applications").select("user_email");
+        if (apps) {
+          apps.forEach((a: any) => {
+            if (a.user_email) {
+              const e = a.user_email.toLowerCase();
+              appCountMap[e] = (appCountMap[e] || 0) + 1;
+            }
+          });
+        }
+      } catch (_) {}
+    }
+
+    // Fetch resume counts per user
+    const resumeCountMap: Record<string, number> = {};
+    if (supabase) {
+      try {
+        const { data: resms } = await supabase.from("resumes").select("user_email");
+        if (resms) {
+          resms.forEach((r: any) => {
+            if (r.user_email) {
+              const e = r.user_email.toLowerCase();
+              resumeCountMap[e] = (resumeCountMap[e] || 0) + 1;
+            }
+          });
+        }
+      } catch (_) {}
+    }
+
+    const governances = getAllUserGovernances();
+    const candidateEmails = new Set(candidates.map((c: any) => c.email.toLowerCase()));
+
+    // Include any governance users not yet returned in supabase profiles
+    Object.keys(governances).forEach(govEmail => {
+      if (!candidateEmails.has(govEmail.toLowerCase())) {
+        candidates.push({
+          email: govEmail,
+          name: govEmail.split('@')[0],
+          role: 'Candidate',
+          avatar_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDygoxBzgjRmZYQ4uIK-GWpjX_FRMByJYrQaV21iuO5-rVvqyFlrzVyxl_a1Vcm27q1W7sFuhkMlLVR0tTqYVJoQ_mPM9ClMRvetN0pCsTVbfoPUpak2f47mmUgJszUtvyU7xBedtbLVrFoIn914KkawqLINIJSkVz9Ued9DSm94XU2wea25YULzaNxYy7taAF-ScbG7PpLXXO0ds-Nvkdy27DQk0fsT8Ms7bQZIsO0Q25v5WbYfdSQB_bKWY4CWlCAwVzoiGXYg3RJ',
+          skills: [],
+          experience_years: 1,
+          desired_salary: 'Flexible',
+          updated_at: new Date().toISOString()
+        });
+      }
+    });
+
+    // Map each profile to enriched AdminUser format
+    let formattedUsers = candidates.map((p: any) => {
+      const email = (p.email || '').toLowerCase();
+      const gov = getUserGovernance(email);
+
+      return {
+        id: p.id || email,
+        name: p.name || email.split('@')[0],
+        email: p.email,
+        avatarUrl: p.avatar_url || 'https://lh3.googleusercontent.com/aida-public/AB6AXuDygoxBzgjRmZYQ4uIK-GWpjX_FRMByJYrQaV21iuO5-rVvqyFlrzVyxl_a1Vcm27q1W7sFuhkMlLVR0tTqYVJoQ_mPM9ClMRvetN0pCsTVbfoPUpak2f47mmUgJszUtvyU7xBedtbLVrFoIn914KkawqLINIJSkVz9Ued9DSm94XU2wea25YULzaNxYy7taAF-ScbG7PpLXXO0ds-Nvkdy27DQk0fsT8Ms7bQZIsO0Q25v5WbYfdSQB_bKWY4CWlCAwVzoiGXYg3RJ',
+        role: p.role || 'Software Engineer',
+        phone: p.phone || '',
+        location: p.location || 'India',
+        skills: p.skills || [],
+        experienceYears: p.experience_years || 0,
+        desiredSalary: p.desired_salary || '',
+        profileCompleteness: p.profile_completeness || 40,
+        plan: gov.plan,
+        status: gov.status,
+        statusReason: gov.statusReason || null,
+        joinedDate: p.updated_at ? new Date(p.updated_at).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+        atsScansUsed: gov.usage?.atsScansUsed ?? 1,
+        autoAppliesUsed: gov.usage?.autoAppliesUsed ?? 0,
+        applicationsCount: appCountMap[email] || 0,
+        resumesCount: resumeCountMap[email] || 0,
+        autoApplyStatus: (gov.usage?.autoAppliesUsed && gov.usage.autoAppliesUsed > 0) ? 'Active' : 'Idle',
+        lastActive: gov.lastActive ? new Date(gov.lastActive).toLocaleDateString() : 'Recent'
+      };
+    });
+
+    // Apply Filters
+    if (search && typeof search === 'string' && search.trim()) {
+      const q = search.toLowerCase().trim();
+      formattedUsers = formattedUsers.filter(u =>
+        u.name.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) ||
+        u.role.toLowerCase().includes(q)
+      );
+    }
+
+    if (plan && typeof plan === 'string' && plan !== 'All') {
+      formattedUsers = formattedUsers.filter(u => u.plan === plan);
+    }
+
+    if (status && typeof status === 'string' && status !== 'All') {
+      formattedUsers = formattedUsers.filter(u => u.status === status);
+    }
+
+    return res.json(formattedUsers);
+  } catch (err: any) {
+    console.error("Error fetching admin users:", err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// 3. GET Candidate 360° Dossier (Deep Inspection)
+app.get("/api/admin/user/:email/details", async (req, res) => {
+  try {
+    const email = decodeURIComponent(req.params.email).toLowerCase();
+    const gov = getUserGovernance(email);
+
+    let profile: any = {
+      email,
+      name: email.split('@')[0],
+      role: 'Candidate',
+      skills: [],
+      experience_years: 0,
+      desired_salary: 'Flexible',
+      resume_text: ''
+    };
+
+    if (supabase) {
+      try {
+        const { data } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("email", email)
+          .maybeSingle();
+
+        if (data) {
+          profile = data;
+        }
+      } catch (_) {}
+    }
+
+    // Fetch user applications
+    let applications: any[] = [];
+    if (supabase) {
+      try {
+        const { data } = await supabase
+          .from("applications")
+          .select("*")
+          .eq("user_email", email)
+          .order("applied_date", { ascending: false });
+
+        if (data) applications = data;
+      } catch (_) {}
+    }
+
+    // Fetch user resumes
+    let resumes: any[] = [];
+    if (supabase) {
+      try {
+        const { data } = await supabase
+          .from("resumes")
+          .select("id, title, template_id, file_name, created_at, updated_at")
+          .eq("user_email", email)
+          .order("created_at", { ascending: false });
+
+        if (data) resumes = data;
+      } catch (_) {}
+    }
+
+    // Fetch audit trail
+    const auditLogs = getAuditLogs(email);
+
+    return res.json({
+      profile,
+      governance: gov,
+      applications,
+      resumes,
+      auditLogs
+    });
+  } catch (err: any) {
+    console.error("Error fetching user dossier:", err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// 4. Admin User Plan Mutation (Promote / Demote)
+app.post("/api/admin/user/plan", async (req, res) => {
+  try {
+    const { email, newPlan, reason, adminEmail } = req.body;
+    if (!email || !newPlan) {
+      return res.status(400).json({ error: "Missing email or newPlan parameter." });
+    }
+
+    const updated = setUserPlan(email, newPlan, adminEmail || 'avasarama04@gmail.com', reason);
+
+    // Sync to Supabase profiles
+    if (supabase) {
+      try {
+        await supabase
+          .from("profiles")
+          .update({ plan: newPlan, updated_at: new Date().toISOString() })
+          .eq("email", email);
+      } catch (sbErr) {
+        console.warn("Supabase profile plan update warning:", sbErr);
+      }
+    }
+
+    broadcastAdminEvent({
+      type: "USER_PLAN_UPDATED",
+      email,
+      newPlan
+    });
+
+    return res.json({ success: true, message: `User ${email} plan updated to ${newPlan}.`, governance: updated });
+  } catch (err: any) {
+    console.error("Error setting user plan:", err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// Backwards-compatible legacy route for /api/admin/promote-user
+app.post("/api/admin/promote-user", async (req, res) => {
+  const { userId, email, newPlan } = req.body;
+  const targetEmail = email || userId;
+  if (!targetEmail || !newPlan) {
+    return res.status(400).json({ error: "Missing email or newPlan parameter" });
+  }
+  const updated = setUserPlan(targetEmail, newPlan, 'avasarama04@gmail.com');
+  if (supabase) {
+    try {
+      await supabase.from("profiles").update({ plan: newPlan, updated_at: new Date().toISOString() }).eq("email", targetEmail);
+    } catch (_) {}
+  }
+  broadcastAdminEvent({ type: "USER_PLAN_UPDATED", email: targetEmail, newPlan });
+  return res.json({ success: true, message: `User promoted to ${newPlan} plan.`, governance: updated });
+});
+
+// 5. Admin User Governance Mutation (Block / Suspend / Reactivate)
+app.post("/api/admin/user/status", async (req, res) => {
+  try {
+    const { email, status, reason, adminEmail } = req.body;
+    if (!email || !status) {
+      return res.status(400).json({ error: "Missing email or status parameter." });
+    }
+
+    const updated = setUserStatus(email, status, adminEmail || 'avasarama04@gmail.com', reason);
+
+    // Sync to Supabase profiles
+    if (supabase) {
+      try {
+        await supabase
+          .from("profiles")
+          .update({ status, status_reason: reason, updated_at: new Date().toISOString() })
+          .eq("email", email);
+      } catch (sbErr) {
+        console.warn("Supabase profile status update warning:", sbErr);
+      }
+    }
+
+    broadcastAdminEvent({
+      type: "USER_STATUS_UPDATED",
+      email,
+      status,
+      reason
+    });
+
+    return res.json({ 
+      success: true, 
+      message: `User ${email} status set to ${status}.`, 
+      governance: updated 
+    });
+  } catch (err: any) {
+    console.error("Error setting user status:", err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// 6. Admin User Quota & Usage Reset
+app.post("/api/admin/user/reset-usage", async (req, res) => {
+  try {
+    const { email, usageType, adminEmail } = req.body;
+    if (!email) {
+      return res.status(400).json({ error: "Missing email parameter." });
+    }
+
+    const updated = resetUserUsage(email, usageType || 'all', adminEmail || 'avasarama04@gmail.com');
+    return res.json({ success: true, message: `Usage reset for ${email}.`, governance: updated });
+  } catch (err: any) {
+    console.error("Error resetting usage:", err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// 7. GET Admin Audit Logs
+app.get("/api/admin/audit-logs", (req, res) => {
+  const email = req.query.email as string | undefined;
+  const logs = getAuditLogs(email);
+  return res.json(logs);
+});
+
+// 8. GET Full User Export for Admin
+app.get("/api/admin/export", async (req, res) => {
+  try {
+    let users: any[] = [];
+    if (supabase) {
+      const { data } = await supabase.from("profiles").select("*");
+      if (data) users = data;
+    }
+    const governances = getAllUserGovernances();
+    const rows = users.map(u => {
+      const g = getUserGovernance(u.email);
+      return {
+        email: u.email,
+        name: u.name,
+        role: u.role,
+        skills: (u.skills || []).join('; '),
+        experienceYears: u.experience_years,
+        desiredSalary: u.desired_salary,
+        plan: g.plan,
+        status: g.status,
+        statusReason: g.statusReason || '',
+        atsScansUsed: g.usage?.atsScansUsed || 0,
+        autoAppliesUsed: g.usage?.autoAppliesUsed || 0,
+        lastActive: g.lastActive || ''
+      };
+    });
+
+    const format = req.query.format || 'json';
+    if (format === 'csv') {
+      const headers = ['Email', 'Name', 'Role', 'Skills', 'ExperienceYears', 'DesiredSalary', 'Plan', 'Status', 'StatusReason', 'AtsScansUsed', 'AutoAppliesUsed', 'LastActive'];
+      const csvLines = [headers.join(',')];
+      rows.forEach(r => {
+        csvLines.push([
+          `"${r.email}"`,
+          `"${r.name || ''}"`,
+          `"${r.role || ''}"`,
+          `"${r.skills}"`,
+          r.experienceYears || 0,
+          `"${r.desiredSalary || ''}"`,
+          r.plan,
+          r.status,
+          `"${r.statusReason}"`,
+          r.atsScansUsed,
+          r.autoAppliesUsed,
+          `"${r.lastActive}"`
+        ].join(','));
+      });
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', `attachment; filename="jobmerge_users_${Date.now()}.csv"`);
+      return res.send(csvLines.join('\n'));
+    }
+
+    return res.json(rows);
   } catch (err: any) {
     return res.status(500).json({ error: err.message });
   }
 });
 
-let sseClients: any[] = [];
-
+// User Subscription & Governance Status Check
 app.get("/api/user/subscription-status", (req, res) => {
+  const email = (req.query.email as string) || '';
+  const gov = getUserGovernance(email);
   return res.json({
-    subscribed: true,
-    tier: "Premium",
+    subscribed: gov.plan !== 'Free',
+    tier: gov.plan,
+    status: gov.status,
+    statusReason: gov.statusReason,
     allowedPortals: ["LinkedIn", "Indeed", "ZipRecruiter"],
-    dailyLimit: 9999,
-    remaining: 9999
+    dailyLimit: gov.plan === 'Free' ? 5 : gov.plan === 'Pro' ? 100 : 9999,
+    remaining: gov.plan === 'Free' ? Math.max(0, 5 - (gov.usage?.autoAppliesUsed || 0)) : 9999
   });
 });
 
@@ -2070,6 +2460,15 @@ app.get("/api/auto-apply/live-stream", (req, res) => {
 
 app.post("/api/auto-apply/sync", async (req, res) => {
   const { status, log, applied, failed, targetLimit, jobTitle, company, platform, userEmail, email } = req.body;
+  const targetEmail = userEmail || email;
+
+  // Enforce account governance: Blocked or suspended users cannot run automated applies
+  if (targetEmail) {
+    const blockCheck = isUserBlocked(targetEmail);
+    if (blockCheck.blocked) {
+      return res.status(403).json({ error: `Account suspended: ${blockCheck.reason}` });
+    }
+  }
 
   // 1. Keep backend polling stats and logs strictly in sync
   if (typeof applied === 'number') autoApplyStats.applied = applied;
@@ -2080,6 +2479,10 @@ app.post("/api/auto-apply/sync", async (req, res) => {
   }
   if (status) {
     autoApplyRunning = status.toLowerCase() === 'applying' || status.toLowerCase() === 'running';
+  }
+
+  if (targetEmail && log && (log.includes('✅ Successfully applied') || log.includes('Applied'))) {
+    incrementUserUsage(targetEmail, 'autoAppliesUsed');
   }
 
   // 2. Broadcast to SSE clients for real-time live web dashboard updates

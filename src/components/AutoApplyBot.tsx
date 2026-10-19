@@ -378,6 +378,40 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
         </div>
       )}
 
+      {/* Floating Active Automation Bar with Stop Control */}
+      {isBotRunning && (
+        <aside 
+          aria-label="Active Automation Status"
+          className="fixed bottom-6 right-6 z-50 bg-slate-900/95 backdrop-blur-md text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-4 animate-slide-in"
+        >
+          <div className="flex items-center gap-3">
+            <span className="relative flex h-3 w-3">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+            </span>
+            <div>
+              <div className="text-xs font-black flex items-center gap-2">
+                <span>{targetPortal} Automation Active</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                  {stats.applied} / {totalApplicationsLimit} applied
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-400 font-medium truncate max-w-[200px]">
+                {botLogs[0] || 'Applying to relevant positions in browser...'}
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={handleStopBot}
+            className="px-3.5 py-2 bg-red-600 hover:bg-red-700 active:scale-95 text-white text-xs font-black rounded-xl shadow-md flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
+          >
+            <Square className="w-3.5 h-3.5 fill-white" />
+            <span>Stop Engine</span>
+          </button>
+        </aside>
+      )}
+
       {/* Main Container Header */}
       <header className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">

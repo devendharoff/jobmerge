@@ -10,6 +10,14 @@
 
   let userEmail = '';
 
+  chrome.runtime.onMessage.addListener((message) => {
+    if (message.action === 'STOP_CRAWLING' || message.action === 'STOP_BOT') {
+      isCrawling = false;
+      chrome.storage.local.set({ isApplying: false });
+      showNotification('Glassdoor Auto-Applier Stopped', 'info');
+    }
+  });
+
   chrome.storage.local.get(['isApplying', 'appLimit', 'appliedCount', 'backendUrl', 'userEmail'], (data) => {
     if (data.backendUrl) hostUrl = data.backendUrl;
     if (data.appLimit) targetLimit = data.appLimit;
