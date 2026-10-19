@@ -2,8 +2,8 @@ import express from "express";
 import path from "path";
 import dotenv from "dotenv";
 import { GoogleGenAI, Type } from "@google/genai";
-import { createServer as createViteServer } from "vite";
 import fs from "fs";
+import next from "next";
 import { exec } from "child_process";
 import { promisify } from "util";
 import { fileURLToPath } from "url";
@@ -2133,55 +2133,30 @@ app.post("/api/auto-apply/sync", async (req, res) => {
 app.use('/assets', express.static(path.join(process.cwd(), 'public', 'assets')));
 app.use(express.static(path.join(process.cwd(), 'public')));
 
-// Setup development server or static asset serving in production
+// Setup Next.js serving across development and production
 async function startServer() {
-  const distPath = path.join(process.cwd(), 'dist');
   const isDevMode = process.argv.includes('--dev') || process.env.NODE_ENV !== 'production';
+  console.log(`[JobMerge] startServer: isDevMode = ${isDevMode}`);
 
-  console.log(`[DIAGNOSTIC] startServer: isDevMode = ${isDevMode}, distPath exists = ${fs.existsSync(distPath)}`);
+  const nextApp = next({ dev: isDevMode, dir: process.cwd() });
+  const handle = nextApp.getRequestHandler();
 
-  if (!isDevMode && fs.existsSync(distPath)) {
-    console.log(`[DIAGNOSTIC] Using static production mode serving`);
-    app.use(express.static(distPath, {
-      maxAge: '1d',
-      etag: true,
-      lastModified: true
-    }));
-    app.get('*', (req, res, next) => {
-      console.log(`[DIAGNOSTIC] Production wildcard hit: ${req.path}`);
-      if (req.path.startsWith('/api')) return next();
-      return res.sendFile(path.join(distPath, 'index.html'));
-    });
-  } else {
-    try {
-      console.log(`[DIAGNOSTIC] Starting Vite development server middleware`);
-      const vite = await createViteServer({
-        server: { middlewareMode: true },
-        appType: "spa",
-      });
-      app.use(vite.middlewares);
-      app.get('*', async (req, res, next) => {
-        console.log(`[DIAGNOSTIC] Dev wildcard hit: ${req.path}`);
-        if (req.path.startsWith('/api')) return next();
-        try {
-          const url = req.originalUrl;
-          let template = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf-8');
-          template = await vite.transformIndexHtml(url, template);
-          res.status(200).set({ 'Content-Type': 'text/html' }).end(template);
-        } catch (e: any) {
-          console.error(`[DIAGNOSTIC] Dev wildcard error:`, e.message || e);
-          vite?.ssrFixStacktrace(e);
-          next(e);
-        }
-      });
-    } catch (viteErr: any) {
-      console.warn("Vite middleware note:", viteErr.message || viteErr);
-    }
+  try {
+    await nextApp.prepare();
+    console.log(`[JobMerge] Next.js prepared successfully`);
+  } catch (err: any) {
+    console.error(`[JobMerge] Failed to prepare Next.js:`, err?.message || err);
   }
+
+  // Next.js request handler for all non-API web routes and static assets
+  app.all('*', (req, res, next) => {
+    if (req.path.startsWith('/api')) return next();
+    return handle(req, res);
+  });
 
   if (!process.env.VERCEL) {
     app.listen(PORT, "0.0.0.0", () => {
-      console.log(`Server running on port ${PORT}`);
+      console.log(`JobMerge server running on port ${PORT}`);
     });
   }
 }

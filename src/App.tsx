@@ -1348,7 +1348,7 @@ export default function App() {
         id="jobmerge-sync-auth" 
         data-token="jobmerge_vip_token_2026" 
         data-api-url={typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000'}
-        data-gemini-key={import.meta.env.VITE_GEMINI_API_KEY || ''}
+        data-gemini-key={(typeof process !== 'undefined' && (process.env.NEXT_PUBLIC_GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY)) || (typeof import.meta !== 'undefined' && (import.meta as any).env ? (import.meta as any).env.VITE_GEMINI_API_KEY : '') || ''}
         style={{ display: 'none' }} 
       />
       

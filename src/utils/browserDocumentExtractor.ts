@@ -1,13 +1,11 @@
 import * as pdfjsLib from 'pdfjs-dist';
 import mammoth from 'mammoth';
-import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-
-// Configure PDF.js worker locally from Vite bundle with fallback
+// Configure PDF.js worker across Next.js and browser environments
 if (typeof window !== 'undefined') {
   try {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
+    pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version || '4.0.379'}/build/pdf.worker.min.mjs`;
   } catch (e) {
-    console.warn('[PDF.js] Could not set local workerSrc:', e);
+    console.warn('[PDF.js] Could not set workerSrc:', e);
   }
 }
 
