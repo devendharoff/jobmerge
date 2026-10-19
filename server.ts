@@ -30,6 +30,7 @@ import { parsePdfBuffer, parseDocx, detectFileType, extractProfileFromText, norm
 import { runDeterministicExtractionEngine } from "./services/deterministicExtractor/engine.js";
 import { saveDeterministicResume, getDeterministicResumeById, getDeterministicResumeRaw, reprocessDeterministicResume, updateDeterministicResume } from "./services/deterministicDb.js";
 import { createJob, getJobByResumeId, processExtractionJobAsync } from "./services/extractionJobManager.js";
+import { calculateTraceableJobScore } from "./services/scoring/scoringEngine.js";
 import { createClient } from "@supabase/supabase-js";
 import { 
   getUserGovernance, 
@@ -797,6 +798,101 @@ Years of experience: ${experienceYears || "Not specified"}`;
   } catch (error: any) {
     console.error("Error evaluating resume review:", error);
     return res.status(500).json({ error: error.message || "Failed to parse and match resume contents using AI." });
+  }
+});
+
+// 100-Point Traceable Resume Scoring & Job Match Endpoint
+app.post("/api/score-traceable", async (req, res) => {
+  try {
+    const { 
+      resumeText, 
+      resumeFile, 
+      fileName, 
+      jobDescription, 
+      targetRoleTitle, 
+      targetCompany,
+      canonicalResume,
+      userSkills,
+      experience,
+      education,
+      projects,
+      summary,
+      personal
+    } = req.body;
+
+    if (!resumeText && !resumeFile && !canonicalResume) {
+      return res.status(400).json({ error: "Missing resumeText, resumeFile, or canonicalResume parameter." });
+    }
+
+    if (!jobDescription || jobDescription.trim().length < 20) {
+      return res.status(400).json({ error: "Target job description is required for job compatibility scoring." });
+    }
+
+    // Extract text from file if needed
+    let extractedText = resumeText || canonicalResume?.raw?.full_text || "";
+    if (resumeFile && extractedText.trim().length < 50) {
+      const fileType = detectFileType(fileName || "resume.pdf", resumeFile);
+      const buffer = Buffer.from(resumeFile, 'base64');
+      if (fileType === "pdf") {
+        try {
+          extractedText = await parsePdfBuffer(buffer);
+        } catch (err: any) {
+          console.error("[TraceableScoring] PDF extraction error:", err.message);
+        }
+      } else if (fileType === "docx") {
+        try {
+          extractedText = await parseDocx(buffer);
+        } catch (err: any) {
+          console.error("[TraceableScoring] DOCX extraction error:", err.message);
+        }
+      }
+    }
+
+    // Assemble structured resume object
+    const localProfile = extractedText ? extractProfileFromText(extractedText) : null;
+    const resumeObj = {
+      rawText: extractedText,
+      canonical: canonicalResume,
+      personal: personal || canonicalResume?.personal || localProfile?.personal,
+      summary: summary || canonicalResume?.summary?.value || localProfile?.summary,
+      skills: Array.isArray(userSkills) 
+        ? userSkills 
+        : (canonicalResume?.skills || localProfile?.skills?.languages?.split(',').map((s: string) => s.trim())),
+      experience: experience || canonicalResume?.experience?.map((e: any) => ({
+        role: e.title?.raw,
+        company: e.company?.raw,
+        dates: e.date?.raw,
+        description: Array.isArray(e.description) ? e.description.join('\n') : e.description
+      })) || localProfile?.experience,
+      education: education || canonicalResume?.education?.map((e: any) => ({
+        degree: e.degree,
+        school: e.institution,
+        dates: e.date?.raw
+      })) || localProfile?.education,
+      projects: projects || canonicalResume?.projects?.map((p: any) => ({
+        title: p.name,
+        description: Array.isArray(p.description) ? p.description.join(' ') : p.description,
+        technologies: p.technologies
+      })) || localProfile?.projects,
+      sectionsDetected: canonicalResume?.raw?.sections?.map((s: any) => s.section_type)
+    };
+
+    const ai = getAiClient();
+    const result = await calculateTraceableJobScore({
+      resume: resumeObj,
+      jobDescription,
+      targetRoleTitle,
+      targetCompany,
+      aiClient: ai
+    });
+
+    return res.json(result);
+  } catch (err: any) {
+    console.error("[TraceableScoring] Evaluation error:", err);
+    return res.status(500).json({ 
+      error: "Failed to evaluate traceable resume score.", 
+      detail: err.message || err 
+    });
   }
 });
 

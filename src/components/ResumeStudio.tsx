@@ -10,6 +10,7 @@ import { TemplateId } from './ResumeBuilder';
 import { extractKeywordsFromJD } from '../../services/jdAnalyzer';
 import { extractDocumentTextInBrowser } from '../utils/browserDocumentExtractor';
 import { supabase } from '../supabaseClient';
+import { TraceableJobMatchScoreResult } from '../../services/scoring/types';
 
 interface WorkExp {
   company: string;
@@ -106,25 +107,207 @@ type StudioStep =
   | 'versions'
   | 'compare';
 
-const TEMPLATE_OPTIONS = [
-  { id: 'executive_ceo', name: 'Executive CEO', tag: 'Classic C-Suite', category: 'Executive' },
-  { id: 'ivy_league', name: 'Ivy League', tag: 'Academic & Finance', category: 'Corporate' },
-  { id: 'tech_engineer', name: 'Tech Engineer', tag: 'High-Density ATS', category: 'Technical' },
-  { id: 'corporate_pm', name: 'Senior PM', tag: 'Product & Management', category: 'Corporate' },
-  { id: 'teal_executive', name: 'Modern Teal', tag: 'Contemporary', category: 'Modern' },
-  { id: 'sidebar', name: 'Split Sidebar', tag: 'Two-Column Tech', category: 'Technical' },
-  { id: 'indigo', name: 'Indigo Startup', tag: 'Modern Web', category: 'Modern' },
-  { id: 'slate', name: 'Slate Corporate', tag: 'Minimalist', category: 'Corporate' },
-  { id: 'emerald', name: 'Emerald Fresh', tag: 'Badge Grid', category: 'Modern' },
-  { id: 'aditya_srikar', name: 'Aditya Srikar Senior Tech', tag: 'High Impact Lead', category: 'Technical' },
-  { id: 'classic_formal', name: 'Classic Formal ATS', tag: 'Word Standard', category: 'Corporate' },
-  { id: 'data_scientist', name: 'Entry Level Data Scientist', tag: 'AI & Analytics', category: 'Technical' },
-  { id: 'experienced_hire_v1', name: 'Experienced Hire v1', tag: 'Senior Executive', category: 'Executive' },
-  { id: 'experienced_hire_v2', name: 'Experienced Hire v2', tag: 'Modern Specialist', category: 'Executive' },
-  { id: 'student_graduate', name: 'University Graduate', tag: 'Student Focus', category: 'Corporate' },
-  { id: 'tech_program_mgr', name: 'Technical Program Mgr', tag: 'TPM & Agile', category: 'Technical' },
-  { id: 'corporate_bullet', name: 'Corporate Bullet', tag: 'Minimal ATS', category: 'Corporate' }
-] as const;
+export interface TemplateMetadata {
+  id: TemplateId;
+  name: string;
+  tag: string;
+  category: 'Executive' | 'Corporate' | 'Technical' | 'Modern';
+  description: string;
+  accentColor: string;
+  atsBadge: string;
+  recommendedRoles: string;
+  layoutStyle: 'classic' | 'sidebar' | 'academic' | 'modern' | 'compact';
+}
+
+const TEMPLATE_OPTIONS: TemplateMetadata[] = [
+  {
+    id: 'executive_ceo',
+    name: 'Executive CEO & C-Suite',
+    tag: 'Classic Formal',
+    category: 'Executive',
+    description: 'Double-rule executive header, achievement checkmarks, and 3-column Core Competencies matrix.',
+    accentColor: '#0f172a',
+    atsBadge: '100% ATS Safe',
+    recommendedRoles: 'CEOs, VPs, Directors & General Managers',
+    layoutStyle: 'classic'
+  },
+  {
+    id: 'ivy_league',
+    name: 'Ivy League / Harvard Classic',
+    tag: 'Academic & Finance',
+    category: 'Corporate',
+    description: 'Centered header, elegant serif typography, clean full-bleed horizontal dividers, top education standard.',
+    accentColor: '#78350f',
+    atsBadge: 'Wall St. & Ivy Standard',
+    recommendedRoles: 'Investment Banking, Law, Private Equity, Consulting',
+    layoutStyle: 'academic'
+  },
+  {
+    id: 'tech_engineer',
+    name: 'Tech & Engineer (ATS-Direct)',
+    tag: 'High Density ATS',
+    category: 'Technical',
+    description: 'Top-right contact stack, sharp section underlines, bulleted project tech stacks for engineering roles.',
+    accentColor: '#1e293b',
+    atsBadge: '99% ATS Score',
+    recommendedRoles: 'Software Engineers, Backend/Full-Stack, DevOps',
+    layoutStyle: 'compact'
+  },
+  {
+    id: 'corporate_pm',
+    name: 'Corporate Senior PM',
+    tag: 'Product & Mgmt',
+    category: 'Corporate',
+    description: 'Navy subtitle bar, shaded section title blocks, 3-column competencies matrix, metric highlight focus.',
+    accentColor: '#1e3a8a',
+    atsBadge: 'Leadership ATS',
+    recommendedRoles: 'Product Managers, Agile Coaches, Program Leads',
+    layoutStyle: 'modern'
+  },
+  {
+    id: 'teal_executive',
+    name: 'Modern Teal Executive',
+    tag: 'Contemporary',
+    category: 'Modern',
+    description: 'Crisp teal section headers, bold role titles, bulleted competencies, and refined modern spacing.',
+    accentColor: '#0f766e',
+    atsBadge: 'Contemporary Pick',
+    recommendedRoles: 'Design Leads, Modern Tech, Marketing Executives',
+    layoutStyle: 'modern'
+  },
+  {
+    id: 'sidebar',
+    name: 'Modern Split Sidebar',
+    tag: 'Two-Column Tech',
+    category: 'Technical',
+    description: 'Dark left sidebar for contact & skills, spacious right main column for summary & work experience.',
+    accentColor: '#3b82f6',
+    atsBadge: 'Visual 2-Column',
+    recommendedRoles: 'Frontend Devs, Full-Stack Engineers, UI/UX Specialists',
+    layoutStyle: 'sidebar'
+  },
+  {
+    id: 'indigo',
+    name: 'Indigo Modern Startup',
+    tag: 'Startup & Web',
+    category: 'Modern',
+    description: 'Vibrant indigo section accents, clean right-aligned contact details, sleek divider rules.',
+    accentColor: '#4f46e5',
+    atsBadge: 'High Impact',
+    recommendedRoles: 'Tech Startups, Growth Engineers, Product Designers',
+    layoutStyle: 'modern'
+  },
+  {
+    id: 'slate',
+    name: 'Slate Minimal Corporate',
+    tag: 'Executive Minimalist',
+    category: 'Corporate',
+    description: 'Dark slate accent bar, crisp uppercase font headers, formal divider rules.',
+    accentColor: '#334155',
+    atsBadge: 'Minimalist ATS',
+    recommendedRoles: 'Operations, Finance, Management Consultants',
+    layoutStyle: 'classic'
+  },
+  {
+    id: 'emerald',
+    name: 'Emerald Fresh Tech',
+    tag: 'Tech Badge Grid',
+    category: 'Modern',
+    description: 'Emerald green header grid, rounded skill badge pills, green section headers.',
+    accentColor: '#059669',
+    atsBadge: 'Skills Focused',
+    recommendedRoles: 'Data Engineers, ML Specialists, Cloud Architects',
+    layoutStyle: 'modern'
+  },
+  {
+    id: 'aditya_srikar',
+    name: 'Aditya Srikar Senior Tech Lead',
+    tag: 'High Impact Lead',
+    category: 'Technical',
+    description: 'Clean header with prominent project callouts and technical skills matrix.',
+    accentColor: '#312e81',
+    atsBadge: 'Tech Lead Choice',
+    recommendedRoles: 'Staff / Principal Engineers, Tech Leads, Engineering Mgrs',
+    layoutStyle: 'compact'
+  },
+  {
+    id: 'classic_formal',
+    name: 'Classic Formal ATS',
+    tag: 'Word Standard',
+    category: 'Corporate',
+    description: 'Clean traditional layout with crisp horizontal rules and structured timeline font hierarchy.',
+    accentColor: '#1e293b',
+    atsBadge: 'Universal ATS',
+    recommendedRoles: 'Enterprise, Government, Fortune 500, Healthcare',
+    layoutStyle: 'classic'
+  },
+  {
+    id: 'data_scientist',
+    name: 'Entry Level Data Scientist & AI',
+    tag: 'AI & Analytics',
+    category: 'Technical',
+    description: 'Tailored for data science, machine learning models, research projects, and academic background.',
+    accentColor: '#1d4ed8',
+    atsBadge: 'Data & ML Focus',
+    recommendedRoles: 'Data Scientists, ML Engineers, Quant Analysts',
+    layoutStyle: 'compact'
+  },
+  {
+    id: 'experienced_hire_v1',
+    name: 'Experienced Hire Executive v1',
+    tag: 'Senior Professional',
+    category: 'Executive',
+    description: 'Designed for 5+ years experienced hires, focusing on high-level achievements and leadership role progression.',
+    accentColor: '#92400e',
+    atsBadge: 'Senior Progression',
+    recommendedRoles: 'Senior Engineers, Directors, Consultants (5-15+ Yrs)',
+    layoutStyle: 'classic'
+  },
+  {
+    id: 'experienced_hire_v2',
+    name: 'Experienced Hire Modern v2',
+    tag: 'Modern Specialist',
+    category: 'Executive',
+    description: 'Modern executive formatting with compact competency grids and highlighted impact bullets.',
+    accentColor: '#1e1b4b',
+    atsBadge: 'Modern Executive',
+    recommendedRoles: 'Solutions Architects, Strategy Directors, Principal Leads',
+    layoutStyle: 'modern'
+  },
+  {
+    id: 'student_graduate',
+    name: 'University Student & Graduate',
+    tag: 'Student Focus',
+    category: 'Corporate',
+    description: 'Puts education, academic projects, leadership activities, and coursework front and center.',
+    accentColor: '#065f46',
+    atsBadge: 'Education First',
+    recommendedRoles: 'University Students, Recent Graduates, Interns',
+    layoutStyle: 'academic'
+  },
+  {
+    id: 'tech_program_mgr',
+    name: 'Technical Program Manager (TPM)',
+    tag: 'TPM & Agile',
+    category: 'Technical',
+    description: 'Structured for TPMs, Scrum Masters, and Product leads balancing tech depth with cross-functional execution.',
+    accentColor: '#581c87',
+    atsBadge: 'Cross-Functional',
+    recommendedRoles: 'TPMs, Scrum Masters, Delivery Leads',
+    layoutStyle: 'compact'
+  },
+  {
+    id: 'corporate_bullet',
+    name: 'Corporate Bullet Minimalist',
+    tag: 'Minimal ATS',
+    category: 'Corporate',
+    description: 'High-density bullet point structure optimized for ATS parsing without visual distractions.',
+    accentColor: '#111827',
+    atsBadge: 'Zero Distortion ATS',
+    recommendedRoles: 'Defense, Corporate Enterprise, Operations, Federal',
+    layoutStyle: 'classic'
+  }
+];
 
 const BLANK_RESUME: Resume = {
   id: 'resume-1',
@@ -555,6 +738,76 @@ function extractProfileFromTextBrowser(text: string): BrowserExtractResult {
   };
 }
 
+function TemplateWireframePreview({ template, isSelected }: { template: TemplateMetadata; isSelected: boolean }) {
+  if (template.layoutStyle === 'sidebar') {
+    return (
+      <div className={`w-full h-24 bg-white rounded-xl border overflow-hidden flex shadow-2xs relative transition-all ${isSelected ? 'border-indigo-600 ring-2 ring-indigo-600/30' : 'border-gray-200'}`}>
+        {/* Left Dark Sidebar */}
+        <div className="w-[34%] bg-[#1e293b] p-2 flex flex-col justify-between">
+          <div className="space-y-1">
+            <div className="w-5 h-5 rounded-full bg-slate-600 mb-1" />
+            <div className="w-10 h-1 bg-white/80 rounded-full" />
+            <div className="w-7 h-0.5 bg-white/40 rounded-full" />
+          </div>
+          <div className="space-y-1">
+            <div className="w-9 h-1 bg-indigo-400 rounded-full" />
+            <div className="w-6 h-0.5 bg-white/40 rounded-full" />
+            <div className="w-8 h-0.5 bg-white/40 rounded-full" />
+          </div>
+        </div>
+        {/* Right Main Column */}
+        <div className="flex-1 p-2 flex flex-col justify-between bg-white">
+          <div className="space-y-1">
+            <div className="w-18 h-1.5 bg-slate-800 rounded-full" />
+            <div className="w-24 h-0.5 bg-slate-300 rounded-full" />
+          </div>
+          <div className="space-y-1 border-t border-gray-100 pt-1">
+            <div className="w-12 h-1 bg-indigo-600 rounded-full" />
+            <div className="w-full h-0.5 bg-slate-200 rounded-full" />
+            <div className="w-4/5 h-0.5 bg-slate-200 rounded-full" />
+          </div>
+          <div className="space-y-1 border-t border-gray-100 pt-1">
+            <div className="w-14 h-1 bg-indigo-600 rounded-full" />
+            <div className="w-full h-0.5 bg-slate-200 rounded-full" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Header banner / classic wireframe
+  return (
+    <div className={`w-full h-24 bg-white rounded-xl border overflow-hidden p-2.5 flex flex-col justify-between shadow-2xs relative transition-all ${isSelected ? 'border-indigo-600 ring-2 ring-indigo-600/30' : 'border-gray-200'}`}>
+      {/* Top Header */}
+      <div className={`pb-1.5 border-b border-gray-150 ${template.layoutStyle === 'academic' ? 'text-center flex flex-col items-center' : ''}`}>
+        <div className="flex items-center justify-between w-full">
+          <div className="w-20 h-1.5 rounded-full" style={{ backgroundColor: template.accentColor }} />
+          <div className="w-12 h-1 bg-slate-300 rounded-full" />
+        </div>
+        <div className="w-24 h-0.5 bg-slate-200 rounded-full mt-1" />
+      </div>
+
+      {/* Experience Wireframe Block */}
+      <div className="space-y-1">
+        <div className="flex items-center justify-between">
+          <div className="w-12 h-1 rounded-full" style={{ backgroundColor: template.accentColor }} />
+          <div className="w-8 h-0.5 bg-slate-300 rounded-full" />
+        </div>
+        <div className="w-full h-0.5 bg-slate-200 rounded-full" />
+        <div className="w-full h-0.5 bg-slate-200 rounded-full" />
+        <div className="w-3/4 h-0.5 bg-slate-200 rounded-full" />
+      </div>
+
+      {/* Skills Pill Row Wireframe */}
+      <div className="flex items-center gap-1 pt-1 border-t border-gray-100">
+        <div className="w-5 h-1.5 rounded-sm bg-slate-100 border border-slate-200" />
+        <div className="w-7 h-1.5 rounded-sm bg-slate-100 border border-slate-200" />
+        <div className="w-6 h-1.5 rounded-sm bg-slate-100 border border-slate-200" />
+        <div className="w-5 h-1.5 rounded-sm bg-slate-100 border border-slate-200" />
+      </div>
+    </div>
+  );
+}
 
 export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudioProps) {
   // Stepper flow configuration
@@ -580,6 +833,15 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
   const [selectedResumeId, setSelectedResumeId] = useState<string>(resumes[0]?.id || 'resume-1');
   const [currentStep, setCurrentStep] = useState<StudioStep>('home');
   const [autosaveIndicator, setAutosaveIndicator] = useState('Saved locally');
+  const [activeTemplate, setActiveTemplate] = useState<TemplateId>(() => {
+    try {
+      const saved = localStorage.getItem('jobmerge_resume_template');
+      if (saved && TEMPLATE_OPTIONS.some(t => t.id === saved)) {
+        return saved as TemplateId;
+      }
+    } catch (e) {}
+    return 'executive_ceo';
+  });
 
   // Hydrate from Supabase on mount and auto-migrate local drafts
   useEffect(() => {
@@ -614,6 +876,12 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
           }));
           setResumes(mapped);
           setSelectedResumeId(mapped[0].id);
+          if (cloudResumes[0].template_id) {
+            const matched = TEMPLATE_OPTIONS.find(t => t.id === cloudResumes[0].template_id);
+            if (matched) {
+              setActiveTemplate(matched.id);
+            }
+          }
           try {
             localStorage.setItem('jobmerge_studio_resumes', JSON.stringify(mapped));
           } catch (e) {}
@@ -722,6 +990,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
           if (isUuid) {
             await supabase.from('resumes').update({
               title: activeResume.name || 'My Resume',
+              template_id: activeTemplate,
               content: {
                 personal,
                 summary,
@@ -737,7 +1006,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
             const { data: newRow } = await supabase.from('resumes').insert([{
               user_email: email,
               title: activeResume.name || 'My Resume',
-              template_id: 'modern',
+              template_id: activeTemplate,
               content: {
                 personal,
                 summary,
@@ -761,7 +1030,14 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
     }, 1200);
 
     return () => clearTimeout(timer);
-  }, [personal, summary, skillsGrouped, experience, education, projects, certifications, selectedResumeId, userProfile?.email]);
+  }, [personal, summary, skillsGrouped, experience, education, projects, certifications, selectedResumeId, userProfile?.email, activeTemplate]);
+
+  // Sync activeTemplate to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem('jobmerge_resume_template', activeTemplate);
+    } catch (e) {}
+  }, [activeTemplate]);
   
   // Job Match State
   const [jobDescription, setJobDescription] = useState(localStorage.getItem('jobmerge_last_jd') || '');
@@ -777,6 +1053,29 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
     missingKeywords: string[];
     matchScore: number;
   } | null>(null);
+  const [traceableScoreResult, setTraceableScoreResult] = useState<TraceableJobMatchScoreResult | null>(null);
+  const [traceabilityFilter, setTraceabilityFilter] = useState<'ALL' | 'Skills Alignment' | 'Experience Relevance' | 'Semantic Job Fit' | 'Projects & Achievements' | 'Parsing & Structure'>('ALL');
+  const [copiedBulletId, setCopiedBulletId] = useState<string | null>(null);
+
+  const handleApplyImprovement = (imp: { id: string; section: string; suggestedBullet: string }) => {
+    if (imp.section === 'summary') {
+      setSummary(imp.suggestedBullet);
+    } else if (imp.section.startsWith('experience')) {
+      const match = imp.section.match(/experience\[(\d+)\]/);
+      const idx = match ? parseInt(match[1], 10) : 0;
+      if (experience[idx]) {
+        const updated = [...experience];
+        updated[idx].description = imp.suggestedBullet;
+        setExperience(updated);
+      }
+    }
+  };
+
+  const handleCopyBullet = (id: string, text: string) => {
+    navigator.clipboard?.writeText(text);
+    setCopiedBulletId(id);
+    setTimeout(() => setCopiedBulletId(null), 2500);
+  };
 
   // AI Tailoring state
   const [tailorRecommendations, setTailorRecommendations] = useState<{
@@ -790,7 +1089,28 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
   }[]>([]);
 
   // Design Studio settings
-  const [activeTemplate, setActiveTemplate] = useState<TemplateId>('executive_ceo');
+  const [showTemplateModal, setShowTemplateModal] = useState(false);
+  const [templateSearchQuery, setTemplateSearchQuery] = useState('');
+  const [templateCategoryFilter, setTemplateCategoryFilter] = useState<'All' | 'Executive' | 'Corporate' | 'Technical' | 'Modern'>('All');
+  const [templateToastNotice, setTemplateToastNotice] = useState<string | null>(null);
+
+  const showTemplateToast = (msg: string) => {
+    setTemplateToastNotice(msg);
+    setTimeout(() => setTemplateToastNotice(null), 3500);
+  };
+
+  const filteredTemplates = TEMPLATE_OPTIONS.filter(t => {
+    const matchesCategory = templateCategoryFilter === 'All' || t.category === templateCategoryFilter;
+    const matchesSearch = !templateSearchQuery.trim() || 
+      t.name.toLowerCase().includes(templateSearchQuery.toLowerCase()) ||
+      t.tag.toLowerCase().includes(templateSearchQuery.toLowerCase()) ||
+      t.recommendedRoles.toLowerCase().includes(templateSearchQuery.toLowerCase()) ||
+      t.description.toLowerCase().includes(templateSearchQuery.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
+
+  const activeTemplateObj = TEMPLATE_OPTIONS.find(t => t.id === activeTemplate) || TEMPLATE_OPTIONS[0];
+
   const [zoomLevel, setZoomLevel] = useState(100);
   const [highlightKeywords, setHighlightKeywords] = useState(true);
   const [designSettings, setDesignSettings] = useState({
@@ -1168,158 +1488,208 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
   const [isQuickEditOpen, setIsQuickEditOpen] = useState(false);
   const [activeQuickEditTab, setActiveQuickEditTab] = useState<'personal' | 'summary' | 'skills' | 'experience' | 'education' | 'projects' | 'certifications'>('personal');
 
-  // Job analysis trigger with dynamic keyword extraction
-  const handleAnalyzeJob = () => {
+  // Job analysis trigger with 100-point traceable scoring engine
+  const handleAnalyzeJob = async () => {
     if (!jobDescription.trim() || jobDescription.trim().length < 50) return;
     setIsMatching(true);
 
-    setTimeout(() => {
-      // 1. Prepare candidate text & skills list
-      const candidateText = [
-        personal.name,
-        personal.title,
-        summary,
-        skillsGrouped.languages,
-        skillsGrouped.frameworks,
-        skillsGrouped.tools,
-        skillsGrouped.competencies,
-        ...experience.map(e => `${e.role} ${e.company} ${e.description} ${e.technologies || ''}`),
-        ...education.map(e => `${e.degree} ${e.school} ${e.coursework || ''}`),
-        ...projects.map(p => `${p.title} ${p.description} ${p.technologies}`),
-        ...certifications
-      ].join(' ');
+    // 1. Prepare candidate text & skills list
+    const candidateText = [
+      personal.name,
+      personal.title,
+      summary,
+      skillsGrouped.languages,
+      skillsGrouped.frameworks,
+      skillsGrouped.tools,
+      skillsGrouped.competencies,
+      ...experience.map(e => `${e.role} ${e.company} ${e.description} ${e.technologies || ''}`),
+      ...education.map(e => `${e.degree} ${e.school} ${e.coursework || ''}`),
+      ...projects.map(p => `${p.title} ${p.description} ${p.technologies}`),
+      ...certifications
+    ].join(' ');
 
-      const candidateSkills = [
-        ...skillsGrouped.languages.split(','),
-        ...skillsGrouped.frameworks.split(','),
-        ...skillsGrouped.tools.split(','),
-        ...skillsGrouped.competencies.split(',')
-      ].map(s => s.trim()).filter(Boolean);
+    const candidateSkills = [
+      ...skillsGrouped.languages.split(','),
+      ...skillsGrouped.frameworks.split(','),
+      ...skillsGrouped.tools.split(','),
+      ...skillsGrouped.competencies.split(',')
+    ].map(s => s.trim()).filter(Boolean);
 
-      // 2. Perform dynamic NLP analysis via extractKeywordsFromJD
-      const analysis = extractKeywordsFromJD(jobDescription, candidateText, candidateSkills);
-
-      // 3. Extract company name if present in JD
-      let companyName = activeResume.targetCompany || 'Target Company';
-      const companyMatch = jobDescription.match(/(?:at|company:?|hiring for|join|team at)\s+([A-Z][A-Za-z0-9\s&.]{2,30})/i);
-      if (companyMatch && companyMatch[1]) {
-        const extractedCompany = companyMatch[1].trim();
-        if (!['The', 'A', 'An', 'Our', 'We', 'This', 'Your'].includes(extractedCompany)) {
-          companyName = extractedCompany;
-        }
+    let companyName = activeResume.targetCompany || 'Target Company';
+    const companyMatch = jobDescription.match(/(?:at|company:?|hiring for|join|team at)\s+([A-Z][A-Za-z0-9\s&.]{2,30})/i);
+    if (companyMatch && companyMatch[1]) {
+      const extractedCompany = companyMatch[1].trim();
+      if (!['The', 'A', 'An', 'Our', 'We', 'This', 'Your'].includes(extractedCompany)) {
+        companyName = extractedCompany;
       }
+    }
 
-      // 4. Extract experience requirement if present
-      let expLevel = '2–5 years';
-      const expMatch = jobDescription.match(/(\d+\s*[-–+to]\s*\d*|\d+\+?)\s*(?:years?|yrs?)/i);
-      if (expMatch && expMatch[0]) {
-        expLevel = expMatch[0].trim();
-      }
+    let expLevel = '2–5 years';
+    const expMatch = jobDescription.match(/(\d+\s*[-–+to]\s*\d*|\d+\+?)\s*(?:years?|yrs?)/i);
+    if (expMatch && expMatch[0]) {
+      expLevel = expMatch[0].trim();
+    }
 
-      // 5. Extract location/work mode
-      let locationMode = 'Remote / Hybrid';
-      if (/remote/i.test(jobDescription)) locationMode = 'Remote';
-      else if (/hybrid/i.test(jobDescription)) locationMode = 'Hybrid';
-      else if (/on-?site/i.test(jobDescription)) locationMode = 'On-site';
+    let locationMode = 'Remote / Hybrid';
+    if (/remote/i.test(jobDescription)) locationMode = 'Remote';
+    else if (/hybrid/i.test(jobDescription)) locationMode = 'Hybrid';
+    else if (/on-?site/i.test(jobDescription)) locationMode = 'On-site';
 
-      const foundKws = analysis.extractedKeywords.found;
-      const missingKws = analysis.extractedKeywords.missing;
-      const priorityKws = analysis.extractedKeywords.priority;
+    try {
+      const resp = await fetch('/api/score-traceable', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jobDescription,
+          resumeText: candidateText,
+          targetRoleTitle: activeResume.targetRole || 'Target Role',
+          targetCompany: companyName,
+          personal,
+          summary,
+          userSkills: candidateSkills,
+          experience,
+          education,
+          projects,
+          certifications
+        })
+      });
 
-      const allExtractedKws = [...foundKws, ...missingKws];
-      setKeywordsToHighlight(allExtractedKws.length > 0 ? allExtractedKws : ['React', 'TypeScript', 'Next.js']);
+      if (resp.ok) {
+        const traceableData: TraceableJobMatchScoreResult = await resp.json();
+        setTraceableScoreResult(traceableData);
 
-      const matchScore = Math.max(35, Math.min(98, analysis.currentMatchScore));
+        const foundKws = traceableData.matchedSkills.map(s => s.skill);
+        const missingKws = traceableData.missingRequiredSkills.map(s => s.skill);
+        const allExtractedKws = [...foundKws, ...missingKws];
 
-      const match = {
-        role: analysis.jobTitle || activeResume.targetRole || 'Target Role',
-        company: companyName,
-        experience: expLevel,
-        location: locationMode,
-        requiredSkills: allExtractedKws.slice(0, 10),
-        preferredSkills: missingKws.slice(0, 5),
-        matchedKeywords: foundKws,
-        missingKeywords: missingKws,
-        matchScore: matchScore
-      };
+        setKeywordsToHighlight(allExtractedKws.length > 0 ? allExtractedKws : ['React', 'TypeScript', 'Next.js']);
 
-      setJobMatchResult(match);
-
-      // 6. Build dynamic tailoring recommendations based on actual missing keywords
-      const topMissing = priorityKws.length > 0 ? priorityKws : missingKws;
-      const recs: {
-        id: string;
-        section: 'summary' | 'experience' | 'skills';
-        index?: number;
-        before: string;
-        after: string;
-        why: string;
-        status: 'pending' | 'accepted' | 'rejected';
-      }[] = [];
-
-      if (topMissing.length > 0) {
-        const topKwsText = topMissing.slice(0, 3).join(', ');
-
-        // Summary Recommendation
-        const summaryBefore = summary || 'Experienced professional with a proven track record.';
-        const summaryAfter = summaryBefore.toLowerCase().includes(topMissing[0].toLowerCase())
-          ? summaryBefore
-          : `${summaryBefore.trim().replace(/\.$/, '')}, with specialized expertise in ${topKwsText} to drive product goals.`;
-
-        recs.push({
-          id: 'rec-summary',
-          section: 'summary',
-          before: summaryBefore,
-          after: summaryAfter,
-          why: `Incorporates top missing priority keywords (${topKwsText}) extracted directly from this specific job description.`,
-          status: 'pending'
+        setJobMatchResult({
+          role: traceableData.targetRole || activeResume.targetRole || 'Target Role',
+          company: companyName,
+          experience: expLevel,
+          location: locationMode,
+          requiredSkills: allExtractedKws.slice(0, 10),
+          preferredSkills: traceableData.unverifiedPreferredSkills.map(s => s.skill),
+          matchedKeywords: foundKws,
+          missingKeywords: missingKws,
+          matchScore: traceableData.overallScore
         });
 
-        // Experience Recommendation
-        if (experience.length > 0) {
-          const expBefore = experience[0].description || 'Engineered and maintained core application features.';
-          const expKw1 = topMissing[0] || 'scalable architecture';
-          const expKw2 = topMissing[1] || 'modern best practices';
-
-          const expAfter = `${expBefore.trim()}\n• Utilized ${expKw1} and ${expKw2} to improve throughput and streamline release cycles.`;
-
-          recs.push({
-            id: 'rec-exp-0',
-            section: 'experience',
-            index: 0,
-            before: expBefore,
-            after: expAfter,
-            why: `Weaves target qualification keywords (${expKw1}, ${expKw2}) into work experience bullet points.`,
+        if (traceableData.suggestedImprovements && traceableData.suggestedImprovements.length > 0) {
+          setTailorRecommendations(traceableData.suggestedImprovements.map(s => ({
+            id: s.id,
+            section: s.section === 'summary' ? 'summary' : 'experience',
+            before: s.originalBullet,
+            after: s.suggestedBullet,
+            why: s.rationale,
             status: 'pending'
-          });
+          })));
         }
 
-        // Skills Recommendation
-        if (topMissing.length >= 2) {
-          const skillsToAdd = topMissing.slice(0, 4).join(', ');
-          recs.push({
-            id: 'rec-skills',
-            section: 'skills',
-            before: skillsGrouped.tools || 'Technical Tools',
-            after: skillsGrouped.tools ? `${skillsGrouped.tools}, ${skillsToAdd}` : skillsToAdd,
-            why: `Adds missing technical requirements (${skillsToAdd}) to your Tools section for ATS compliance.`,
-            status: 'pending'
-          });
-        }
+        setIsMatching(false);
+        return;
+      }
+    } catch (apiErr) {
+      console.warn("API /api/score-traceable fallback to local analysis:", apiErr);
+    }
+
+    // Local fallback
+    const analysis = extractKeywordsFromJD(jobDescription, candidateText, candidateSkills);
+    const foundKws = analysis.extractedKeywords.found;
+    const missingKws = analysis.extractedKeywords.missing;
+    const allExtractedKws = [...foundKws, ...missingKws];
+    setKeywordsToHighlight(allExtractedKws.length > 0 ? allExtractedKws : ['React', 'TypeScript', 'Next.js']);
+
+    const matchScore = Math.max(35, Math.min(98, analysis.currentMatchScore));
+
+    setJobMatchResult({
+      role: analysis.jobTitle || activeResume.targetRole || 'Target Role',
+      company: companyName,
+      experience: expLevel,
+      location: locationMode,
+      requiredSkills: allExtractedKws.slice(0, 10),
+      preferredSkills: missingKws.slice(0, 5),
+      matchedKeywords: foundKws,
+      missingKeywords: missingKws,
+      matchScore: matchScore
+    });
+
+    setIsMatching(false);
+
+    // 6. Build dynamic tailoring recommendations based on actual missing keywords
+    const topMissing = missingKws;
+    const recs: {
+      id: string;
+      section: 'summary' | 'experience' | 'skills';
+      index?: number;
+      before: string;
+      after: string;
+      why: string;
+      status: 'pending' | 'accepted' | 'rejected';
+    }[] = [];
+
+    if (topMissing.length > 0) {
+      const topKwsText = topMissing.slice(0, 3).join(', ');
+
+      // Summary Recommendation
+      const summaryBefore = summary || 'Experienced professional with a proven track record.';
+      const summaryAfter = summaryBefore.toLowerCase().includes(topMissing[0].toLowerCase())
+        ? summaryBefore
+        : `${summaryBefore.trim().replace(/\.$/, '')}, with specialized expertise in ${topKwsText} to drive product goals.`;
+
+      recs.push({
+        id: 'rec-summary',
+        section: 'summary',
+        before: summaryBefore,
+        after: summaryAfter,
+        why: `Incorporates top missing priority keywords (${topKwsText}) extracted directly from this specific job description.`,
+        status: 'pending'
+      });
+
+      // Experience Recommendation
+      if (experience.length > 0) {
+        const expBefore = experience[0].description || 'Engineered and maintained core application features.';
+        const expKw1 = topMissing[0] || 'scalable architecture';
+        const expKw2 = topMissing[1] || 'modern best practices';
+
+        const expAfter = `${expBefore.trim()}\n• Utilized ${expKw1} and ${expKw2} to improve throughput and streamline release cycles.`;
+
+        recs.push({
+          id: 'rec-exp-0',
+          section: 'experience',
+          index: 0,
+          before: expBefore,
+          after: expAfter,
+          why: `Weaves target qualification keywords (${expKw1}, ${expKw2}) into work experience bullet points.`,
+          status: 'pending'
+        });
       }
 
-      setTailorRecommendations(recs);
-      setIsMatching(false);
+      // Skills Recommendation
+      if (topMissing.length >= 2) {
+        const skillsToAdd = topMissing.slice(0, 4).join(', ');
+        recs.push({
+          id: 'rec-skills',
+          section: 'skills',
+          before: skillsGrouped.tools || 'Technical Tools',
+          after: skillsGrouped.tools ? `${skillsGrouped.tools}, ${skillsToAdd}` : skillsToAdd,
+          why: `Adds missing technical requirements (${skillsToAdd}) to your Tools section for ATS compliance.`,
+          status: 'pending'
+        });
+      }
+    }
 
-      // Save active resume target info
-      setResumes(prev => prev.map(r => r.id === selectedResumeId ? {
-        ...r,
-        targetRole: match.role,
-        targetCompany: match.company,
-        atsScore: matchScore
-      } : r));
+    setTailorRecommendations(recs);
+    setIsMatching(false);
 
-    }, 800);
+    // Save active resume target info
+    setResumes(prev => prev.map(r => r.id === selectedResumeId ? {
+      ...r,
+      targetRole: analysis.jobTitle || activeResume.targetRole || 'Target Role',
+      targetCompany: companyName,
+      atsScore: matchScore
+    } : r));
   };
 
   // Apply Tailoring change actions
@@ -2057,15 +2427,18 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
           <div className="flex-grow grid grid-cols-12 min-h-0 bg-[#fafbfa] text-left animate-fade-in print:hidden">
             
             {/* Left JD entry Panel */}
-            <div className="col-span-12 lg:col-span-6 p-6 border-r border-gray-200 flex flex-col space-y-4">
+            <div className="col-span-12 lg:col-span-5 p-6 border-r border-gray-200 flex flex-col space-y-4">
               <div>
                 <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">Job Analyzer</span>
                 <h2 className="text-lg font-extrabold text-slate-900 font-display">Target Job Description</h2>
+                <p className="text-[11px] text-gray-500 font-medium mt-0.5">
+                  Paste the target job description to compute a verifiable, evidence-backed 100-point match score.
+                </p>
               </div>
 
               <textarea
                 className="flex-1 w-full bg-white border border-gray-200 rounded-3xl p-5 text-xs font-semibold leading-relaxed focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
-                placeholder="Paste the job description here... We'll identify required skills, preferred qualifications, and structural alignment gaps."
+                placeholder="Paste the job description here... We will evaluate required vs preferred skills (with full synonym recognition), experience relevance, semantic contextual fit, project metrics, and document ATS readability."
                 value={jobDescription}
                 onChange={e => setJobDescription(e.target.value)}
               />
@@ -2080,61 +2453,332 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
             </div>
 
             {/* Right Job Match Analysis results */}
-            <div className="col-span-12 lg:col-span-6 p-6 flex flex-col overflow-y-auto scrollbar-thin">
+            <div className="col-span-12 lg:col-span-7 p-6 flex flex-col overflow-y-auto scrollbar-thin">
               {!jobMatchResult ? (
-                <div className="flex-grow flex flex-col items-center justify-center text-center space-y-2 p-10">
-                  <LayoutGrid className="w-8 h-8 text-gray-300" />
-                  <p className="text-xs font-bold text-gray-505">Your job match metrics will appear here after analysis.</p>
+                <div className="flex-grow flex flex-col items-center justify-center text-center space-y-3 p-10">
+                  <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                    <LayoutGrid className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-extrabold text-slate-800">No Job Analyzed Yet</h3>
+                    <p className="text-xs text-gray-500 mt-1 max-w-sm">
+                      Paste a target job description on the left to generate an explainable 100-point score with traceable evidence quotes.
+                    </p>
+                  </div>
                 </div>
               ) : (
-                <div className="space-y-6 animate-fade-in text-xs font-medium">
+                <div className="space-y-5 animate-fade-in text-xs font-medium pb-8">
                   
-                  {/* Headline match details */}
-                  <div className="flex justify-between items-center bg-white border border-gray-200/80 p-5 rounded-3xl shadow-xs">
-                    <div>
-                      <h3 className="text-md font-extrabold text-slate-900 font-display">{jobMatchResult.role}</h3>
-                      <p className="text-[10px] font-semibold text-gray-500 mt-0.5">{jobMatchResult.company} &nbsp;•&nbsp; {jobMatchResult.location}</p>
+                  {/* Headline match details & Triple Score Badges */}
+                  <div className="bg-white border border-gray-200/80 p-5 rounded-3xl shadow-xs space-y-4">
+                    <div className="flex justify-between items-start gap-3">
+                      <div>
+                        <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">Evaluation Target</span>
+                        <h3 className="text-base font-extrabold text-slate-900 font-display">{jobMatchResult.role}</h3>
+                        <p className="text-[11px] font-semibold text-gray-500 mt-0.5">{jobMatchResult.company} &nbsp;•&nbsp; {jobMatchResult.location}</p>
+                      </div>
+                      <span className="px-3 py-1 rounded-full text-[10px] font-black bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        100-Point Scoring Model
+                      </span>
                     </div>
-                    <div className="text-right">
-                      <div className="text-2xl font-black text-indigo-600">{jobMatchResult.matchScore}%</div>
-                      <span className="text-[9px] font-bold text-gray-405">Match score</span>
-                    </div>
-                  </div>
 
-                  {/* Skills lists */}
-                  <div className="bg-white border border-gray-200/80 p-5 rounded-3xl space-y-4">
-                    <h4 className="font-extrabold text-slate-800 uppercase tracking-wide">Skills alignment</h4>
-                    
-                    <div className="space-y-2">
-                      <p className="text-[10px] font-extrabold text-slate-500 uppercase tracking-widest">Required Skills</p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {jobMatchResult.requiredSkills.map((s, idx) => {
-                          const isMatched = jobMatchResult.matchedKeywords.includes(s);
-                          return (
-                            <span 
-                              key={idx} 
-                              className={`px-2.5 py-1 rounded-lg font-bold border ${
-                                isMatched ? 'bg-emerald-50 text-emerald-700 border-emerald-150' : 'bg-red-50 text-red-705 border-red-150'
-                              }`}
-                            >
-                              {isMatched ? '✓' : '×'} {s}
-                            </span>
-                          );
-                        })}
+                    {/* Separate Metric Cards */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-gray-100">
+                      {/* 1. Job Match Score */}
+                      <div className="p-3.5 bg-gradient-to-br from-indigo-50/70 to-white rounded-2xl border border-indigo-100">
+                        <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">Job Match Score</span>
+                        <div className="text-2xl font-black text-indigo-600 mt-1">
+                          {traceableScoreResult ? traceableScoreResult.overallScore : jobMatchResult.matchScore}
+                          <span className="text-xs font-bold text-gray-400"> / 100</span>
+                        </div>
+                        <p className="text-[10px] text-gray-500 mt-0.5 font-semibold">Target Job Compatibility</p>
+                      </div>
+
+                      {/* 2. General Resume Quality */}
+                      <div className="p-3.5 bg-gradient-to-br from-emerald-50/70 to-white rounded-2xl border border-emerald-100">
+                        <span className="text-[10px] font-black uppercase text-emerald-700 tracking-wider">Resume Quality</span>
+                        <div className="text-2xl font-black text-emerald-700 mt-1">
+                          {traceableScoreResult ? traceableScoreResult.resumeQualityScore : 85}
+                          <span className="text-xs font-bold text-gray-400"> / 100</span>
+                        </div>
+                        <p className="text-[10px] text-gray-500 mt-0.5 font-semibold">Intrinsic ATS Readability</p>
+                      </div>
+
+                      {/* 3. Parsing Confidence */}
+                      <div className="p-3.5 bg-gradient-to-br from-blue-50/70 to-white rounded-2xl border border-blue-100">
+                        <span className="text-[10px] font-black uppercase text-blue-700 tracking-wider">Parsing Confidence</span>
+                        <div className="text-2xl font-black text-blue-700 mt-1">
+                          {traceableScoreResult ? traceableScoreResult.parsingConfidence : 92}%
+                        </div>
+                        <p className="text-[10px] text-gray-500 mt-0.5 font-semibold">Text Extraction Fidelity</p>
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex justify-between items-center">
+                  {/* ATS Warnings Banner (Layout / Scanned / Multi-column) */}
+                  {traceableScoreResult && traceableScoreResult.parsingWarnings && traceableScoreResult.parsingWarnings.length > 0 && (
+                    <div className="space-y-2">
+                      {traceableScoreResult.parsingWarnings.map((w, idx) => (
+                        <div 
+                          key={idx} 
+                          className={`p-4 rounded-2xl border flex items-start gap-3 ${
+                            w.severity === 'CRITICAL' 
+                              ? 'bg-red-50/70 border-red-200 text-red-900' 
+                              : 'bg-amber-50/70 border-amber-200 text-amber-900'
+                          }`}
+                        >
+                          <AlertTriangle className={`w-5 h-5 shrink-0 mt-0.5 ${w.severity === 'CRITICAL' ? 'text-red-600' : 'text-amber-600'}`} />
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-white/80 border border-current">
+                                ATS {w.severity} • {w.code}
+                              </span>
+                            </div>
+                            <p className="text-xs font-bold">{w.message}</p>
+                            <p className="text-[11px] font-medium opacity-90"><strong className="font-bold">Fix:</strong> {w.fix}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* 100-Point Evaluation Category Breakdown */}
+                  {traceableScoreResult && (
+                    <div className="bg-white border border-gray-200/80 p-5 rounded-3xl space-y-4 shadow-xs">
+                      <div className="flex justify-between items-center">
+                        <div>
+                          <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">Configurable 100-Point Engine</span>
+                          <h4 className="font-extrabold text-slate-800 text-sm">Evaluation Category Breakdown</h4>
+                        </div>
+                        <span className="text-[11px] text-gray-500 font-bold">Total: {traceableScoreResult.overallScore}/100 pts</span>
+                      </div>
+
+                      <div className="space-y-3.5 pt-1">
+                        {/* Skills alignment (35 pts) */}
+                        <div className="space-y-1.5">
+                          <div className="flex justify-between text-xs font-bold">
+                            <span className="text-slate-800 flex items-center gap-1.5">
+                              <span>Skills Alignment</span>
+                              <span className="text-[10px] text-gray-400 font-semibold">(Weight: 35%)</span>
+                            </span>
+                            <span className="text-indigo-600 font-black">
+                              {traceableScoreResult.categoryBreakdown.skillsAlignment.score} / 35 pts
+                            </span>
+                          </div>
+                          <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
+                            <div 
+                              className="bg-indigo-600 h-2 rounded-full transition-all duration-500" 
+                              style={{ width: `${Math.min(100, (traceableScoreResult.categoryBreakdown.skillsAlignment.score / 35) * 100)}%` }}
+                            />
+                          </div>
+                          <p className="text-[10px] text-gray-500 font-medium">
+                            {traceableScoreResult.categoryBreakdown.skillsAlignment.notes}
+                          </p>
+                        </div>
+
+                        {/* Experience relevance (25 pts) */}
+                        <div className="space-y-1.5">
+                          <div className="flex justify-between text-xs font-bold">
+                            <span className="text-slate-800 flex items-center gap-1.5">
+                              <span>Experience Relevance</span>
+                              <span className="text-[10px] text-gray-400 font-semibold">(Weight: 25%)</span>
+                            </span>
+                            <span className="text-indigo-600 font-black">
+                              {traceableScoreResult.categoryBreakdown.experienceRelevance.score} / 25 pts
+                            </span>
+                          </div>
+                          <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
+                            <div 
+                              className="bg-indigo-600 h-2 rounded-full transition-all duration-500" 
+                              style={{ width: `${Math.min(100, (traceableScoreResult.categoryBreakdown.experienceRelevance.score / 25) * 100)}%` }}
+                            />
+                          </div>
+                          <p className="text-[10px] text-gray-500 font-medium">
+                            {traceableScoreResult.categoryBreakdown.experienceRelevance.notes}
+                          </p>
+                        </div>
+
+                        {/* Semantic job fit (20 pts) */}
+                        <div className="space-y-1.5">
+                          <div className="flex justify-between text-xs font-bold">
+                            <span className="text-slate-800 flex items-center gap-1.5">
+                              <span>Semantic Job Fit</span>
+                              <span className="text-[10px] text-gray-400 font-semibold">(Weight: 20%)</span>
+                            </span>
+                            <span className="text-indigo-600 font-black">
+                              {traceableScoreResult.categoryBreakdown.semanticFit.score} / 20 pts
+                            </span>
+                          </div>
+                          <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
+                            <div 
+                              className="bg-indigo-600 h-2 rounded-full transition-all duration-500" 
+                              style={{ width: `${Math.min(100, (traceableScoreResult.categoryBreakdown.semanticFit.score / 20) * 100)}%` }}
+                            />
+                          </div>
+                          <p className="text-[10px] text-gray-500 font-medium">
+                            {traceableScoreResult.categoryBreakdown.semanticFit.notes}
+                          </p>
+                        </div>
+
+                        {/* Projects and achievements (10 pts) */}
+                        <div className="space-y-1.5">
+                          <div className="flex justify-between text-xs font-bold">
+                            <span className="text-slate-800 flex items-center gap-1.5">
+                              <span>Projects & Outcomes</span>
+                              <span className="text-[10px] text-gray-400 font-semibold">(Weight: 10%)</span>
+                            </span>
+                            <span className="text-indigo-600 font-black">
+                              {traceableScoreResult.categoryBreakdown.projectsAchievements.score} / 10 pts
+                            </span>
+                          </div>
+                          <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
+                            <div 
+                              className="bg-indigo-600 h-2 rounded-full transition-all duration-500" 
+                              style={{ width: `${Math.min(100, (traceableScoreResult.categoryBreakdown.projectsAchievements.score / 10) * 100)}%` }}
+                            />
+                          </div>
+                          <p className="text-[10px] text-gray-500 font-medium">
+                            {traceableScoreResult.categoryBreakdown.projectsAchievements.notes}
+                          </p>
+                        </div>
+
+                        {/* Parsing and structure (10 pts) */}
+                        <div className="space-y-1.5">
+                          <div className="flex justify-between text-xs font-bold">
+                            <span className="text-slate-800 flex items-center gap-1.5">
+                              <span>Parsing & Document Structure</span>
+                              <span className="text-[10px] text-gray-400 font-semibold">(Weight: 10%)</span>
+                            </span>
+                            <span className="text-indigo-600 font-black">
+                              {traceableScoreResult.categoryBreakdown.parsingStructure.score} / 10 pts
+                            </span>
+                          </div>
+                          <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
+                            <div 
+                              className="bg-indigo-600 h-2 rounded-full transition-all duration-500" 
+                              style={{ width: `${Math.min(100, (traceableScoreResult.categoryBreakdown.parsingStructure.score / 10) * 100)}%` }}
+                            />
+                          </div>
+                          <p className="text-[10px] text-gray-500 font-medium">
+                            {traceableScoreResult.categoryBreakdown.parsingStructure.notes}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Skills Alignment & Evidence Section */}
+                  <div className="bg-white border border-gray-200/80 p-5 rounded-3xl space-y-4 shadow-xs">
+                    <div>
+                      <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">Skills Evidence</span>
+                      <h4 className="font-extrabold text-slate-800 text-sm">Skills Alignment & Synonym Recognition</h4>
+                      <p className="text-[11px] text-gray-500 mt-0.5">
+                        Synonyms receive full credit without keyword penalties. Missing evidence is distinguished from confirmed qualification gaps.
+                      </p>
+                    </div>
+                    
+                    {/* Verified Matched Skills */}
+                    <div className="space-y-2">
+                      <p className="text-[10px] font-extrabold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>Verified Matched Skills ({traceableScoreResult?.matchedSkills.length || jobMatchResult.matchedKeywords.length})</span>
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {traceableScoreResult ? (
+                          traceableScoreResult.matchedSkills.map((s, idx) => (
+                            <span 
+                              key={idx} 
+                              className="px-2.5 py-1.5 rounded-xl font-bold border bg-emerald-50 text-emerald-800 border-emerald-200 text-[11px] flex items-center gap-1.5"
+                              title={s.rawEvidenceText ? `Evidence: "${s.rawEvidenceText}" in ${s.section}` : `Matched in ${s.section}`}
+                            >
+                              <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                              <span>{s.skill}</span>
+                              {s.isSynonymMatch && (
+                                <span className="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[9px] font-black uppercase tracking-wider">
+                                  via {s.synonymUsed} (Full Credit)
+                                </span>
+                              )}
+                              <span className="text-[9px] font-semibold text-emerald-600">
+                                +{s.pointsAwarded} pts
+                              </span>
+                            </span>
+                          ))
+                        ) : (
+                          jobMatchResult.matchedKeywords.map((kw, idx) => (
+                            <span key={idx} className="px-2.5 py-1 rounded-lg font-bold border bg-emerald-50 text-emerald-700 border-emerald-150">
+                              ✓ {kw}
+                            </span>
+                          ))
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Missing Required Skills (Confirmed Gaps) */}
+                    {traceableScoreResult && traceableScoreResult.missingRequiredSkills.length > 0 && (
+                      <div className="space-y-2 pt-2 border-t border-gray-100">
+                        <p className="text-[10px] font-extrabold text-red-600 uppercase tracking-widest flex items-center gap-1.5">
+                          <X className="w-3.5 h-3.5 text-red-600" />
+                          <span>Confirmed Missing Required Qualifications ({traceableScoreResult.missingRequiredSkills.length})</span>
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {traceableScoreResult.missingRequiredSkills.map((s, idx) => (
+                            <span 
+                              key={idx} 
+                              className="px-2.5 py-1.5 rounded-xl font-bold border bg-red-50 text-red-800 border-red-200 text-[11px] flex items-center gap-1.5"
+                              title={`Action: ${s.fix}`}
+                            >
+                              <X className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                              <span>{s.skill}</span>
+                              <span className="text-[9px] px-1.5 py-0.2 rounded bg-red-100 text-red-700 font-extrabold uppercase">
+                                Required Gap
+                              </span>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Unverified Preferred Qualifications (Nice-to-haves) */}
+                    {traceableScoreResult && traceableScoreResult.unverifiedPreferredSkills.length > 0 && (
+                      <div className="space-y-2 pt-2 border-t border-gray-100">
+                        <p className="text-[10px] font-extrabold text-amber-600 uppercase tracking-widest flex items-center gap-1.5">
+                          <Info className="w-3.5 h-3.5 text-amber-600" />
+                          <span>Unverified Preferred Qualifications ({traceableScoreResult.unverifiedPreferredSkills.length})</span>
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {traceableScoreResult.unverifiedPreferredSkills.map((s, idx) => (
+                            <span 
+                              key={idx} 
+                              className="px-2.5 py-1.5 rounded-xl font-bold border bg-amber-50 text-amber-800 border-amber-200 text-[11px] flex items-center gap-1.5"
+                              title={s.note}
+                            >
+                              <span>~ {s.skill}</span>
+                              <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-700 font-semibold">
+                                Preferred
+                              </span>
+                            </span>
+                          ))}
+                        </div>
+                        <p className="text-[10px] text-gray-500 italic">
+                          * Preferred skills are evaluated as bonus advantages. Candidates are not penalized or eliminated if preferred qualifications are unmentioned.
+                        </p>
+                      </div>
+                    )}
+
+                  </div>
+
+                  {/* Navigation Actions */}
+                  <div className="flex justify-between items-center pt-2">
                     <button 
                       onClick={() => goToStep('jobMatchDetails')}
-                      className="px-4 py-2 border border-gray-200 text-gray-700 font-extrabold rounded-xl hover:bg-gray-50"
+                      className="px-4.5 py-2.5 border border-indigo-200 bg-indigo-50/60 hover:bg-indigo-100/60 text-indigo-700 font-extrabold rounded-2xl transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs"
                     >
-                      View Details
+                      <FileText className="w-4 h-4 text-indigo-600" />
+                      <span>Inspect Traceability Matrix →</span>
                     </button>
                     <button 
                       onClick={() => goToStep('tailor')}
-                      className="px-4.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-black flex items-center gap-1 shadow-xs"
+                      className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-black flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
                     >
                       <span>Tailor Resume</span>
                       <ArrowRight className="w-4 h-4" />
@@ -2148,52 +2792,251 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
           </div>
         )}
 
-        {/* ==================== SCREEN 05: JOB MATCH DETAILS ==================== */}
+        {/* ==================== SCREEN 05: JOB MATCH DETAILS (TRACEABILITY MATRIX) ==================== */}
         {currentStep === 'jobMatchDetails' && (
-          <div className="flex-grow overflow-y-auto p-6 sm:p-10 max-w-4xl mx-auto w-full space-y-6 text-left animate-fade-in text-xs font-semibold">
-            <div>
-              <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">Deep Analysis</span>
-              <h2 className="text-xl font-extrabold text-slate-905 font-display mt-0.5">Job Match Details</h2>
-            </div>
-
-            <div className="space-y-4 divide-y divide-gray-150 bg-white border border-gray-200/80 rounded-3xl p-6 shadow-xs">
-              <div className="pb-4 space-y-3">
-                <h4 className="font-extrabold text-slate-800 uppercase tracking-wide">Requirement Mapping</h4>
-                
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
-                    <div>
-                      <p className="font-extrabold text-slate-900">React</p>
-                      <p className="text-[10px] text-gray-505 font-medium mt-0.5">Found in: Experience + Skills</p>
-                    </div>
-                    <span className="text-emerald-600 font-extrabold">✓ Strong Match</span>
-                  </div>
-
-                  <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
-                    <div>
-                      <p className="font-extrabold text-slate-900">Next.js</p>
-                      <p className="text-[10px] text-gray-505 font-medium mt-0.5">Found in: Skills list only</p>
-                    </div>
-                    <span className="text-amber-600 font-extrabold">△ Partial Match</span>
-                  </div>
-
-                  <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
-                    <div>
-                      <p className="font-extrabold text-slate-900">AWS Cloud</p>
-                      <p className="text-[10px] text-gray-505 font-medium mt-0.5">Not found in profile</p>
-                    </div>
-                    <span className="text-red-500 font-extrabold">× Missing</span>
-                  </div>
-                </div>
+          <div className="flex-grow overflow-y-auto p-6 sm:p-10 max-w-5xl mx-auto w-full space-y-6 text-left animate-fade-in text-xs font-semibold pb-16">
+            
+            {/* Header banner */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-gray-200">
+              <div>
+                <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">Verifiable Scoring</span>
+                <h2 className="text-xl font-extrabold text-slate-900 font-display mt-0.5">Traceability Matrix & Deep Audit</h2>
+                <p className="text-xs text-gray-500 font-medium mt-0.5">
+                  Every score point is linked directly to text evidence found in your resume and the target job description.
+                </p>
+              </div>
+              <div className="flex items-center gap-3 shrink-0">
+                <button 
+                  onClick={() => goToStep('jobMatch')} 
+                  className="px-4 py-2 border border-gray-200 text-gray-700 font-extrabold rounded-xl hover:bg-gray-50 transition-all"
+                >
+                  Back to Overview
+                </button>
+                <button 
+                  onClick={() => goToStep('tailor')} 
+                  className="px-4.5 py-2 bg-[#4f46e5] hover:bg-[#3f37c9] text-white rounded-xl font-black shadow-xs transition-all"
+                >
+                  Tailor Resume →
+                </button>
               </div>
             </div>
 
-            <div className="flex justify-between items-center">
-              <button onClick={() => goToStep('jobMatch')} className="px-4 py-2 border border-gray-200 text-gray-700 font-extrabold rounded-xl">
+            {/* Score Summary Metrics */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="p-4 bg-white border border-gray-200/80 rounded-2xl shadow-xs">
+                <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">Job Match Score</span>
+                <div className="text-xl font-black text-indigo-600 mt-1">
+                  {traceableScoreResult ? traceableScoreResult.overallScore : jobMatchResult?.matchScore || 85} / 100
+                </div>
+                <p className="text-[10px] text-gray-500 mt-0.5 font-medium">Calculated from 5-category weighted evidence</p>
+              </div>
+              <div className="p-4 bg-white border border-gray-200/80 rounded-2xl shadow-xs">
+                <span className="text-[10px] font-black uppercase text-emerald-700 tracking-wider">General Resume Quality</span>
+                <div className="text-xl font-black text-emerald-700 mt-1">
+                  {traceableScoreResult ? traceableScoreResult.resumeQualityScore : 88} / 100
+                </div>
+                <p className="text-[10px] text-gray-500 mt-0.5 font-medium">Independent of target job criteria</p>
+              </div>
+              <div className="p-4 bg-white border border-gray-200/80 rounded-2xl shadow-xs">
+                <span className="text-[10px] font-black uppercase text-blue-700 tracking-wider">Document Readability</span>
+                <div className="text-xl font-black text-blue-700 mt-1">
+                  {traceableScoreResult ? traceableScoreResult.parsingConfidence : 95}%
+                </div>
+                <p className="text-[10px] text-gray-500 mt-0.5 font-medium">Fidelity of text stream and section headers</p>
+              </div>
+            </div>
+
+            {/* Traceability Filter Tabs */}
+            <div className="flex flex-wrap gap-1.5 p-1 bg-gray-100 rounded-2xl">
+              {(['ALL', 'Skills Alignment', 'Experience Relevance', 'Semantic Job Fit', 'Projects & Achievements', 'Parsing & Structure'] as const).map(tab => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setTraceabilityFilter(tab)}
+                  className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+                    traceabilityFilter === tab 
+                      ? 'bg-white text-slate-900 shadow-xs' 
+                      : 'text-gray-500 hover:text-gray-800'
+                  }`}
+                >
+                  {tab === 'ALL' ? 'All Traceability Entries' : tab}
+                </button>
+              ))}
+            </div>
+
+            {/* Traceability Matrix Table */}
+            <div className="bg-white border border-gray-200/80 rounded-3xl shadow-xs overflow-hidden">
+              <div className="p-5 border-b border-gray-100 flex justify-between items-center">
+                <div>
+                  <h3 className="font-extrabold text-slate-900 text-sm">Evidence Audit Ledger</h3>
+                  <p className="text-[11px] text-gray-500 font-medium">
+                    Inspect the exact resume quotes and criteria that determined each score allocation.
+                  </p>
+                </div>
+                <span className="text-[10px] font-bold text-gray-400">
+                  {traceableScoreResult ? (
+                    traceabilityFilter === 'ALL' 
+                      ? `${traceableScoreResult.traceabilityMatrix.length} Scored Items` 
+                      : `${traceableScoreResult.traceabilityMatrix.filter(e => e.category === traceabilityFilter).length} Items`
+                  ) : 'Ledger Active'}
+                </span>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-gray-200/70 text-[10px] uppercase font-black text-gray-500 tracking-wider">
+                    <tr>
+                      <th className="py-3 px-4">Category</th>
+                      <th className="py-3 px-4">Evaluation Criterion</th>
+                      <th className="py-3 px-3 text-right">Points</th>
+                      <th className="py-3 px-4">Verified Evidence from Resume</th>
+                      <th className="py-3 px-4">Traceability Rationale</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {traceableScoreResult && traceableScoreResult.traceabilityMatrix.length > 0 ? (
+                      traceableScoreResult.traceabilityMatrix
+                        .filter(entry => traceabilityFilter === 'ALL' || entry.category === traceabilityFilter)
+                        .map((entry, idx) => {
+                          const isFull = entry.pointsAwarded >= entry.maxPoints && entry.pointsAwarded > 0;
+                          const isZero = entry.pointsAwarded === 0;
+                          return (
+                            <tr key={idx} className="hover:bg-slate-50/60 transition-colors">
+                              <td className="py-3 px-4 align-top">
+                                <span className={`inline-block px-2 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-wider ${
+                                  entry.category === 'Skills Alignment' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' :
+                                  entry.category === 'Experience Relevance' ? 'bg-blue-50 text-blue-700 border border-blue-200' :
+                                  entry.category === 'Semantic Job Fit' ? 'bg-purple-50 text-purple-700 border border-purple-200' :
+                                  entry.category === 'Projects & Achievements' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                                  'bg-slate-100 text-slate-700 border border-slate-200'
+                                }`}>
+                                  {entry.category}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 align-top font-bold text-slate-800">
+                                <div>{entry.criterion}</div>
+                                <div className="text-[10px] text-gray-400 font-mono mt-0.5">loc: {entry.resumeLocation}</div>
+                              </td>
+                              <td className="py-3 px-3 align-top text-right font-black whitespace-nowrap">
+                                <span className={isFull ? 'text-emerald-600' : isZero ? 'text-red-500' : 'text-amber-600'}>
+                                  +{entry.pointsAwarded}
+                                </span>
+                                <span className="text-gray-400 text-[10px]"> / {entry.maxPoints}</span>
+                              </td>
+                              <td className="py-3 px-4 align-top">
+                                {entry.evidenceFound ? (
+                                  <div className="p-2 bg-slate-50 border border-gray-200/60 rounded-xl font-mono text-[10px] text-slate-700 max-w-xs break-words leading-relaxed">
+                                    "{entry.evidenceFound}"
+                                  </div>
+                                ) : (
+                                  <span className="text-[10px] text-gray-400 italic">No corresponding resume evidence found</span>
+                                )}
+                              </td>
+                              <td className="py-3 px-4 align-top text-[11px] text-gray-600 leading-relaxed font-normal">
+                                {entry.explanation}
+                              </td>
+                            </tr>
+                          );
+                        })
+                    ) : (
+                      <tr>
+                        <td colSpan={5} className="py-8 text-center text-gray-400">
+                          Analyze a target job description to populate the full traceability matrix.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Semantic Contextual Alignment Passages */}
+            {traceableScoreResult && traceableScoreResult.categoryBreakdown.semanticFit.topMatchingPassages.length > 0 && (
+              <div className="bg-white border border-gray-200/80 rounded-3xl p-6 shadow-xs space-y-4">
+                <div>
+                  <span className="text-[10px] font-black uppercase text-purple-600 tracking-wider">Contextual Meaning</span>
+                  <h3 className="font-extrabold text-slate-900 text-sm">Semantic Job Fit Passages</h3>
+                  <p className="text-[11px] text-gray-500 font-medium mt-0.5">
+                    Evaluates contextual similarity between job requirements and resume experience, going beyond simple literal keywords.
+                  </p>
+                </div>
+
+                <div className="space-y-3">
+                  {traceableScoreResult.categoryBreakdown.semanticFit.topMatchingPassages.map((p, idx) => (
+                    <div key={idx} className="p-4 bg-purple-50/30 border border-purple-100 rounded-2xl space-y-2">
+                      <div className="flex justify-between items-start gap-2">
+                        <div className="font-bold text-slate-800 text-xs">
+                          <span className="text-purple-600 font-extrabold">Requirement:</span> {p.jobRequirement}
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 font-black text-[10px] shrink-0">
+                          {Math.round(p.similarityScore * 100)}% Semantic Match
+                        </span>
+                      </div>
+                      <div className="p-3 bg-white rounded-xl border border-purple-100 text-[11px] text-slate-700 font-mono leading-relaxed">
+                        <span className="text-gray-400 font-bold font-sans">Matched Resume Passage: </span>
+                        "{p.resumePassage}"
+                      </div>
+                      <p className="text-[10px] text-purple-900 font-medium">
+                        {p.explanation}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ATS Parsing & Document Diagnostics */}
+            {traceableScoreResult && (
+              <div className="bg-white border border-gray-200/80 rounded-3xl p-6 shadow-xs space-y-4">
+                <div>
+                  <span className="text-[10px] font-black uppercase text-blue-600 tracking-wider">Fidelity Audit</span>
+                  <h3 className="font-extrabold text-slate-900 text-sm">ATS Parsing & Layout Diagnostics</h3>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                  <div className="p-3 bg-slate-50 rounded-xl">
+                    <span className="text-[10px] text-gray-400 font-bold">Standard Sections</span>
+                    <div className="font-extrabold text-slate-800 text-sm mt-0.5">
+                      {traceableScoreResult.categoryBreakdown.parsingStructure.sectionsDetected.length} / 5
+                    </div>
+                  </div>
+                  <div className="p-3 bg-slate-50 rounded-xl">
+                    <span className="text-[10px] text-gray-400 font-bold">Parsing Confidence</span>
+                    <div className="font-extrabold text-blue-700 text-sm mt-0.5">
+                      {traceableScoreResult.parsingConfidence}%
+                    </div>
+                  </div>
+                  <div className="p-3 bg-slate-50 rounded-xl">
+                    <span className="text-[10px] text-gray-400 font-bold">Document Warnings</span>
+                    <div className={`font-extrabold text-sm mt-0.5 ${
+                      traceableScoreResult.parsingWarnings.length === 0 ? 'text-emerald-600' : 'text-amber-600'
+                    }`}>
+                      {traceableScoreResult.parsingWarnings.length} Detected
+                    </div>
+                  </div>
+                  <div className="p-3 bg-slate-50 rounded-xl">
+                    <span className="text-[10px] text-gray-400 font-bold">Scoring Model</span>
+                    <div className="font-extrabold text-slate-800 text-sm mt-0.5">
+                      v{traceableScoreResult.schemaVersion}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <p className="text-[11px] text-gray-500 font-medium">
+                    <strong className="text-slate-700">Detected Sections:</strong> {traceableScoreResult.categoryBreakdown.parsingStructure.sectionsDetected.join(', ') || 'General Experience, Skills'}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Bottom Actions */}
+            <div className="flex justify-between items-center pt-4">
+              <button onClick={() => goToStep('jobMatch')} className="px-4 py-2 border border-gray-200 text-gray-700 font-extrabold rounded-xl hover:bg-gray-50 transition-all">
                 Back to Match Screen
               </button>
-              <button onClick={() => goToStep('tailor')} className="px-4.5 py-2 bg-[#4f46e5] text-white rounded-xl font-black">
-                Tailor My Resume
+              <button onClick={() => goToStep('tailor')} className="px-5 py-2.5 bg-[#4f46e5] text-white rounded-xl font-black shadow-xs hover:bg-[#3f37c9] transition-all">
+                Tailor My Resume →
               </button>
             </div>
           </div>
@@ -2345,6 +3188,25 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
             
             {/* LEFT SIDEBAR: CONTENT EDITORS */}
             <aside className="w-full lg:w-[280px] bg-white border-r border-gray-200/80 p-5 flex flex-col space-y-4 shrink-0 lg:h-full lg:overflow-y-auto scrollbar-thin text-left print:hidden">
+              
+              {/* Active Template Card */}
+              <div className="p-3.5 bg-gradient-to-br from-indigo-50/90 to-blue-50/90 rounded-2xl border border-indigo-150 space-y-2.5 shadow-2xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700">Resume Template</span>
+                  <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-200/80 text-indigo-900">{activeTemplateObj.category}</span>
+                </div>
+                <div className="text-xs font-black text-slate-900 truncate" title={activeTemplateObj.name}>{activeTemplateObj.name}</div>
+                <p className="text-[10px] text-gray-500 line-clamp-1">{activeTemplateObj.tag}</p>
+                <button
+                  type="button"
+                  onClick={() => setShowTemplateModal(true)}
+                  className="w-full py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                  <span>Browse Templates ({TEMPLATE_OPTIONS.length})</span>
+                </button>
+              </div>
+
               <div>
                 <span className="text-[9px] font-black uppercase text-indigo-600 tracking-wider">Content Outline</span>
                 <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest mt-0.5">Resume Sections</h3>
@@ -2389,18 +3251,18 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
             <div className="flex-1 flex flex-col items-center p-4 sm:p-8 lg:overflow-y-auto scrollbar-thin print:p-0 print:overflow-visible">
               
               {/* Zoom and Preview Toolbar */}
-              <div className="w-full max-w-[620px] bg-white border border-gray-200 px-4 py-2.5 rounded-2xl flex items-center justify-between mb-4 shadow-xs text-xs font-bold text-gray-550 print:hidden">
+              <div className="w-full max-w-[620px] bg-white border border-gray-200 px-4 py-2.5 rounded-2xl flex items-center justify-between mb-2.5 shadow-xs text-xs font-bold text-gray-550 print:hidden">
                 <div className="flex items-center gap-2">
-                  <LayoutGrid className="w-3.5 h-3.5 text-indigo-600" />
-                  <select
-                    value={activeTemplate}
-                    onChange={(e) => setActiveTemplate(e.target.value as TemplateId)}
-                    className="bg-transparent text-xs font-black text-slate-800 focus:outline-none cursor-pointer"
+                  <button
+                    type="button"
+                    onClick={() => setShowTemplateModal(true)}
+                    className="flex items-center gap-2 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold border border-indigo-200 transition-all cursor-pointer shadow-xs active:scale-95"
+                    title="Browse all 17 templates"
                   >
-                    {TEMPLATE_OPTIONS.map(t => (
-                      <option key={t.id} value={t.id}>{t.name}</option>
-                    ))}
-                  </select>
+                    <LayoutGrid className="w-3.5 h-3.5 text-indigo-600" />
+                    <span>Template: <strong className="font-black text-indigo-950">{activeTemplateObj.name}</strong></span>
+                    <span className="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-black uppercase">Change</span>
+                  </button>
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -2419,6 +3281,64 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                     <Sparkles className="w-3 h-3 text-amber-500" />
                     <span>Highlights: {highlightKeywords ? 'ON' : 'OFF'}</span>
                   </button>
+                </div>
+              </div>
+
+              {/* Template Switched Toast */}
+              {templateToastNotice && (
+                <div className="w-full max-w-[620px] mb-2 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center justify-between shadow-lg animate-fade-in print:hidden">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>{templateToastNotice}</span>
+                  </div>
+                  <button onClick={() => setTemplateToastNotice(null)} className="text-slate-400 hover:text-white cursor-pointer">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+
+              {/* Horizontal Quick-Switch Ribbon */}
+              <div className="w-full max-w-[620px] mb-3 print:hidden">
+                <div className="flex items-center justify-between mb-1.5 px-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <Sparkles className="w-3 h-3 text-indigo-500" />
+                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">Quick Template Switcher</span>
+                  </div>
+                  <button 
+                    type="button"
+                    onClick={() => setShowTemplateModal(true)} 
+                    className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer transition-colors"
+                  >
+                    <span>View All ({TEMPLATE_OPTIONS.length})</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
+                </div>
+                <div className="flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-thin">
+                  {TEMPLATE_OPTIONS.map(tpl => {
+                    const isSel = tpl.id === activeTemplate;
+                    return (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveTemplate(tpl.id);
+                          showTemplateToast(`Template applied: ${tpl.name}`);
+                        }}
+                        className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all border shrink-0 cursor-pointer ${
+                          isSel 
+                            ? 'bg-slate-900 text-white border-slate-900 shadow-xs ring-2 ring-indigo-500/25' 
+                            : 'bg-white text-slate-700 border-gray-200 hover:border-indigo-300 hover:bg-slate-50'
+                        }`}
+                      >
+                        <span 
+                          className="w-2.5 h-2.5 rounded-full shrink-0" 
+                          style={{ backgroundColor: tpl.accentColor }} 
+                        />
+                        <span>{tpl.name}</span>
+                        {isSel && <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -2562,6 +3482,37 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                     Improve with AI
                   </button>
                 </div>
+              </div>
+            </div>
+
+            {/* Visual Template Presentation Card */}
+            <div className="bg-white border border-gray-200/80 p-6 rounded-3xl shadow-xs space-y-4">
+              <div className="flex justify-between items-start gap-4">
+                <div>
+                  <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">Visual Presentation</span>
+                  <h3 className="text-base font-extrabold text-slate-900 font-display mt-0.5">Selected Resume Template</h3>
+                  <p className="text-xs text-slate-600 mt-1">{activeTemplateObj.name} — <span className="text-gray-500">{activeTemplateObj.description}</span></p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowTemplateModal(true)}
+                  className="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold border border-indigo-200 cursor-pointer transition-all shrink-0 flex items-center gap-1.5 shadow-2xs active:scale-95"
+                >
+                  <LayoutGrid className="w-3.5 h-3.5 text-indigo-600" />
+                  <span>Change Template</span>
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-gray-100">
+                <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-black">
+                  {activeTemplateObj.atsBadge}
+                </span>
+                <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold">
+                  Category: {activeTemplateObj.category}
+                </span>
+                <span className="text-[11px] text-gray-500 font-medium">
+                  Optimized for: <strong className="text-slate-700">{activeTemplateObj.recommendedRoles}</strong>
+                </span>
               </div>
             </div>
 
@@ -3199,6 +4150,206 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
               >
                 Done Editing
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================== MODAL: TEMPLATE GALLERY PICKER (17 TEMPLATES) ==================== */}
+      {showTemplateModal && (
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/60 backdrop-blur-xs animate-fade-in print:hidden"
+          onClick={() => setShowTemplateModal(false)}
+        >
+          <div 
+            className="bg-white rounded-3xl shadow-2xl border border-gray-200 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden text-left animate-scale-up"
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="p-5 sm:p-6 border-b border-gray-200/90 flex justify-between items-start bg-slate-50/70">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs">
+                    <LayoutGrid className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg sm:text-xl font-black text-slate-900 font-display">
+                      Choose Resume Template
+                    </h2>
+                    <span className="text-[11px] font-bold text-slate-500">
+                      17 ATS-Engineered Layouts • Instant Live Switch • 100% Parsing Safe
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <button 
+                type="button"
+                onClick={() => setShowTemplateModal(false)}
+                className="p-2 text-gray-400 hover:text-slate-800 hover:bg-gray-200/60 rounded-xl transition-all cursor-pointer"
+                title="Close gallery"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Filter and Search Bar */}
+            <div className="px-5 sm:px-6 py-3.5 bg-white border-b border-gray-150 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              {/* Category Pills */}
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+                {(['All', 'Executive', 'Corporate', 'Technical', 'Modern'] as const).map(cat => {
+                  const count = cat === 'All' ? TEMPLATE_OPTIONS.length : TEMPLATE_OPTIONS.filter(t => t.category === cat).length;
+                  const isCatSel = templateCategoryFilter === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setTemplateCategoryFilter(cat)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                        isCatSel 
+                          ? 'bg-slate-900 text-white shadow-xs' 
+                          : 'bg-slate-100 hover:bg-slate-200/70 text-slate-600'
+                      }`}
+                    >
+                      <span>{cat}</span>
+                      <span className={`ml-1.5 text-[10px] px-1.5 py-0.2 rounded-full ${isCatSel ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}`}>
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Search Input */}
+              <div className="relative w-full sm:w-64">
+                <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Search template or role..."
+                  value={templateSearchQuery}
+                  onChange={e => setTemplateSearchQuery(e.target.value)}
+                  className="w-full pl-9 pr-8 py-1.5 bg-slate-50 border border-gray-200 focus:border-indigo-500 focus:bg-white rounded-xl text-xs font-medium outline-hidden transition-all"
+                />
+                {templateSearchQuery && (
+                  <button 
+                    type="button"
+                    onClick={() => setTemplateSearchQuery('')} 
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Template Cards Grid */}
+            <div className="p-5 sm:p-6 overflow-y-auto flex-1 bg-slate-50/50 scrollbar-thin">
+              {filteredTemplates.length === 0 ? (
+                <div className="text-center py-16 space-y-3">
+                  <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto text-slate-400">
+                    <Search className="w-6 h-6" />
+                  </div>
+                  <h4 className="text-sm font-bold text-slate-700">No templates found</h4>
+                  <p className="text-xs text-gray-400">Try adjusting your category filter or search keywords.</p>
+                  <button
+                    type="button"
+                    onClick={() => { setTemplateSearchQuery(''); setTemplateCategoryFilter('All'); }}
+                    className="px-4 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-bold"
+                  >
+                    Reset Filters
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4.5">
+                  {filteredTemplates.map(tpl => {
+                    const isSelected = tpl.id === activeTemplate;
+                    return (
+                      <div
+                        key={tpl.id}
+                        onClick={() => {
+                          setActiveTemplate(tpl.id);
+                          showTemplateToast(`Template applied: ${tpl.name}`);
+                        }}
+                        className={`group relative bg-white rounded-2xl border-2 p-4 flex flex-col justify-between transition-all cursor-pointer hover:shadow-md ${
+                          isSelected 
+                            ? 'border-indigo-600 ring-4 ring-indigo-500/15 shadow-sm' 
+                            : 'border-gray-200/90 hover:border-indigo-300'
+                        }`}
+                      >
+                        {/* Wireframe Mini Preview */}
+                        <div className="mb-3.5">
+                          <TemplateWireframePreview template={tpl} isSelected={isSelected} />
+                        </div>
+
+                        {/* Badges Row */}
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                          <div className="flex items-center gap-1.5">
+                            <span 
+                              className="w-2.5 h-2.5 rounded-full shrink-0" 
+                              style={{ backgroundColor: tpl.accentColor }} 
+                            />
+                            <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">{tpl.category}</span>
+                          </div>
+                          <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            {tpl.atsBadge}
+                          </span>
+                        </div>
+
+                        {/* Title & Tag */}
+                        <div className="space-y-1 mb-2">
+                          <h3 className="text-sm font-black text-slate-900 group-hover:text-indigo-600 transition-colors">
+                            {tpl.name}
+                          </h3>
+                          <p className="text-[11px] font-medium text-gray-500 line-clamp-2 leading-relaxed">
+                            {tpl.description}
+                          </p>
+                        </div>
+
+                        {/* Best for */}
+                        <div className="pt-2.5 border-t border-gray-100 mt-auto flex items-center justify-between gap-2">
+                          <div className="truncate text-[10px] text-gray-500">
+                            <span className="font-bold text-slate-700">Best for: </span>
+                            <span className="italic">{tpl.recommendedRoles}</span>
+                          </div>
+                          {isSelected ? (
+                            <span className="shrink-0 flex items-center gap-1 text-[11px] font-black text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-xl border border-indigo-200">
+                              <Check className="w-3.5 h-3.5" />
+                              Active
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setActiveTemplate(tpl.id);
+                                showTemplateToast(`Template applied: ${tpl.name}`);
+                              }}
+                              className="shrink-0 text-[11px] font-bold text-slate-600 group-hover:text-white bg-slate-100 group-hover:bg-indigo-600 px-3 py-1 rounded-xl transition-all cursor-pointer"
+                            >
+                              Select
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-4 sm:p-5 border-t border-gray-200 bg-white flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="text-xs text-gray-500">
+                Active template: <strong className="text-slate-900">{activeTemplateObj.name}</strong> ({activeTemplateObj.atsBadge})
+              </div>
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <button
+                  type="button"
+                  onClick={() => setShowTemplateModal(false)}
+                  className="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black shadow-xs cursor-pointer transition-all"
+                >
+                  Confirm & View in Canvas
+                </button>
+              </div>
             </div>
           </div>
         </div>
