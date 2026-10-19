@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "JobMerge AI Multi-Portal Auto-Applier",
-  "version": "2.0.0",
+  "version": "2.2.0",
   "description": "Automate LinkedIn, Indeed, Glassdoor, Naukri, Unstop, Lever & Greenhouse job applications natively with AI-powered form filling and real-time dashboard sync.",
   "permissions": [
     "tabs",

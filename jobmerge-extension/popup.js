@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const failedCount = document.getElementById('failedCount');
   const statusBadge = document.getElementById('statusBadge');
   const tierBadge = document.getElementById('tierBadge');
+  const userEmailBadge = document.getElementById('userEmailBadge');
   const startBtn = document.getElementById('startBtn');
   const stopBtn = document.getElementById('stopBtn');
 
@@ -29,9 +30,20 @@ document.addEventListener('DOMContentLoaded', () => {
     'apiToken', 'geminiApiKey', 'backendUrl', 'targetPortal', 'searchKeyword', 'searchLocation', 'datePosted',
     'wsOnSite', 'wsHybrid', 'wsRemote',
     'jtFullTime', 'jtPartTime', 'jtContract', 'jtInternship',
-    'resumeName', 'appLimit', 'applied', 'failed', 'isApplying'
+    'resumeName', 'appLimit', 'applied', 'failed', 'isApplying', 'userEmail'
   ], (data) => {
     const hostUrl = data.backendUrl || 'http://localhost:3000';
+    
+    if (userEmailBadge) {
+      if (data.userEmail) {
+        userEmailBadge.textContent = data.userEmail;
+        userEmailBadge.title = data.userEmail;
+        userEmailBadge.style.color = '#059669';
+      } else {
+        userEmailBadge.textContent = 'Open App to Link';
+        userEmailBadge.style.color = '#94a3b8';
+      }
+    }
     
     tokenInput.value = data.apiToken || 'jobmerge_vip_token_2026';
     geminiApiKeyInput.value = data.geminiApiKey || '';
