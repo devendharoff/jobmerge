@@ -188,7 +188,7 @@ export default function UserProfileManager({
       </div>
 
       {/* Main Tab Contents */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-150 shadow-xs space-y-6">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/80 shadow-xs space-y-6">
 
         {/* Tab 1: Personal & Contact */}
         {activeTab === 'profile' && (
@@ -455,21 +455,21 @@ export default function UserProfileManager({
 
               {/* Usage Progress Grid */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                <div className="bg-white p-4 rounded-2xl border border-gray-150 space-y-1">
+                <div className="bg-white p-4 rounded-2xl border border-gray-200/80 space-y-1">
                   <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">📄 Resumes Created</p>
                   <p className="text-lg font-black text-gray-900">
                     {usage.resumesCreated} / {limits.maxResumes === Infinity ? '∞' : limits.maxResumes}
                   </p>
                 </div>
 
-                <div className="bg-white p-4 rounded-2xl border border-gray-150 space-y-1">
+                <div className="bg-white p-4 rounded-2xl border border-gray-200/80 space-y-1">
                   <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">🤖 ATS Score Scans</p>
                   <p className="text-lg font-black text-gray-900">
                     {usage.atsScansUsed} / {limits.maxAtsScans === Infinity ? '∞' : limits.maxAtsScans}
                   </p>
                 </div>
 
-                <div className="bg-white p-4 rounded-2xl border border-gray-150 space-y-1">
+                <div className="bg-white p-4 rounded-2xl border border-gray-200/80 space-y-1">
                   <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">🚀 Auto Applications</p>
                   <p className="text-lg font-black text-indigo-700">
                     {usage.autoAppliesUsed} / {limits.maxAutoApplies === Infinity ? '∞' : limits.maxAutoApplies}
@@ -489,7 +489,7 @@ export default function UserProfileManager({
             </div>
 
             <div className="space-y-4">
-              <div className="p-4 bg-gray-50 rounded-2xl border border-gray-150 flex items-center justify-between">
+              <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200/80 flex items-center justify-between">
                 <div>
                   <h4 className="text-xs font-bold text-gray-900">Anti-Bot Human Mode</h4>
                   <p className="text-[11px] text-gray-500 font-semibold">Introduces natural human delays during Chrome bot form auto-filling.</p>
@@ -497,7 +497,7 @@ export default function UserProfileManager({
                 <input type="checkbox" defaultChecked className="w-4 h-4 text-[#4f46e5] rounded border-gray-300" />
               </div>
 
-              <div className="p-4 bg-gray-50 rounded-2xl border border-gray-150 flex items-center justify-between">
+              <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200/80 flex items-center justify-between">
                 <div>
                   <h4 className="text-xs font-bold text-gray-900">Email Alerts on New Job Matches</h4>
                   <p className="text-[11px] text-gray-500 font-semibold">Receive instant alerts when positions with over 90% match score are posted.</p>

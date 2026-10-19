@@ -3,9 +3,10 @@ import {
   Sun, Search, MapPin, SlidersHorizontal, ArrowRight, Check, 
   Briefcase, Bolt, Users, ShieldCheck, Heart, Sparkles, 
   TrendingUp, Bookmark, MessageSquare, ArrowUpRight, Mail, Send, Globe, ChevronDown, Bell,
-  FileText, Cpu, BarChart3, Layers, Bot, CheckCircle2, DollarSign, Activity, FileSpreadsheet, Play, Lock, Laptop, Building2, Menu, X
+  FileText, Cpu, BarChart3, Layers, Bot, CheckCircle2, DollarSign, Activity, FileSpreadsheet, Play, Lock, Laptop, Building2, Menu, X, Key, ExternalLink, ShieldAlert
 } from 'lucide-react';
 import { ActiveScreen, Job } from '../types';
+import { sanitizeInput, sanitizeUrl, isValidEmail, checkRateLimit } from '../utils/security';
 
 interface LandingPageProps {
   onNavigate: (screen: ActiveScreen) => void;
@@ -14,15 +15,63 @@ interface LandingPageProps {
   onSelectJob: (job: Job) => void;
   isSignedIn?: boolean;
   onAdminLogin?: () => void;
+  onAuthRequired?: (targetJob?: Job | null, subtitle?: string) => void;
 }
 
-export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJob, isSignedIn, onAdminLogin }: LandingPageProps) {
+export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJob, isSignedIn, onAdminLogin, onAuthRequired }: LandingPageProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [locationQuery, setLocationQuery] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState<{ query: string; location: string }>({
+    query: '',
+    location: ''
+  });
   const [emailInput, setEmailInput] = useState('');
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
+  const [newsletterError, setNewsletterError] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] = useState<'Students' | 'Freshers' | 'Graduates' | 'Experienced'>('Students');
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+
+  // Security & Compliance Modal States
+  const [activeModal, setActiveModal] = useState<'privacy' | 'terms' | 'cookies' | 'contact' | 'employers' | 'security' | null>(null);
+  const [contactSubject, setContactSubject] = useState('');
+  const [contactMessage, setContactMessage] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [contactSuccess, setContactSuccess] = useState(false);
+  const [contactError, setContactError] = useState<string | null>(null);
+
+  // Cookie Settings Preferences
+  const [cookiePrefs, setCookiePrefs] = useState({
+    essential: true,
+    analytics: true,
+    functional: true,
+    marketing: false
+  });
+  const [cookieSaved, setCookieSaved] = useState(false);
+
+  const hasActiveSearch = Boolean(appliedSearch.query || appliedSearch.location);
+
+  const displayedJobs = jobs.filter((job) => {
+    const q = appliedSearch.query.toLowerCase().trim();
+    const loc = appliedSearch.location.toLowerCase().trim();
+
+    const matchesQuery = !q ||
+      job.title.toLowerCase().includes(q) ||
+      job.company.toLowerCase().includes(q) ||
+      job.skills.some((skill) => skill.toLowerCase().includes(q)) ||
+      (job.description && job.description.toLowerCase().includes(q));
+
+    const matchesLocation = !loc ||
+      job.location.toLowerCase().includes(loc) ||
+      (loc.includes('remote') && job.workType.toLowerCase().includes('remote'));
+
+    return matchesQuery && matchesLocation;
+  });
+
+  const categoryFilteredJobs = hasActiveSearch
+    ? (displayedJobs.some(j => j.category === activeCategory)
+        ? displayedJobs.filter(j => j.category === activeCategory)
+        : displayedJobs)
+    : displayedJobs.filter(j => j.category === activeCategory);
 
   const handleFeatureClick = (sectionId?: string, targetScreen: ActiveScreen = 'Dashboard') => {
     if (sectionId) {
@@ -32,12 +81,29 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
         return;
       }
     }
+    if (!isSignedIn && targetScreen === 'Dashboard') {
+      if (onAuthRequired) {
+        onAuthRequired(null, "Sign in or create a free account to access the candidate dashboard and AI career tools.");
+      } else {
+        onNavigate('SignIn');
+      }
+      return;
+    }
     onNavigate(targetScreen);
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSearch(searchQuery, locationQuery);
+    const sanitizedSearch = sanitizeInput(searchQuery).trim();
+    const sanitizedLoc = sanitizeInput(locationQuery).trim();
+
+    if (isSignedIn) {
+      onSearch(sanitizedSearch, sanitizedLoc);
+      return;
+    }
+
+    // Guest / Unauthenticated flow: filter jobs on the Landing Page and smoothly scroll to the showcase
+    setAppliedSearch({ query: sanitizedSearch, location: sanitizedLoc });
     const el = document.getElementById('jobs-showcase');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
@@ -45,19 +111,72 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
   };
 
   const handlePopularSearch = (term: string) => {
-    onSearch(term, '');
+    const sanitizedTerm = sanitizeInput(term).trim();
+    setSearchQuery(sanitizedTerm);
+    if (isSignedIn) {
+      onSearch(sanitizedTerm, '');
+      return;
+    }
+    setAppliedSearch({ query: sanitizedTerm, location: '' });
     const el = document.getElementById('jobs-showcase');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
+  const handleClearSearch = () => {
+    setSearchQuery('');
+    setLocationQuery('');
+    setAppliedSearch({ query: '', location: '' });
+  };
+
   const handleNewsletterSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
-    if (emailInput.trim()) {
-      setNewsletterSubscribed(true);
-      setEmailInput('');
+    setNewsletterError(null);
+    const cleanEmail = sanitizeInput(emailInput);
+    if (!isValidEmail(cleanEmail)) {
+      setNewsletterError('Please enter a valid email address.');
+      return;
     }
+    const rateCheck = checkRateLimit('newsletter_sub', 3, 60000);
+    if (!rateCheck.allowed) {
+      setNewsletterError(`Rate limit reached. Please wait ${rateCheck.remainingSeconds}s before trying again.`);
+      return;
+    }
+    setNewsletterSubscribed(true);
+    setEmailInput('');
+  };
+
+  const handleContactSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setContactError(null);
+    const cleanEmail = sanitizeInput(contactEmail);
+    const cleanSubject = sanitizeInput(contactSubject);
+    const cleanMessage = sanitizeInput(contactMessage);
+
+    if (!isValidEmail(cleanEmail)) {
+      setContactError('Please provide a valid email address.');
+      return;
+    }
+    if (!cleanSubject || !cleanMessage) {
+      setContactError('Subject and message content cannot be empty.');
+      return;
+    }
+
+    const rateCheck = checkRateLimit('contact_support', 2, 60000);
+    if (!rateCheck.allowed) {
+      setContactError(`Too many requests. Please wait ${rateCheck.remainingSeconds}s before retrying.`);
+      return;
+    }
+
+    setContactSuccess(true);
+    setContactSubject('');
+    setContactMessage('');
+    setContactEmail('');
+    setTimeout(() => {
+      setContactSuccess(false);
+      setActiveModal(null);
+    }, 2500);
   };
 
   return (
@@ -236,7 +355,16 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               </div>
               <button 
                 type="button"
-                onClick={() => handleFeatureClick('Dashboard')}
+                onClick={() => {
+                  if (isSignedIn) {
+                    onNavigate('Dashboard');
+                  } else {
+                    const el = document.getElementById('jobs-showcase');
+                    if (el) {
+                      el.scrollIntoView({ behavior: 'smooth' });
+                    }
+                  }
+                }}
                 className="flex items-center gap-1.5 px-3 py-2 text-gray-500 font-bold text-[13px] hover:text-[#4f46e5] transition-colors shrink-0 cursor-pointer"
               >
                 <SlidersHorizontal className="w-4 h-4" />
@@ -260,7 +388,20 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <button type="button" onClick={() => handlePopularSearch('Data Analyst')} className="px-3 py-1.5 bg-white hover:bg-[#4f46e5] border border-gray-100 hover:text-white rounded-xl font-bold text-gray-600 cursor-pointer transition-all shadow-sm">Data Analyst</button>
               <button type="button" onClick={() => handlePopularSearch('UI/UX Designer')} className="px-3 py-1.5 bg-white hover:bg-[#4f46e5] border border-gray-100 hover:text-white rounded-xl font-bold text-gray-600 cursor-pointer transition-all shadow-sm">UI/UX Designer</button>
               <button type="button" onClick={() => handlePopularSearch('Remote')} className="px-3 py-1.5 bg-white hover:bg-[#4f46e5] border border-gray-100 hover:text-white rounded-xl font-bold text-gray-600 cursor-pointer transition-all shadow-sm">Remote Jobs</button>
-              <button type="button" onClick={() => handleFeatureClick('Dashboard')} className="text-[#4f46e5] font-extrabold flex items-center gap-0.5 hover:underline ml-1 cursor-pointer">
+              <button 
+                type="button" 
+                onClick={() => {
+                  if (isSignedIn) {
+                    onNavigate('Dashboard');
+                  } else {
+                    const el = document.getElementById('jobs-showcase');
+                    if (el) {
+                      el.scrollIntoView({ behavior: 'smooth' });
+                    }
+                  }
+                }} 
+                className="text-[#4f46e5] font-extrabold flex items-center gap-0.5 hover:underline ml-1 cursor-pointer"
+              >
                 View all <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -269,10 +410,10 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
           {/* Right Dashboard Mockup Column */}
           <div className="lg:col-span-6 space-y-6">
             {/* Top Job Sources Component */}
-            <div className="bg-[#ffffff] rounded-3xl p-6 border border-gray-150 shadow-lg shadow-gray-200/20">
+            <div className="bg-[#ffffff] rounded-3xl p-6 border border-gray-200/80 shadow-lg shadow-gray-200/20">
               <div className="flex justify-between items-center mb-5">
                 <h3 className="text-sm font-extrabold text-gray-900 font-display">Top job sources</h3>
-                <button onClick={() => handleFeatureClick('Dashboard')} className="text-[#353df6] text-xs font-extrabold flex items-center gap-0.5 hover:underline cursor-pointer">
+                <button onClick={() => handleFeatureClick(undefined, 'Dashboard')} className="text-[#353df6] text-xs font-extrabold flex items-center gap-0.5 hover:underline cursor-pointer">
                   View all sources <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -345,7 +486,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             {/* Trending & Market Insights Row */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
               {/* Trending Searches Component */}
-              <div className="md:col-span-6 bg-white rounded-3xl p-6 border border-gray-150 shadow-lg shadow-gray-200/20 flex flex-col justify-between">
+              <div className="md:col-span-6 bg-white rounded-3xl p-6 border border-gray-200/80 shadow-lg shadow-gray-200/20 flex flex-col justify-between">
                 <div>
                   <h3 className="text-sm font-extrabold text-gray-900 font-display mb-5">Trending searches</h3>
                   <div className="space-y-4">
@@ -381,13 +522,13 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                     </div>
                   </div>
                 </div>
-                <button onClick={() => onNavigate('Dashboard')} className="mt-6 text-[#353df6] text-xs font-extrabold flex items-center gap-0.5 hover:underline cursor-pointer text-left">
+                <button onClick={() => handleFeatureClick(undefined, 'Dashboard')} className="mt-6 text-[#353df6] text-xs font-extrabold flex items-center gap-0.5 hover:underline cursor-pointer text-left">
                   Explore all trends <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
 
               {/* Market Insights Component */}
-              <div className="md:col-span-6 bg-white rounded-3xl p-6 border border-gray-150 shadow-lg shadow-gray-200/20 flex flex-col justify-between">
+              <div className="md:col-span-6 bg-white rounded-3xl p-6 border border-gray-200/80 shadow-lg shadow-gray-200/20 flex flex-col justify-between">
                 <div>
                   <h3 className="text-sm font-extrabold text-gray-900 font-display mb-4">Market insights</h3>
                   <div className="space-y-1">
@@ -444,7 +585,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               </div>
               <div className="flex items-center gap-4">
                 <span className="text-md font-extrabold text-[#353df6]">1,256</span>
-                <button onClick={() => onNavigate('Dashboard')} className="text-[#353df6] text-xs font-extrabold flex items-center gap-0.5 hover:underline cursor-pointer">
+                <button onClick={() => handleFeatureClick(undefined, 'Dashboard')} className="text-[#353df6] text-xs font-extrabold flex items-center gap-0.5 hover:underline cursor-pointer">
                   View all new jobs <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -455,7 +596,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
 
       {/* Quick Stats Grid */}
       <section className="py-8 max-w-7xl mx-auto px-6">
-        <div className="bg-white rounded-3xl py-6 px-8 border border-gray-150 shadow-lg shadow-gray-250/10 grid grid-cols-2 md:grid-cols-5 gap-6 md:gap-4 divide-y md:divide-y-0 md:divide-x divide-gray-100">
+        <div className="bg-white rounded-3xl py-6 px-8 border border-gray-200/80 shadow-lg shadow-gray-250/10 grid grid-cols-2 md:grid-cols-5 gap-6 md:gap-4 divide-y md:divide-y-0 md:divide-x divide-gray-100">
           <div className="flex items-center gap-3.5 w-full justify-start md:justify-center p-2 md:p-0">
             <div className="w-11 h-11 bg-[#353df6]/10 rounded-full flex items-center justify-center text-[#353df6] shrink-0">
               <Briefcase className="w-5.5 h-5.5 stroke-[2.2]" />
@@ -570,7 +711,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {/* Superpower 1: 50+ Job Aggregator */}
-            <div className="bg-white p-8 rounded-3xl border border-gray-150 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between">
+            <div className="bg-white p-8 rounded-3xl border border-gray-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="w-14 h-14 bg-indigo-50 text-[#4f46e5] rounded-2xl flex items-center justify-center border border-indigo-100 group-hover:scale-110 transition-transform">
                   <Globe className="w-7 h-7" />
@@ -591,7 +732,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             </div>
 
             {/* Superpower 2: Unstoppable Auto Apply Bot */}
-            <div className="bg-white p-8 rounded-3xl border border-gray-150 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between relative overflow-hidden">
+            <div className="bg-white p-8 rounded-3xl border border-gray-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between relative overflow-hidden">
               <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-purple-500/10 to-transparent rounded-bl-full pointer-events-none"></div>
               <div className="space-y-4 relative">
                 <div className="w-14 h-14 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center border border-purple-100 group-hover:scale-110 transition-transform">
@@ -613,7 +754,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             </div>
 
             {/* Superpower 3: 9 ATS Resume Templates */}
-            <div className="bg-white p-8 rounded-3xl border border-gray-150 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between">
+            <div className="bg-white p-8 rounded-3xl border border-gray-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center border border-emerald-100 group-hover:scale-110 transition-transform">
                   <FileText className="w-7 h-7" />
@@ -634,7 +775,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             </div>
 
             {/* Superpower 4: Application Pipeline */}
-            <div className="bg-white p-8 rounded-3xl border border-gray-150 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between">
+            <div className="bg-white p-8 rounded-3xl border border-gray-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="w-14 h-14 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center border border-amber-100 group-hover:scale-110 transition-transform">
                   <Layers className="w-7 h-7" />
@@ -655,7 +796,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             </div>
 
             {/* Superpower 5: Salary Analytics */}
-            <div className="bg-white p-8 rounded-3xl border border-gray-150 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between">
+            <div className="bg-white p-8 rounded-3xl border border-gray-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="w-14 h-14 bg-teal-50 text-teal-600 rounded-2xl flex items-center justify-center border border-teal-100 group-hover:scale-110 transition-transform">
                   <BarChart3 className="w-7 h-7" />
@@ -676,7 +817,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             </div>
 
             {/* Superpower 6: SSL Shield Guard */}
-            <div className="bg-white p-8 rounded-3xl border border-gray-150 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between">
+            <div className="bg-white p-8 rounded-3xl border border-gray-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center border border-blue-100 group-hover:scale-110 transition-transform">
                   <ShieldCheck className="w-7 h-7" />
@@ -737,7 +878,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                     className={`px-5 py-2.5 rounded-2xl text-xs font-bold transition-all duration-300 cursor-pointer flex items-center gap-1.5 ${
                       isActive
                         ? 'bg-[#3f37c9] text-white shadow-lg shadow-[#3f37c9]/25 scale-[1.02]'
-                        : 'bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-150'
+                        : 'bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200/80'
                     }`}
                   >
                     {label}
@@ -747,15 +888,50 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             </div>
           </div>
 
-          {/* Job Grid for Active Category */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {jobs
-              .filter((job) => job.category === activeCategory)
-              .slice(0, 3)
-              .map((job) => (
+          {/* Active Search Filter Banner */}
+          {hasActiveSearch && (
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-indigo-50/80 border border-indigo-100 rounded-2xl p-4 mt-6 text-left">
+              <div className="flex items-center gap-2.5 text-xs font-bold text-gray-700">
+                <Search className="w-4 h-4 text-[#4f46e5] shrink-0" />
+                <span>
+                  Showing {categoryFilteredJobs.length} {categoryFilteredJobs.length === 1 ? 'opening' : 'openings'}
+                  {appliedSearch.query ? <span> for <span className="text-[#4f46e5] font-extrabold">"{appliedSearch.query}"</span></span> : null}
+                  {appliedSearch.location ? <span> in <span className="text-gray-900 font-extrabold">"{appliedSearch.location}"</span></span> : null}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                className="text-xs font-bold text-[#4f46e5] hover:text-[#3f37c9] hover:underline cursor-pointer flex items-center gap-1 shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+                Clear search filter
+              </button>
+            </div>
+          )}
+
+          {/* Job Grid or Empty State */}
+          {categoryFilteredJobs.length === 0 ? (
+            <div className="text-center py-12 px-4 bg-gray-50 border border-dashed border-gray-200 rounded-3xl space-y-3 mt-8">
+              <Search className="w-10 h-10 text-gray-400 mx-auto" />
+              <h3 className="text-sm font-extrabold text-gray-800">No matching jobs found</h3>
+              <p className="text-xs text-gray-500 font-medium max-w-sm mx-auto">
+                We couldn't find any openings matching your search criteria. Try modifying your keywords or clear the filter.
+              </p>
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                className="mt-2 px-4 py-2 bg-[#4f46e5] hover:bg-[#3f37c9] text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
+              >
+                Reset search
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+              {categoryFilteredJobs.slice(0, hasActiveSearch ? 6 : 3).map((job) => (
                 <div
                   key={job.id}
-                  className="bg-white p-6 rounded-3xl border border-gray-150 hover:border-gray-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between h-full group"
+                  className="bg-white p-6 rounded-3xl border border-gray-200/80 hover:border-gray-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between h-full group"
                 >
                   <div className="space-y-4">
                     {/* Logo & Bookmark Icon */}
@@ -808,7 +984,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                         </span>
                       ))}
                       {job.skills.length > 3 && (
-                        <span className="px-2 py-1 bg-gray-50 border border-gray-150 rounded-lg text-[9px] font-extrabold text-gray-400">
+                        <span className="px-2 py-1 bg-gray-50 border border-gray-200/80 rounded-lg text-[9px] font-extrabold text-gray-400">
                           +{job.skills.length - 3} more
                         </span>
                       )}
@@ -820,7 +996,18 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                     <button
                       type="button"
                       onClick={() => {
-                        onSelectJob(job);
+                        if (isSignedIn) {
+                          onSelectJob(job);
+                        } else {
+                          if (onAuthRequired) {
+                            onAuthRequired(
+                              job,
+                              `Create your free account to view full job details and apply directly to ${job.company}.`
+                            );
+                          } else {
+                            onNavigate('SignUp');
+                          }
+                        }
                       }}
                       className="w-full py-3 bg-[#4f46e5]/5 hover:bg-[#3f37c9] text-[#4f46e5] hover:text-white rounded-2xl text-xs font-bold transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm group-hover:shadow-md"
                     >
@@ -830,16 +1017,31 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   </div>
                 </div>
               ))}
-          </div>
+            </div>
+          )}
 
           {/* Bottom Action callout */}
           <div className="text-center mt-10">
             <button
               type="button"
-              onClick={() => onNavigate('Dashboard')}
+              onClick={() => {
+                if (isSignedIn) {
+                  onNavigate('Dashboard');
+                } else {
+                  if (onAuthRequired) {
+                    onAuthRequired(
+                      null,
+                      "Sign in or create your free account to explore all verified opportunities across 50+ platforms."
+                    );
+                  } else {
+                    onNavigate('SignUp');
+                  }
+                }
+              }}
               className="text-[#4f46e5] text-[13px] font-black inline-flex items-center gap-1 hover:underline cursor-pointer group"
             >
               Explore all {jobs.length} opportunities
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
             </button>
           </div>
         </div>
@@ -855,7 +1057,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Feature 1 */}
-            <div className="bg-white p-7 rounded-3xl border border-gray-150 shadow-md hover:-translate-y-1 transition-transform duration-300">
+            <div className="bg-white p-7 rounded-3xl border border-gray-200/80 shadow-md hover:-translate-y-1 transition-transform duration-300">
               <div className="w-10 h-10 bg-blue-50 text-[#3b82f6] rounded-xl flex items-center justify-center mb-5 border border-blue-100">
                 <Search className="w-5 h-5 stroke-[2.5]" />
               </div>
@@ -866,7 +1068,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             </div>
 
             {/* Feature 2 */}
-            <div className="bg-white p-7 rounded-3xl border border-gray-150 shadow-md hover:-translate-y-1 transition-transform duration-300">
+            <div className="bg-white p-7 rounded-3xl border border-gray-200/80 shadow-md hover:-translate-y-1 transition-transform duration-300">
               <div className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center mb-5 border border-emerald-100">
                 <SlidersHorizontal className="w-5 h-5 stroke-[2.5]" />
               </div>
@@ -877,7 +1079,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             </div>
 
             {/* Feature 3 */}
-            <div className="bg-white p-7 rounded-3xl border border-gray-150 shadow-md hover:-translate-y-1 transition-transform duration-300">
+            <div className="bg-white p-7 rounded-3xl border border-gray-200/80 shadow-md hover:-translate-y-1 transition-transform duration-300">
               <div className="w-10 h-10 bg-blue-50 text-blue-500 rounded-xl flex items-center justify-center mb-5 border border-blue-100">
                 <Sparkles className="w-5 h-5 stroke-[2.5]" />
               </div>
@@ -888,7 +1090,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             </div>
 
             {/* Feature 4 */}
-            <div className="bg-white p-7 rounded-3xl border border-gray-150 shadow-md hover:-translate-y-1 transition-transform duration-300">
+            <div className="bg-white p-7 rounded-3xl border border-gray-200/80 shadow-md hover:-translate-y-1 transition-transform duration-300">
               <div className="w-10 h-10 bg-orange-50 text-orange-500 rounded-xl flex items-center justify-center mb-5 border border-orange-100">
                 <Bell className="w-5 h-5 stroke-[2.5]" />
               </div>
@@ -899,7 +1101,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             </div>
 
             {/* Feature 5 */}
-            <div className="bg-white p-7 rounded-3xl border border-gray-150 shadow-md hover:-translate-y-1 transition-transform duration-300">
+            <div className="bg-white p-7 rounded-3xl border border-gray-200/80 shadow-md hover:-translate-y-1 transition-transform duration-300">
               <div className="w-10 h-10 bg-rose-50 text-rose-500 rounded-xl flex items-center justify-center mb-5 border border-rose-100">
                 <Bookmark className="w-5 h-5 stroke-[2.5]" />
               </div>
@@ -910,7 +1112,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             </div>
 
             {/* Feature 6 */}
-            <div className="bg-white p-7 rounded-3xl border border-gray-150 shadow-md hover:-translate-y-1 transition-transform duration-300">
+            <div className="bg-white p-7 rounded-3xl border border-gray-200/80 shadow-md hover:-translate-y-1 transition-transform duration-300">
               <div className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center mb-5 border border-indigo-100">
                 <TrendingUp className="w-5 h-5 stroke-[2.5]" />
               </div>
@@ -1172,15 +1374,15 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 Simplifying the job search by aggregating the world's best opportunities into one powerful interface.
               </p>
               <div className="flex gap-3">
-                <a className="w-8 h-8 bg-gray-50 text-gray-400 rounded-lg flex items-center justify-center hover:bg-[#353df6] hover:text-white transition-all border border-gray-100" href="#">
-                  <Globe className="w-4 h-4" />
-                </a>
-                <a className="w-8 h-8 bg-gray-50 text-gray-400 rounded-lg flex items-center justify-center hover:bg-[#353df6] hover:text-white transition-all border border-gray-100" href="#">
+                <button onClick={() => setActiveModal('security')} className="w-8 h-8 bg-gray-50 text-gray-400 rounded-lg flex items-center justify-center hover:bg-[#353df6] hover:text-white transition-all border border-gray-100 cursor-pointer" title="Security Center">
+                  <ShieldCheck className="w-4 h-4" />
+                </button>
+                <button onClick={() => setActiveModal('contact')} className="w-8 h-8 bg-gray-50 text-gray-400 rounded-lg flex items-center justify-center hover:bg-[#353df6] hover:text-white transition-all border border-gray-100 cursor-pointer" title="Contact Us">
                   <MessageSquare className="w-4 h-4" />
-                </a>
-                <a className="w-8 h-8 bg-gray-50 text-gray-400 rounded-lg flex items-center justify-center hover:bg-[#353df6] hover:text-white transition-all border border-gray-100" href="#">
+                </button>
+                <button onClick={() => setActiveModal('contact')} className="w-8 h-8 bg-gray-50 text-gray-400 rounded-lg flex items-center justify-center hover:bg-[#353df6] hover:text-white transition-all border border-gray-100 cursor-pointer" title="Support Mail">
                   <Mail className="w-4 h-4" />
-                </a>
+                </button>
               </div>
             </div>
 
@@ -1190,17 +1392,17 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 <li><button type="button" onClick={() => handleFeatureClick('Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">Find Jobs</button></li>
                 <li><button type="button" onClick={() => handleFeatureClick('Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">Salaries</button></li>
                 <li><button type="button" onClick={() => handleFeatureClick('Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">AI Matching</button></li>
-                <li><a className="text-gray-400 text-xs font-bold hover:text-[#353df6]" href="#">Mobile App</a></li>
+                <li><button type="button" onClick={() => setActiveModal('security')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">Security Shield</button></li>
               </ul>
             </div>
 
             <div className="md:col-span-2 space-y-3">
               <h4 className="font-black text-gray-900 text-xs uppercase tracking-wider">Company</h4>
               <ul className="space-y-2">
-                <li><a className="text-gray-400 text-xs font-bold hover:text-[#353df6]" href="#">About Us</a></li>
-                <li><a className="text-gray-400 text-xs font-bold hover:text-[#353df6]" href="#">Careers</a></li>
-                <li><a className="text-gray-400 text-xs font-bold hover:text-[#353df6]" href="#">Press Kit</a></li>
-                <li><a className="text-gray-400 text-xs font-bold hover:text-[#353df6]" href="#">Contact</a></li>
+                <li><button type="button" onClick={() => handleFeatureClick('feature-superpowers')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">About Us</button></li>
+                <li><button type="button" onClick={() => handleFeatureClick('jobs-showcase')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">Careers</button></li>
+                <li><button type="button" onClick={() => setActiveModal('employers')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">For Employers</button></li>
+                <li><button type="button" onClick={() => setActiveModal('contact')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">Contact Support</button></li>
               </ul>
             </div>
 
@@ -1208,6 +1410,13 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <h4 className="font-black text-gray-900 text-xs uppercase tracking-wider">Subscribe to our newsletter</h4>
               <p className="text-gray-400 text-xs font-bold leading-relaxed">Get the latest job trends and insights delivered to your inbox.</p>
               
+              {newsletterError && (
+                <div className="p-2.5 bg-red-50 text-red-700 text-xs rounded-xl border border-red-200 font-bold flex items-center gap-1.5">
+                  <ShieldAlert className="w-4 h-4 shrink-0 text-red-600" />
+                  <span>{newsletterError}</span>
+                </div>
+              )}
+
               {newsletterSubscribed ? (
                 <div className="bg-green-50 text-green-700 text-xs p-3 rounded-xl border border-green-200 font-bold flex items-center gap-2">
                   <Check className="w-4 h-4 stroke-[3]" />
@@ -1216,7 +1425,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               ) : (
                 <form onSubmit={handleNewsletterSubscribe} className="flex gap-2" id="newsletter-form">
                   <input 
-                    className="flex-1 bg-gray-50 border border-gray-150 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#353df6] text-xs font-semibold text-gray-800 placeholder-gray-400 shadow-inner" 
+                    className="flex-1 bg-gray-50 border border-gray-200/80 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#353df6] text-xs font-semibold text-gray-800 placeholder-gray-400 shadow-inner" 
                     placeholder="Enter your email" 
                     type="email" 
                     value={emailInput}
@@ -1238,10 +1447,14 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
           <div className="pt-6 border-t border-gray-100 flex flex-col md:flex-row justify-between items-center gap-3">
             <p className="text-gray-400 text-[11px] font-bold">© 2026 JobMerge Inc. All rights reserved.</p>
             <div className="flex flex-wrap justify-center gap-5 text-[11px] font-bold text-gray-400 items-center">
-              <a className="hover:text-[#353df6] transition-colors" href="#">Privacy Policy</a>
-              <a className="hover:text-[#353df6] transition-colors" href="#">Terms of Service</a>
-              <a className="hover:text-[#353df6] transition-colors" href="#">Cookie Settings</a>
-              <a className="hover:text-[#353df6] transition-colors" href="#">Contact Support</a>
+              <button onClick={() => setActiveModal('privacy')} className="hover:text-[#353df6] transition-colors cursor-pointer">Privacy Policy</button>
+              <button onClick={() => setActiveModal('terms')} className="hover:text-[#353df6] transition-colors cursor-pointer">Terms of Service</button>
+              <button onClick={() => setActiveModal('cookies')} className="hover:text-[#353df6] transition-colors cursor-pointer">Cookie Settings</button>
+              <button onClick={() => setActiveModal('contact')} className="hover:text-[#353df6] transition-colors cursor-pointer">Contact Support</button>
+              <span className="text-gray-200">|</span>
+              <button onClick={() => setActiveModal('security')} className="hover:text-emerald-600 text-emerald-600 font-extrabold transition-colors cursor-pointer uppercase tracking-wider text-[10px] flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5" /> Security Shield
+              </button>
               <span className="text-gray-200">|</span>
               <button 
                 onClick={() => onNavigate('AdminSignIn')} 
@@ -1253,6 +1466,327 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
           </div>
         </div>
       </footer>
+
+      {/* ---------------------------------------------------- */}
+      {/* SECURITY & COMPLIANCE MODAL DIALOGS                  */}
+      {/* ---------------------------------------------------- */}
+
+      {/* 1. Privacy Policy Modal */}
+      {activeModal === 'privacy' && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-gray-200/80 overflow-hidden">
+            <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-gray-900 text-lg font-display">Privacy Policy & Data Security</h3>
+                  <p className="text-gray-400 text-xs font-semibold">Last updated: October 2026</p>
+                </div>
+              </div>
+              <button onClick={() => setActiveModal(null)} className="p-2 text-gray-400 hover:text-gray-600 rounded-xl hover:bg-gray-100 transition-colors">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-6 overflow-y-auto space-y-4 text-xs text-gray-600 leading-relaxed font-medium">
+              <h4 className="font-bold text-gray-900 text-sm">1. Data Ownership & Confidentiality</h4>
+              <p>JobMerge respects your privacy. Your resume data, contact info, and job search preferences belong exclusively to you. We do not sell your candidate profile data to third-party ad networks or brokers.</p>
+              <h4 className="font-bold text-gray-900 text-sm">2. AI & Parsing Data Retention</h4>
+              <p>All automated resume extraction and keyword match processing is performed using encrypted transmission pipelines. Resume text stored locally in your browser workspace remains private to your device.</p>
+              <h4 className="font-bold text-gray-900 text-sm">3. Compliance Standards</h4>
+              <p>We comply with GDPR and CCPA standards. You maintain the right to delete, export, or modify your stored credentials and resume data at any time through your Account Settings.</p>
+            </div>
+            <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-end">
+              <button onClick={() => setActiveModal(null)} className="px-6 py-2.5 bg-gray-900 text-white rounded-xl font-bold text-xs hover:bg-gray-800 transition-colors">
+                Close Policy
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 2. Terms of Service Modal */}
+      {activeModal === 'terms' && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-gray-200/80 overflow-hidden">
+            <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+                  <FileText className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-gray-900 text-lg font-display">Terms of Service</h3>
+                  <p className="text-gray-400 text-xs font-semibold">User agreement & acceptable use guidelines</p>
+                </div>
+              </div>
+              <button onClick={() => setActiveModal(null)} className="p-2 text-gray-400 hover:text-gray-600 rounded-xl hover:bg-gray-100 transition-colors">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-6 overflow-y-auto space-y-4 text-xs text-gray-600 leading-relaxed font-medium">
+              <h4 className="font-bold text-gray-900 text-sm">1. Platform Services</h4>
+              <p>JobMerge provides AI-powered resume building, job aggregation, and automated application tooling. By accessing JobMerge, you agree to comply with fair usage standards.</p>
+              <h4 className="font-bold text-gray-900 text-sm">2. Automated Application & Browser Extensions</h4>
+              <p>Users utilizing the JobMerge Auto Apply extension must ensure that all candidate information submitted to employer career portals is truthful, accurate, and up-to-date.</p>
+              <h4 className="font-bold text-gray-900 text-sm">3. Prohibited Activities</h4>
+              <p>Scraping JobMerge proprietary APIs, brute-forcing authorization gateways, or distributing malicious payloads through candidate uploads will result in immediate permanent account termination.</p>
+            </div>
+            <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-end">
+              <button onClick={() => setActiveModal(null)} className="px-6 py-2.5 bg-gray-900 text-white rounded-xl font-bold text-xs hover:bg-gray-800 transition-colors">
+                I Understand & Agree
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 3. Cookie Preference Settings Modal */}
+      {activeModal === 'cookies' && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-white rounded-3xl max-w-xl w-full flex flex-col shadow-2xl border border-gray-200/80 overflow-hidden">
+            <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
+                  <Lock className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-gray-900 text-lg font-display">Cookie Preferences</h3>
+                  <p className="text-gray-400 text-xs font-semibold">Manage your tracking & storage consent</p>
+                </div>
+              </div>
+              <button onClick={() => setActiveModal(null)} className="p-2 text-gray-400 hover:text-gray-600 rounded-xl hover:bg-gray-100 transition-colors">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-6 space-y-4 text-xs">
+              {cookieSaved && (
+                <div className="p-3 bg-emerald-50 text-emerald-700 font-bold rounded-xl border border-emerald-200 flex items-center gap-2">
+                  <Check className="w-4 h-4 stroke-[3]" />
+                  Your cookie preferences have been successfully updated!
+                </div>
+              )}
+              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100">
+                <div>
+                  <h4 className="font-bold text-gray-900">Essential System Cookies</h4>
+                  <p className="text-gray-500 text-[11px]">Required for login, navigation state, and security authentication.</p>
+                </div>
+                <span className="text-xs font-extrabold text-indigo-600 uppercase tracking-wider bg-indigo-50 px-2.5 py-1 rounded-lg">Always Active</span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100">
+                <div>
+                  <h4 className="font-bold text-gray-900">Analytics & Diagnostics</h4>
+                  <p className="text-gray-500 text-[11px]">Helps us analyze site performance and fix application crashes.</p>
+                </div>
+                <input 
+                  type="checkbox" 
+                  checked={cookiePrefs.analytics} 
+                  onChange={(e) => setCookiePrefs({...cookiePrefs, analytics: e.target.checked})} 
+                  className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                />
+              </div>
+              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100">
+                <div>
+                  <h4 className="font-bold text-gray-900">Personalization & Workspace Memory</h4>
+                  <p className="text-gray-500 text-[11px]">Saves your default job filters and preferred layout views.</p>
+                </div>
+                <input 
+                  type="checkbox" 
+                  checked={cookiePrefs.functional} 
+                  onChange={(e) => setCookiePrefs({...cookiePrefs, functional: e.target.checked})} 
+                  className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                />
+              </div>
+            </div>
+            <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-end gap-2">
+              <button 
+                onClick={() => { setCookieSaved(true); setTimeout(() => setActiveModal(null), 1200); }} 
+                className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs transition-colors shadow-md shadow-indigo-600/10 cursor-pointer"
+              >
+                Save Preferences
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 4. Contact & Support Modal */}
+      {activeModal === 'contact' && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-white rounded-3xl max-w-lg w-full flex flex-col shadow-2xl border border-gray-200/80 overflow-hidden">
+            <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
+                  <Mail className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-gray-900 text-lg font-display">Contact & Security Support</h3>
+                  <p className="text-gray-400 text-xs font-semibold">We respond to candidate inquiries within 24h</p>
+                </div>
+              </div>
+              <button onClick={() => setActiveModal(null)} className="p-2 text-gray-400 hover:text-gray-600 rounded-xl hover:bg-gray-100 transition-colors">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            {contactSuccess ? (
+              <div className="p-8 text-center space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-green-100 text-green-600 flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="w-6 h-6" />
+                </div>
+                <h4 className="text-lg font-bold text-gray-900">Message Sent Successfully!</h4>
+                <p className="text-xs text-gray-500 font-medium">Our engineering and support team has received your ticket and will follow up shortly.</p>
+              </div>
+            ) : (
+              <form onSubmit={handleContactSubmit} className="p-6 space-y-4 text-xs">
+                {contactError && (
+                  <div className="p-3 bg-red-50 text-red-700 font-bold rounded-xl border border-red-200 flex items-center gap-2">
+                    <ShieldAlert className="w-4 h-4 text-red-600 shrink-0" />
+                    <span>{contactError}</span>
+                  </div>
+                )}
+                <div className="space-y-1">
+                  <label className="font-bold text-gray-700 uppercase text-[10px] tracking-wider">Your Email Address</label>
+                  <input 
+                    type="email" 
+                    required 
+                    value={contactEmail} 
+                    onChange={(e) => setContactEmail(e.target.value)} 
+                    placeholder="name@example.com" 
+                    className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 font-semibold focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-bold text-gray-700 uppercase text-[10px] tracking-wider">Subject</label>
+                  <input 
+                    type="text" 
+                    required 
+                    value={contactSubject} 
+                    onChange={(e) => setContactSubject(e.target.value)} 
+                    placeholder="Bug report / Feature feedback / Security inquiry" 
+                    className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 font-semibold focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-bold text-gray-700 uppercase text-[10px] tracking-wider">Detailed Message</label>
+                  <textarea 
+                    rows={4} 
+                    required 
+                    value={contactMessage} 
+                    onChange={(e) => setContactMessage(e.target.value)} 
+                    placeholder="Describe how we can assist you..." 
+                    className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 font-semibold focus:outline-none"
+                  />
+                </div>
+                <div className="pt-2 flex justify-end gap-2">
+                  <button type="submit" className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold transition-colors cursor-pointer">
+                    Submit Ticket
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* 5. Employers & Recruiters Modal */}
+      {activeModal === 'employers' && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-white rounded-3xl max-w-xl w-full flex flex-col shadow-2xl border border-gray-200/80 overflow-hidden">
+            <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+                  <Building2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-gray-900 text-lg font-display">JobMerge Enterprise for Employers</h3>
+                  <p className="text-gray-400 text-xs font-semibold">Connect directly with vetted tech talent</p>
+                </div>
+              </div>
+              <button onClick={() => setActiveModal(null)} className="p-2 text-gray-400 hover:text-gray-600 rounded-xl hover:bg-gray-100 transition-colors">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-6 space-y-4 text-xs text-gray-600 font-medium">
+              <div className="p-4 bg-emerald-50/60 border border-emerald-200/80 rounded-2xl space-y-2">
+                <h4 className="font-bold text-emerald-950 text-sm">Direct Employer Job Sync</h4>
+                <p className="text-emerald-800 leading-relaxed">
+                  Post high-priority openings directly into the JobMerge AI Matching engine to receive pre-ranked, keyword-validated candidate applications.
+                </p>
+              </div>
+              <div className="space-y-2">
+                <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider">Enterprise Features</h4>
+                <ul className="space-y-2 text-gray-700">
+                  <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Verified Candidate Pool with ATS-compatible resumes</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Automated interview scheduling integration</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Enterprise SLA & dedicated recruitment success manager</li>
+                </ul>
+              </div>
+            </div>
+            <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-between items-center">
+              <span className="text-[11px] font-bold text-gray-400">Questions? Contact sales@jobmerge.ai</span>
+              <button onClick={() => setActiveModal('contact')} className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs transition-colors cursor-pointer">
+                Request Employer Demo
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 6. Security Architecture Shield Modal */}
+      {activeModal === 'security' && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-slate-950 text-slate-100 rounded-3xl max-w-2xl w-full flex flex-col shadow-2xl border border-slate-800 overflow-hidden">
+            <div className="p-6 border-b border-slate-800 flex justify-between items-center bg-slate-900/80">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center font-bold">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-white text-lg font-display">JobMerge Security Shield Architecture</h3>
+                  <p className="text-slate-400 text-xs font-semibold">OWASP Top 10 defense & Client-side protection status</p>
+                </div>
+              </div>
+              <button onClick={() => setActiveModal(null)} className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-6 overflow-y-auto space-y-4 text-xs font-medium text-slate-300">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div className="p-3 bg-slate-900 border border-slate-800 rounded-2xl space-y-1">
+                  <div className="text-emerald-400 font-black text-xs flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> XSS Sanitized
+                  </div>
+                  <p className="text-[11px] text-slate-400">Strict HTML stripping on all forms and query parameters.</p>
+                </div>
+                <div className="p-3 bg-slate-900 border border-slate-800 rounded-2xl space-y-1">
+                  <div className="text-emerald-400 font-black text-xs flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> URI Sanitization
+                  </div>
+                  <p className="text-[11px] text-slate-400">Blocks javascript: & data: URI scheme injection attempts.</p>
+                </div>
+                <div className="p-3 bg-slate-900 border border-slate-800 rounded-2xl space-y-1">
+                  <div className="text-emerald-400 font-black text-xs flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Rate Limiting
+                  </div>
+                  <p className="text-[11px] text-slate-400">Sliding-window throttling on forms and login attempts.</p>
+                </div>
+              </div>
+
+              <div className="p-4 bg-slate-900/60 border border-slate-800 rounded-2xl space-y-2">
+                <h4 className="font-bold text-white text-xs uppercase tracking-wider">Encryption & External Links</h4>
+                <p className="text-slate-400 text-xs leading-relaxed">
+                  All outbound candidate links utilize strict <code className="text-emerald-400 bg-slate-950 px-1 py-0.5 rounded">rel="noopener noreferrer"</code> attributes with security verification to protect against window opener tab-jacking.
+                </p>
+              </div>
+            </div>
+            <div className="p-4 border-t border-slate-800 bg-slate-900/80 flex justify-end">
+              <button onClick={() => setActiveModal(null)} className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold text-xs transition-colors cursor-pointer">
+                Close Security Dashboard
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

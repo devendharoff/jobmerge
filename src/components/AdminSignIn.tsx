@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ShieldCheck, Mail, Lock, Eye, EyeOff, ArrowRight, Home } from 'lucide-react';
 import { ActiveScreen } from '../types';
+import { sanitizeInput, checkRateLimit } from '../utils/security';
 
 interface AdminSignInProps {
   onNavigate: (screen: ActiveScreen) => void;
@@ -18,12 +19,20 @@ export default function AdminSignIn({ onNavigate, onLoginSuccess }: AdminSignInP
     e.preventDefault();
     setError('');
 
-    if (!email || !password) {
+    const cleanEmail = sanitizeInput(email);
+
+    if (!cleanEmail || !password) {
       setError('Please fill in all fields.');
       return;
     }
 
-    if (email !== 'avasarama04@gmail.com') {
+    const rateCheck = checkRateLimit('admin_login_attempts', 3, 30000);
+    if (!rateCheck.allowed) {
+      setError(`Security Alert: Too many failed login attempts. Account temporarily locked for ${rateCheck.remainingSeconds}s.`);
+      return;
+    }
+
+    if (cleanEmail !== 'avasarama04@gmail.com') {
       setError('Access Denied: Only registered Super Admins are allowed.');
       return;
     }
@@ -36,7 +45,7 @@ export default function AdminSignIn({ onNavigate, onLoginSuccess }: AdminSignInP
     setIsLoading(true);
     setTimeout(() => {
       setIsLoading(false);
-      onLoginSuccess(email, 'Super Admin');
+      onLoginSuccess(cleanEmail, 'Super Admin');
     }, 800);
   };
 

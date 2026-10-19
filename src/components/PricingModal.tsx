@@ -29,7 +29,7 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
 
   return (
     <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto animate-fade-in">
-      <div className="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 border border-gray-150 shadow-2xl space-y-6 relative overflow-hidden my-8">
+      <div className="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 border border-gray-200/80 shadow-2xl space-y-6 relative overflow-hidden my-8">
         
         {/* Background design glow */}
         <div className="absolute -top-20 -right-20 w-60 h-60 bg-gradient-to-br from-[#4f46e5]/20 via-purple-500/15 to-pink-500/10 rounded-full blur-3xl pointer-events-none" />

@@ -1,17 +1,24 @@
 {
   "manifest_version": 3,
-  "name": "JobMerge LinkedIn Auto-Applier",
-  "version": "1.0.0",
-  "description": "Natively automate LinkedIn Easy Apply applications and sync directly to your JobMerge dashboard.",
+  "name": "JobMerge AI Multi-Portal Auto-Applier",
+  "version": "2.0.0",
+  "description": "Automate LinkedIn, Indeed, Glassdoor, Naukri, Unstop, Lever & Greenhouse job applications natively with AI-powered form filling and real-time dashboard sync.",
   "permissions": [
+    "tabs",
     "activeTab",
     "scripting",
-    "storage"
+    "storage",
+    "webNavigation"
   ],
   "host_permissions": [
     "https://*.linkedin.com/*",
     "https://*.indeed.com/*",
     "https://*.ziprecruiter.com/*",
+    "https://*.glassdoor.com/*",
+    "https://*.naukri.com/*",
+    "https://*.unstop.com/*",
+    "https://*.lever.co/*",
+    "https://*.greenhouse.io/*",
     "http://localhost:*/*",
     "http://127.0.0.1:*/*",
     "https://*.vercel.app/*",
@@ -37,8 +44,7 @@
     },
     {
       "matches": [
-        "https://*.linkedin.com/jobs/*",
-        "https://*.linkedin.com/jobs/search/*"
+        "https://*.linkedin.com/*"
       ],
       "js": ["linkedin-crawler.js"],
       "run_at": "document_end"
@@ -56,6 +62,41 @@
         "https://*.ziprecruiter.com/*"
       ],
       "js": ["ziprecruiter-crawler.js"],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://*.glassdoor.com/*"
+      ],
+      "js": ["glassdoor-crawler.js"],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://*.naukri.com/*"
+      ],
+      "js": ["naukri-crawler.js"],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://*.unstop.com/*"
+      ],
+      "js": ["unstop-crawler.js"],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://*.lever.co/*"
+      ],
+      "js": ["lever-crawler.js"],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://*.greenhouse.io/*"
+      ],
+      "js": ["greenhouse-crawler.js"],
       "run_at": "document_end"
     }
   ]

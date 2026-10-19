@@ -163,7 +163,7 @@ ${candidateName}`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-3xl max-w-3xl w-full border border-gray-150 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="bg-white rounded-3xl max-w-3xl w-full border border-gray-200/80 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         
         {/* Header */}
         <div className="p-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between">
@@ -185,7 +185,7 @@ ${candidateName}`;
         </div>
 
         {/* Toolbar & Tone Switcher */}
-        <div className="p-4 bg-gray-50 border-b border-gray-150 flex flex-wrap items-center justify-between gap-3">
+        <div className="p-4 bg-gray-50 border-b border-gray-200/80 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Sliders className="w-4 h-4 text-gray-500" />
             <span className="text-xs font-black text-gray-700 uppercase tracking-wider">Tone & Style:</span>
@@ -280,7 +280,7 @@ ${candidateName}`;
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 bg-white border-t border-gray-150 flex items-center justify-between gap-3">
+        <div className="p-4 bg-white border-t border-gray-200/80 flex items-center justify-between gap-3">
           <p className="text-[11px] font-bold text-gray-400 flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
             Direct editable draft • Powered by Gemini 2.0 AI

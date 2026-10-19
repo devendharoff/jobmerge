@@ -13,7 +13,7 @@ interface AutoApplyBotProps {
   onOpenPricing?: () => void;
 }
 
-export type TargetPortal = 'LinkedIn' | 'Indeed' | 'ZipRecruiter' | 'Glassdoor' | 'Naukri' | 'Unstop' | 'Wellfound';
+export type TargetPortal = 'LinkedIn' | 'Indeed' | 'ZipRecruiter' | 'Glassdoor' | 'Naukri' | 'Unstop' | 'Wellfound' | 'Lever' | 'Greenhouse';
 
 const PORTAL_CONFIGS: Record<TargetPortal, { 
   name: string; 
@@ -78,6 +78,22 @@ const PORTAL_CONFIGS: Record<TargetPortal, {
     bg: 'bg-rose-50', 
     logo: 'https://cdn.simpleicons.org/wellfound/000000', 
     fallbackLogo: 'https://www.google.com/s2/favicons?sz=128&domain=wellfound.com' 
+  },
+  Lever: { 
+    name: 'Lever.co', 
+    badge: 'ATS Direct', 
+    color: 'text-amber-600 border-amber-200', 
+    bg: 'bg-amber-50', 
+    logo: 'https://www.google.com/s2/favicons?sz=128&domain=lever.co', 
+    fallbackLogo: 'https://www.google.com/s2/favicons?sz=128&domain=lever.co' 
+  },
+  Greenhouse: { 
+    name: 'Greenhouse.io', 
+    badge: 'ATS Direct', 
+    color: 'text-emerald-800 border-emerald-300', 
+    bg: 'bg-emerald-50', 
+    logo: 'https://www.google.com/s2/favicons?sz=128&domain=greenhouse.io', 
+    fallbackLogo: 'https://www.google.com/s2/favicons?sz=128&domain=greenhouse.io' 
   },
 };
 
@@ -280,37 +296,30 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
       }
     }));
 
-    try {
-      const res = await fetch('/api/auto-apply/start', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          portal: targetPortal,
-          searchTerms: targetJobTitles,
-          searchLocation: targetLocations.join(', '),
-          easyApplyOnly,
-          datePosted,
-          safetyConfig: { switchNumber, totalApplicationsLimit },
-          userInfo: { firstName, lastName, phoneNumber, currentCity, experienceYears, requireVisa, websiteUrl, linkedinUrl, desiredSalary }
-        })
-      });
+    setIsBotRunning(true);
+    showToast(`🚀 ${targetPortal} Auto-Apply Engine Launched! Running in browser.`);
 
-      if (res.ok) {
-        setIsBotRunning(true);
-        showToast(`🚀 ${targetPortal} Auto-Apply Engine Launched!`);
-      }
-    } catch (err) {
-      showToast('❌ Error launching bot engine.');
-    }
+    // Optional background sync if server happens to be available
+    fetch('/api/auto-apply/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        portal: targetPortal,
+        searchTerms: targetJobTitles,
+        searchLocation: targetLocations.join(', '),
+        easyApplyOnly,
+        datePosted,
+        safetyConfig: { switchNumber, totalApplicationsLimit },
+        userInfo: { firstName, lastName, phoneNumber, currentCity, experienceYears, requireVisa, websiteUrl, linkedinUrl, desiredSalary }
+      })
+    }).catch(() => null);
   };
 
   const handleStopBot = async () => {
     window.dispatchEvent(new CustomEvent('JOBMERGE_STOP_BOT'));
-    try {
-      await fetch('/api/auto-apply/stop', { method: 'POST' });
-      setIsBotRunning(false);
-      showToast('⏹️ Auto-Apply engine stopped.');
-    } catch (err) {}
+    setIsBotRunning(false);
+    showToast('⏹️ Auto-Apply engine stopped.');
+    fetch('/api/auto-apply/stop', { method: 'POST' }).catch(() => null);
   };
 
   return (
@@ -325,7 +334,7 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
       )}
 
       {/* Main Container Header */}
-      <header className="bg-white rounded-3xl p-6 border border-gray-150 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <header className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           {/* Portal Brand Icon Badge */}
           <div className="w-13 h-13 rounded-2xl bg-white border border-gray-200 p-2.5 flex items-center justify-center shadow-sm shrink-0">
@@ -395,7 +404,7 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
         <div className="lg:col-span-8 space-y-6">
           
           {/* STEP 1: Select Job Portal */}
-          <section className="bg-white rounded-3xl p-6 border border-gray-150 shadow-xs space-y-4">
+          <section className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <span className="w-6 h-6 rounded-full bg-indigo-50 text-[#4f46e5] font-black text-xs flex items-center justify-center border border-indigo-100">
@@ -460,7 +469,7 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
           </section>
 
           {/* STEP 2: Strategy Presets */}
-          <section className="bg-white rounded-3xl p-6 border border-gray-150 shadow-xs space-y-4">
+          <section className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <span className="w-6 h-6 rounded-full bg-indigo-50 text-[#4f46e5] font-black text-xs flex items-center justify-center border border-indigo-100">
@@ -519,7 +528,7 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
           </section>
 
           {/* STEP 3: Job Target Configuration */}
-          <section className="bg-white rounded-3xl p-6 border border-gray-150 shadow-xs space-y-5">
+          <section className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <span className="w-6 h-6 rounded-full bg-indigo-50 text-[#4f46e5] font-black text-xs flex items-center justify-center border border-indigo-100">
@@ -658,7 +667,7 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
           </section>
 
           {/* STEP 4: Application Profile */}
-          <section className="bg-white rounded-3xl p-6 border border-gray-150 shadow-xs space-y-4">
+          <section className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <span className="w-6 h-6 rounded-full bg-indigo-50 text-[#4f46e5] font-black text-xs flex items-center justify-center border border-indigo-100">
@@ -807,7 +816,7 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
         <div className="lg:col-span-4 space-y-6">
           
           {/* CARD 1: Engine Status Card */}
-          <div className="bg-white rounded-3xl p-5 border border-gray-150 shadow-xs space-y-4">
+          <div className="bg-white rounded-3xl p-5 border border-gray-200/80 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-black text-gray-900 font-display">
                 <Plus className="w-4 h-4 text-[#4f46e5]" />
@@ -820,7 +829,7 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
             </div>
 
             {/* 4 Stat Counters */}
-            <div className="grid grid-cols-4 gap-2 text-center py-2 bg-gray-50/80 rounded-2xl p-2.5 border border-gray-150">
+            <div className="grid grid-cols-4 gap-2 text-center py-2 bg-gray-50/80 rounded-2xl p-2.5 border border-gray-200/80">
               <div>
                 <span className="text-lg font-black text-gray-900 font-display block leading-none">{stats.applied}</span>
                 <span className="text-[9px] font-extrabold text-gray-400 uppercase mt-1 block">Applied</span>
@@ -879,7 +888,7 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
           </div>
 
           {/* CARD 2: Application Summary Card */}
-          <div className="bg-white rounded-3xl p-5 border border-gray-150 shadow-xs space-y-4">
+          <div className="bg-white rounded-3xl p-5 border border-gray-200/80 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-black text-gray-900 font-display">
                 <BarChart3 className="w-4 h-4 text-[#4f46e5]" />
@@ -926,7 +935,7 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
           </div>
 
           {/* CARD 3: Recent Applications Card */}
-          <div className="bg-white rounded-3xl p-5 border border-gray-150 shadow-xs space-y-4">
+          <div className="bg-white rounded-3xl p-5 border border-gray-200/80 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-black text-gray-900 font-display">
                 <FileText className="w-4 h-4 text-[#4f46e5]" />
@@ -1054,7 +1063,7 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
       {/* PERSONA ANSWERS FORM MODAL */}
       {showPersonaModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-white border border-gray-150 rounded-3xl max-w-2xl w-full p-6 space-y-5 shadow-2xl text-left max-h-[90vh] overflow-y-auto">
+          <div className="bg-white border border-gray-200/80 rounded-3xl max-w-2xl w-full p-6 space-y-5 shadow-2xl text-left max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <div className="flex items-center gap-2">
                 <User className="w-5 h-5 text-[#4f46e5]" />
@@ -1171,7 +1180,7 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
       {/* CREATE PRESET MODAL */}
       {showCreatePresetModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-white border border-gray-150 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl text-left">
+          <div className="bg-white border border-gray-200/80 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl text-left">
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <h3 className="text-sm font-black text-gray-900 font-display">Create Strategy Preset</h3>
               <button onClick={() => setShowCreatePresetModal(false)} className="p-1 hover:bg-gray-100 rounded-lg text-gray-400">

@@ -292,7 +292,7 @@ export default function App() {
   const [redirectIntentScreen, setRedirectIntentScreen] = useState<ActiveScreen | null>(null);
   const [redirectIntentTab, setRedirectIntentTab] = useState<string | null>(null);
 
-  // Route Security Guard for Protected Navigations
+  // Strict Route Security Guard for Protected Navigations
   const handleProtectedNavigate = (screen: ActiveScreen, tab?: string) => {
     if (!isSignedIn) {
       setRedirectIntentScreen(screen);
@@ -490,6 +490,18 @@ export default function App() {
       }
     }
   }, [isSignedIn, activeScreen, user]);
+
+  // Route Protection Guard: Prevent unauthenticated guests from accessing Dashboard
+  useEffect(() => {
+    if (isLoaded && !isSignedIn && !isLoggedIn && activeScreen === 'Dashboard') {
+      setActiveScreen('Landing');
+      triggerAuthModal(
+        "Sign In Required",
+        "Please sign in or create an account to access your candidate dashboard and career tools.",
+        null
+      );
+    }
+  }, [isLoaded, isSignedIn, isLoggedIn, activeScreen]);
 
   // Real-Time Supabase Database Profile Sync Listener
   useEffect(() => {
@@ -744,6 +756,16 @@ export default function App() {
   const handleLandingSearch = (query: string, location: string) => {
     setSearchQuery(query);
     setLocationQuery(location);
+    if (!isSignedIn && !isLoggedIn) {
+      setRedirectIntentScreen('Dashboard');
+      setRedirectIntentTab('FindJobs');
+      triggerAuthModal(
+        "Sign in to Access Full Search & Application Tools",
+        "Create a free account or sign in to access live aggregation across 50+ platforms and 1-click apply tools.",
+        null
+      );
+      return;
+    }
     setActiveScreen('Dashboard');
     setActiveDashboardTab('FindJobs');
   };
@@ -1341,10 +1363,16 @@ export default function App() {
       {/* Screen Routing */}
       {activeScreen === 'Landing' && (
         <LandingPage 
-          onNavigate={setActiveScreen} 
+          onNavigate={(screen) => {
+            if (screen === 'Dashboard') {
+              handleProtectedNavigate('Dashboard');
+            } else {
+              setActiveScreen(screen);
+            }
+          }} 
           onSearch={handleLandingSearch} 
           jobs={jobs} 
-          isSignedIn={isSignedIn}
+          isSignedIn={isSignedIn || isLoggedIn}
           onAdminLogin={handleAdminQuickLogin}
           onSelectJob={(job) => {
             setSelectedJob(job);
@@ -1353,9 +1381,31 @@ export default function App() {
             } else {
               setSelectedCategory('All');
             }
+            if (!isSignedIn && !isLoggedIn) {
+              setRedirectIntentScreen('Dashboard');
+              setRedirectIntentTab('FindJobs');
+              triggerAuthModal(
+                "Sign in to Apply Instantly",
+                `Create your free account or sign in to view complete job details and apply directly to ${job.company}.`,
+                job
+              );
+              return;
+            }
             setActiveScreen('Dashboard');
             setActiveDashboardTab('FindJobs');
             showToast(`Viewing details for ${job.title} at ${job.company}`);
+          }}
+          onAuthRequired={(targetJob, subtitle) => {
+            if (targetJob) {
+              setSelectedJob(targetJob);
+            }
+            setRedirectIntentScreen('Dashboard');
+            setRedirectIntentTab('FindJobs');
+            triggerAuthModal(
+              targetJob ? "Sign in to Apply Instantly" : "Create Account to Access Dashboard",
+              subtitle || (targetJob ? `Create your free account to view full job details and apply to ${targetJob.company}.` : "Sign in or create your free account to unlock external application tracking, AI match scores, and automated applier tools."),
+              targetJob || null
+            );
           }}
         />
       )}
@@ -1412,7 +1462,7 @@ export default function App() {
         <div className="flex-1 flex flex-col lg:flex-row lg:h-screen lg:overflow-hidden bg-[#f8f9fa] relative">
           
           {/* Mobile Sticky Top Header */}
-          <header className="lg:hidden sticky top-0 bg-white/95 backdrop-blur-md border-b border-gray-150 z-40 px-4 py-3 flex items-center justify-between shadow-xs">
+          <header className="lg:hidden sticky top-0 bg-white/95 backdrop-blur-md border-b border-gray-200/80 z-40 px-4 py-3 flex items-center justify-between shadow-xs">
             <div className="flex items-center gap-2">
               <button 
                 onClick={() => setActiveScreen('Landing')}
@@ -1496,7 +1546,7 @@ export default function App() {
           )}
 
           {/* Main Navigation Sidebar (Left Column - Mobile Drawer / Desktop Dock) */}
-          <aside className={`bg-white border-r border-gray-150 flex flex-col justify-between shrink-0 select-none shadow-xs transition-all duration-300 ${
+          <aside className={`bg-white border-r border-gray-200/80 flex flex-col justify-between shrink-0 select-none shadow-xs transition-all duration-300 ${
             isMobileMenuOpen 
               ? 'fixed inset-y-0 left-0 z-50 w-72 p-5 animate-slide-in'
               : 'hidden lg:flex lg:h-screen lg:fixed lg:top-0 lg:bottom-0 lg:left-0 z-30 ' + (isSidebarCollapsed ? 'lg:w-16 items-center py-5' : 'lg:w-64 p-5')
@@ -1820,7 +1870,7 @@ export default function App() {
           }`}>
             
             {/* Top Navigation Header Bar */}
-            <header className="hidden lg:flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-gray-150/60">
+            <header className="hidden lg:flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-gray-200/80/60">
               <div>
                 <h1 className="text-2xl font-black text-gray-900 tracking-tight font-display flex items-center gap-2">
                   <span>Good Evening, {userProfile.name.split(' ')[0]}</span> 👋
@@ -1888,7 +1938,7 @@ export default function App() {
                 </div>
 
                 {/* Search and Filters Toolbar */}
-                <div className="bg-white rounded-3xl p-4 sm:p-5 border border-gray-150 shadow-xs space-y-4">
+                <div className="bg-white rounded-3xl p-4 sm:p-5 border border-gray-200/80 shadow-xs space-y-4">
                   <div className="flex flex-col sm:flex-row gap-2.5">
                     <div className="flex-1 flex items-center gap-2.5 bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 focus-within:bg-white focus-within:border-[#4f46e5] focus-within:ring-2 focus-within:ring-[#4f46e5]/10 transition-all">
                       <Search className="w-4 h-4 text-gray-400 shrink-0" />
@@ -1974,7 +2024,7 @@ export default function App() {
                 {/* Top Intelligence Strip (3 Equal Columns) */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {/* Widget 1: Your Profile Overview */}
-                  <div className="bg-white p-5 rounded-3xl border border-gray-150 shadow-xs space-y-4 flex flex-col justify-between">
+                  <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-xs space-y-4 flex flex-col justify-between">
                     <div className="flex items-center justify-between">
                       <h3 className="text-xs font-black text-gray-900 uppercase tracking-wider font-display">Your Profile Overview</h3>
                       <button 
@@ -2005,7 +2055,7 @@ export default function App() {
                   </div>
 
                   {/* Widget 2: Target Portals (Beta Auto-Apply) */}
-                  <div className="bg-white p-5 rounded-3xl border border-gray-150 shadow-xs space-y-4 flex flex-col justify-between">
+                  <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-xs space-y-4 flex flex-col justify-between">
                     <div className="flex items-center justify-between">
                       <h3 className="text-xs font-black text-gray-900 uppercase tracking-wider font-display">Target Portals</h3>
                       <button 
@@ -2045,7 +2095,7 @@ export default function App() {
                   </div>
 
                   {/* Widget 3: Market Insights */}
-                  <div className="bg-white p-5 rounded-3xl border border-gray-150 shadow-xs space-y-4 flex flex-col justify-between">
+                  <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-xs space-y-4 flex flex-col justify-between">
                     <div className="flex items-center justify-between">
                       <h3 className="text-xs font-black text-gray-900 uppercase tracking-wider font-display">Market Insights</h3>
                       <button 
@@ -2115,7 +2165,7 @@ export default function App() {
 
             {/* Lazy Loaded Secondary Tab Modules with Suspense Fallback */}
             <Suspense fallback={
-              <div className="bg-white rounded-3xl p-8 border border-gray-150 shadow-sm space-y-6 min-h-[500px] animate-pulse">
+              <div className="bg-white rounded-3xl p-8 border border-gray-200/80 shadow-sm space-y-6 min-h-[500px] animate-pulse">
                 <div className="flex justify-between items-center pb-4 border-b border-gray-100">
                   <div className="space-y-2">
                     <div className="h-6 w-48 bg-gray-200 rounded-lg"></div>
@@ -2193,7 +2243,7 @@ export default function App() {
                 </div>
 
                 {savedJobIds.length === 0 ? (
-                  <div className="bg-white rounded-3xl p-10 border border-gray-150 text-center space-y-4 h-80 flex flex-col items-center justify-center">
+                  <div className="bg-white rounded-3xl p-10 border border-gray-200/80 text-center space-y-4 h-80 flex flex-col items-center justify-center">
                     <Bookmark className="w-10 h-10 text-gray-300" />
                     <h3 className="text-lg font-bold font-display text-gray-900">No Saved Jobs Yet</h3>
                     <p className="text-xs text-gray-400 font-semibold max-w-xs leading-relaxed">
@@ -2211,7 +2261,7 @@ export default function App() {
                     {jobs.filter(j => savedJobIds.includes(j.id)).map(job => (
                       <div 
                         key={job.id}
-                        className="bg-white p-5 rounded-3xl border border-gray-150 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+                        className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4"
                       >
                         <div className="flex items-start gap-4">
                           <div className="w-11 h-11 bg-gray-50 border border-gray-100 rounded-2xl flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
@@ -2650,7 +2700,7 @@ export default function App() {
             onClick={() => setSelectedJobDetailModal(null)}
           ></div>
           
-          <div className="relative bg-white w-full max-w-3xl max-h-[90vh] rounded-3xl shadow-2xl flex flex-col z-10 overflow-hidden animate-scale-up border border-gray-150">
+          <div className="relative bg-white w-full max-w-3xl max-h-[90vh] rounded-3xl shadow-2xl flex flex-col z-10 overflow-hidden animate-scale-up border border-gray-200/80">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100 bg-gray-50/50">
               <div className="flex items-center gap-4 min-w-0">
@@ -2681,7 +2731,7 @@ export default function App() {
             {/* Modal Scrollable Content */}
             <div className="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-thin">
               {/* Specs Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-gray-50/70 border border-gray-150 rounded-2xl">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-gray-50/70 border border-gray-200/80 rounded-2xl">
                 <div>
                   <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Salary Budget</p>
                   <p className="text-xs font-extrabold text-gray-800 mt-1">{selectedJobDetailModal.salaryRange}</p>
@@ -2784,7 +2834,7 @@ export default function App() {
                 <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Technical Stack</h4>
                 <div className="flex flex-wrap gap-1.5">
                   {selectedJobDetailModal.skills.map((skill) => (
-                    <span key={skill} className="px-3 py-1.5 bg-gray-50 border border-gray-150 rounded-xl text-xs font-bold text-gray-600">
+                    <span key={skill} className="px-3 py-1.5 bg-gray-50 border border-gray-200/80 rounded-xl text-xs font-bold text-gray-600">
                       {skill}
                     </span>
                   ))}
@@ -2848,7 +2898,7 @@ export default function App() {
       {/* High-Conversion Auth Trigger Modal ("Continue with Google to Apply Instantly") */}
       {showAuthModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-7 border border-gray-150 shadow-2xl space-y-5 relative overflow-hidden">
+          <div className="bg-white rounded-3xl max-w-md w-full p-7 border border-gray-200/80 shadow-2xl space-y-5 relative overflow-hidden">
             {/* Decorative gradient blur */}
             <div className="absolute -top-12 -right-12 w-44 h-44 bg-gradient-to-br from-[#4f46e5]/25 via-purple-500/20 to-pink-500/15 rounded-full blur-2xl pointer-events-none" />
             
@@ -2891,7 +2941,7 @@ export default function App() {
             )}
 
             {/* Value Proposition Checklist */}
-            <div className="space-y-2.5 bg-gray-50/80 p-4 rounded-2xl border border-gray-150 text-xs font-bold text-gray-700">
+            <div className="space-y-2.5 bg-gray-50/80 p-4 rounded-2xl border border-gray-200/80 text-xs font-bold text-gray-700">
               <div className="flex items-center gap-2.5">
                 <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-black shrink-0">✓</div>
                 <span>⚡ Streamlined redirection & application logging</span>

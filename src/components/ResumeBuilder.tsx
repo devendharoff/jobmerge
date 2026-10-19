@@ -482,7 +482,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
       )}
 
       {/* Top Header & Compact Template Selector Toolbar */}
-      <div className="bg-white rounded-3xl p-5 border border-gray-150 shadow-xs space-y-4 shrink-0 print:hidden">
+      <div className="bg-white rounded-3xl p-5 border border-gray-200/80 shadow-xs space-y-4 shrink-0 print:hidden">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -582,7 +582,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
           }`}>
           
           {/* Section: Personal Info */}
-          <div className="bg-white p-5 rounded-3xl border border-gray-150 shadow-sm space-y-4">
+          <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-sm space-y-4">
             <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
               <div className="w-7 h-7 bg-blue-50 text-[#353df6] rounded-lg flex items-center justify-center">
                 <User className="w-4 h-4" />
@@ -597,7 +597,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
                   type="text" 
                   value={personal.name} 
                   onChange={e => setPersonal({...personal, name: e.target.value})} 
-                  className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
+                  className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
                 />
               </div>
               <div className="space-y-1">
@@ -606,7 +606,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
                   type="text" 
                   value={personal.title} 
                   onChange={e => setPersonal({...personal, title: e.target.value})} 
-                  className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
+                  className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
                 />
               </div>
               <div className="space-y-1">
@@ -615,7 +615,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
                   type="email" 
                   value={personal.email} 
                   onChange={e => setPersonal({...personal, email: e.target.value})} 
-                  className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
+                  className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
                 />
               </div>
               <div className="space-y-1">
@@ -624,7 +624,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
                   type="text" 
                   value={personal.phone} 
                   onChange={e => setPersonal({...personal, phone: e.target.value})} 
-                  className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
+                  className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
                 />
               </div>
               <div className="space-y-1">
@@ -633,7 +633,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
                   type="text" 
                   value={personal.location} 
                   onChange={e => setPersonal({...personal, location: e.target.value})} 
-                  className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
+                  className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
                 />
               </div>
               <div className="space-y-1">
@@ -642,14 +642,14 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
                   type="text" 
                   value={personal.linkedin} 
                   onChange={e => setPersonal({...personal, linkedin: e.target.value})} 
-                  className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
+                  className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
                 />
               </div>
             </div>
           </div>
 
           {/* Section: Professional Summary */}
-          <div className="bg-white p-5 rounded-3xl border border-gray-150 shadow-sm space-y-4">
+          <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-sm space-y-4">
             <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
               <div className="w-7 h-7 bg-blue-50 text-[#353df6] rounded-lg flex items-center justify-center">
                 <Award className="w-4 h-4" />
@@ -663,13 +663,13 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
                 rows={3}
                 value={summary}
                 onChange={e => setSummary(e.target.value)}
-                className="w-full bg-gray-50 border border-gray-150 rounded-lg p-3 text-gray-800 font-medium focus:outline-none focus:ring-1 focus:ring-[#353df6] resize-none leading-relaxed"
+                className="w-full bg-gray-50 border border-gray-200/80 rounded-lg p-3 text-gray-800 font-medium focus:outline-none focus:ring-1 focus:ring-[#353df6] resize-none leading-relaxed"
               />
             </div>
           </div>
 
           {/* Section: Work Experience */}
-          <div className="bg-white p-5 rounded-3xl border border-gray-150 shadow-sm space-y-4">
+          <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-sm space-y-4">
             <div className="flex justify-between items-center pb-2 border-b border-gray-100">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 bg-blue-50 text-[#353df6] rounded-lg flex items-center justify-center">
@@ -709,7 +709,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
                           updated[idx].company = e.target.value;
                           setExperience(updated);
                         }}
-                        className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
+                        className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
                       />
                     </div>
                     <div className="space-y-1">
@@ -722,7 +722,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
                           updated[idx].role = e.target.value;
                           setExperience(updated);
                         }}
-                        className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
+                        className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
                       />
                     </div>
                     <div className="space-y-1">
@@ -735,7 +735,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
                           updated[idx].dates = e.target.value;
                           setExperience(updated);
                         }}
-                        className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
+                        className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
                       />
                     </div>
                   </div>
@@ -749,7 +749,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
                         updated[idx].description = e.target.value;
                         setExperience(updated);
                       }}
-                      className="w-full bg-gray-50 border border-gray-150 rounded-lg p-2.5 text-gray-800 font-medium focus:outline-none focus:ring-1 focus:ring-[#353df6] resize-none"
+                      className="w-full bg-gray-50 border border-gray-200/80 rounded-lg p-2.5 text-gray-800 font-medium focus:outline-none focus:ring-1 focus:ring-[#353df6] resize-none"
                     />
                   </div>
                 </div>
@@ -758,7 +758,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
           </div>
 
           {/* Section: Education */}
-          <div className="bg-white p-5 rounded-3xl border border-gray-150 shadow-sm space-y-4">
+          <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-sm space-y-4">
             <div className="flex justify-between items-center pb-2 border-b border-gray-100">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 bg-blue-50 text-[#353df6] rounded-lg flex items-center justify-center">
@@ -798,7 +798,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
                           updated[idx].school = e.target.value;
                           setEducation(updated);
                         }}
-                        className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
+                        className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
                       />
                     </div>
                     <div className="space-y-1">
@@ -811,7 +811,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
                           updated[idx].degree = e.target.value;
                           setEducation(updated);
                         }}
-                        className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
+                        className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
                       />
                     </div>
                     <div className="space-y-1">
@@ -824,7 +824,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
                           updated[idx].year = e.target.value;
                           setEducation(updated);
                         }}
-                        className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
+                        className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
                       />
                     </div>
                   </div>
@@ -834,7 +834,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
           </div>
 
           {/* Section: Technical Skills */}
-          <div className="bg-white p-5 rounded-3xl border border-gray-150 shadow-sm space-y-4">
+          <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-sm space-y-4">
             <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
               <div className="w-7 h-7 bg-blue-50 text-[#353df6] rounded-lg flex items-center justify-center">
                 <Sparkles className="w-4 h-4" />
@@ -848,7 +848,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
                 placeholder="Enter skill (e.g. System Architecture, Python)"
                 value={skillInput}
                 onChange={e => setSkillInput(e.target.value)}
-                className="flex-1 bg-gray-50 border border-gray-150 rounded-xl px-4 py-2 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
+                className="flex-1 bg-gray-50 border border-gray-200/80 rounded-xl px-4 py-2 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
               />
               <button 
                 type="submit"
@@ -878,7 +878,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
           </div>
 
           {/* Section: Projects */}
-          <div className="bg-white p-5 rounded-3xl border border-gray-150 shadow-sm space-y-4">
+          <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-sm space-y-4">
             <div className="flex justify-between items-center pb-2 border-b border-gray-100">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 bg-blue-50 text-[#353df6] rounded-lg flex items-center justify-center">
@@ -918,7 +918,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
                           updated[idx].title = e.target.value;
                           setProjects(updated);
                         }}
-                        className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
+                        className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
                       />
                     </div>
                     <div className="space-y-1">
@@ -931,7 +931,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
                           updated[idx].technologies = e.target.value;
                           setProjects(updated);
                         }}
-                        className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
+                        className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-[#353df6]"
                       />
                     </div>
                   </div>
@@ -945,7 +945,7 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
                         updated[idx].description = e.target.value;
                         setProjects(updated);
                       }}
-                      className="w-full bg-gray-50 border border-gray-150 rounded-lg p-2.5 text-gray-800 font-medium focus:outline-none focus:ring-1 focus:ring-[#353df6] resize-none"
+                      className="w-full bg-gray-50 border border-gray-200/80 rounded-lg p-2.5 text-gray-800 font-medium focus:outline-none focus:ring-1 focus:ring-[#353df6] resize-none"
                     />
                   </div>
                 </div>

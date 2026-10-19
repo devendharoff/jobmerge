@@ -46,7 +46,7 @@ export default function ExternalRedirectModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-150 relative space-y-5 animate-scale-up">
+      <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-200/80 relative space-y-5 animate-scale-up">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -70,7 +70,7 @@ export default function ExternalRedirectModal({
 
         {/* Alert Body */}
         {isValidProtocol ? (
-          <div className="space-y-3 bg-gray-50 p-4 rounded-2xl border border-gray-150 text-xs">
+          <div className="space-y-3 bg-gray-50 p-4 rounded-2xl border border-gray-200/80 text-xs">
             <p className="text-gray-700 font-semibold leading-relaxed">
               You are about to be redirected to the verified company hiring portal for <strong className="text-gray-900">{job.title}</strong> at <strong className="text-[#353df6]">{job.company}</strong>.
             </p>

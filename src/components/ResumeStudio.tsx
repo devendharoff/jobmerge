@@ -8,6 +8,7 @@ import {
 import ResumeTemplateRenderer from './ResumeTemplateRenderer';
 import { TemplateId } from './ResumeBuilder';
 import { extractKeywordsFromJD } from '../../services/jdAnalyzer';
+import { extractDocumentTextInBrowser } from '../utils/browserDocumentExtractor';
 
 interface WorkExp {
   company: string;
@@ -306,7 +307,44 @@ function extractProfileFromTextBrowser(text: string): BrowserExtractResult {
   const lower = clean.toLowerCase();
 
   const emailMatch = clean.match(/[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}/);
-  const phoneMatch = clean.match(/(\+?\d{0,3}[-.\s]?)?(\(?\d{2,4}\)?[-.\s]?)?\d{3,4}[-.\s]?\d{3,4}[-.\s]?\d{0,4}/);
+
+  // High-accuracy phone extraction (Domestic & International with digit validation)
+  const phonePatterns = [
+    /(?:\+?\d{1,3}[-.\s]?)?\(?\d{3,5}\)?[-.\s]?\d{3,4}[-.\s]?\d{3,4}/g,
+    /(?:\+?91[-.\s]?)?[6-9]\d{9}/g,
+    /(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/g,
+    /\b\d{5}[-.\s]?\d{5}\b/g
+  ];
+  let extractedPhone = '';
+  for (const pattern of phonePatterns) {
+    const matches = [...clean.matchAll(pattern)].map(m => m[0].trim());
+    for (const match of matches) {
+      const digits = match.replace(/\D/g, '');
+      const isDateRange = /^(?:19|20)\d{2}(?:19|20)\d{2}$/.test(digits);
+      if (digits.length >= 10 && digits.length <= 14 && !isDateRange) {
+        extractedPhone = match;
+        break;
+      }
+    }
+    if (extractedPhone) break;
+  }
+
+  // Location extraction (City, State / Country)
+  let extractedLocation = '';
+  const locMatch = clean.match(/(?:location|address|residence|based in)[:\s]*([^\n,]+,[^\n]+)/i);
+  if (locMatch && locMatch[1]) {
+    extractedLocation = locMatch[1].trim().slice(0, 50);
+  } else {
+    for (const line of lines.slice(0, 10)) {
+      if (line.includes('@') || line.includes('http') || line.length > 60) continue;
+      const geoMatch = line.match(/\b([A-Z][a-zA-Z\s]+,\s*[A-Z][a-zA-Z\s]+(?:,\s*[A-Z][a-zA-Z\s]+)?)\b/);
+      if (geoMatch && !geoMatch[1].toLowerCase().includes('university') && !geoMatch[1].toLowerCase().includes('institute')) {
+        extractedLocation = geoMatch[1].trim();
+        break;
+      }
+    }
+  }
+
   const linkedinMatch = clean.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/(?:in|pub|company|school|groups)\/[\w\-_%./]+/i);
   const githubMatch = clean.match(/(?:https?:\/\/)?(?:www\.)?github\.com\/[\w\-./]+/i);
   const portfolioMatch = clean.match(/(?:https?:\/\/)?(?:www\.)?(?!linkedin|github|twitter|facebook|instagram|youtube|medium|quora|reddit)[\w-]+\.(?:com|org|net|io|dev|me|in|co|app|ai|xyz|tech|design|studio|agency|online)[\w\-./]*/i);
@@ -484,7 +522,7 @@ function extractProfileFromTextBrowser(text: string): BrowserExtractResult {
   const skillsCount = skillBuckets.languages.length + skillBuckets.frameworks.length + skillBuckets.tools.length + skillBuckets.competencies.length;
   const nameScore = candidateName ? 92 : 20;
   const emailScore = emailMatch ? 99 : 10;
-  const phoneScore = phoneMatch ? 95 : 10;
+  const phoneScore = extractedPhone ? 98 : 10;
   const skillsScore = skillsCount >= 8 ? 95 : skillsCount >= 4 ? 75 : skillsCount > 0 ? 55 : 25;
   const expScore = experiences.length > 0 ? 92 : 20;
   const eduScore = educations.length > 0 ? 93 : 20;
@@ -495,8 +533,8 @@ function extractProfileFromTextBrowser(text: string): BrowserExtractResult {
       name: candidateName,
       title: professionalTitle,
       email: emailMatch ? emailMatch[0] : '',
-      phone: phoneMatch ? phoneMatch[0] : '',
-      location: '',
+      phone: extractedPhone,
+      location: extractedLocation,
       github: githubMatch ? githubMatch[0] : '',
       linkedin: linkedinMatch ? linkedinMatch[0] : '',
       portfolio: portfolioMatch ? portfolioMatch[0] : '',
@@ -905,9 +943,28 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
     setProjects(result.projects);
     setCertifications(result.certifications);
     setConfidenceScores(result.confidenceScores);
+
+    // Sync extracted contact info to local candidate persona
+    if (result.personal.phone || result.personal.email || result.personal.name) {
+      try {
+        const rawPersona = localStorage.getItem('jobmerge_user_persona');
+        const persona = rawPersona ? JSON.parse(rawPersona) : {};
+        if (result.personal.phone) persona.phoneNumber = result.personal.phone;
+        if (result.personal.email) persona.email = result.personal.email;
+        if (result.personal.name) {
+          const parts = result.personal.name.split(' ');
+          persona.firstName = parts[0];
+          persona.lastName = parts.slice(1).join(' ');
+        }
+        if (result.personal.location) persona.currentCity = result.personal.location;
+        if (result.personal.linkedin) persona.linkedinUrl = result.personal.linkedin;
+        if (result.personal.portfolio) persona.websiteUrl = result.personal.portfolio;
+        localStorage.setItem('jobmerge_user_persona', JSON.stringify(persona));
+      } catch (e) {}
+    }
   };
 
-  const extractActualResumeData = (file: File) => {
+  const extractActualResumeData = async (file: File) => {
     setPersonal({ ...BLANK_RESUME.personal });
     setSummary('');
     setSkillsGrouped({ ...BLANK_RESUME.skills });
@@ -919,206 +976,41 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
     setExtractionError(null);
     setExtractionErrorDetail(null);
 
-    setUploadProgress(5);
-    setExtractionStage('Reading document...');
+    setUploadProgress(15);
+    setExtractionStage('Reading file locally in browser...');
 
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const base64String = reader.result as string;
-      const base64Data = base64String.split(',')[1];
-      const ext = file.name.split('.').pop()?.toLowerCase();
+    try {
+      setUploadProgress(35);
+      const ext = file.name.split('.').pop()?.toUpperCase() || 'DOCUMENT';
+      setExtractionStage(`Extracting ${ext} text directly in browser window (0 servers)...`);
 
-      if (ext === 'txt') {
-        try {
-          setUploadProgress(60);
-          setExtractionStage('Extracting from text locally...');
-          const text = atob(base64Data);
-          applyLocalExtraction(text);
-          setPasteModeText(text);
-          setUploadProgress(100);
-          setTimeout(() => {
-            goToStep('profile');
-            setUploadProgress(0);
-            setExtractionStage('');
-          }, 400);
-          return;
-        } catch (txtErr: any) {
-          setUploadProgress(0);
-          setExtractionStage('');
-          setExtractionError('Could not read this text file.');
-          setExtractionErrorDetail(txtErr?.message || String(txtErr));
-          return;
-        }
+      const text = await extractDocumentTextInBrowser(file);
+
+      if (!text || text.trim().length < 20) {
+        throw new Error('No readable text could be extracted from this document. If this is a scanned or image-only PDF, please paste your resume text below.');
       }
 
-      setUploadProgress(15);
-      setExtractionStage('Uploading document to deterministic parser...');
+      setUploadProgress(75);
+      setExtractionStage('Structuring resume sections in browser...');
 
-      try {
-        const uploadRes = await fetch('/api/resumes', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ resumeFile: base64Data, fileName: file.name }),
-        });
+      applyLocalExtraction(text);
+      setPasteModeText(text);
 
-        if (!uploadRes.ok) {
-          const errData = await uploadRes.json();
-          throw new Error(errData.error || errData.detail || 'We couldn\'t process your resume file.');
-        }
-
-        const jobData = await uploadRes.json();
-        const resumeId = jobData.resumeId;
-
-        const applyCanonicalData = (canonical: any) => {
-          const personalOut = {
-            name: canonical.personal?.name?.value || '',
-            title: canonical.experience?.[0]?.title?.raw || '',
-            email: canonical.personal?.email?.value || '',
-            phone: canonical.personal?.phone?.raw || '',
-            location: canonical.personal?.location?.value || '',
-            github: canonical.personal?.github?.value || '',
-            linkedin: canonical.personal?.linkedin?.value || '',
-            portfolio: canonical.personal?.portfolio?.value || '',
-          };
-
-          const skillsList = canonical.skills?.map((s: any) => s.raw_value).filter(Boolean) || [];
-          const skillsOut: SkillsGrouped = {
-            languages: skillsList.slice(0, 5).join(', '),
-            frameworks: skillsList.slice(5, 10).join(', '),
-            tools: skillsList.slice(10, 15).join(', '),
-            competencies: skillsList.slice(15).join(', '),
-          };
-
-          const experienceOut = (canonical.experience || []).map((e: any) => ({
-            company: e.company?.raw || '',
-            role: e.title?.raw || '',
-            dates: e.date?.raw || '',
-            description: Array.isArray(e.description) ? e.description.join('\n• ') : (e.description || ''),
-            technologies: ''
-          }));
-
-          const educationOut = (canonical.education || []).map((e: any) => ({
-            school: e.institution || '',
-            degree: e.degree || '',
-            year: e.date?.raw || '',
-            gpa: e.grade ? `${e.grade.type}: ${e.grade.raw}` : '',
-            coursework: ''
-          }));
-
-          const projectsOut = (canonical.projects || []).map((p: any) => ({
-            title: p.name || '',
-            technologies: Array.isArray(p.technologies) ? p.technologies.join(', ') : '',
-            description: Array.isArray(p.description) ? p.description.join(' ') : ''
-          }));
-
-          const certificationsOut = (canonical.certifications || []).map((c: any) => c.name);
-
-          const confidenceScoresOut = {
-            name: canonical.personal?.name?.value ? 99 : 0,
-            email: canonical.personal?.email?.value ? 99 : 0,
-            phone: canonical.personal?.phone?.raw ? 95 : 0,
-            skills: canonical.skills?.length > 0 ? 95 : 0,
-            experience: canonical.experience?.length > 0 ? 95 : 0,
-            education: canonical.education?.length > 0 ? 95 : 0,
-            overall: 95
-          };
-
-          setPersonal(personalOut);
-          setSummary(canonical.summary?.value || '');
-          setSkillsGrouped(skillsOut);
-          setExperience(experienceOut);
-          setEducation(educationOut);
-          setProjects(projectsOut);
-          setCertifications(certificationsOut);
-          setConfidenceScores(confidenceScoresOut);
-
-          setUploadProgress(100);
-          setExtractionStage('Extraction completed!');
-          setTimeout(() => {
-            goToStep('profile');
-            setUploadProgress(0);
-            setExtractionStage('');
-          }, 400);
-        };
-
-        const canonicalData = jobData.canonical || jobData.structured;
-        if (canonicalData) {
-          applyCanonicalData(canonicalData);
-          return;
-        }
-
-        setUploadProgress(25);
-        setExtractionStage('File validated ✓ Extraction job queued...');
-
-        // Poll job status every 500ms
-        let isDone = false;
-        let pollAttempts = 0;
-
-        while (!isDone && pollAttempts < 40) {
-          pollAttempts++;
-          await new Promise((res) => setTimeout(res, 500));
-
-          const statusRes = await fetch(`/api/resumes/${resumeId}/status`);
-          if (!statusRes.ok) continue;
-
-          const statusData = await statusRes.json();
-          setUploadProgress(statusData.progress || 35);
-          if (statusData.step) {
-            setExtractionStage(statusData.step);
-          }
-
-          const polledCanonical = statusData.canonical || statusData.structured;
-          if (polledCanonical) {
-            isDone = true;
-            applyCanonicalData(polledCanonical);
-            return;
-          } else if (statusData.status === 'failed') {
-            isDone = true;
-            setUploadProgress(0);
-            setExtractionStage('');
-            setExtractionError(statusData.error || 'Resume extraction failed.');
-            setExtractionErrorDetail(statusData.error || 'Please upload a readable PDF/DOCX or paste text below.');
-            setIsPasteMode(true);
-            return;
-          }
-        }
-
-        if (!isDone) {
-          throw new Error('Resume extraction timed out after 20 seconds.');
-        }
-
-      } catch (e: any) {
-        console.warn("[ResumeStudio] API extraction notice, attempting browser fallback:", e.message);
-        try {
-          const rawDocText = atob(base64Data);
-          if (rawDocText && rawDocText.length > 30) {
-            applyLocalExtraction(rawDocText);
-            setUploadProgress(100);
-            setExtractionStage('Extraction completed!');
-            setTimeout(() => {
-              goToStep('profile');
-              setUploadProgress(0);
-              setExtractionStage('');
-            }, 400);
-            return;
-          }
-        } catch (clientErr) {}
-
+      setUploadProgress(100);
+      setExtractionStage('In-browser extraction complete!');
+      setTimeout(() => {
+        goToStep('profile');
         setUploadProgress(0);
         setExtractionStage('');
-        setExtractionError('Resume extraction notice: ' + (e.message || 'Could not process document.'));
-        setExtractionErrorDetail(e.message || 'Try pasting your resume text below for instant offline extraction.');
-        setIsPasteMode(true);
-      }
-    };
-    reader.onerror = () => {
+      }, 350);
+    } catch (err: any) {
+      console.warn('[ResumeStudio] In-browser extraction error:', err);
       setUploadProgress(0);
-      setExtractionStage('Error reading file');
-      setExtractionError('Could not read this file. Please try a different PDF or DOCX.');
-      setExtractionErrorDetail('Your browser couldn\'t read this file. Try another file or paste your resume text below.');
+      setExtractionStage('');
+      setExtractionError(err?.message || 'Could not parse document in browser.');
+      setExtractionErrorDetail('Upload a text-based PDF or DOCX file, or paste your resume text below for instant offline extraction.');
       setIsPasteMode(true);
-    };
-    reader.readAsDataURL(file);
+    }
   };
 
   const performPasteExtraction = () => {
@@ -1424,7 +1316,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
     <div className="flex-grow flex flex-col h-full bg-[#fafbfa] text-slate-800 antialiased overflow-hidden">
       
       {/* HEADER SECTION / WORKFLOW STEPPER */}
-      <header className="bg-white border-b border-gray-150 px-6 py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shrink-0 shadow-xs print:hidden">
+      <header className="bg-white border-b border-gray-200/80 px-6 py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shrink-0 shadow-xs print:hidden">
         
         {/* Studio Branding & Nav */}
         <div className="flex items-center gap-3">
@@ -1514,7 +1406,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div 
                 onClick={() => goToStep('import')} 
-                className="bg-white p-6 rounded-3xl border border-gray-150 shadow-xs hover:shadow-md hover:border-gray-250 cursor-pointer transition-all flex flex-col justify-between h-[160px]"
+                className="bg-white p-6 rounded-3xl border border-gray-200/80 shadow-xs hover:shadow-md hover:border-gray-250 cursor-pointer transition-all flex flex-col justify-between h-[160px]"
               >
                 <div className="w-9 h-9 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
                   <Upload className="w-4.5 h-4.5" />
@@ -1526,7 +1418,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
               </div>
               <div 
                 onClick={handleCreateNew}
-                className="bg-white p-6 rounded-3xl border border-gray-150 shadow-xs hover:shadow-md hover:border-gray-250 cursor-pointer transition-all flex flex-col justify-between h-[160px]"
+                className="bg-white p-6 rounded-3xl border border-gray-200/80 shadow-xs hover:shadow-md hover:border-gray-250 cursor-pointer transition-all flex flex-col justify-between h-[160px]"
               >
                 <div className="w-9 h-9 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center">
                   <Plus className="w-4.5 h-4.5" />
@@ -1552,14 +1444,14 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
 
               {resumes.length === 0 ? (
                 /* Empty state */
-                <div className="bg-white rounded-3xl p-8 border border-gray-150 text-center space-y-3">
+                <div className="bg-white rounded-3xl p-8 border border-gray-200/80 text-center space-y-3">
                   <p className="text-sm text-gray-500 font-bold">Your next great application starts here.</p>
                   <button onClick={handleCreateNew} className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-black">
                     Create your first resume →
                   </button>
                 </div>
               ) : (
-                <div className="bg-white border border-gray-150 rounded-3xl divide-y divide-gray-100 shadow-xs overflow-hidden">
+                <div className="bg-white border border-gray-200/80 rounded-3xl divide-y divide-gray-100 shadow-xs overflow-hidden">
                   {resumes.map(r => (
                     <div key={r.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50 transition-colors">
                       <div className="flex items-center gap-3">
@@ -1598,13 +1490,13 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
         {/* ==================== SCREEN 02: IMPORT ==================== */}
         {currentStep === 'import' && (
           <div className="flex-grow flex items-center justify-center p-6 bg-[#fafbfa] animate-fade-in text-left">
-            <div className="bg-white rounded-3xl border border-gray-150 shadow-md p-8 sm:p-12 max-w-2xl w-full flex flex-col sm:flex-row gap-8 items-start relative overflow-hidden">
+            <div className="bg-white rounded-3xl border border-gray-200/80 shadow-md p-8 sm:p-12 max-w-2xl w-full flex flex-col sm:flex-row gap-8 items-start relative overflow-hidden">
               
               {/* Drag and Drop Zone */}
               <div className="flex-1 w-full space-y-4">
                 <div>
                   <h2 className="text-lg font-extrabold text-slate-905 font-display">Upload your Resume</h2>
-                  <p className="text-xs text-gray-500 font-semibold mt-0.5">PDF or Word document format preferred.</p>
+                  <p className="text-xs text-gray-500 font-semibold mt-0.5">PDF or Word document format — processed 100% in your browser without servers.</p>
                 </div>
 
                 <input 
@@ -1616,7 +1508,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                     }
                   }}
                   className="hidden"
-                  accept=".pdf,.docx"
+                  accept=".pdf,.docx,.txt,.doc"
                 />
 
                 <div 
@@ -1708,7 +1600,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
             <div className="flex-grow overflow-y-auto p-6 sm:p-10 max-w-4xl mx-auto w-full space-y-6">
               
               {/* Personal Info */}
-              <div className="border border-gray-150 p-5 rounded-3xl bg-slate-50/50 space-y-4">
+              <div className="border border-gray-200/80 p-5 rounded-3xl bg-slate-50/50 space-y-4">
                 <h3 className="text-xs font-black uppercase text-slate-805 tracking-wider">Personal Information</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div className="space-y-1">
@@ -1784,7 +1676,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
               </div>
 
               {/* Professional Summary */}
-              <div className="border border-gray-150 p-5 rounded-3xl bg-slate-50/50 space-y-2 text-xs">
+              <div className="border border-gray-200/80 p-5 rounded-3xl bg-slate-50/50 space-y-2 text-xs">
                 <h3 className="font-black uppercase text-slate-805 tracking-wider">Professional Summary</h3>
                 <textarea 
                   rows={3} 
@@ -1795,13 +1687,13 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
               </div>
 
               {/* Grouped Skills */}
-              <div className="border border-gray-150 p-5 rounded-3xl bg-slate-50/50 space-y-4">
+              <div className="border border-gray-200/80 p-5 rounded-3xl bg-slate-50/50 space-y-4">
                 <div className="flex justify-between items-center">
                   <h3 className="text-xs font-black uppercase text-slate-805 tracking-wider">Skills Grouped</h3>
                   {confidenceScores.skills < 85 && <span className="text-[10px] text-amber-600 font-black flex items-center gap-0.5"><AlertTriangle className="w-3 h-3" /> Verify skills completeness</span>}
                 </div>
                 <div className={`grid grid-cols-1 gap-3 text-xs p-4 bg-white border rounded-3xl ${
-                  confidenceScores.skills < 85 ? 'border-amber-200 bg-amber-50/10' : 'border-gray-150'
+                  confidenceScores.skills < 85 ? 'border-amber-200 bg-amber-50/10' : 'border-gray-200/80'
                 }`}>
                   <div className="space-y-1">
                     <label className="font-bold text-gray-500">Languages</label>
@@ -1843,7 +1735,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
               </div>
 
               {/* Work Experience Section */}
-              <div className="border border-gray-150 p-5 rounded-3xl bg-slate-50/50 space-y-4">
+              <div className="border border-gray-200/80 p-5 rounded-3xl bg-slate-50/50 space-y-4">
                 <div className="flex justify-between items-center">
                   <h3 className="text-xs font-black uppercase text-slate-805 tracking-wider">Work Experience</h3>
                   <button 
@@ -1896,7 +1788,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
               </div>
 
               {/* Education Section */}
-              <div className="border border-gray-150 p-5 rounded-3xl bg-slate-50/50 space-y-4">
+              <div className="border border-gray-200/80 p-5 rounded-3xl bg-slate-50/50 space-y-4">
                 <div className="flex justify-between items-center">
                   <h3 className="text-xs font-black uppercase text-slate-805 tracking-wider">Education</h3>
                   <button 
@@ -1942,7 +1834,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
               </div>
 
               {/* Projects Section */}
-              <div className="border border-gray-150 p-5 rounded-3xl bg-slate-50/50 space-y-4">
+              <div className="border border-gray-200/80 p-5 rounded-3xl bg-slate-50/50 space-y-4">
                 <div className="flex justify-between items-center">
                   <h3 className="text-xs font-black uppercase text-slate-805 tracking-wider">Projects</h3>
                   <button 
@@ -1988,7 +1880,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
               </div>
 
               {/* Certifications Section */}
-              <div className="border border-gray-150 p-5 rounded-3xl bg-slate-50/50 space-y-4">
+              <div className="border border-gray-200/80 p-5 rounded-3xl bg-slate-50/50 space-y-4">
                 <h3 className="text-xs font-black uppercase text-slate-805 tracking-wider">Certifications</h3>
                 <form onSubmit={handleAddCert} className="flex gap-2">
                   <input 
@@ -2073,7 +1965,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                 <div className="space-y-6 animate-fade-in text-xs font-medium">
                   
                   {/* Headline match details */}
-                  <div className="flex justify-between items-center bg-white border border-gray-150 p-5 rounded-3xl shadow-xs">
+                  <div className="flex justify-between items-center bg-white border border-gray-200/80 p-5 rounded-3xl shadow-xs">
                     <div>
                       <h3 className="text-md font-extrabold text-slate-900 font-display">{jobMatchResult.role}</h3>
                       <p className="text-[10px] font-semibold text-gray-500 mt-0.5">{jobMatchResult.company} &nbsp;•&nbsp; {jobMatchResult.location}</p>
@@ -2085,7 +1977,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                   </div>
 
                   {/* Skills lists */}
-                  <div className="bg-white border border-gray-150 p-5 rounded-3xl space-y-4">
+                  <div className="bg-white border border-gray-200/80 p-5 rounded-3xl space-y-4">
                     <h4 className="font-extrabold text-slate-800 uppercase tracking-wide">Skills alignment</h4>
                     
                     <div className="space-y-2">
@@ -2139,7 +2031,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
               <h2 className="text-xl font-extrabold text-slate-905 font-display mt-0.5">Job Match Details</h2>
             </div>
 
-            <div className="space-y-4 divide-y divide-gray-150 bg-white border border-gray-150 rounded-3xl p-6 shadow-xs">
+            <div className="space-y-4 divide-y divide-gray-150 bg-white border border-gray-200/80 rounded-3xl p-6 shadow-xs">
               <div className="pb-4 space-y-3">
                 <h4 className="font-extrabold text-slate-800 uppercase tracking-wide">Requirement Mapping</h4>
                 
@@ -2201,7 +2093,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
             <div className="flex-1 overflow-y-auto p-6 sm:p-10 max-w-4xl mx-auto w-full space-y-6">
               
               {tailorRecommendations.map(rec => (
-                <div key={rec.id} className="bg-white border border-gray-150 rounded-3xl p-5 shadow-xs space-y-4 text-xs font-semibold relative overflow-hidden">
+                <div key={rec.id} className="bg-white border border-gray-200/80 rounded-3xl p-5 shadow-xs space-y-4 text-xs font-semibold relative overflow-hidden">
                   
                   {/* Status Indicator Bar */}
                   <div className={`absolute top-0 left-0 right-0 h-1 ${
@@ -2238,7 +2130,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
 
                   {/* Before / After comparisons */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="bg-slate-50/50 p-4 rounded-2xl border border-gray-150 space-y-1">
+                    <div className="bg-slate-50/50 p-4 rounded-2xl border border-gray-200/80 space-y-1">
                       <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Before</p>
                       <p className="text-gray-600 font-medium leading-relaxed whitespace-pre-line">{rec.before}</p>
                     </div>
@@ -2276,7 +2168,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
         {/* ==================== SCREEN 07: TAILORING SUMMARY ==================== */}
         {currentStep === 'tailorSummary' && (
           <div className="flex-grow flex items-center justify-center p-6 bg-[#fafbfa] animate-fade-in text-left">
-            <div className="bg-white border border-gray-150 p-8 sm:p-12 rounded-3xl shadow-md max-w-xl w-full text-center space-y-6">
+            <div className="bg-white border border-gray-200/80 p-8 sm:p-12 rounded-3xl shadow-md max-w-xl w-full text-center space-y-6">
               
               <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-7 h-7 animate-bounce" />
@@ -2287,7 +2179,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                 <p className="text-xs text-gray-505 font-medium">Factual timeline has been preserved. Match score successfully updated.</p>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border border-gray-150 text-center">
+              <div className="grid grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border border-gray-200/80 text-center">
                 <div>
                   <p className="text-xl font-black text-indigo-650">94%</p>
                   <span className="text-[9px] font-bold text-gray-400">Match score</span>
@@ -2324,10 +2216,10 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
 
         {/* ==================== SCREEN 08: EDITOR ==================== */}
         {currentStep === 'editor' && (
-          <div className="flex-1 flex flex-col lg:flex-row min-h-0 bg-[#fafbfa] border-t border-gray-150 print:bg-white print:border-none">
+          <div className="flex-1 flex flex-col lg:flex-row min-h-0 bg-[#fafbfa] border-t border-gray-200/80 print:bg-white print:border-none">
             
             {/* LEFT SIDEBAR: CONTENT EDITORS */}
-            <aside className="w-full lg:w-[280px] bg-white border-r border-gray-150 p-5 flex flex-col space-y-4 shrink-0 lg:h-full lg:overflow-y-auto scrollbar-thin text-left print:hidden">
+            <aside className="w-full lg:w-[280px] bg-white border-r border-gray-200/80 p-5 flex flex-col space-y-4 shrink-0 lg:h-full lg:overflow-y-auto scrollbar-thin text-left print:hidden">
               <div>
                 <span className="text-[9px] font-black uppercase text-indigo-600 tracking-wider">Content Outline</span>
                 <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest mt-0.5">Resume Sections</h3>
@@ -2428,7 +2320,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
             </div>
 
             {/* RIGHT SIDEBAR: DESIGN SETTINGS & ATS SCORES */}
-            <aside className="w-full lg:w-[300px] bg-white border-l border-gray-150 p-5 flex flex-col space-y-5 shrink-0 lg:h-full lg:overflow-y-auto scrollbar-thin text-left print:hidden">
+            <aside className="w-full lg:w-[300px] bg-white border-l border-gray-200/80 p-5 flex flex-col space-y-5 shrink-0 lg:h-full lg:overflow-y-auto scrollbar-thin text-left print:hidden">
               
               {/* Score breakdown panel */}
               <div className="bg-slate-50 border border-slate-200 p-4.5 rounded-3xl space-y-3">
@@ -2506,7 +2398,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
           <div className="flex-grow overflow-y-auto p-6 sm:p-10 max-w-4xl mx-auto w-full space-y-6 text-left animate-fade-in text-xs font-semibold">
             
             {/* Checklist */}
-            <div className="bg-white border border-gray-150 p-6 rounded-3xl shadow-xs space-y-4">
+            <div className="bg-white border border-gray-200/80 p-6 rounded-3xl shadow-xs space-y-4">
               <div>
                 <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">Quality Assurance</span>
                 <h3 className="text-lg font-extrabold text-slate-905 font-display mt-0.5">Final Resume Checklist</h3>
@@ -2530,7 +2422,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
             </div>
 
             {/* Improvements Suggestions */}
-            <div className="bg-white border border-gray-150 p-6 rounded-3xl shadow-xs space-y-4">
+            <div className="bg-white border border-gray-200/80 p-6 rounded-3xl shadow-xs space-y-4">
               <h3 className="font-extrabold text-slate-805 uppercase tracking-wide">Suggested Improvements</h3>
               
               <div className="space-y-3">
@@ -2611,7 +2503,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
 
                 {/* Download options grid */}
                 <div className="space-y-3.5 pt-2">
-                  <div className="bg-slate-50 border border-gray-150 p-4.5 rounded-2xl flex flex-col justify-between shadow-xs">
+                  <div className="bg-slate-50 border border-gray-200/80 p-4.5 rounded-2xl flex flex-col justify-between shadow-xs">
                     <div className="flex justify-between items-start gap-4">
                       <div>
                         <h4 className="text-xs font-black text-slate-900 font-display">PDF Document</h4>
@@ -2627,7 +2519,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                     </button>
                   </div>
 
-                  <div className="bg-slate-50 border border-gray-150 p-4.5 rounded-2xl flex flex-col justify-between shadow-xs">
+                  <div className="bg-slate-50 border border-gray-200/80 p-4.5 rounded-2xl flex flex-col justify-between shadow-xs">
                     <div className="flex justify-between items-start gap-4">
                       <div>
                         <h4 className="text-xs font-black text-slate-900 font-display">Word File (DOCX)</h4>
@@ -2643,7 +2535,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                     </button>
                   </div>
 
-                  <div className="bg-slate-50 border border-gray-150 p-4.5 rounded-2xl flex flex-col justify-between shadow-xs">
+                  <div className="bg-slate-50 border border-gray-200/80 p-4.5 rounded-2xl flex flex-col justify-between shadow-xs">
                     <div className="flex justify-between items-start gap-4">
                       <div>
                         <h4 className="text-xs font-black text-slate-900 font-display">Share Link</h4>
@@ -2662,7 +2554,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
               </div>
 
               {/* Navigation Back / Exit */}
-              <div className="flex justify-between items-center pt-4 border-t border-gray-150">
+              <div className="flex justify-between items-center pt-4 border-t border-gray-200/80">
                 <button onClick={() => goToStep('editor')} className="text-xs font-bold text-gray-500 hover:text-gray-800 hover:underline flex items-center gap-1 transition-all">
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Back to Editor</span>
@@ -2728,7 +2620,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
 
               {/* History timeline list */}
               {activeResume.versions.map((ver, idx) => (
-                <div key={ver.id} className="bg-white border border-gray-150 p-5 rounded-3xl shadow-xs flex justify-between items-center">
+                <div key={ver.id} className="bg-white border border-gray-200/80 p-5 rounded-3xl shadow-xs flex justify-between items-center">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 bg-slate-50 border border-gray-200 rounded-xl flex items-center justify-center text-gray-655 font-extrabold">
                       <span>{ver.version}</span>
@@ -2789,7 +2681,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
               <div className="col-span-6 p-6 overflow-y-auto space-y-4">
                 <h3 className="text-xs font-black text-slate-800 uppercase tracking-widest font-display">Original Version (A)</h3>
                 
-                <div className="bg-white border border-gray-150 p-5 rounded-3xl space-y-4">
+                <div className="bg-white border border-gray-200/80 p-5 rounded-3xl space-y-4">
                   <div>
                     <p className="font-extrabold text-[10px] text-gray-400 uppercase tracking-wider">Summary</p>
                     <p className="text-gray-655 font-medium leading-relaxed mt-1">
@@ -2855,7 +2747,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
         <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/60 backdrop-blur-xs animate-fade-in print:hidden">
           <div className="w-full max-w-2xl bg-white h-full shadow-2xl flex flex-col justify-between border-l border-gray-200">
             {/* Header */}
-            <div className="p-5 border-b border-gray-150 flex items-center justify-between bg-slate-50">
+            <div className="p-5 border-b border-gray-200/80 flex items-center justify-between bg-slate-50">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 bg-indigo-600 text-white rounded-xl flex items-center justify-center font-bold">
                   <Edit3 className="w-4 h-4" />

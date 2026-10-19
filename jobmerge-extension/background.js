@@ -35,12 +35,21 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         targetUrl = `https://www.ziprecruiter.com/jobs?search=${keywordEncoded}&location=${locationEncoded}`;
       } else if (message.portal === 'Glassdoor') {
         targetUrl = `https://www.glassdoor.com/Job/jobs.htm?sc.keyword=${keywordEncoded}&locT=C&locKeyword=${locationEncoded}`;
+      } else if (message.portal === 'Naukri') {
+        targetUrl = `https://www.naukri.com/${keywordEncoded.toLowerCase()}-jobs-in-${locationEncoded.toLowerCase()}`;
+      } else if (message.portal === 'Unstop') {
+        targetUrl = `https://unstop.com/jobs?searchTerm=${keywordEncoded}`;
+      } else if (message.portal === 'Lever' || message.portal === 'Greenhouse') {
+        targetUrl = activeTab?.url || 'https://www.google.com/search?q=' + keywordEncoded + '+careers';
       } else {
         // LinkedIn (Default with Easy Apply Filter f_AL=true)
         targetUrl = `https://www.linkedin.com/jobs/search/?keywords=${keywordEncoded}&location=${locationEncoded}&f_AL=true`;
       }
       
-      if (activeTab && activeTab.url && (activeTab.url.includes('linkedin.com') || activeTab.url.includes('indeed.com') || activeTab.url.includes('ziprecruiter.com') || activeTab.url.includes('glassdoor.com'))) {
+      const portalDomains = ['linkedin.com', 'indeed.com', 'ziprecruiter.com', 'glassdoor.com', 'naukri.com', 'unstop.com', 'lever.co', 'greenhouse.io'];
+      const matchesPortal = activeTab && activeTab.url && portalDomains.some(d => activeTab.url.includes(d));
+
+      if (matchesPortal) {
         chrome.tabs.update(activeTab.id, { url: targetUrl });
       } else {
         chrome.tabs.create({ url: targetUrl });

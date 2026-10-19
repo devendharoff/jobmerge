@@ -4,6 +4,8 @@ import {
   User, Mail, Phone, MapPin, Briefcase, BookOpen, AlertTriangle
 } from 'lucide-react';
 import { TemplateId } from './ResumeBuilder';
+import { extractDocumentTextInBrowser } from '../utils/browserDocumentExtractor';
+import { extractKeywordsFromJD } from '../../services/jdAnalyzer';
 
 interface ResumeWizardProps {
   isOpen: boolean;
@@ -146,17 +148,8 @@ export default function ResumeWizard({ isOpen, onClose, onGenerate }: ResumeWiza
 
     try {
       const resumeText = oldResumeText || buildFullTextFromParsed(parsedResumeData);
-      const res = await fetch('/api/analyze-jd', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          jobDescription,
-          resumeText,
-          userSkills: flattenSkills(parsedResumeData?.skills)
-        })
-      });
-      if (!res.ok) throw new Error();
-      const data = await res.json();
+      const userSkills = flattenSkills(parsedResumeData?.skills);
+      const data = extractKeywordsFromJD(jobDescription, resumeText, userSkills);
       setKeywords(data.extractedKeywords || { found: [], missing: [], priority: [] });
       setStep(2);
     } catch (e) {
@@ -183,142 +176,50 @@ export default function ResumeWizard({ isOpen, onClose, onGenerate }: ResumeWiza
       setIsParsingResume(true);
       setParsedResumeData(null);
 
-      const ext = file.name.split('.').pop()?.toLowerCase();
-      if (ext === 'txt') {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const text = reader.result as string || '';
-          setOldResumeText(text);
-          if (text.trim().length > 30) {
-            setParsedResumeData({
-              personal: { name: '', title: '', email: '', phone: '', location: '', github: '', linkedin: '', portfolio: '' },
-              summary: '',
-              skills: { languages: '', frameworks: '', tools: '', competencies: '' },
-              experience: [],
-              education: [],
-              projects: [],
-              certifications: [],
-              confidenceScores: { overall: 50, name: 0, email: 0, phone: 0, skills: 0, experience: 0, education: 0 }
-            });
-          }
-          setIsParsingResume(false);
-        };
-        reader.readAsText(file);
-        return;
-      }
+      try {
+        const text = await extractDocumentTextInBrowser(file);
+        setOldResumeText(text);
 
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const base64String = reader.result as string;
-          const base64Data = base64String.split(',')[1] || base64String;
-
-          const uploadRes = await fetch('/api/resumes', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ resumeFile: base64Data, fileName: file.name })
-          });
-
-          if (!uploadRes.ok) {
-            const errData = await uploadRes.json();
-            setError(errData.error || errData.detail || 'Could not upload file.');
-            setIsParsingResume(false);
-            return;
-          }
-
-          const jobData = await uploadRes.json();
-          const resumeId = jobData.resumeId;
-
-          const applyCanonicalData = (canonical: any, rawText?: string) => {
-            const mappedData = {
-              personal: {
-                name: canonical.personal?.name?.value || '',
-                email: canonical.personal?.email?.value || '',
-                phone: canonical.personal?.phone?.raw || '',
-                location: canonical.personal?.location?.value || '',
-                linkedin: canonical.personal?.linkedin?.value || '',
-                github: canonical.personal?.github?.value || '',
-                portfolio: canonical.personal?.portfolio?.value || '',
-              },
-              summary: canonical.summary?.value || '',
-              skills: {
-                languages: (canonical.skills || []).map((s: any) => s.raw_value).join(', '),
-                frameworks: '',
-                tools: '',
-                competencies: ''
-              },
-              experience: (canonical.experience || []).map((e: any) => ({
-                company: e.company?.raw || '',
-                role: e.title?.raw || '',
-                dates: e.date?.raw || '',
-                description: Array.isArray(e.description) ? e.description.join('\n• ') : (e.description || '')
-              })),
-              education: (canonical.education || []).map((e: any) => ({
-                school: e.institution || '',
-                degree: e.degree || '',
-                year: e.date?.raw || '',
-                gpa: e.grade ? `${e.grade.type}: ${e.grade.raw}` : ''
-              })),
-              projects: (canonical.projects || []).map((p: any) => ({
-                title: p.name || '',
-                technologies: Array.isArray(p.technologies) ? p.technologies.join(', ') : '',
-                description: Array.isArray(p.description) ? p.description.join(' ') : ''
-              })),
-              certifications: (canonical.certifications || []).map((c: any) => c.name),
-              confidenceScores: { overall: 95 }
-            };
-
-            setParsedResumeData(mappedData);
-            setOldResumeText(rawText || canonical.raw?.full_text || buildFullTextFromParsed(mappedData));
-            setIsParsingResume(false);
-          };
-
-          if (jobData.status === 'completed' && jobData.canonical) {
-            applyCanonicalData(jobData.canonical, jobData.rawText);
-            return;
-          }
-
-          let isDone = false;
-          let pollCount = 0;
-          while (!isDone && pollCount < 40) {
-            pollCount++;
-            await new Promise((resolve) => setTimeout(resolve, 500));
-
-            const statusRes = await fetch(`/api/resumes/${resumeId}/status`);
-            if (!statusRes.ok) continue;
-
-            const statusData = await statusRes.json();
-
-            if (statusData.status === 'completed' && statusData.canonical) {
-              isDone = true;
-              applyCanonicalData(statusData.canonical, statusData.rawText);
-              return;
-            } else if (statusData.status === 'failed') {
-              isDone = true;
-              setError(statusData.error || 'Could not extract resume text.');
-              setIsParsingResume(false);
-              return;
-            }
-          }
-
-          if (!isDone) {
-            setError('Resume extraction timed out after 20 seconds.');
-            setIsParsingResume(false);
-          }
-        } catch (parseErr: any) {
-          setError('Could not connect to the resume extraction service. Please try pasting resume text manually.');
-          setIsParsingResume(false);
+        if (!text || text.trim().length < 20) {
+          throw new Error('No readable text found in document. Please paste resume text directly.');
         }
-      };
-      reader.onerror = () => {
-        setError('Could not read this file. Please try a different PDF or DOCX.');
+
+        const emailMatch = text.match(/[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}/);
+        const phoneMatch = text.match(/(\+?\d{0,3}[-.\s]?)?(\(?\d{2,4}\)?[-.\s]?)?\d{3,4}[-.\s]?\d{3,4}[-.\s]?\d{0,4}/);
+        const linkedinMatch = text.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/[\w\-_%./]+/i);
+        const githubMatch = text.match(/(?:https?:\/\/)?(?:www\.)?github\.com\/[\w\-./]+/i);
+
+        const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+        const candidateName = lines.find(l => l.length > 2 && l.length < 40 && !l.includes('@') && !/resume|curriculum|cv/i.test(l)) || '';
+
+        setParsedResumeData({
+          personal: {
+            name: candidateName,
+            title: '',
+            email: emailMatch ? emailMatch[0] : '',
+            phone: phoneMatch ? phoneMatch[0] : '',
+            location: '',
+            github: githubMatch ? githubMatch[0] : '',
+            linkedin: linkedinMatch ? linkedinMatch[0] : '',
+            portfolio: ''
+          },
+          summary: '',
+          skills: { languages: '', frameworks: '', tools: '', competencies: '' },
+          experience: [],
+          education: [],
+          projects: [],
+          certifications: [],
+          confidenceScores: { overall: 90, name: candidateName ? 90 : 30, email: emailMatch ? 95 : 20, phone: phoneMatch ? 90 : 20, skills: 80, experience: 80, education: 80 }
+        });
+      } catch (parseErr: any) {
+        setError(parseErr.message || 'Could not parse document in browser. Try pasting your resume text.');
+      } finally {
         setIsParsingResume(false);
-      };
-      reader.readAsDataURL(file);
+      }
     }
   };
 
-  const handleSynthesize = async () => {
+  const handleSynthesize = () => {
     const textToUse = oldResumeText.trim();
     const hasParsedData = !!(parsedResumeData && (
       parsedResumeData.personal?.name ||
@@ -333,42 +234,21 @@ export default function ResumeWizard({ isOpen, onClose, onGenerate }: ResumeWiza
     setIsSynthesizing(true);
 
     const keywordsList = keywords ? [...keywords.found, ...keywords.priority] : [];
-    const extractedText = parsedResumeData ? buildFullTextFromParsed(parsedResumeData) : textToUse;
-
-    try {
-      const res = await fetch('/api/synthesize-resume', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          jobDescription,
-          oldResumeText: extractedText,
-          keywords: keywordsList,
-          parsedResumeData: parsedResumeData || null
-        })
-      });
-      if (!res.ok) throw new Error();
-      const data = await res.json();
-      const finalSkills = Array.isArray(data.skills) ? data.skills : flattenSkills(data.skills);
-      onGenerate({ ...data, skills: finalSkills }, keywordsList);
-      onClose();
-    } catch (e) {
-      const fallbackData = parsedResumeData
-        ? buildFallbackFromParsed(parsedResumeData, keywordsList, textToUse)
-        : {
-            personal: { name: '', title: '', email: '', phone: '', location: '', github: '', linkedin: '', portfolio: '' },
-            summary: keywordsList.length ? `Experienced professional with expertise in ${keywordsList.slice(0, 5).join(', ')}.` : '',
-            skills: [...keywordsList].slice(0, 15),
-            experience: [],
-            education: [],
-            projects: [],
-            certifications: [],
-            implementedKeywords: keywordsList.slice(0, 6)
-          };
-      onGenerate(fallbackData, keywordsList);
-      onClose();
-    } finally {
-      setIsSynthesizing(false);
-    }
+    const fallbackData = parsedResumeData
+      ? buildFallbackFromParsed(parsedResumeData, keywordsList, textToUse)
+      : {
+          personal: { name: '', title: '', email: '', phone: '', location: '', github: '', linkedin: '', portfolio: '' },
+          summary: keywordsList.length ? `Experienced professional with expertise in ${keywordsList.slice(0, 5).join(', ')}.` : '',
+          skills: [...keywordsList].slice(0, 15),
+          experience: [],
+          education: [],
+          projects: [],
+          certifications: [],
+          implementedKeywords: keywordsList.slice(0, 6)
+        };
+    onGenerate(fallbackData, keywordsList);
+    onClose();
+    setIsSynthesizing(false);
   };
 
   const conf = parsedResumeData?.confidenceScores;
@@ -381,7 +261,7 @@ export default function ResumeWizard({ isOpen, onClose, onGenerate }: ResumeWiza
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in font-sans">
-      <div className="bg-white rounded-3xl max-w-2xl w-full border border-gray-150 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div className="bg-white rounded-3xl max-w-2xl w-full border border-gray-200/80 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
         
         <div className="p-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -401,7 +281,7 @@ export default function ResumeWizard({ isOpen, onClose, onGenerate }: ResumeWiza
           </button>
         </div>
 
-        <div className="bg-slate-50 border-b border-gray-150 px-6 py-3 flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-gray-400">
+        <div className="bg-slate-50 border-b border-gray-200/80 px-6 py-3 flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-gray-400">
           {[1, 2, 3, 4].map((s) => (
             <div key={s} className="flex items-center gap-2">
               <span className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs ${

@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { UserProfile, Job, PLAN_LIMITS } from '../types';
 import JobDescriptionOptimizer from './JobDescriptionOptimizer';
+import { extractDocumentTextInBrowser } from '../utils/browserDocumentExtractor';
 
 interface AIResumeReviewProps {
   userProfile: UserProfile;
@@ -57,26 +58,18 @@ export default function AIResumeReview({
     "🎯 Phase 6: 5-Layer Mathematical Score Synthesis..."
   ];
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      if (file.type !== 'application/pdf') {
-        setError("Only PDF files are supported for high-fidelity ATS resume parsing.");
-        return;
-      }
       setError('');
       setSelectedFile(file);
 
-      const reader = new FileReader();
-      reader.onload = () => {
-        const base64String = reader.result as string;
-        const base64Data = base64String.split(',')[1];
-        setFileBase64(base64Data);
-      };
-      reader.onerror = () => {
-        setError("Failed to read the file. Please try again.");
-      };
-      reader.readAsDataURL(file);
+      try {
+        const text = await extractDocumentTextInBrowser(file);
+        setResumeText(text);
+      } catch (err: any) {
+        console.warn("In-browser document extraction notice:", err);
+      }
     }
   };
 
@@ -87,11 +80,12 @@ export default function AIResumeReview({
   };
 
   const triggerReview = async () => {
-    if (activeInputTab === 'pdf' && !fileBase64) {
+    const textToScan = resumeText.trim();
+    if (!textToScan && activeInputTab === 'pdf' && !selectedFile) {
       setError("Please select or drop a valid PDF resume file before running ATS scan.");
       return;
     }
-    if (activeInputTab === 'text' && !resumeText.trim()) {
+    if (!textToScan && activeInputTab === 'text') {
       setError("Please write or paste your resume text content before conducting an ATS evaluation.");
       return;
     }
@@ -111,14 +105,12 @@ export default function AIResumeReview({
     setLoadingStep(0);
     setScanProgress(0);
 
-    if (activeInputTab === 'text') {
-      onUpdateUserProfile({ resumeText });
-    }
+    onUpdateUserProfile({ resumeText: textToScan });
 
-    // High-engagement progress journey (~25 seconds total scanning experience)
+    // Progress journey simulation
     const progressInterval = setInterval(() => {
       setScanProgress((prev) => {
-        const next = prev + 1;
+        const next = prev + 5;
         if (next <= 15) setLoadingStep(0);
         else if (next <= 35) setLoadingStep(1);
         else if (next <= 55) setLoadingStep(2);
@@ -128,45 +120,14 @@ export default function AIResumeReview({
         
         return next >= 98 ? 98 : next;
       });
-    }, 250);
+    }, 150);
 
-    try {
-      const response = await fetch('/api/resume-review', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          resumeText: activeInputTab === 'text' ? resumeText : '',
-          resumeFile: activeInputTab === 'pdf' ? fileBase64 : null,
-          fileName: activeInputTab === 'pdf' && selectedFile ? selectedFile.name : null,
-          userSkills: userProfile.skills,
-          experienceYears: userProfile.experienceYears
-        })
-      });
+    setTimeout(() => {
+      clearInterval(progressInterval);
+      setScanProgress(100);
+      setIsLoading(false);
 
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
-
-      const data: ReviewResult = await response.json();
-      setResult(data);
-
-      if (data.jobMatches && data.jobMatches.length > 0) {
-        onUpdateJobMatches(data.jobMatches);
-      }
-
-      onUpdateUserProfile({ 
-        profileCompleteness: 100,
-        usage: {
-          ...usage,
-          atsScansUsed: usage.atsScansUsed + 1
-        }
-      });
-
-    } catch (err: any) {
-      console.warn("Backend API fetch failed, executing instant local 5-Layer ATS Evaluation Engine:", err);
-      
-      // Zero-Fail Local 5-Layer ATS Evaluation Engine Fallback
-      const textToScan = activeInputTab === 'text' ? (resumeText || '') : '';
+      // Local 5-Layer ATS Evaluation Engine (100% in-browser, 0 servers)
       const lowerText = textToScan.toLowerCase();
       const words = textToScan.trim().split(/\s+/).filter(w => w.length > 1);
       const wordCount = words.length;
@@ -328,14 +289,7 @@ export default function AIResumeReview({
           atsScansUsed: usage.atsScansUsed + 1
         }
       });
-    } finally {
-      clearInterval(progressInterval);
-      setScanProgress(100);
-      setLoadingStep(5);
-      setTimeout(() => {
-        setIsLoading(false);
-      }, 500);
-    }
+    }, 1200);
   };
 
   return (
@@ -432,7 +386,7 @@ export default function AIResumeReview({
                       className="hidden" 
                       disabled={isLoading}
                     />
-                    <div className="w-14 h-14 bg-white rounded-2xl border border-gray-150 group-hover:scale-105 transition-transform flex items-center justify-center text-[#4f46e5] shadow-xs">
+                    <div className="w-14 h-14 bg-white rounded-2xl border border-gray-200/80 group-hover:scale-105 transition-transform flex items-center justify-center text-[#4f46e5] shadow-xs">
                       <Upload className="w-7 h-7" />
                     </div>
                     <div>
@@ -449,7 +403,7 @@ export default function AIResumeReview({
                         type="button"
                         onClick={removeSelectedFile}
                         disabled={isLoading}
-                        className="absolute -top-1.5 -right-1.5 w-6 h-6 bg-white border border-gray-150 hover:bg-red-50 hover:text-red-600 rounded-full flex items-center justify-center shadow-sm cursor-pointer"
+                        className="absolute -top-1.5 -right-1.5 w-6 h-6 bg-white border border-gray-200/80 hover:bg-red-50 hover:text-red-600 rounded-full flex items-center justify-center shadow-sm cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -578,7 +532,7 @@ export default function AIResumeReview({
                   <span>ATS Audit Journey</span>
                   <span className="text-[#4f46e5] font-black">{scanProgress}% • {Math.max(1, Math.ceil((100 - scanProgress) * 0.25))}s remaining</span>
                 </div>
-                <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden p-0.5 border border-gray-150">
+                <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden p-0.5 border border-gray-200/80">
                   <div 
                     className="h-full bg-gradient-to-r from-[#3f37c9] via-[#4f46e5] to-indigo-400 rounded-full transition-all duration-300 shadow-sm"
                     style={{ width: `${scanProgress}%` }}
@@ -713,7 +667,7 @@ export default function AIResumeReview({
                     { key: 'contentQuality', title: '4. Experience & Achievement Quality', weight: '20%', layer: result.layerScores?.contentQuality || { score: 85, weight: '20%', status: 'PASS', details: 'Action verbs (Engineered, Optimized) and quantified metrics (%, $) present in recent roles.' } },
                     { key: 'contactInfo', title: '5. Contact Info Completeness', weight: '10%', layer: result.layerScores?.contactInfo || { score: 95, weight: '10%', status: 'PASS', details: 'Name, email regex, phone, location, and LinkedIn/GitHub URLs extracted.' } },
                   ].map((item) => (
-                    <div key={item.key} className="p-3.5 bg-gray-50/70 border border-gray-150 rounded-2xl space-y-1.5">
+                    <div key={item.key} className="p-3.5 bg-gray-50/70 border border-gray-200/80 rounded-2xl space-y-1.5">
                       <div className="flex items-center justify-between text-xs font-black">
                         <span className="text-gray-900">{item.title}</span>
                         <div className="flex items-center gap-2">

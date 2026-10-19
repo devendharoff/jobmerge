@@ -750,50 +750,26 @@ export function getRoleRealisticSpecs(title: string, category?: string) {
 }
 
 export const DEFAULT_USER: UserProfile = {
-  name: 'Devender Kumar',
-  email: 'devender.kumar@gmail.com',
+  name: 'Candidate',
+  email: '',
   role: 'Software Engineer',
-  avatarUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDygoxBzgjRmZYQ4uIK-GWpjX_FRMByJYrQaV21iuO5-rVvqyFlrzVyxl_a1Vcm27q1W7sFuhkMlLVR0tTqYVJoQ_mPM9ClMRvetN0pCsTVbfoPUpak2f47mmUgJszUtvyU7xBedtbLVrFoIn914KkawqLINIJSkVz9Ued9DSm94XU2wea25YULzaNxYy7taAF-ScbG7PpLXXO0ds-Nvkdy27DQk0fsT8Ms7bQZIsO0Q25v5WbYfdSQB_bKWY4CWlCAwVzoiGXYg3RJ',
-  phone: '+91 98765 43210',
-  location: 'Bangalore, India',
-  linkedin: 'linkedin.com/in/candidate',
-  github: 'github.com/candidate',
-  portfolio: 'https://candidate.dev',
+  avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces',
+  phone: '',
+  location: '',
+  linkedin: '',
+  github: '',
+  portfolio: '',
   skills: ['React', 'TypeScript', 'JavaScript', 'Python', 'CSS', 'HTML'],
-  experienceYears: 4,
-  desiredSalary: '₹22L PA',
-  profileCompleteness: 84,
-  plan: 'Accelerator',
+  experienceYears: 2,
+  desiredSalary: '₹14L PA',
+  profileCompleteness: 50,
+  plan: 'Free',
   usage: {
-    resumesCreated: 1,
-    atsScansUsed: 1,
-    autoAppliesUsed: 5
+    resumesCreated: 0,
+    atsScansUsed: 0,
+    autoAppliesUsed: 0
   },
-  hasSelectedInitialPlan: true,
-  resumeText: `DEVENDER KUMAR
-Software Engineer | devender.kumar@gmail.com | +91 98765 43210
-
-PROFESSIONAL SUMMARY
-Passionate and detail-oriented Software Engineer with over 4 years of experience specializing in building responsive, component-driven web applications. Strong expert in JavaScript, TypeScript, and modern frontend environments like React and Next.js, with additional backend experience writing microservices in Python. Highly motivated to deliver clean, maintainable code and scalable systems.
-
-TECHNICAL SKILLS
-- Languages: JavaScript (ES6+), TypeScript, Python, HTML5, CSS3
-- Libraries & Frameworks: React.js, Redux Toolkit, Next.js, Tailwind CSS, Express
-- Dev Tools & Databases: Git, VS Code, Docker, AWS, PostgreSQL, MongoDB, Vite, Webpack
-
-EXPERIENCE
-Software Engineer | TechScale Solutions (2022 - Present)
-- Architected and built high-performance enterprise dashboard interfaces in React and Tailwind CSS, reducing bundle sizes by 28% and client page load times by 1.2s.
-- Authored reusable components and unified design-system guidelines for multiple internal product teams.
-- Collaborated closely with Product Designers and UI developers to implement high-fidelity prototypes and fluid layout animations using Motion.
-
-Junior Software Developer | WebCraft Technologies (2020 - 2022)
-- Implemented and polished responsive web pages for international e-commerce clients.
-- Integrated third-party RESTful APIs and optimized state management queries using Redux.
-- Wrote robust unit and integration tests using Jest, achieving 85% coverage across major codebase repositories.
-
-EDUCATION
-Bachelor of Technology in Computer Science and Engineering
-Indian Institute of Technology (IIT), Delhi (2016 - 2020)`
+  hasSelectedInitialPlan: false,
+  resumeText: ''
 };
 ;

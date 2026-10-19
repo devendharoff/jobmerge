@@ -120,7 +120,7 @@ export default function SalaryInsights({
                     <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
                       isSelected 
                         ? 'bg-white/15 text-white' 
-                        : 'bg-gray-50 border border-gray-150 text-gray-500'
+                        : 'bg-gray-50 border border-gray-200/80 text-gray-500'
                     }`}>
                       {insight.demandLevel}
                     </span>

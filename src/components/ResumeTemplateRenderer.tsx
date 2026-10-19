@@ -707,7 +707,7 @@ export default function ResumeTemplateRenderer({
 
             {experience.length > 0 && (
               <div className="space-y-3">
-                <h3 className="text-xs font-extrabold uppercase tracking-widest text-[#353df6] border-b border-gray-150 pb-1">Work History</h3>
+                <h3 className="text-xs font-extrabold uppercase tracking-widest text-[#353df6] border-b border-gray-200/80 pb-1">Work History</h3>
                 <div className="space-y-3">
                   {experience.map((work, idx) => (
                     <div key={idx} className="space-y-1">
@@ -728,7 +728,7 @@ export default function ResumeTemplateRenderer({
 
             {projects.length > 0 && (
               <div className="space-y-3">
-                <h3 className="text-xs font-extrabold uppercase tracking-widest text-[#353df6] border-b border-gray-150 pb-1">Projects</h3>
+                <h3 className="text-xs font-extrabold uppercase tracking-widest text-[#353df6] border-b border-gray-200/80 pb-1">Projects</h3>
                 <div className="space-y-2">
                   {projects.map((proj, idx) => (
                     <div key={idx} className="space-y-0.5">
@@ -775,7 +775,7 @@ export default function ResumeTemplateRenderer({
 
           {experience.length > 0 && (
             <div className="space-y-3">
-              <h4 className="text-xs font-extrabold uppercase tracking-widest text-[#353df6] border-b border-gray-150 pb-1">Work Experience</h4>
+              <h4 className="text-xs font-extrabold uppercase tracking-widest text-[#353df6] border-b border-gray-200/80 pb-1">Work Experience</h4>
               <div className="space-y-3">
                 {experience.map((work, idx) => (
                   <div key={idx} className="space-y-1">
@@ -795,7 +795,7 @@ export default function ResumeTemplateRenderer({
 
           {projects.length > 0 && (
             <div className="space-y-3">
-              <h4 className="text-xs font-extrabold uppercase tracking-widest text-[#353df6] border-b border-gray-150 pb-1">Key Projects</h4>
+              <h4 className="text-xs font-extrabold uppercase tracking-widest text-[#353df6] border-b border-gray-200/80 pb-1">Key Projects</h4>
               <div className="space-y-2">
                 {projects.map((proj, idx) => (
                   <div key={idx} className="space-y-1">
@@ -812,8 +812,8 @@ export default function ResumeTemplateRenderer({
 
           {/* Grouped Skills */}
           <div className="space-y-2">
-            <h4 className="text-xs font-extrabold uppercase tracking-widest text-gray-900 border-b border-gray-150 pb-1">Skills</h4>
-            <div className="bg-gray-50 p-3 rounded-xl border border-gray-150">
+            <h4 className="text-xs font-extrabold uppercase tracking-widest text-gray-900 border-b border-gray-200/80 pb-1">Skills</h4>
+            <div className="bg-gray-50 p-3 rounded-xl border border-gray-200/80">
               {renderSkillsSection("font-bold text-[#353df6]", "text-[10px] text-gray-800 leading-relaxed")}
             </div>
           </div>
@@ -821,7 +821,7 @@ export default function ResumeTemplateRenderer({
           <div className="grid grid-cols-2 gap-4 items-start">
             {education.length > 0 && (
               <div className="space-y-2">
-                <h4 className="text-xs font-extrabold uppercase tracking-widest text-gray-900 border-b border-gray-150 pb-1">Education</h4>
+                <h4 className="text-xs font-extrabold uppercase tracking-widest text-gray-900 border-b border-gray-200/80 pb-1">Education</h4>
                 {education.map((edu, idx) => (
                   <div key={idx} className="text-[11px] space-y-0.5">
                     <p className="font-extrabold text-gray-800">{edu.degree}</p>
@@ -834,7 +834,7 @@ export default function ResumeTemplateRenderer({
 
             {certifications && certifications.length > 0 && (
               <div className="space-y-2">
-                <h4 className="text-xs font-extrabold uppercase tracking-widest text-gray-900 border-b border-gray-150 pb-1">Certifications</h4>
+                <h4 className="text-xs font-extrabold uppercase tracking-widest text-gray-900 border-b border-gray-200/80 pb-1">Certifications</h4>
                 <ul className="text-[10px] text-gray-650 space-y-1 list-disc pl-4">
                   {certifications.map((cert, idx) => (
                     <li key={idx}>{cert}</li>

@@ -373,7 +373,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
     <div className="space-y-6 animate-fade-in flex-1 flex flex-col lg:overflow-hidden h-full font-sans text-gray-900 bg-[#f8f9fa] relative">
       
       {/* Active Studio Top Header Bar */}
-      <header className="bg-white border-b border-gray-150 p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shrink-0 shadow-xs print:hidden rounded-3xl">
+      <header className="bg-white border-b border-gray-200/80 p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shrink-0 shadow-xs print:hidden rounded-3xl">
         <div>
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-md">
@@ -414,7 +414,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
         
         {/* PANEL 1: AI COPILOT & ATS ANALYZER (Width: 25% or 3 Cols) */}
         {showCopilot && (
-          <div className="col-span-12 lg:col-span-3 bg-white border border-gray-150 rounded-3xl p-5 flex flex-col space-y-5 lg:h-full lg:overflow-y-auto scrollbar-thin shadow-xs text-left print:hidden animate-slide-right">
+          <div className="col-span-12 lg:col-span-3 bg-white border border-gray-200/80 rounded-3xl p-5 flex flex-col space-y-5 lg:h-full lg:overflow-y-auto scrollbar-thin shadow-xs text-left print:hidden animate-slide-right">
             <div>
               <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider block">AI Copilot</span>
               <h2 className="text-md font-extrabold text-slate-900 font-display mt-0.5">ATS Scanner & Recommendations</h2>
@@ -442,7 +442,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
             <div className="space-y-1.5">
               <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Target Job Description</label>
               <textarea
-                className="w-full bg-gray-50 border border-gray-150 rounded-xl p-3 text-[11px] font-medium leading-normal placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 h-[120px] resize-none"
+                className="w-full bg-gray-50 border border-gray-200/80 rounded-xl p-3 text-[11px] font-medium leading-normal placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 h-[120px] resize-none"
                 placeholder="Paste Job Description to run real-time keyword compliance reviews..."
                 value={jobDescription}
                 onChange={(e) => setJobDescription(e.target.value)}
@@ -519,7 +519,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
           }`}>
             
             {/* Form: Personal Details */}
-            <div className="bg-white p-5 rounded-3xl border border-gray-150 shadow-xs space-y-4">
+            <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-xs space-y-4">
               <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
                 <div className="w-7 h-7 bg-indigo-50 text-indigo-700 rounded-lg flex items-center justify-center">
                   <User className="w-4 h-4" />
@@ -533,7 +533,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                     type="text" 
                     value={personal.name} 
                     onChange={e => setPersonal({...personal, name: e.target.value})} 
-                    className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   />
                 </div>
                 <div className="space-y-1">
@@ -542,7 +542,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                     type="text" 
                     value={personal.title} 
                     onChange={e => setPersonal({...personal, title: e.target.value})} 
-                    className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   />
                 </div>
                 <div className="space-y-1">
@@ -551,7 +551,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                     type="email" 
                     value={personal.email} 
                     onChange={e => setPersonal({...personal, email: e.target.value})} 
-                    className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   />
                 </div>
                 <div className="space-y-1">
@@ -560,7 +560,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                     type="text" 
                     value={personal.phone} 
                     onChange={e => setPersonal({...personal, phone: e.target.value})} 
-                    className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   />
                 </div>
                 <div className="space-y-1">
@@ -569,7 +569,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                     type="text" 
                     value={personal.location} 
                     onChange={e => setPersonal({...personal, location: e.target.value})} 
-                    className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   />
                 </div>
                 <div className="space-y-1">
@@ -578,7 +578,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                     type="text" 
                     value={personal.linkedin} 
                     onChange={e => setPersonal({...personal, linkedin: e.target.value})} 
-                    className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   />
                 </div>
                 <div className="space-y-1">
@@ -587,7 +587,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                     type="text" 
                     value={personal.github} 
                     onChange={e => setPersonal({...personal, github: e.target.value})} 
-                    className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   />
                 </div>
                 <div className="space-y-1">
@@ -596,14 +596,14 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                     type="text" 
                     value={personal.portfolio} 
                     onChange={e => setPersonal({...personal, portfolio: e.target.value})} 
-                    className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   />
                 </div>
               </div>
             </div>
 
             {/* Form: Summary */}
-            <div className="bg-white p-5 rounded-3xl border border-gray-150 shadow-xs space-y-4">
+            <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-xs space-y-4">
               <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
                 <div className="w-7 h-7 bg-indigo-50 text-indigo-700 rounded-lg flex items-center justify-center">
                   <Award className="w-4 h-4" />
@@ -615,13 +615,13 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                   rows={3}
                   value={summary}
                   onChange={e => setSummary(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-150 rounded-lg p-3 text-gray-805 font-medium focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none leading-relaxed"
+                  className="w-full bg-gray-50 border border-gray-200/80 rounded-lg p-3 text-gray-805 font-medium focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none leading-relaxed"
                 />
               </div>
             </div>
 
             {/* Form: Grouped Skills Editor */}
-            <div className="bg-white p-5 rounded-3xl border border-gray-150 shadow-xs space-y-4">
+            <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-xs space-y-4">
               <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
                 <div className="w-7 h-7 bg-indigo-50 text-indigo-700 rounded-lg flex items-center justify-center">
                   <LayoutGrid className="w-4 h-4" />
@@ -636,7 +636,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                     type="text" 
                     value={skillsGrouped.languages}
                     onChange={e => setSkillsGrouped({...skillsGrouped, languages: e.target.value})}
-                    className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   />
                 </div>
                 <div className="space-y-1">
@@ -645,7 +645,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                     type="text" 
                     value={skillsGrouped.frameworks}
                     onChange={e => setSkillsGrouped({...skillsGrouped, frameworks: e.target.value})}
-                    className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-805 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-805 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   />
                 </div>
                 <div className="space-y-1">
@@ -654,7 +654,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                     type="text" 
                     value={skillsGrouped.tools}
                     onChange={e => setSkillsGrouped({...skillsGrouped, tools: e.target.value})}
-                    className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-805 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-805 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   />
                 </div>
                 <div className="space-y-1">
@@ -663,14 +663,14 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                     type="text" 
                     value={skillsGrouped.competencies}
                     onChange={e => setSkillsGrouped({...skillsGrouped, competencies: e.target.value})}
-                    className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-850 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-850 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   />
                 </div>
               </div>
             </div>
 
             {/* Form: Work Experience */}
-            <div className="bg-white p-5 rounded-3xl border border-gray-150 shadow-xs space-y-4">
+            <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-xs space-y-4">
               <div className="flex justify-between items-center pb-2 border-b border-gray-100">
                 <div className="flex items-center gap-2">
                   <div className="w-7 h-7 bg-indigo-50 text-indigo-700 rounded-lg flex items-center justify-center">
@@ -711,7 +711,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                             updated[idx].company = e.target.value;
                             setExperience(updated);
                           }}
-                          className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-805 focus:outline-none"
+                          className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-805 focus:outline-none"
                         />
                       </div>
                       <div className="space-y-1">
@@ -724,7 +724,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                             updated[idx].role = e.target.value;
                             setExperience(updated);
                           }}
-                          className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-805 focus:outline-none"
+                          className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-805 focus:outline-none"
                         />
                       </div>
                       <div className="space-y-1">
@@ -737,7 +737,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                             updated[idx].dates = e.target.value;
                             setExperience(updated);
                           }}
-                          className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-805 focus:outline-none"
+                          className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-805 focus:outline-none"
                         />
                       </div>
                     </div>
@@ -752,7 +752,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                           updated[idx].technologies = e.target.value;
                           setExperience(updated);
                         }}
-                        className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-805 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                        className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-805 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                       />
                     </div>
                     <div className="space-y-1 text-xs">
@@ -765,7 +765,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                           updated[idx].description = e.target.value;
                           setExperience(updated);
                         }}
-                        className="w-full bg-gray-50 border border-gray-150 rounded-lg p-2.5 text-gray-805 focus:outline-none resize-none leading-relaxed"
+                        className="w-full bg-gray-50 border border-gray-200/80 rounded-lg p-2.5 text-gray-805 focus:outline-none resize-none leading-relaxed"
                       />
                     </div>
                   </div>
@@ -774,7 +774,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
             </div>
 
             {/* Form: Projects */}
-            <div className="bg-white p-5 rounded-3xl border border-gray-150 shadow-xs space-y-4">
+            <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-xs space-y-4">
               <div className="flex justify-between items-center pb-2 border-b border-gray-100">
                 <div className="flex items-center gap-2">
                   <div className="w-7 h-7 bg-indigo-50 text-indigo-700 rounded-lg flex items-center justify-center">
@@ -815,7 +815,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                             updated[idx].title = e.target.value;
                             setProjects(updated);
                           }}
-                          className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-805 focus:outline-none"
+                          className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-805 focus:outline-none"
                         />
                       </div>
                       <div className="space-y-1">
@@ -828,7 +828,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                             updated[idx].technologies = e.target.value;
                             setProjects(updated);
                           }}
-                          className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-855 focus:outline-none"
+                          className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-855 focus:outline-none"
                         />
                       </div>
                     </div>
@@ -842,7 +842,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                           updated[idx].description = e.target.value;
                           setProjects(updated);
                         }}
-                        className="w-full bg-gray-50 border border-gray-150 rounded-lg p-2.5 text-gray-855 focus:outline-none resize-none leading-relaxed"
+                        className="w-full bg-gray-50 border border-gray-200/80 rounded-lg p-2.5 text-gray-855 focus:outline-none resize-none leading-relaxed"
                       />
                     </div>
                   </div>
@@ -851,7 +851,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
             </div>
 
             {/* Form: Education */}
-            <div className="bg-white p-5 rounded-3xl border border-gray-150 shadow-xs space-y-4">
+            <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-xs space-y-4">
               <div className="flex justify-between items-center pb-2 border-b border-gray-100">
                 <div className="flex items-center gap-2">
                   <div className="w-7 h-7 bg-indigo-50 text-indigo-700 rounded-lg flex items-center justify-center">
@@ -892,7 +892,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                             updated[idx].school = e.target.value;
                             setEducation(updated);
                           }}
-                          className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-805 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                          className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-805 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                         />
                       </div>
                       <div className="space-y-1">
@@ -905,7 +905,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                             updated[idx].degree = e.target.value;
                             setEducation(updated);
                           }}
-                          className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-805 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                          className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-805 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                         />
                       </div>
                       <div className="space-y-1">
@@ -918,7 +918,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                             updated[idx].year = e.target.value;
                             setEducation(updated);
                           }}
-                          className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-855 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                          className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-855 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                         />
                       </div>
                     </div>
@@ -933,7 +933,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                           updated[idx].coursework = e.target.value;
                           setEducation(updated);
                         }}
-                        className="w-full bg-gray-50 border border-gray-150 rounded-lg px-3 py-2 text-gray-805 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                        className="w-full bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-2 text-gray-805 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                       />
                     </div>
                   </div>
@@ -942,7 +942,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
             </div>
 
             {/* Form: Certifications & Achievements */}
-            <div className="bg-white p-5 rounded-3xl border border-gray-150 shadow-xs space-y-4">
+            <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-xs space-y-4">
               <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
                 <div className="w-7 h-7 bg-indigo-50 text-indigo-700 rounded-lg flex items-center justify-center">
                   <CertIcon className="w-4 h-4" />
@@ -956,7 +956,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
                   value={certInput}
                   onChange={e => setCertInput(e.target.value)}
                   placeholder="e.g. Founded local Tech Club, Hackathon Winner..."
-                  className="flex-1 bg-gray-50 border border-gray-150 rounded-lg px-3 py-1.5 text-xs font-semibold text-gray-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="flex-1 bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-1.5 text-xs font-semibold text-gray-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
                 <button 
                   type="submit"
@@ -968,7 +968,7 @@ export default function JobStudio({ userProfile, onOpenPricing }: JobStudioProps
 
               <div className="space-y-1.5">
                 {certifications.map((cert, idx) => (
-                  <div key={idx} className="flex justify-between items-center p-2 bg-slate-50 border border-gray-150 rounded-xl text-xs font-bold text-gray-800">
+                  <div key={idx} className="flex justify-between items-center p-2 bg-slate-50 border border-gray-200/80 rounded-xl text-xs font-bold text-gray-800">
                     <span>{cert}</span>
                     <button 
                       type="button" 

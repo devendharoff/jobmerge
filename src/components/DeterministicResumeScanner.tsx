@@ -4,6 +4,7 @@ import {
   Code, Eye, RefreshCw, ShieldCheck, Layers, Copy, Check, Hash, Bug, RotateCcw
 } from "lucide-react";
 import { CanonicalResume } from "../../services/deterministicExtractor/types";
+import { extractDocumentTextInBrowser } from "../utils/browserDocumentExtractor";
 
 interface DeterministicResumeScannerProps {
   onExtractionComplete?: (resume: CanonicalResume) => void;
@@ -121,61 +122,66 @@ export default function DeterministicResumeScanner({
 
     setFile(selectedFile);
     setIsParsing(true);
-    setProgress(5);
-    setCurrentStep("Uploading resume document...");
+    setProgress(15);
+    setCurrentStep("Reading document in browser...");
+    setErrorMsg(null);
+
+    const startTime = Date.now();
 
     try {
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const base64String = (reader.result as string).split(",")[1];
+      setProgress(40);
+      setCurrentStep("Extracting text directly in browser window...");
+      const text = await extractDocumentTextInBrowser(selectedFile);
 
-        const response = await fetch("/api/resumes", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            resumeFile: base64String,
-            fileName: selectedFile.name
-          })
-        });
+      if (!text || text.trim().length < 20) {
+        throw new Error("No selectable text found. If this is an image/scanned PDF, please upload a text-based document.");
+      }
 
-        if (!response.ok) {
-          const errData = await response.json();
-          throw new Error(errData.detail || errData.error || "Failed to upload resume.");
-        }
+      setRawText(text);
+      setProgress(75);
+      setCurrentStep("Structuring canonical fields in browser...");
 
-        const resData = await response.json();
-        const extractedData = resData.canonical || resData.structured;
+      const emailMatch = text.match(/[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}/);
+      const phoneMatch = text.match(/(\+?\d{0,3}[-.\s]?)?(\(?\d{2,4}\)?[-.\s]?)?\d{3,4}[-.\s]?\d{3,4}[-.\s]?\d{0,4}/);
+      const linkedinMatch = text.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/[\w\-_%./]+/i);
+      const githubMatch = text.match(/(?:https?:\/\/)?(?:www\.)?github\.com\/[\w\-./]+/i);
 
-        if (extractedData) {
-          setExtractedResume(extractedData);
-          if (resData.rawText) setRawText(resData.rawText);
-          setJobStatus("completed");
-          setIsParsing(false);
-          setProgress(100);
-          setCurrentStep("Completed");
-          if (onExtractionComplete) {
-            onExtractionComplete(extractedData);
-          }
-          return;
-        }
+      const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+      const candidateName = lines.find(l => l.length > 2 && l.length < 40 && !l.includes('@') && !/resume|curriculum|cv/i.test(l)) || '';
 
-        setResumeId(resData.resumeId);
-        setJobStatus(resData.status || "queued");
-
-        if (resData.status === "failed") {
-          setIsParsing(false);
-          setErrorMsg(resData.error || "Resume extraction failed.");
-        } else {
-          setProgress(10);
-          setCurrentStep("File uploaded ✓ Processing...");
-        }
+      const canonical: any = {
+        personal: {
+          name: { value: candidateName, raw: candidateName, source: null, modified_by_user: false },
+          email: { value: emailMatch ? emailMatch[0] : null, raw: emailMatch ? emailMatch[0] : null, source: null, modified_by_user: false },
+          phone: { raw: phoneMatch ? phoneMatch[0] : null, normalized: phoneMatch ? phoneMatch[0] : null, source: null, modified_by_user: false },
+          location: { value: '', raw: '', source: null, modified_by_user: false },
+          linkedin: { value: linkedinMatch ? linkedinMatch[0] : null, raw: linkedinMatch ? linkedinMatch[0] : null, source: null, modified_by_user: false },
+          github: { value: githubMatch ? githubMatch[0] : null, raw: githubMatch ? githubMatch[0] : null, source: null, modified_by_user: false },
+          portfolio: { value: null, raw: null, source: null, modified_by_user: false }
+        },
+        summary: { value: lines.slice(2, 6).join(' ').slice(0, 300), raw: lines.slice(2, 6).join(' ').slice(0, 300), source: null, modified_by_user: false },
+        skills: [],
+        experience: [],
+        education: [],
+        projects: [],
+        certifications: [],
+        raw: { full_text: text, pages_count: 1 }
       };
 
-      reader.readAsDataURL(selectedFile);
-    } catch (err: any) {
-      console.warn("[ResumeScanner] Upload exception:", err.message);
+      setExtractedResume(canonical);
+      setDurationMs(Date.now() - startTime);
+      setJobStatus("completed");
+      setProgress(100);
+      setCurrentStep("In-browser extraction complete (0 servers)");
       setIsParsing(false);
-      setErrorMsg(err.message || "An unexpected error occurred during upload.");
+
+      if (onExtractionComplete) {
+        onExtractionComplete(canonical);
+      }
+    } catch (err: any) {
+      console.warn("[ResumeScanner] Browser extraction exception:", err.message);
+      setIsParsing(false);
+      setErrorMsg(err.message || "An unexpected error occurred during browser extraction.");
     }
   };
 
@@ -404,7 +410,7 @@ export default function DeterministicResumeScanner({
         <div className="space-y-6">
           
           {/* Metadata & Status Checklist Bar */}
-          <div className="bg-white rounded-3xl border border-gray-150 p-6 shadow-sm flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+          <div className="bg-white rounded-3xl border border-gray-200/80 p-6 shadow-sm flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <FileText className="w-5 h-5 text-[#4f46e5]" />
@@ -538,7 +544,7 @@ export default function DeterministicResumeScanner({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               
               {/* Personal Contact Details Card */}
-              <div className="lg:col-span-4 bg-white border border-gray-150 rounded-3xl p-6 shadow-sm space-y-4">
+              <div className="lg:col-span-4 bg-white border border-gray-200/80 rounded-3xl p-6 shadow-sm space-y-4">
                 <div className="border-b border-gray-100 pb-3">
                   <h3 className="text-xs font-black uppercase text-gray-400 tracking-wider">Candidate Contact Info</h3>
                 </div>
@@ -599,7 +605,7 @@ export default function DeterministicResumeScanner({
               <div className="lg:col-span-8 space-y-6">
                 
                 {/* Skills Card */}
-                <div className="bg-white border border-gray-150 rounded-3xl p-6 shadow-sm space-y-3">
+                <div className="bg-white border border-gray-200/80 rounded-3xl p-6 shadow-sm space-y-3">
                   <div className="flex justify-between items-center border-b border-gray-100 pb-3">
                     <h3 className="text-xs font-black uppercase text-gray-400 tracking-wider">
                       Extracted Skills ({extractedResume.skills.length})
@@ -626,7 +632,7 @@ export default function DeterministicResumeScanner({
                 </div>
 
                 {/* Experience Entries */}
-                <div className="bg-white border border-gray-150 rounded-3xl p-6 shadow-sm space-y-4">
+                <div className="bg-white border border-gray-200/80 rounded-3xl p-6 shadow-sm space-y-4">
                   <div className="border-b border-gray-100 pb-3">
                     <h3 className="text-xs font-black uppercase text-gray-400 tracking-wider">
                       Work Experience Entries ({extractedResume.experience.length})
@@ -663,7 +669,7 @@ export default function DeterministicResumeScanner({
                 </div>
 
                 {/* Education Entries */}
-                <div className="bg-white border border-gray-150 rounded-3xl p-6 shadow-sm space-y-4">
+                <div className="bg-white border border-gray-200/80 rounded-3xl p-6 shadow-sm space-y-4">
                   <div className="border-b border-gray-100 pb-3">
                     <h3 className="text-xs font-black uppercase text-gray-400 tracking-wider">
                       Education ({extractedResume.education.length})
@@ -691,7 +697,7 @@ export default function DeterministicResumeScanner({
 
                 {/* Professional Summary */}
                 {extractedResume.summary.value && (
-                  <div className="bg-white border border-gray-150 rounded-3xl p-6 shadow-sm space-y-3">
+                  <div className="bg-white border border-gray-200/80 rounded-3xl p-6 shadow-sm space-y-3">
                     <div className="border-b border-gray-100 pb-3">
                       <h3 className="text-xs font-black uppercase text-gray-400 tracking-wider">
                         Professional Summary
@@ -705,7 +711,7 @@ export default function DeterministicResumeScanner({
 
                 {/* Projects */}
                 {extractedResume.projects.length > 0 && (
-                  <div className="bg-white border border-gray-150 rounded-3xl p-6 shadow-sm space-y-4">
+                  <div className="bg-white border border-gray-200/80 rounded-3xl p-6 shadow-sm space-y-4">
                     <div className="border-b border-gray-100 pb-3">
                       <h3 className="text-xs font-black uppercase text-gray-400 tracking-wider">
                         Projects ({extractedResume.projects.length})
@@ -730,7 +736,7 @@ export default function DeterministicResumeScanner({
 
                 {/* Certifications & Achievements */}
                 {(extractedResume.certifications.length > 0 || extractedResume.achievements.length > 0) && (
-                  <div className="bg-white border border-gray-150 rounded-3xl p-6 shadow-sm space-y-4">
+                  <div className="bg-white border border-gray-200/80 rounded-3xl p-6 shadow-sm space-y-4">
                     <div className="border-b border-gray-100 pb-3">
                       <h3 className="text-xs font-black uppercase text-gray-400 tracking-wider">
                         Certifications & Achievements
@@ -753,7 +759,7 @@ export default function DeterministicResumeScanner({
 
                 {/* Languages */}
                 {extractedResume.languages.length > 0 && (
-                  <div className="bg-white border border-gray-150 rounded-3xl p-6 shadow-sm space-y-3">
+                  <div className="bg-white border border-gray-200/80 rounded-3xl p-6 shadow-sm space-y-3">
                     <div className="border-b border-gray-100 pb-3">
                       <h3 className="text-xs font-black uppercase text-gray-400 tracking-wider">
                         Languages ({extractedResume.languages.length})
@@ -789,7 +795,7 @@ export default function DeterministicResumeScanner({
 
           {/* TAB 3: SOURCE INSPECTOR */}
           {activeTab === "source" && (
-            <div className="bg-white rounded-3xl border border-gray-150 p-6 shadow-sm space-y-6">
+            <div className="bg-white rounded-3xl border border-gray-200/80 p-6 shadow-sm space-y-6">
               <div className="border-b border-gray-100 pb-3">
                 <h3 className="text-xs font-black uppercase text-gray-400 tracking-wider">
                   Page & Line Block Mapping Inspector

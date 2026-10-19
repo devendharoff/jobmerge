@@ -208,7 +208,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         
         {/* Metric 1: Total Users */}
-        <div className="bg-white rounded-3xl p-6 border border-gray-150 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+        <div className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
           <div className="flex items-center justify-between">
             <span className="text-xs font-extrabold uppercase tracking-wider text-gray-400">Total Users</span>
             <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-[#4f46e5] flex items-center justify-center font-bold">
@@ -225,7 +225,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
         </div>
 
         {/* Metric 2: Paid Subscribers */}
-        <div className="bg-white rounded-3xl p-6 border border-gray-150 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+        <div className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
           <div className="flex items-center justify-between">
             <span className="text-xs font-extrabold uppercase tracking-wider text-gray-400">Paid Subscribers</span>
             <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
@@ -242,7 +242,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
         </div>
 
         {/* Metric 3: Monthly Recurring Revenue */}
-        <div className="bg-white rounded-3xl p-6 border border-gray-150 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+        <div className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
           <div className="flex items-center justify-between">
             <span className="text-xs font-extrabold uppercase tracking-wider text-gray-400">Monthly Revenue</span>
             <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
@@ -259,7 +259,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
         </div>
 
         {/* Metric 4: ATS Scans & Auto-Applies */}
-        <div className="bg-white rounded-3xl p-6 border border-gray-150 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+        <div className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
           <div className="flex items-center justify-between">
             <span className="text-xs font-extrabold uppercase tracking-wider text-gray-400">ATS Scans Executed</span>
             <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
@@ -278,7 +278,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
       </div>
 
       {/* User Management Section */}
-      <div className="bg-white rounded-3xl border border-gray-150 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-3xl border border-gray-200/80 shadow-sm overflow-hidden">
         
         {/* Controls Toolbar */}
         <div className="p-6 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gray-50/50">
@@ -323,7 +323,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-gray-50 border-b border-gray-150 text-[11px] font-black uppercase text-gray-400 tracking-wider">
+              <tr className="bg-gray-50 border-b border-gray-200/80 text-[11px] font-black uppercase text-gray-400 tracking-wider">
                 <th className="py-3.5 px-6">Candidate Profile</th>
                 <th className="py-3.5 px-4">Current Plan</th>
                 <th className="py-3.5 px-4">Role / Title</th>
@@ -453,7 +453,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
         </div>
 
         {/* Footer info bar */}
-        <div className="p-4 bg-gray-50 border-t border-gray-150 flex items-center justify-between text-xs text-gray-400 font-medium">
+        <div className="p-4 bg-gray-50 border-t border-gray-200/80 flex items-center justify-between text-xs text-gray-400 font-medium">
           <span>Showing {filteredUsers.length} of {users.length} active candidates</span>
           <span>Supabase Profile Table Synchronization: <span className="text-emerald-600 font-bold">Connected & Live</span></span>
         </div>

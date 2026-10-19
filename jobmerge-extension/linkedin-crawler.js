@@ -11,28 +11,35 @@ let hostUrl = 'http://localhost:3000';
 let visitedJobIds = new Set();
 
 // Listen for stop command from background or extension popup
+// Listen for stop and start commands from background or extension popup
 chrome.runtime.onMessage.addListener((message) => {
   if (message.action === 'STOP_CRAWLING' || message.action === 'STOP_BOT') {
     isCrawling = false;
     chrome.storage.local.set({ isApplying: false });
     showNotification('JobMerge Auto-Applier Engine Stopped', 'info');
+  } else if (message.action === 'START_BOT' || message.action === 'RESUME_CRAWLING') {
+    if (!isCrawling) {
+      isCrawling = true;
+      chrome.storage.local.set({ isApplying: true });
+      initAndStartCrawler();
+    }
   }
 });
 
-// Load persistent crawling session from chrome.storage.local
-chrome.storage.local.get([
-  'isApplying', 'appLimit', 'appliedCount', 'failedCount', 'jobIndex', 
-  'visitedJobIds', 'apiToken', 'backendUrl'
-], (data) => {
-  if (data.apiToken) apiToken = data.apiToken;
-  if (data.backendUrl) hostUrl = data.backendUrl;
-  if (data.appLimit) targetLimit = data.appLimit;
-  if (typeof data.appliedCount === 'number') appliedCount = data.appliedCount;
-  if (typeof data.failedCount === 'number') failedCount = data.failedCount;
-  if (typeof data.jobIndex === 'number') jobIndex = data.jobIndex;
-  if (Array.isArray(data.visitedJobIds)) visitedJobIds = new Set(data.visitedJobIds);
+function initAndStartCrawler() {
+  // Load persistent crawling session from chrome.storage.local
+  chrome.storage.local.get([
+    'isApplying', 'appLimit', 'appliedCount', 'failedCount', 'jobIndex', 
+    'visitedJobIds', 'apiToken', 'backendUrl'
+  ], (data) => {
+    if (data.apiToken) apiToken = data.apiToken;
+    if (data.backendUrl) hostUrl = data.backendUrl;
+    if (data.appLimit) targetLimit = data.appLimit;
+    if (typeof data.appliedCount === 'number') appliedCount = data.appliedCount;
+    if (typeof data.failedCount === 'number') failedCount = data.failedCount;
+    if (typeof data.jobIndex === 'number') jobIndex = data.jobIndex;
+    if (Array.isArray(data.visitedJobIds)) visitedJobIds = new Set(data.visitedJobIds);
 
-  if (data.isApplying) {
     if (appliedCount >= targetLimit) {
       showNotification(`Target reached! Applied to ${appliedCount}/${targetLimit} jobs.`, 'success');
       chrome.storage.local.set({ isApplying: false });
@@ -86,8 +93,11 @@ chrome.storage.local.get([
         };
         startCrawler();
       });
-  }
-});
+  });
+}
+
+// Auto-run on document_end if isApplying is true
+initAndStartCrawler();
 
 function showNotification(text, type = 'info') {
   let banner = document.getElementById('jobmerge-banner');
@@ -131,7 +141,7 @@ function delay(ms) {
 }
 
 async function scrollLeftPane() {
-  const leftPane = document.querySelector('.jobs-search-results-list, .jobs-search-results-container, div[data-job-id]');
+  const leftPane = document.querySelector('.jobs-search-results-list, .jobs-search-results-container, div[data-job-id], .scaffold-layout__list');
   if (leftPane) {
     showNotification('Scanning page job listings...', 'info');
     for (let scrollY = 0; scrollY <= leftPane.scrollHeight; scrollY += 400) {
@@ -144,7 +154,6 @@ async function scrollLeftPane() {
 }
 
 async function syncStateToDashboardAndStorage(statusText, logText, jobTitle = '', company = '') {
-  // Persist counts across navigations
   chrome.storage.local.set({
     appliedCount,
     failedCount,
@@ -152,7 +161,6 @@ async function syncStateToDashboardAndStorage(statusText, logText, jobTitle = ''
     visitedJobIds: Array.from(visitedJobIds)
   });
 
-  // Post sync update to web server (which broadcasts via SSE & saves to Supabase)
   try {
     await fetch(`${hostUrl}/api/auto-apply/sync`, {
       method: 'POST',
@@ -183,7 +191,9 @@ async function startCrawler() {
   
   while (isCrawling && appliedCount < targetLimit) {
     try {
-      const jobCards = document.querySelectorAll('.scaffold-layout__list-item, .job-card-container, .job-card-list__title');
+      const jobCards = document.querySelectorAll(
+        '.scaffold-layout__list-item, .job-card-container, .job-card-list__title, li.jobs-search-results__list-item, div[data-job-id], li[data-occludable-job-id], div.jobs-search-results-list__list-item'
+      );
       
       if (jobCards.length === 0) {
         showNotification('No job listings detected. Refreshing list scan...', 'warn');
@@ -194,7 +204,7 @@ async function startCrawler() {
 
       if (jobIndex >= jobCards.length) {
         showNotification('Reached end of listings page. Transitioning to next page...', 'info');
-        const nextBtn = document.querySelector('button[aria-label="Next"], button.artdeco-pagination__button--next');
+        const nextBtn = document.querySelector('button[aria-label="Next"], button.artdeco-pagination__button--next, button[aria-label*="Page 2"], button[aria-label*="Page 3"]');
         if (nextBtn && !nextBtn.disabled) {
           nextBtn.click();
           jobIndex = 0;
@@ -214,7 +224,7 @@ async function startCrawler() {
       const card = jobCards[jobIndex];
       card.scrollIntoView({ behavior: 'smooth', block: 'center' });
       
-      const title = card.querySelector('.job-card-list__title, .job-card-list__title--link')?.textContent?.trim() || 'Software Engineer';
+      const title = card.querySelector('.job-card-list__title, .job-card-list__title--link, a.job-card-container__link')?.textContent?.trim() || 'Software Engineer';
       const company = card.querySelector('.job-card-container__primary-description, .artdeco-entity-lockup__subtitle')?.textContent?.trim() || 'Featured Company';
       const cardJobId = card.getAttribute('data-job-id') || `${title}-${company}`;
 
@@ -225,16 +235,16 @@ async function startCrawler() {
 
       visitedJobIds.add(cardJobId);
 
-      const jobLink = card.querySelector('a.job-card-list__title--link, a.job-card-container__link');
-      if (jobLink) {
-        jobLink.click();
+      const jobLink = card.querySelector('a.job-card-list__title--link, a.job-card-container__link, a[href*="/jobs/view/"]');
+      if (jobLink || card) {
+        if (jobLink) jobLink.click(); else card.click();
         showNotification(`Opening [${jobIndex + 1}/${jobCards.length}]: "${title} | ${company}"...`, 'info');
         await syncStateToDashboardAndStorage('Applying', `Evaluating job [${appliedCount + 1}/${targetLimit}]: "${title} | ${company}"`);
         
         await delay(2000);
 
-        const easyApplyBtn = document.querySelector('button.jobs-apply-button');
-        if (easyApplyBtn && easyApplyBtn.textContent.includes('Easy Apply')) {
+        const easyApplyBtn = document.querySelector('button.jobs-apply-button, button[aria-label*="Easy Apply"], button.jobs-apply-button--top-card');
+        if (easyApplyBtn && (easyApplyBtn.textContent.includes('Easy Apply') || easyApplyBtn.getAttribute('aria-label')?.includes('Easy Apply'))) {
           showNotification('Easy Apply found! Initiating auto-fill modal...', 'success');
           easyApplyBtn.click();
           await delay(1800);
