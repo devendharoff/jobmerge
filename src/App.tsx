@@ -171,7 +171,7 @@ export default function App() {
     subtitle: "Create your free account to unlock external application tracking, AI match scores, and automated applier tools."
   });
 
-  const handleSelectPlan = async (planTier: 'Free' | 'Pro' | 'Accelerator') => {
+  const handleSelectPlan = async (planTier: UserPlanTier) => {
     const updatedProfile = {
       ...userProfile,
       plan: planTier,
@@ -373,8 +373,10 @@ export default function App() {
               desiredSalary: profile.desired_salary || '',
               resumeText: profile.resume_text || '',
               profileCompleteness: profile.profile_completeness || 0,
-              plan: profile.plan || (localStorage.getItem('jobmerge_user_plan') as any) || 'Accelerator',
-              usage: profile.usage || { resumesCreated: 1, atsScansUsed: 1, autoAppliesUsed: 5 }
+              plan: profile.plan || (localStorage.getItem('jobmerge_user_plan') as any) || 'Free',
+              status: profile.status || 'active',
+              statusReason: profile.status_reason,
+              usage: profile.usage || { resumesCreated: 1, atsScansUsed: 1, autoAppliesUsed: 0 }
             });
           } else {
             // Create new profile if it doesn't exist
@@ -426,9 +428,28 @@ export default function App() {
               experienceYears: newProfile.experience_years,
               desiredSalary: newProfile.desired_salary,
               resumeText: newProfile.resume_text,
-              profileCompleteness: newProfile.profile_completeness
+              profileCompleteness: newProfile.profile_completeness,
+              plan: 'Free',
+              status: 'active',
+              usage: { resumesCreated: 1, atsScansUsed: 1, autoAppliesUsed: 0 }
             });
           }
+
+          // Hydrate authoritative status & plan from server
+          try {
+            const subRes = await fetch(`/api/user/subscription-status?email=${encodeURIComponent(email)}`);
+            if (subRes.ok) {
+              const subData = await subRes.json();
+              if (subData.tier) {
+                setUserProfile(prev => ({
+                  ...prev,
+                  plan: subData.tier as any,
+                  status: subData.status || prev.status,
+                  statusReason: subData.statusReason || prev.statusReason
+                }));
+              }
+            }
+          } catch (_) {}
           
           // Fetch saved jobs
           const { data: saved } = await supabaseClient
@@ -513,15 +534,27 @@ export default function App() {
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `email=eq.${userProfile.email}` },
         (payload: any) => {
-          if (payload.new && payload.new.plan) {
-            const updatedPlan = payload.new.plan as 'Free' | 'Pro' | 'VIP';
-            console.log("Real-time Supabase Plan Update received:", updatedPlan);
-            setUserProfile(prev => ({
-              ...prev,
-              plan: updatedPlan
-            }));
-            localStorage.setItem('jobmerge_user_plan', updatedPlan);
-            showToast(`🎉 Account Plan Auto-Updated to ${updatedPlan === 'Pro' ? 'Job Hunter Pro' : updatedPlan === 'VIP' ? 'Career Accelerator VIP' : 'Free Starter'}!`);
+          if (payload.new) {
+            if (payload.new.plan) {
+              const updatedPlan = payload.new.plan as 'Free' | 'Pro' | 'VIP';
+              console.log("Real-time Supabase Plan Update received:", updatedPlan);
+              setUserProfile(prev => ({
+                ...prev,
+                plan: updatedPlan
+              }));
+              localStorage.setItem('jobmerge_user_plan', updatedPlan);
+              showToast(`🎉 Account Plan Auto-Updated to ${updatedPlan === 'Pro' ? 'Job Hunter Pro' : updatedPlan === 'VIP' ? 'Career Accelerator VIP' : 'Free Starter'}!`);
+            }
+            if (payload.new.status) {
+              setUserProfile(prev => ({
+                ...prev,
+                status: payload.new.status,
+                statusReason: payload.new.status_reason
+              }));
+              if (payload.new.status === 'blocked') {
+                showToast(`⚠️ Account Notice: Your account has been suspended by administration.`);
+              }
+            }
           }
         }
       )
@@ -1461,6 +1494,16 @@ export default function App() {
 
       {activeScreen === 'Dashboard' && (
         <div className="flex-1 flex flex-col lg:flex-row lg:h-screen lg:overflow-hidden bg-[#f8f9fa] relative">
+          {userProfile.status === 'blocked' && (
+            <div className="w-full bg-red-600 text-white px-4 py-2.5 flex items-center justify-between text-xs font-bold shadow-md z-50">
+              <div className="flex items-center gap-2">
+                <span className="text-base">🚫</span>
+                <span>
+                  Account Restricted: Your account has been suspended by administration. Reason: {userProfile.statusReason || 'Administrative Review'}. Automated job applying and submissions are halted.
+                </span>
+              </div>
+            </div>
+          )}
           
           {/* Mobile Sticky Top Header */}
           <header className="lg:hidden sticky top-0 bg-white/95 backdrop-blur-md border-b border-gray-200/80 z-40 px-4 py-3 flex items-center justify-between shadow-xs">

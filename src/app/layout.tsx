@@ -41,9 +41,26 @@ export default function RootLayout({
     );
   }
 
+  // Safe fallback if Clerk publishable key is not set in Vercel environment variables
   return (
-    <ClerkProvider>
-      {content}
-    </ClerkProvider>
+    <html lang="en">
+      <body className="bg-[#f8f9fa] antialiased min-h-screen flex items-center justify-center p-6 font-sans">
+        <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-gray-200 shadow-xl text-center space-y-4">
+          <div className="w-12 h-12 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center text-xl font-bold mx-auto">
+            ⚠️
+          </div>
+          <h1 className="text-xl font-black text-gray-900 tracking-tight font-display">Configuration Needed</h1>
+          <p className="text-xs text-gray-600 leading-relaxed font-medium">
+            <code>NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY</code> is missing from your Vercel Environment Variables.
+          </p>
+          <div className="text-left bg-slate-900 text-slate-100 rounded-xl p-3 text-[11px] font-mono break-all">
+            NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = pk_test_...
+          </div>
+          <p className="text-[11px] text-gray-400">
+            Please add your Clerk key in <b>Vercel Project Settings → Environment Variables</b>, then click Redeploy.
+          </p>
+        </div>
+      </body>
+    </html>
   );
 }

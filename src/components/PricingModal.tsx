@@ -4,8 +4,8 @@ import { X, Check, Sparkles, Zap, Award, ArrowRight } from 'lucide-react';
 interface PricingModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSelectPlan?: (planTier: 'Free' | 'Pro' | 'Accelerator') => void;
-  currentPlan?: 'Free' | 'Pro' | 'Accelerator';
+  onSelectPlan?: (planTier: 'Free' | 'Pro' | 'Accelerator' | 'VIP') => void;
+  currentPlan?: 'Free' | 'Pro' | 'Accelerator' | 'VIP';
   isOnboarding?: boolean;
 }
 
@@ -22,7 +22,7 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
 
   if (!isOpen) return null;
 
-  const handleCheckout = async (planTier: 'Free' | 'Pro' | 'Accelerator') => {
+  const handleCheckout = async (planTier: 'Free' | 'Pro' | 'Accelerator' | 'VIP') => {
     onSelectPlan?.(planTier);
     onClose();
   };

@@ -21,7 +21,7 @@ export interface Job {
   viaSource?: string;
 }
 
-export type UserPlanTier = 'Free' | 'Pro' | 'Accelerator';
+export type UserPlanTier = 'Free' | 'Pro' | 'Accelerator' | 'VIP';
 
 export interface PlanLimits {
   maxResumes: number;
@@ -54,6 +54,12 @@ export const PLAN_LIMITS: Record<UserPlanTier, PlanLimits> = {
     maxAtsScans: Infinity,
     maxAutoApplies: Infinity,
     hasAiCustomReport: true
+  },
+  VIP: {
+    maxResumes: Infinity,
+    maxAtsScans: Infinity,
+    maxAutoApplies: Infinity,
+    hasAiCustomReport: true
   }
 };
 
@@ -73,6 +79,8 @@ export interface UserProfile {
   resumeText?: string;
   profileCompleteness: number;
   plan?: UserPlanTier;
+  status?: 'active' | 'suspended' | 'blocked';
+  statusReason?: string;
   usage?: UserUsage;
   hasSelectedInitialPlan?: boolean;
 }
