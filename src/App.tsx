@@ -6,7 +6,7 @@ import {
   X, AlertCircle, BookmarkCheck, Heart, UserCheck, ShieldCheck, Clock, Lock,
   ChevronDown, ExternalLink, PanelLeftClose, PanelLeftOpen, Sidebar,
   Bell, Mic, TrendingUp, Zap, Target, LayoutDashboard, ChevronLeft,
-  MoreHorizontal, MessageSquare, Video, Filter, Grid, List, Menu, Users
+  MoreHorizontal, MessageSquare, Video, Filter, Grid, List, Menu, Users, Layers
 } from 'lucide-react';
 import { 
   ActiveScreen, Job, UserProfile, JobApplication, SalaryInsight, UserPlanTier 
@@ -1671,7 +1671,7 @@ export default function App() {
                 <div className="space-y-6 flex flex-col items-center">
                   {/* Top Logo Icon (Click expands full sidebar) */}
                   <button 
-                    onClick={() => setIsSidebarCollapsed(false)}
+                    onClick={() => setIsSidebarCollapsed(prev => !prev)}
                     className="w-10 h-10 rounded-2xl flex items-center justify-center hover:scale-105 transition-transform cursor-pointer hover:bg-gray-100"
                     title="Expand Full Sidebar"
                   >
@@ -1777,7 +1777,7 @@ export default function App() {
                   />
                   {/* Expand Sidebar Button (Chevron Right / >) */}
                   <button
-                    onClick={() => setIsSidebarCollapsed(false)}
+                    onClick={() => setIsSidebarCollapsed(prev => !prev)}
                     className="w-8 h-8 bg-gray-100 hover:bg-[#4f46e5] text-gray-500 hover:text-white rounded-full flex items-center justify-center transition-colors cursor-pointer shadow-xs"
                     title="Expand Full Sidebar"
                   >
@@ -1792,7 +1792,7 @@ export default function App() {
                   {/* Logo Header */}
                   <div className="flex items-center justify-between">
                     <button 
-                      onClick={() => setIsSidebarCollapsed(true)}
+                      onClick={() => setIsSidebarCollapsed(prev => !prev)}
                       className="flex items-center gap-2 focus:outline-none cursor-pointer group"
                       title="Collapse Sidebar"
                     >
@@ -1801,7 +1801,7 @@ export default function App() {
                     </button>
 
                     <button 
-                      onClick={() => setIsSidebarCollapsed(true)}
+                      onClick={() => setIsSidebarCollapsed(prev => !prev)}
                       className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer"
                       title="Collapse Dock Sidebar"
                     >
