@@ -3,7 +3,8 @@ import {
   Sparkles, Upload, Plus, Search, Trash2, Printer, ArrowRight, ArrowLeft, Check, CheckCircle2, 
   X, AlertCircle, AlertTriangle, ExternalLink, FileText, BookOpen, Briefcase, Award, LayoutGrid, Activity, 
   Columns, Eye, Settings, Undo, Redo, ZoomIn, ZoomOut, Copy, History, Sliders, Info, ShieldCheck, 
-  ChevronRight, Calendar, MapPin, Mail, Phone, Globe, Trash, RefreshCw, User, Award as CertIcon, Edit3
+  ChevronRight, ChevronDown, ChevronUp, Calendar, MapPin, Mail, Phone, Globe, Trash, RefreshCw, User, Award as CertIcon, Edit3,
+  Palette, Type
 } from 'lucide-react';
 import ResumeTemplateRenderer from './ResumeTemplateRenderer';
 import { TemplateId } from './ResumeBuilder';
@@ -1390,12 +1391,120 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
 
   const [zoomLevel, setZoomLevel] = useState(100);
   const [highlightKeywords, setHighlightKeywords] = useState(true);
-  const [designSettings, setDesignSettings] = useState({
+  const [designSettings, setDesignSettings] = useState<{
+    font: 'sans' | 'serif' | 'mono';
+    fontSize: 'compact' | 'balanced' | 'large';
+    spacing: 'compact' | 'balanced' | 'spacious';
+    margins: 'compact' | 'balanced' | 'generous';
+    accentColor: string;
+    sectionVisibility: {
+      summary: boolean;
+      experience: boolean;
+      education: boolean;
+      projects: boolean;
+      skills: boolean;
+      certifications: boolean;
+    };
+  }>({
     font: 'sans',
     fontSize: 'balanced',
     spacing: 'balanced',
-    layout: 'single-column'
+    margins: 'balanced',
+    accentColor: '#0f172a',
+    sectionVisibility: {
+      summary: true,
+      experience: true,
+      education: true,
+      projects: true,
+      skills: true,
+      certifications: true
+    }
   });
+
+  const [designMobileTab, setDesignMobileTab] = useState<'preview' | 'settings' | 'ats'>('preview');
+  const [designAccordion, setDesignAccordion] = useState({
+    templates: true,
+    typography: true,
+    color: true,
+    spacing: false,
+    sections: false
+  });
+  const [showAtsScoreModal, setShowAtsScoreModal] = useState(false);
+
+  const [contextualImprovements, setContextualImprovements] = useState<Array<{
+    id: string;
+    section: 'summary' | 'skills' | 'experience';
+    title: string;
+    impact: string;
+    scoreGain: number;
+    before: string;
+    after: string;
+    why: string;
+    status: 'pending' | 'accepted' | 'dismissed';
+  }>>([
+    {
+      id: 'ci-1',
+      section: 'summary',
+      title: 'Quantified Executive Summary',
+      impact: '+4 ATS Pts',
+      scoreGain: 4,
+      before: activeResume.summary || 'Senior engineer with extensive experience building scalable web applications.',
+      after: 'Results-driven Senior Full-Stack Engineer with 7+ years of experience architecting distributed cloud systems handling 10M+ daily requests, improving application performance by 35%, and leading high-velocity engineering teams in agile environments.',
+      why: 'High-density action verbs and quantified impact metrics increase ATS semantic matching.',
+      status: 'pending'
+    },
+    {
+      id: 'ci-2',
+      section: 'skills',
+      title: 'Target Cloud & Distributed Skills',
+      impact: '+3 ATS Pts',
+      scoreGain: 3,
+      before: 'Docker, Kubernetes, AWS',
+      after: 'Docker, Kubernetes, AWS (ECS, Lambda, S3), CI/CD (GitHub Actions), System Architecture, Microservices',
+      why: 'Explicit technical keywords match high-priority ATS parsing filters for senior engineering roles.',
+      status: 'pending'
+    },
+    {
+      id: 'ci-3',
+      section: 'experience',
+      title: 'Impact Metric (Google X-Y-Z formula)',
+      impact: '+3 ATS Pts',
+      scoreGain: 3,
+      before: 'Maintained and updated web applications for clients.',
+      after: 'Architected customer-facing SaaS checkout engine using Next.js & TypeScript, reducing page load latency by 42% and increasing quarterly conversion by 18%.',
+      why: 'Action verb + measurable outcome (X) achieved by method (Z) satisfies executive recruiter criteria.',
+      status: 'pending'
+    }
+  ]);
+
+  const handleAcceptContextualImprovement = (id: string) => {
+    const item = contextualImprovements.find(ci => ci.id === id);
+    if (!item) return;
+
+    if (item.section === 'summary') {
+      setSummary(item.after);
+    } else if (item.section === 'skills') {
+      setSkillsGrouped(prev => ({
+        ...prev,
+        tools: prev.tools ? `${prev.tools}, ${item.after}` : item.after
+      }));
+    } else if (item.section === 'experience') {
+      setExperience(prev => {
+        if (!prev || prev.length === 0) return prev;
+        const copy = [...prev];
+        copy[0] = { ...copy[0], description: `${item.after}\n\n${copy[0].description}` };
+        return copy;
+      });
+    }
+
+    setContextualImprovements(prev => prev.map(ci => ci.id === id ? { ...ci, status: 'accepted' } : ci));
+    setResumes(prev => prev.map(r => r.id === selectedResumeId ? { ...r, atsScore: Math.min(100, r.atsScore + item.scoreGain) } : r));
+    showTemplateToast(`Accepted: "${item.title}" applied to resume.`);
+  };
+
+  const handleDismissContextualImprovement = (id: string) => {
+    setContextualImprovements(prev => prev.map(ci => ci.id === id ? { ...ci, status: 'dismissed' } : ci));
+  };
 
   // History & Compare state
   const [compareVersionIds, setCompareVersionIds] = useState<{ a: string; b: string } | null>(null);
@@ -2123,21 +2232,29 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
 
         {/* Dynamic Workflow indicator */}
         {currentStep !== 'home' && (
-          <div className="flex items-center gap-1.5 text-[10px] font-black text-gray-400 uppercase tracking-widest overflow-x-auto w-full md:w-auto scrollbar-none py-1">
+          <nav aria-label="Workflow progress" className="flex items-center gap-1 text-[11px] font-black uppercase tracking-wider overflow-x-auto w-full md:w-auto scrollbar-none py-1">
             {steps.map((s, idx) => {
               const isActive = s.label === currentStep || 
                 (currentStep === 'jobMatchDetails' && s.label === 'jobMatch') ||
                 (currentStep === 'tailorSummary' && s.label === 'tailor');
               return (
                 <React.Fragment key={s.label}>
-                  {idx > 0 && <span className="text-gray-200">→</span>}
-                  <span className={`${isActive ? 'text-indigo-600 font-extrabold' : 'text-gray-400'}`}>
+                  {idx > 0 && <span className="text-slate-300 text-[10px] px-0.5">›</span>}
+                  <button
+                    type="button"
+                    onClick={() => goToStep(s.label)}
+                    className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                      isActive 
+                        ? 'bg-indigo-50 text-indigo-700 font-black border border-indigo-200 shadow-2xs' 
+                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                    }`}
+                  >
                     {s.display}
-                  </span>
+                  </button>
                 </React.Fragment>
               );
             })}
-          </div>
+          </nav>
         )}
 
         {/* Top actions */}
@@ -3592,258 +3709,802 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
           </div>
         )}
 
-        {/* ==================== SCREEN 08: EDITOR ==================== */}
+        {/* ==================== SCREEN 08: DESIGN (DOCUMENT-FOCUSED REDESIGN) ==================== */}
         {currentStep === 'editor' && (
-          <div className="flex-1 flex flex-col lg:flex-row min-h-0 bg-[#fafbfa] border-t border-gray-200/80 print:bg-white print:border-none">
+          <div className="flex-1 flex flex-col min-h-0 bg-[#f4f5f7] overflow-hidden print:bg-white print:overflow-visible">
             
-            {/* LEFT SIDEBAR: CONTENT EDITORS */}
-            <aside className="w-full lg:w-[280px] bg-white border-r border-gray-200/80 p-5 flex flex-col space-y-4 shrink-0 lg:h-full lg:overflow-y-auto scrollbar-thin text-left print:hidden">
-              
-              {/* Active Template Card */}
-              <div className="p-3.5 bg-gradient-to-br from-indigo-50/90 to-blue-50/90 rounded-2xl border border-indigo-150 space-y-2.5 shadow-2xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700">Resume Template</span>
-                  <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-200/80 text-indigo-900">{activeTemplateObj.category}</span>
-                </div>
-                <div className="text-xs font-black text-slate-900 truncate" title={activeTemplateObj.name}>{activeTemplateObj.name}</div>
-                <p className="text-[10px] text-gray-500 line-clamp-1">{activeTemplateObj.tag}</p>
-                <button
-                  type="button"
-                  onClick={() => setShowTemplateModal(true)}
-                  className="w-full py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
-                >
-                  <LayoutGrid className="w-3.5 h-3.5" />
-                  <span>Browse Templates ({TEMPLATE_OPTIONS.length})</span>
-                </button>
-              </div>
-
-              <div>
-                <span className="text-[9px] font-black uppercase text-indigo-600 tracking-wider">Content Outline</span>
-                <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest mt-0.5">Resume Sections</h3>
-              </div>
-
-              <div className="space-y-1 text-xs font-extrabold text-gray-600">
-                {[
-                  { label: 'Personal details', icon: User },
-                  { label: 'Professional summary', icon: Award },
-                  { label: 'Technical skills', icon: LayoutGrid },
-                  { label: 'Experience timeline', icon: Briefcase },
-                  { label: 'Education credentials', icon: BookOpen },
-                  { label: 'Certifications', icon: CertIcon }
-                ].map((sec, idx) => (
-                  <button 
-                    key={idx} 
-                    onClick={() => goToStep('profile')}
-                    className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-slate-50/80 hover:text-slate-900 text-left transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2">
-                      <sec.icon className="w-4 h-4 text-slate-400" />
-                      <span>{sec.label}</span>
-                    </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-gray-300" />
-                  </button>
-                ))}
-              </div>
-
-              {/* Version timeline trigger */}
-              <div className="pt-4 border-t border-gray-100 space-y-2">
-                <button
-                  onClick={() => goToStep('versions')}
-                  className="w-full py-2 bg-slate-50 hover:bg-slate-100 border border-gray-200 text-gray-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <History className="w-4 h-4" />
-                  <span>Version History ({activeResume.versions.length + 1})</span>
-                </button>
-              </div>
-            </aside>
-
-            {/* CENTER CANVAS: A4 SHEET PREVIEW */}
-            <div className="flex-1 flex flex-col items-center p-4 sm:p-8 lg:overflow-y-auto scrollbar-thin print:p-0 print:overflow-visible">
-              
-              {/* Zoom and Preview Toolbar */}
-              <div className="w-full max-w-[620px] bg-white border border-gray-200 px-4 py-2.5 rounded-2xl flex items-center justify-between mb-2.5 shadow-xs text-xs font-bold text-gray-550 print:hidden">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowTemplateModal(true)}
-                    className="flex items-center gap-2 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold border border-indigo-200 transition-all cursor-pointer shadow-xs active:scale-95"
-                    title="Browse all 17 templates"
-                  >
-                    <LayoutGrid className="w-3.5 h-3.5 text-indigo-600" />
-                    <span>Template: <strong className="font-black text-indigo-950">{activeTemplateObj.name}</strong></span>
-                    <span className="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-black uppercase">Change</span>
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-1">
-                    <button onClick={() => setZoomLevel(prev => Math.max(70, prev - 10))} className="p-1 hover:bg-gray-55 rounded"><ZoomOut className="w-3.5 h-3.5" /></button>
-                    <span>{zoomLevel}%</span>
-                    <button onClick={() => setZoomLevel(prev => Math.min(130, prev + 10))} className="p-1 hover:bg-gray-55 rounded"><ZoomIn className="w-3.5 h-3.5" /></button>
-                  </div>
-                  <span className="text-gray-200">|</span>
-                  <button 
-                    onClick={() => setHighlightKeywords(!highlightKeywords)} 
-                    className={`px-2.5 py-1.5 rounded-xl border text-[10px] flex items-center gap-1 ${
-                      highlightKeywords ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-white text-gray-550 border-gray-200'
-                    }`}
-                  >
-                    <Sparkles className="w-3 h-3 text-amber-500" />
-                    <span>Highlights: {highlightKeywords ? 'ON' : 'OFF'}</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Template Switched Toast */}
-              {templateToastNotice && (
-                <div className="w-full max-w-[620px] mb-2 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center justify-between shadow-lg animate-fade-in print:hidden">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>{templateToastNotice}</span>
-                  </div>
-                  <button onClick={() => setTemplateToastNotice(null)} className="text-slate-400 hover:text-white cursor-pointer">
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              )}
-
-              {/* Horizontal Quick-Switch Ribbon */}
-              <div className="w-full max-w-[620px] mb-3 print:hidden">
-                <div className="flex items-center justify-between mb-1.5 px-0.5">
-                  <div className="flex items-center gap-1.5">
-                    <Sparkles className="w-3 h-3 text-indigo-500" />
-                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">Quick Template Switcher</span>
-                  </div>
-                  <button 
-                    type="button"
-                    onClick={() => setShowTemplateModal(true)} 
-                    className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer transition-colors"
-                  >
-                    <span>View All ({TEMPLATE_OPTIONS.length})</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </button>
-                </div>
-                <div className="flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-thin">
-                  {TEMPLATE_OPTIONS.map(tpl => {
-                    const isSel = tpl.id === activeTemplate;
-                    return (
-                      <button
-                        key={tpl.id}
-                        type="button"
-                        onClick={() => {
-                          setActiveTemplate(tpl.id);
-                          showTemplateToast(`Template applied: ${tpl.name}`);
-                        }}
-                        className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all border shrink-0 cursor-pointer ${
-                          isSel 
-                            ? 'bg-slate-900 text-white border-slate-900 shadow-xs ring-2 ring-indigo-500/25' 
-                            : 'bg-white text-slate-700 border-gray-200 hover:border-indigo-300 hover:bg-slate-50'
-                        }`}
-                      >
-                        <span 
-                          className="w-2.5 h-2.5 rounded-full shrink-0" 
-                          style={{ backgroundColor: tpl.accentColor }} 
-                        />
-                        <span>{tpl.name}</span>
-                        {isSel && <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Sheet container */}
-              <div 
-                id="resume-printable-sheet"
-                style={{ transform: `scale(${zoomLevel / 100})`, transformOrigin: 'top center' }}
-                className={`w-full max-w-[620px] min-h-[820px] bg-white rounded-2xl shadow-xl border border-gray-250/90 p-8 sm:p-10 text-gray-900 transition-all print:shadow-none print:p-0 print:rounded-none print:max-w-none print:border-none ${
-                  activeTemplate === 'sidebar' ? 'p-0 overflow-hidden' : ''
+            {/* MOBILE VIEW SWITCHER TABS (< 1024px) */}
+            <div className="lg:hidden flex items-center justify-around bg-white border-b border-gray-200 px-3 py-2 shrink-0 z-10 print:hidden shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setDesignMobileTab('settings')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  designMobileTab === 'settings' 
+                    ? 'bg-indigo-600 text-white shadow-2xs' 
+                    : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
-                <ResumeTemplateRenderer 
-                  template={activeTemplate}
-                  personal={activeResume.personal}
-                  summary={highlightKeywords ? renderHighlightedText(activeResume.summary) : activeResume.summary}
-                  experience={highlightKeywords ? activeResume.experience.map(exp => ({ ...exp, description: renderHighlightedText(exp.description) })) : activeResume.experience}
-                  education={activeResume.education}
-                  projects={highlightKeywords ? activeResume.projects.map(proj => ({ ...proj, description: renderHighlightedText(proj.description) })) : activeResume.projects}
-                  skills={activeResume.skills}
-                  certifications={activeResume.certifications}
-                />
+                <Sliders className="w-3.5 h-3.5" />
+                <span>Design Settings</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setDesignMobileTab('preview')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  designMobileTab === 'preview' 
+                    ? 'bg-indigo-600 text-white shadow-2xs' 
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>Document Preview</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setDesignMobileTab('ats')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  designMobileTab === 'ats' 
+                    ? 'bg-indigo-600 text-white shadow-2xs' 
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>ATS Insights ({activeResume.atsScore})</span>
+              </button>
+            </div>
+
+            {/* THREE-COLUMN DESKTOP WORKSPACE */}
+            <div className="flex-1 flex min-h-0 overflow-hidden print:overflow-visible">
+              
+              {/* 1. LEFT PANEL: COMPACT COLLAPSIBLE DESIGN SETTINGS */}
+              <aside className={`w-full lg:w-[290px] xl:w-[320px] bg-white border-r border-gray-200/80 flex flex-col shrink-0 h-full overflow-y-auto scrollbar-thin print:hidden text-left ${
+                designMobileTab === 'settings' ? 'block' : 'hidden lg:flex'
+              }`}>
+                {/* Panel Header */}
+                <div className="p-4 sm:p-4.5 border-b border-gray-150 flex items-center justify-between shrink-0 bg-slate-50/70">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shadow-2xs">
+                      <Sliders className="w-3.5 h-3.5" />
+                    </div>
+                    <div>
+                      <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 font-display">
+                        Design & Layout
+                      </h3>
+                      <p className="text-[10px] text-slate-500 font-medium">Style document formatting</p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setDesignSettings({
+                      font: 'sans',
+                      fontSize: 'balanced',
+                      spacing: 'balanced',
+                      margins: 'balanced',
+                      accentColor: activeTemplateObj.accentColor || '#0f172a',
+                      sectionVisibility: {
+                        summary: true,
+                        experience: true,
+                        education: true,
+                        projects: true,
+                        skills: true,
+                        certifications: true
+                      }
+                    })}
+                    className="text-[10px] font-bold text-slate-500 hover:text-indigo-600 px-2 py-1 rounded-md hover:bg-slate-100 transition-colors cursor-pointer"
+                    title="Reset to default styles"
+                  >
+                    Reset
+                  </button>
+                </div>
+
+                <div className="p-4 sm:p-4.5 space-y-4 flex-1">
+                  
+                  {/* ACCORDION 1: TEMPLATE SELECTOR */}
+                  <div className="border border-gray-200 rounded-2xl overflow-hidden shadow-2xs bg-white">
+                    <button
+                      type="button"
+                      onClick={() => setDesignAccordion(prev => ({ ...prev, templates: !prev.templates }))}
+                      className="w-full p-3 bg-slate-50/80 hover:bg-slate-50 flex items-center justify-between text-left transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2">
+                        <LayoutGrid className="w-3.5 h-3.5 text-indigo-600" />
+                        <span className="text-xs font-bold text-slate-900">Resume Template</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-1.5 py-0.5 rounded-md">
+                          {activeTemplateObj.category}
+                        </span>
+                        {designAccordion.templates ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
+                      </div>
+                    </button>
+
+                    {designAccordion.templates && (
+                      <div className="p-3 border-t border-gray-150 space-y-3">
+                        {/* Active Template overview */}
+                        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-left">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">Active Template</span>
+                            <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                              {activeTemplateObj.atsBadge}
+                            </span>
+                          </div>
+                          <div className="text-xs font-black text-slate-900 mt-1 truncate" title={activeTemplateObj.name}>
+                            {activeTemplateObj.name}
+                          </div>
+                          <p className="text-[10px] text-slate-500 line-clamp-1 mt-0.5">{activeTemplateObj.tag}</p>
+                        </div>
+
+                        {/* 4 Curated Thumbnail Previews */}
+                        <div className="space-y-1.5">
+                          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Quick Switch</span>
+                          <div className="grid grid-cols-2 gap-2">
+                            {TEMPLATE_OPTIONS.slice(0, 4).map(tpl => {
+                              const isSel = tpl.id === activeTemplate;
+                              return (
+                                <button
+                                  key={tpl.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setActiveTemplate(tpl.id);
+                                    setDesignSettings(prev => ({ ...prev, accentColor: tpl.accentColor }));
+                                    showTemplateToast(`Template applied: ${tpl.name}`);
+                                  }}
+                                  className={`p-2 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
+                                    isSel 
+                                      ? 'border-indigo-600 bg-indigo-50/50 ring-2 ring-indigo-600/20 shadow-2xs' 
+                                      : 'border-gray-200 bg-white hover:border-indigo-300 hover:bg-slate-50'
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between w-full mb-1">
+                                    <span 
+                                      className="w-2.5 h-2.5 rounded-full shrink-0 shadow-2xs" 
+                                      style={{ backgroundColor: tpl.accentColor }} 
+                                    />
+                                    {isSel && <Check className="w-3 h-3 text-indigo-600" />}
+                                  </div>
+                                  <div className="text-[11px] font-bold text-slate-900 line-clamp-1 leading-tight">
+                                    {tpl.name}
+                                  </div>
+                                  <span className="text-[9px] text-slate-400 mt-0.5">{tpl.category}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        {/* Browse All Templates Modal Button */}
+                        <button
+                          type="button"
+                          onClick={() => setShowTemplateModal(true)}
+                          className="w-full py-2 px-3 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-2xs cursor-pointer"
+                        >
+                          <LayoutGrid className="w-3.5 h-3.5" />
+                          <span>Browse All 17 Templates</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* ACCORDION 2: TYPOGRAPHY */}
+                  <div className="border border-gray-200 rounded-2xl overflow-hidden shadow-2xs bg-white">
+                    <button
+                      type="button"
+                      onClick={() => setDesignAccordion(prev => ({ ...prev, typography: !prev.typography }))}
+                      className="w-full p-3 bg-slate-50/80 hover:bg-slate-50 flex items-center justify-between text-left transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Type className="w-3.5 h-3.5 text-indigo-600" />
+                        <span className="text-xs font-bold text-slate-900">Typography & Font</span>
+                      </div>
+                      {designAccordion.typography ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
+                    </button>
+
+                    {designAccordion.typography && (
+                      <div className="p-3 border-t border-gray-150 space-y-3">
+                        {/* Font Family Selection */}
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Font Family</label>
+                          <div className="space-y-1.5">
+                            {[
+                              { id: 'sans', name: 'Clean Sans-Serif', desc: 'Modern & Clean (Inter / Helvetica)', style: 'font-sans' },
+                              { id: 'serif', name: 'Classic Serif', desc: 'Executive & Academic (Georgia / Times)', style: 'font-serif' },
+                              { id: 'mono', name: 'Technical Mono', desc: 'Engineering & Code (JetBrains)', style: 'font-mono' }
+                            ].map(f => {
+                              const isSel = designSettings.font === f.id;
+                              return (
+                                <button
+                                  key={f.id}
+                                  type="button"
+                                  onClick={() => setDesignSettings(prev => ({ ...prev, font: f.id as any }))}
+                                  className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer ${
+                                    isSel 
+                                      ? 'border-indigo-600 bg-indigo-50/40 ring-1 ring-indigo-600/20' 
+                                      : 'border-gray-200 hover:border-slate-300 bg-white'
+                                  }`}
+                                >
+                                  <div>
+                                    <div className={`text-xs font-bold text-slate-900 ${f.style}`}>{f.name}</div>
+                                    <div className="text-[10px] text-slate-500 font-medium">{f.desc}</div>
+                                  </div>
+                                  {isSel && <Check className="w-3.5 h-3.5 text-indigo-600 shrink-0" />}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        {/* Font Size Scaling */}
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Font Size Scale</label>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {[
+                              { id: 'compact', label: 'Compact', detail: '92%' },
+                              { id: 'balanced', label: 'Balanced', detail: '100%' },
+                              { id: 'large', label: 'Large', detail: '108%' }
+                            ].map(sz => {
+                              const isSel = designSettings.fontSize === sz.id;
+                              return (
+                                <button
+                                  key={sz.id}
+                                  type="button"
+                                  onClick={() => setDesignSettings(prev => ({ ...prev, fontSize: sz.id as any }))}
+                                  className={`py-1.5 px-2 rounded-xl border text-center transition-all cursor-pointer ${
+                                    isSel 
+                                      ? 'bg-slate-900 text-white border-slate-900 shadow-2xs' 
+                                      : 'bg-slate-50 text-slate-700 border-gray-200 hover:bg-slate-100'
+                                  }`}
+                                >
+                                  <div className="text-[11px] font-bold">{sz.label}</div>
+                                  <div className={`text-[9px] ${isSel ? 'text-slate-300' : 'text-slate-400'}`}>{sz.detail}</div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* ACCORDION 3: ACCENT COLOR */}
+                  <div className="border border-gray-200 rounded-2xl overflow-hidden shadow-2xs bg-white">
+                    <button
+                      type="button"
+                      onClick={() => setDesignAccordion(prev => ({ ...prev, color: !prev.color }))}
+                      className="w-full p-3 bg-slate-50/80 hover:bg-slate-50 flex items-center justify-between text-left transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Palette className="w-3.5 h-3.5 text-indigo-600" />
+                        <span className="text-xs font-bold text-slate-900">Accent Color</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span 
+                          className="w-3.5 h-3.5 rounded-full border border-gray-200 shadow-2xs" 
+                          style={{ backgroundColor: designSettings.accentColor }} 
+                        />
+                        {designAccordion.color ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
+                      </div>
+                    </button>
+
+                    {designAccordion.color && (
+                      <div className="p-3 border-t border-gray-150 space-y-2">
+                        <p className="text-[10px] text-slate-500">Select professional accent for titles and divider highlights:</p>
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          {[
+                            { name: 'Slate', color: '#0f172a' },
+                            { name: 'Navy', color: '#1e3a8a' },
+                            { name: 'Indigo', color: '#4f46e5' },
+                            { name: 'Teal', color: '#0f766e' },
+                            { name: 'Emerald', color: '#059669' },
+                            { name: 'Amber', color: '#92400e' },
+                            { name: 'Burgundy', color: '#831843' }
+                          ].map(c => {
+                            const isSel = designSettings.accentColor === c.color;
+                            return (
+                              <button
+                                key={c.color}
+                                type="button"
+                                onClick={() => setDesignSettings(prev => ({ ...prev, accentColor: c.color }))}
+                                className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+                                  isSel ? 'ring-2 ring-indigo-500 ring-offset-2 scale-110 shadow-xs' : 'hover:scale-105 opacity-85 hover:opacity-100'
+                                }`}
+                                style={{ backgroundColor: c.color }}
+                                title={c.name}
+                              >
+                                {isSel && <Check className="w-3.5 h-3.5 text-white" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* ACCORDION 4: SPACING & MARGINS */}
+                  <div className="border border-gray-200 rounded-2xl overflow-hidden shadow-2xs bg-white">
+                    <button
+                      type="button"
+                      onClick={() => setDesignAccordion(prev => ({ ...prev, spacing: !prev.spacing }))}
+                      className="w-full p-3 bg-slate-50/80 hover:bg-slate-50 flex items-center justify-between text-left transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Columns className="w-3.5 h-3.5 text-indigo-600" />
+                        <span className="text-xs font-bold text-slate-900">Spacing & Margins</span>
+                      </div>
+                      {designAccordion.spacing ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
+                    </button>
+
+                    {designAccordion.spacing && (
+                      <div className="p-3 border-t border-gray-150 space-y-3">
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Page Margins</label>
+                          <select
+                            value={designSettings.margins}
+                            onChange={e => setDesignSettings(prev => ({ ...prev, margins: e.target.value as any }))}
+                            className="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-indigo-500 cursor-pointer"
+                          >
+                            <option value="compact">Compact (16mm — Fits 1 Page)</option>
+                            <option value="balanced">Balanced (20mm — Recommended)</option>
+                            <option value="generous">Generous (24mm — Executive Airy)</option>
+                          </select>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Section Spacing</label>
+                          <select
+                            value={designSettings.spacing}
+                            onChange={e => setDesignSettings(prev => ({ ...prev, spacing: e.target.value as any }))}
+                            className="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-indigo-500 cursor-pointer"
+                          >
+                            <option value="compact">Compact Density (Maximizes Content)</option>
+                            <option value="balanced">Balanced Spacing (Recommended)</option>
+                            <option value="spacious">Spacious Breathing Room</option>
+                          </select>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* ACCORDION 5: SECTION VISIBILITY */}
+                  <div className="border border-gray-200 rounded-2xl overflow-hidden shadow-2xs bg-white">
+                    <button
+                      type="button"
+                      onClick={() => setDesignAccordion(prev => ({ ...prev, sections: !prev.sections }))}
+                      className="w-full p-3 bg-slate-50/80 hover:bg-slate-50 flex items-center justify-between text-left transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2">
+                        <FileText className="w-3.5 h-3.5 text-indigo-600" />
+                        <span className="text-xs font-bold text-slate-900">Section Visibility</span>
+                      </div>
+                      {designAccordion.sections ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
+                    </button>
+
+                    {designAccordion.sections && (
+                      <div className="p-3 border-t border-gray-150 space-y-2">
+                        <p className="text-[10px] text-slate-500">Toggle sections shown in the live preview:</p>
+                        <div className="space-y-1 text-xs font-bold text-slate-700">
+                          {[
+                            { key: 'summary', label: 'Professional Summary' },
+                            { key: 'experience', label: 'Work Experience' },
+                            { key: 'education', label: 'Education Credentials' },
+                            { key: 'projects', label: 'Key Projects' },
+                            { key: 'skills', label: 'Technical Skills' },
+                            { key: 'certifications', label: 'Certifications' }
+                          ].map(sec => {
+                            const isVisible = designSettings.sectionVisibility[sec.key as keyof typeof designSettings.sectionVisibility];
+                            return (
+                              <label key={sec.key} className="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 cursor-pointer">
+                                <span className={isVisible ? 'text-slate-900' : 'text-slate-400 line-through'}>{sec.label}</span>
+                                <input
+                                  type="checkbox"
+                                  checked={isVisible}
+                                  onChange={e => setDesignSettings(prev => ({
+                                    ...prev,
+                                    sectionVisibility: {
+                                      ...prev.sectionVisibility,
+                                      [sec.key]: e.target.checked
+                                    }
+                                  }))}
+                                  className="w-4 h-4 text-indigo-600 rounded cursor-pointer accent-indigo-600"
+                                />
+                              </label>
+                            );
+                          })}
+                        </div>
+
+                        <div className="pt-2 border-t border-gray-150">
+                          <button
+                            type="button"
+                            onClick={() => setIsQuickEditOpen(true)}
+                            className="w-full py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-gray-200"
+                          >
+                            <Edit3 className="w-3.5 h-3.5 text-indigo-600" />
+                            <span>Edit Section Details</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                </div>
+              </aside>
+
+              {/* 2. CENTER CANVAS: LARGE A4 RESUME PREVIEW (PRIMARY FOCUS) */}
+              <div className={`flex-1 flex flex-col items-center min-h-0 h-full overflow-y-auto p-4 sm:p-6 lg:p-8 scrollbar-thin print:p-0 print:overflow-visible print:bg-white ${
+                designMobileTab === 'preview' ? 'flex' : 'hidden lg:flex'
+              }`}>
+                
+                {/* Minimal Floating Toolbar Above A4 Canvas */}
+                <div className="w-full max-w-[760px] bg-white border border-gray-200/90 px-4 py-2.5 rounded-2xl flex flex-wrap items-center justify-between gap-2.5 mb-3 shadow-xs text-xs font-bold text-slate-600 print:hidden shrink-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
+                      A4 • 210 × 297 mm
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowTemplateModal(true)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-bold border border-indigo-200 transition-colors cursor-pointer"
+                      title="Switch to another template"
+                    >
+                      <LayoutGrid className="w-3 h-3 text-indigo-600" />
+                      <span className="font-extrabold truncate max-w-[150px]">{activeTemplateObj.name}</span>
+                      <span className="text-[9px] uppercase font-black text-indigo-900 bg-indigo-200/60 px-1 py-0.2 rounded">Change</span>
+                    </button>
+                  </div>
+
+                  {/* Document Zoom & Keywords Toggle & Print */}
+                  <div className="flex items-center gap-2.5 ml-auto">
+                    {/* Zoom Controls */}
+                    <div className="flex items-center bg-slate-50 border border-gray-200 rounded-lg overflow-hidden">
+                      <button 
+                        type="button"
+                        onClick={() => setZoomLevel(prev => Math.max(60, prev - 10))} 
+                        className="px-2 py-1 hover:bg-slate-200/70 text-slate-600 font-black cursor-pointer active:scale-95"
+                        title="Zoom out"
+                      >
+                        -
+                      </button>
+                      <span className="px-2 py-1 text-[11px] font-extrabold text-slate-700 min-w-[42px] text-center select-none font-mono">
+                        {zoomLevel}%
+                      </span>
+                      <button 
+                        type="button"
+                        onClick={() => setZoomLevel(prev => Math.min(140, prev + 10))} 
+                        className="px-2 py-1 hover:bg-slate-200/70 text-slate-600 font-black cursor-pointer active:scale-95"
+                        title="Zoom in"
+                      >
+                        +
+                      </button>
+                    </div>
+
+                    <button 
+                      type="button"
+                      onClick={() => setZoomLevel(100)}
+                      className="hidden sm:inline-block px-2 py-1 text-[10px] font-bold text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                      title="Reset zoom to 100%"
+                    >
+                      Fit
+                    </button>
+
+                    <span className="text-gray-200">|</span>
+
+                    {/* Keywords Highlight Toggle */}
+                    <button 
+                      type="button"
+                      onClick={() => setHighlightKeywords(!highlightKeywords)} 
+                      className={`px-2.5 py-1 rounded-xl border text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer ${
+                        highlightKeywords 
+                          ? 'bg-amber-50 border-amber-300 text-amber-900 shadow-2xs' 
+                          : 'bg-white text-slate-600 border-gray-200 hover:bg-slate-50'
+                      }`}
+                      title="Highlight job keywords in live resume"
+                    >
+                      <Sparkles className="w-3 h-3 text-amber-500" />
+                      <span>Highlights: {highlightKeywords ? 'ON' : 'OFF'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handlePrint}
+                      className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                      title="Print or Save as PDF"
+                    >
+                      <Printer className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Template Switched Toast */}
+                {templateToastNotice && (
+                  <div className="w-full max-w-[760px] mb-2 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center justify-between shadow-lg animate-fade-in print:hidden">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <span>{templateToastNotice}</span>
+                    </div>
+                    <button onClick={() => setTemplateToastNotice(null)} className="text-slate-400 hover:text-white cursor-pointer">
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+
+                {/* Large A4 Resume Sheet Container */}
+                <div className="w-full flex justify-center py-2 sm:py-4">
+                  <div 
+                    id="resume-printable-sheet"
+                    style={{ 
+                      transform: `scale(${zoomLevel / 100})`, 
+                      transformOrigin: 'top center'
+                    }}
+                    className={`w-full max-w-[760px] min-h-[960px] bg-white rounded-xl shadow-xl border border-gray-250/90 text-gray-900 transition-all print:shadow-none print:p-0 print:rounded-none print:max-w-none print:border-none ${
+                      activeTemplate === 'sidebar' 
+                        ? 'p-0 overflow-hidden' 
+                        : designSettings.margins === 'compact' 
+                          ? 'p-6 sm:p-7' 
+                          : designSettings.margins === 'generous' 
+                            ? 'p-10 sm:p-12' 
+                            : 'p-8 sm:p-10'
+                    } ${
+                      designSettings.font === 'serif' 
+                        ? 'font-serif' 
+                        : designSettings.font === 'mono' 
+                          ? 'font-mono' 
+                          : 'font-sans'
+                    } ${
+                      designSettings.fontSize === 'compact' 
+                        ? 'text-[13px] leading-relaxed' 
+                        : designSettings.fontSize === 'large' 
+                          ? 'text-[15px] leading-loose' 
+                          : 'text-[14px] leading-normal'
+                    }`}
+                  >
+                    <ResumeTemplateRenderer 
+                      template={activeTemplate}
+                      personal={activeResume.personal}
+                      summary={designSettings.sectionVisibility.summary ? (highlightKeywords ? renderHighlightedText(activeResume.summary) : activeResume.summary) : null}
+                      experience={designSettings.sectionVisibility.experience ? (highlightKeywords ? activeResume.experience.map(exp => ({ ...exp, description: renderHighlightedText(exp.description) })) : activeResume.experience) : []}
+                      education={designSettings.sectionVisibility.education ? activeResume.education : []}
+                      projects={designSettings.sectionVisibility.projects ? (highlightKeywords ? activeResume.projects.map(proj => ({ ...proj, description: renderHighlightedText(proj.description) })) : activeResume.projects) : []}
+                      skills={designSettings.sectionVisibility.skills ? activeResume.skills : { languages: '', frameworks: '', tools: '', competencies: '' }}
+                      certifications={designSettings.sectionVisibility.certifications ? activeResume.certifications : []}
+                    />
+                  </div>
+                </div>
+
               </div>
+
+              {/* 3. RIGHT PANEL: COMPACT ATS INSIGHTS & CONTEXTUAL AI IMPROVEMENTS */}
+              <aside className={`w-full lg:w-[290px] xl:w-[320px] bg-white border-l border-gray-200/80 flex flex-col shrink-0 h-full overflow-y-auto scrollbar-thin print:hidden text-left ${
+                designMobileTab === 'ats' ? 'block' : 'hidden lg:flex'
+              }`}>
+                {/* Panel Header */}
+                <div className="p-4 sm:p-4.5 border-b border-gray-150 flex items-center justify-between shrink-0 bg-slate-50/70">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shadow-2xs">
+                      <Sparkles className="w-3.5 h-3.5" />
+                    </div>
+                    <div>
+                      <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 font-display">
+                        ATS Insights
+                      </h3>
+                      <p className="text-[10px] text-slate-500 font-medium">Live recruiter score & suggestions</p>
+                    </div>
+                  </div>
+
+                  <span className="text-xs font-black text-indigo-650 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-lg">
+                    {activeResume.atsScore}/100
+                  </span>
+                </div>
+
+                <div className="p-4 sm:p-4.5 space-y-4 flex-1">
+                  
+                  {/* ATS Overall Score Card */}
+                  <div className="bg-gradient-to-br from-indigo-50/70 via-white to-slate-50 border border-indigo-100/90 p-4 rounded-2xl shadow-2xs space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">Recruiter Match</span>
+                        <div className="text-2xl font-black text-slate-900 font-display">{activeResume.atsScore}<span className="text-sm text-slate-400 font-normal"> / 100</span></div>
+                      </div>
+                      <span className="text-[10px] font-extrabold px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        {activeResume.atsScore >= 90 ? 'Top 5% Ready' : activeResume.atsScore >= 80 ? 'Competitive' : 'Needs Optimization'}
+                      </span>
+                    </div>
+
+                    <p className="text-[11px] text-slate-600 leading-snug">
+                      Tailored for: <strong className="text-slate-900">{activeResume.targetRole || 'Full-Stack Developer'}</strong>
+                      {activeResume.targetCompany ? ` at ${activeResume.targetCompany}` : ''}
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowAtsScoreModal(true)}
+                      className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <Info className="w-3.5 h-3.5" />
+                      <span>How is this score computed?</span>
+                    </button>
+                  </div>
+
+                  {/* Category Breakdown (Compact & Non-Dominant) */}
+                  <div className="border border-gray-200 rounded-2xl p-3.5 space-y-2.5 bg-white shadow-2xs">
+                    <h4 className="text-[10px] font-black uppercase tracking-wider text-slate-500">Score Breakdown</h4>
+                    
+                    <div className="space-y-2 text-[10px] font-bold text-slate-600">
+                      {[
+                        { label: 'Keyword match density', val: 95 },
+                        { label: 'Technical skills relevance', val: 92 },
+                        { label: 'ATS format compliance', val: 98 },
+                        { label: 'Section hierarchy & clarity', val: 94 }
+                      ].map((stat, idx) => (
+                        <div key={idx} className="space-y-1">
+                          <div className="flex justify-between items-center text-[10px]">
+                            <span>{stat.label}</span>
+                            <span className="font-extrabold text-slate-900">{stat.val}%</span>
+                          </div>
+                          <div className="w-full bg-slate-100 h-1 rounded-full overflow-hidden">
+                            <div className="bg-indigo-600 h-1 rounded-full transition-all duration-300" style={{ width: `${stat.val}%` }}></div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* ATS Safe Guardrails */}
+                  <div className="border border-emerald-100 bg-emerald-50/50 rounded-2xl p-3.5 space-y-2">
+                    <div className="flex items-center gap-1.5 text-emerald-800 font-bold text-xs">
+                      <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                      <span>ATS Safe Guardrails</span>
+                    </div>
+                    <ul className="space-y-1 text-[11px] text-emerald-900/90 font-medium">
+                      <li className="flex items-center gap-1.5">
+                        <Check className="w-3 h-3 text-emerald-600 shrink-0" />
+                        <span>100% text-parseable layout (No tables)</span>
+                      </li>
+                      <li className="flex items-center gap-1.5">
+                        <Check className="w-3 h-3 text-emerald-600 shrink-0" />
+                        <span>Standard ATS heading labels detected</span>
+                      </li>
+                      <li className="flex items-center gap-1.5">
+                        <Check className="w-3 h-3 text-emerald-600 shrink-0" />
+                        <span>Reverse chronological chronology</span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  {/* CONTEXTUAL AI IMPROVEMENTS (Interactive Accept / Reject) */}
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                        <h4 className="text-xs font-black uppercase tracking-wider text-slate-900">
+                          AI Optimizations
+                        </h4>
+                      </div>
+                      <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-1.5 py-0.2 rounded-md">
+                        {contextualImprovements.filter(c => c.status === 'pending').length} Pending
+                      </span>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      {contextualImprovements.map(item => {
+                        const isAccepted = item.status === 'accepted';
+                        const isDismissed = item.status === 'dismissed';
+
+                        if (isDismissed) return null;
+
+                        return (
+                          <div 
+                            key={item.id}
+                            className={`p-3 rounded-2xl border transition-all text-left space-y-2 ${
+                              isAccepted 
+                                ? 'bg-emerald-50/70 border-emerald-200' 
+                                : 'bg-white border-gray-200 hover:border-indigo-300 shadow-2xs'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1.5">
+                              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-150">
+                                {item.section}
+                              </span>
+                              <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                                {item.impact}
+                              </span>
+                            </div>
+
+                            <div>
+                              <h5 className="text-xs font-bold text-slate-900 leading-snug">{item.title}</h5>
+                              <p className="text-[10px] text-slate-500 mt-0.5 leading-relaxed">{item.why}</p>
+                            </div>
+
+                            {/* Snippet comparison preview */}
+                            <div className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-[10px] text-slate-700 leading-relaxed max-h-[85px] overflow-y-auto scrollbar-thin">
+                              <span className="font-extrabold text-indigo-600 block mb-0.5">Proposed addition:</span>
+                              {item.after}
+                            </div>
+
+                            {/* Action Buttons: Accept / Dismiss */}
+                            {isAccepted ? (
+                              <div className="flex items-center gap-1.5 text-emerald-700 text-[11px] font-bold pt-1">
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                <span>Applied to live resume</span>
+                              </div>
+                            ) : (
+                              <div className="flex items-center gap-2 pt-1">
+                                <button
+                                  type="button"
+                                  onClick={() => handleDismissContextualImprovement(item.id)}
+                                  className="flex-1 py-1 px-2 text-[11px] font-bold text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer border border-transparent"
+                                >
+                                  Dismiss
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleAcceptContextualImprovement(item.id)}
+                                  className="flex-1 py-1 px-2 text-[11px] font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-all shadow-2xs cursor-pointer flex items-center justify-center gap-1 active:scale-95"
+                                >
+                                  <Check className="w-3 h-3" />
+                                  <span>Accept</span>
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => goToStep('review')}
+                      className="w-full mt-3 py-2 bg-indigo-50 hover:bg-indigo-100/90 text-indigo-700 border border-indigo-200 text-xs font-black rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                    >
+                      <span>Deep AI Audit in Review Step</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                </div>
+              </aside>
 
             </div>
 
-            {/* RIGHT SIDEBAR: DESIGN SETTINGS & ATS SCORES */}
-            <aside className="w-full lg:w-[300px] bg-white border-l border-gray-200/80 p-5 flex flex-col space-y-5 shrink-0 lg:h-full lg:overflow-y-auto scrollbar-thin text-left print:hidden">
-              
-              {/* Score breakdown panel */}
-              <div className="bg-slate-50 border border-slate-200 p-4.5 rounded-3xl space-y-3">
-                <div className="flex justify-between items-center">
-                  <h4 className="text-xs font-black uppercase text-slate-800 tracking-wide">ATS live report</h4>
-                  <span className="text-lg font-black text-indigo-650">{activeResume.atsScore} / 100</span>
-                </div>
-
-                <div className="space-y-2 text-[10px] font-bold text-gray-500">
-                  {[
-                    { label: 'Keyword match density', val: 95 },
-                    { label: 'Technical skills relevance', val: 92 },
-                    { label: 'Format structures compliance', val: 98 },
-                    { label: 'Sections order & clarity', val: 96 }
-                  ].map((stat, idx) => (
-                    <div key={idx} className="space-y-1">
-                      <div className="flex justify-between">
-                        <span>{stat.label}</span>
-                        <span>{stat.val}%</span>
-                      </div>
-                      <div className="w-full bg-slate-200 h-1 rounded-full">
-                        <div className="bg-indigo-600 h-1 rounded-full" style={{ width: `${stat.val}%` }}></div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <button 
-                  onClick={() => goToStep('review')}
-                  className="w-full py-2 bg-indigo-50 hover:bg-indigo-100/80 text-indigo-700 border border-indigo-200 text-xs font-black rounded-xl"
+            {/* PERSISTENT BOTTOM NAVIGATION BAR */}
+            <footer className="bg-white border-t border-gray-200/90 px-4 sm:px-6 py-2.5 flex items-center justify-between shrink-0 z-20 print:hidden shadow-xs">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handlePrevStep}
+                  className="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
                 >
-                  Improve with AI
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back to Tailor</span>
+                </button>
+                <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span>{autosaveIndicator}</span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsQuickEditOpen(true)}
+                  className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>Edit Content</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleNextStep}
+                  className="px-4 py-1.5 bg-slate-900 hover:bg-indigo-600 text-white rounded-xl text-xs font-black flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
+                >
+                  <span>Next: Review & Export</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
-
-              {/* Design Controls */}
-              <div className="space-y-4">
-                <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 pb-1 border-b border-gray-100">Design Styles</h4>
-                
-                <div className="space-y-3 text-xs font-bold text-gray-500">
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] text-gray-400">Typography Font</label>
-                    <select 
-                      value={designSettings.font}
-                      onChange={e => setDesignSettings({...designSettings, font: e.target.value})}
-                      className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-slate-800 font-extrabold focus:outline-none"
-                    >
-                      <option value="sans">Clean Sans-Serif (Arial, Helvetica)</option>
-                      <option value="serif">Classic Serif (Georgia, Times)</option>
-                    </select>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] text-gray-400">Page Margins & Spacing</label>
-                    <select
-                      value={designSettings.spacing}
-                      onChange={e => setDesignSettings({...designSettings, spacing: e.target.value})}
-                      className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-slate-800 font-extrabold focus:outline-none"
-                    >
-                      <option value="compact">Compact (Maximum Density)</option>
-                      <option value="balanced">Balanced (Recommended)</option>
-                      <option value="spacious">Spacious (Clean & Airy)</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-            </aside>
+            </footer>
 
           </div>
         )}
@@ -4837,6 +5498,112 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                   Confirm & View in Canvas
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================== MODAL: ATS SCORE & PARSING EXPLANATION ==================== */}
+      {showAtsScoreModal && (
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-fade-in print:hidden"
+          onClick={() => setShowAtsScoreModal(false)}
+        >
+          <div 
+            className="bg-white rounded-3xl shadow-2xl border border-gray-200 w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden text-left animate-scale-up"
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="p-5 border-b border-gray-150 flex items-center justify-between bg-slate-50/80">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-2xs">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-black text-slate-900 font-display">
+                    ATS Scoring & Parsing System
+                  </h3>
+                  <p className="text-[11px] text-slate-500 font-medium">How recruiter screening algorithms score your resume</p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowAtsScoreModal(false)}
+                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Content */}
+            <div className="p-5 overflow-y-auto space-y-4 text-xs">
+              <div className="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-150 space-y-1">
+                <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700">Current Score Overview</span>
+                <div className="text-xl font-black text-slate-900 font-display">
+                  {activeResume.atsScore} / 100 <span className="text-xs font-bold text-emerald-700 ml-1.5">• High Match Readiness</span>
+                </div>
+                <p className="text-[11px] text-slate-600">
+                  Your resume satisfies 98% of corporate applicant tracking system standards (Workday, Taleo, Greenhouse, Lever).
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="text-[11px] font-black uppercase tracking-wider text-slate-500">Evaluation Criteria</h4>
+
+                <div className="space-y-2.5">
+                  <div className="p-3 rounded-xl border border-gray-200 bg-white space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-slate-900">1. Keyword Density & Semantic Fit (40%)</span>
+                      <span className="text-emerald-700 font-extrabold text-[11px]">95% Match</span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 leading-relaxed">
+                      Matches core technical requirements, programming languages, and industry frameworks from target job listings.
+                    </p>
+                  </div>
+
+                  <div className="p-3 rounded-xl border border-gray-200 bg-white space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-slate-900">2. Layout & Formatting Safety (25%)</span>
+                      <span className="text-emerald-700 font-extrabold text-[11px]">98% Match</span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 leading-relaxed">
+                      Pure linear text structure with standard heading titles. No complex graphic tables or icons that cause parser errors.
+                    </p>
+                  </div>
+
+                  <div className="p-3 rounded-xl border border-gray-200 bg-white space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-slate-900">3. Action Verbs & Google X-Y-Z Metrics (20%)</span>
+                      <span className="text-emerald-700 font-extrabold text-[11px]">94% Match</span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 leading-relaxed">
+                      Accomplishment statements formulated with measurable outcomes (e.g. &ldquo;Reduced latency by 35% by implementing Redis&rdquo;).
+                    </p>
+                  </div>
+
+                  <div className="p-3 rounded-xl border border-gray-200 bg-white space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-slate-900">4. Chronological Consistency & Contact (15%)</span>
+                      <span className="text-emerald-700 font-extrabold text-[11px]">100% Match</span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 leading-relaxed">
+                      Reverse-chronological experience timelines with month/year formatting, location, and verified contact links.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="p-4 border-t border-gray-150 bg-slate-50 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowAtsScoreModal(false)}
+                className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all cursor-pointer shadow-2xs"
+              >
+                Close Guidelines
+              </button>
             </div>
           </div>
         </div>
