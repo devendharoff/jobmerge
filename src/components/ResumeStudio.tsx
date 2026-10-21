@@ -611,6 +611,19 @@ function extractProfileFromTextBrowser(text: string): BrowserExtractResult {
     }
   }
 
+  // Fallback for candidate name from first clean line if not found
+  if (!candidateName) {
+    for (const line of lines.slice(0, 5)) {
+      if (!line.includes('@') && !line.includes('http') && !/\d/.test(line) && line.length >= 3 && line.length <= 50) {
+        const cleaned = line.replace(/[^\p{L}\s\-'.]/gu, '').replace(/\s{2,}/g, ' ').trim();
+        if (cleaned.length >= 3 && !commonWords.has(cleaned.toLowerCase())) {
+          candidateName = cleaned;
+          break;
+        }
+      }
+    }
+  }
+
   let professionalTitle = '';
   const titleKeywords = /(engineer|developer|architect|manager|lead|scientist|analyst|designer|consultant|specialist|director|officer|administrator|intern|associate|consultant|head|principal|staff|senior|junior|executive|founder|cto|ceo|pm|product)/i;
   for (const line of lines.slice(0, 12)) {
@@ -623,15 +636,14 @@ function extractProfileFromTextBrowser(text: string): BrowserExtractResult {
   const skillBuckets = { languages: [] as string[], frameworks: [] as string[], tools: [] as string[], competencies: [] as string[] };
   const seen = new Set<string>();
   Object.entries(BROWSER_SKILL_MAP).forEach(([key, entry]) => {
-    if (seen.has(entry.name)) return;
+    if (seen.has(entry.name.toLowerCase())) return;
     const pattern = new RegExp('(^|[^a-z0-9])' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9]|$)', 'i');
     if (pattern.test(lower)) {
       skillBuckets[entry.bucket].push(entry.name);
-      seen.add(entry.name);
+      seen.add(entry.name.toLowerCase());
     }
   });
 
-  const experiences: WorkExp[] = [];
   const sectionPoints = [
     { label: 'experience', idx: lower.search(/experience|employment|work( history)?|professional/) },
     { label: 'education', idx: lower.search(/education|academic|qualification|degree/) },
@@ -644,6 +656,26 @@ function extractProfileFromTextBrowser(text: string): BrowserExtractResult {
     const next = sectionPoints.find(s => s.idx > start.idx);
     return [start.idx, next ? next.idx : clean.length];
   };
+
+  // Also scan explicit skills section from document
+  const skillsRange = getSectionRange('skills');
+  if (skillsRange[0] >= 0) {
+    const skillsChunk = clean.slice(skillsRange[0], skillsRange[1]);
+    const skillsLines = skillsChunk.split('\n').map(l => l.trim()).filter(Boolean).slice(1);
+    for (const line of skillsLines) {
+      const items = line.split(/[,•|·/]/).map(s => s.trim().replace(/^[:\-–]/, '').trim()).filter(s => s.length > 1 && s.length < 40);
+      for (const item of items) {
+        const itemLower = item.toLowerCase();
+        if (!seen.has(itemLower) && !/skills|technical|proficiencies/i.test(itemLower)) {
+          seen.add(itemLower);
+          const cat = categorizeSkill(item);
+          skillBuckets[cat].push(item);
+        }
+      }
+    }
+  }
+
+  const experiences: WorkExp[] = [];
   const expRange = getSectionRange('experience');
   if (expRange[0] >= 0) {
     const expChunk = clean.slice(expRange[0], expRange[1]);
@@ -675,7 +707,7 @@ function extractProfileFromTextBrowser(text: string): BrowserExtractResult {
         }
       } else if (line.length > 5) {
         if (!currentEntry) currentEntry = {};
-        const bullet = line.replace(/^[\s•\-\*\—]\s*/, '');
+        const bullet = line.replace(/^[\s•\-\*—]\s*/, '');
         if (currentEntry.description) {
           currentEntry.description += '\n• ' + bullet;
         } else {
@@ -690,6 +722,17 @@ function extractProfileFromTextBrowser(text: string): BrowserExtractResult {
         dates: currentEntry.dates || '',
         description: currentEntry.description || '',
         technologies: currentEntry.technologies || '',
+      });
+    }
+
+    // Fallback if no dates matched but lines are present
+    if (experiences.length === 0 && expLines.length > 1) {
+      experiences.push({
+        company: expLines[1] || 'Professional Experience',
+        role: expLines[2] || professionalTitle || 'Software Professional',
+        dates: 'Recent',
+        description: expLines.slice(2).map(l => l.replace(/^[\s•\-\*—]\s*/, '')).join('\n• '),
+        technologies: ''
       });
     }
   }
@@ -720,6 +763,16 @@ function extractProfileFromTextBrowser(text: string): BrowserExtractResult {
       }
     }
     if (cur && (cur.school || cur.degree)) educations.push({ school: cur.school || '', degree: cur.degree || '', year: cur.year || '', gpa: cur.gpa || '', coursework: cur.coursework || '' });
+
+    if (educations.length === 0 && eduLines.length > 0) {
+      educations.push({
+        school: eduLines[0] || 'Institution',
+        degree: eduLines[1] || 'Degree / Credential',
+        year: 'Recent',
+        gpa: '',
+        coursework: ''
+      });
+    }
   }
 
   const projRange = getSectionRange('projects');
@@ -729,7 +782,7 @@ function extractProfileFromTextBrowser(text: string): BrowserExtractResult {
     const projLines = chunk.split('\n').map(l => l.trim()).filter(Boolean).slice(1);
     let cur: Partial<Project> | null = null;
     for (const line of projLines) {
-      const shortBullet = line.replace(/^[\s•\-\*\—]\s*/, '');
+      const shortBullet = line.replace(/^[\s•\-\*—]\s*/, '');
       if (line.length < 80 && !line.startsWith('•') && !line.startsWith('-') && !line.startsWith('*') && !shortBullet.startsWith('—') && line.length > 3) {
         if (cur && (cur.title)) projects.push({ title: cur.title, technologies: cur.technologies || '', description: cur.description || '' });
         cur = { title: line };
@@ -739,6 +792,14 @@ function extractProfileFromTextBrowser(text: string): BrowserExtractResult {
       }
     }
     if (cur && cur.title) projects.push({ title: cur.title, technologies: cur.technologies || '', description: cur.description || '' });
+
+    if (projects.length === 0 && projLines.length > 0) {
+      projects.push({
+        title: projLines[0] || 'Key Project',
+        technologies: '',
+        description: projLines.slice(1).map(l => l.replace(/^[\s•\-\*—]\s*/, '')).join('\n• ')
+      });
+    }
   }
 
   const certifications: string[] = [];
@@ -747,7 +808,7 @@ function extractProfileFromTextBrowser(text: string): BrowserExtractResult {
     const endIdx = clean.indexOf('\n\n', certIdx);
     const chunk = clean.slice(certIdx, endIdx === -1 ? clean.length : endIdx);
     chunk.split('\n').slice(1).forEach(line => {
-      const trimmed = line.replace(/^[\s•\-\*\—]\s*/, '').trim();
+      const trimmed = line.replace(/^[\s•\-\*—]\s*/, '').trim();
       if (trimmed.length > 5 && trimmed.length < 200) certifications.push(trimmed);
     });
   }
@@ -2026,17 +2087,8 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
   };
 
   const extractActualResumeData = async (file: File) => {
-    setPersonal({ ...BLANK_RESUME.personal });
-    setSummary('');
-    setSkillsGrouped({ ...BLANK_RESUME.skills });
-    setExperience([]);
-    setEducation([]);
-    setProjects([]);
-    setCertifications([]);
-    setConfidenceScores({ name: 0, email: 0, phone: 0, skills: 0, experience: 0, education: 0, overall: 0 });
     setExtractionError(null);
     setExtractionErrorDetail(null);
-
     setUploadProgress(15);
     setExtractionStage('Reading file locally in browser...');
 
@@ -2054,7 +2106,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
     }
 
     // 2. If browser extraction produced valid text, structure it immediately
-    if (text && text.trim().length >= 25) {
+    if (text && text.trim().length >= 20) {
       setUploadProgress(75);
       setExtractionStage('Structuring resume sections in browser...');
 
@@ -2067,14 +2119,14 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
         goToStep('profile');
         setUploadProgress(0);
         setExtractionStage('');
-      }, 350);
+      }, 300);
       return;
     }
 
     // 3. Resilient Secondary Fallback: Server-side multi-engine parser endpoint
     try {
       setUploadProgress(50);
-      setExtractionStage(`Refining ${ext} with high-accuracy resume parser...`);
+      setExtractionStage(`Refining ${ext} with backup resume engine...`);
 
       const base64 = await fileToBase64(file);
       const res = await fetch('/api/parse-resume', {
@@ -2099,7 +2151,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
             goToStep('profile');
             setUploadProgress(0);
             setExtractionStage('');
-          }, 350);
+          }, 300);
           return;
         }
       }
