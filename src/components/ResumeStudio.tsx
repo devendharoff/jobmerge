@@ -4,7 +4,7 @@ import {
   X, AlertCircle, AlertTriangle, ExternalLink, FileText, BookOpen, Briefcase, Award, LayoutGrid, Activity, 
   Columns, Eye, Settings, Undo, Redo, ZoomIn, ZoomOut, Copy, History, Sliders, Info, ShieldCheck, 
   ChevronRight, ChevronDown, ChevronUp, Calendar, MapPin, Mail, Phone, Globe, Trash, RefreshCw, User, Award as CertIcon, Edit3,
-  Palette, Type
+  Palette, Type, Cloud
 } from 'lucide-react';
 import ResumeTemplateRenderer from './ResumeTemplateRenderer';
 import { TemplateId } from './ResumeBuilder';
@@ -1421,11 +1421,11 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
     }
   });
 
-  const [designMobileTab, setDesignMobileTab] = useState<'preview' | 'settings' | 'ats'>('preview');
+  const [designMobileTab, setDesignMobileTab] = useState<'preview' | 'settings'>('preview');
   const [designAccordion, setDesignAccordion] = useState({
     templates: true,
     typography: true,
-    color: true,
+    color: false,
     spacing: false,
     sections: false
   });
@@ -2266,8 +2266,8 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
 
         {/* Save Status matching reference image */}
         <div className="flex items-center gap-2">
-          <div className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-150 px-3 py-1 rounded-full flex items-center gap-1.5 shadow-2xs">
-            <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+          <div className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-3 py-1 rounded-full flex items-center gap-1.5 shadow-2xs">
+            <Cloud className="w-3.5 h-3.5 text-emerald-600" />
             <span>{autosaveIndicator === 'Saved locally' ? 'Saved 2 minutes ago' : autosaveIndicator}</span>
           </div>
 
@@ -3713,600 +3713,457 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
           </div>
         )}
 
-        {/* ==================== SCREEN 08: DESIGN (CALM DOCUMENT-FIRST THREE-COLUMN) ==================== */}
+        {/* ==================== SCREEN 08: DESIGN (CLEAN TWO-COLUMN LAYOUT) ==================== */}
         {currentStep === 'editor' && (
           <div className="flex-1 flex flex-col min-h-0 bg-[#f4f6f8] overflow-hidden print:bg-white print:overflow-visible">
             
-            {/* MOBILE & TABLET VIEW SWITCHER (< 1150px) */}
-            <div className="xl:hidden flex items-center justify-around bg-white border-b border-gray-200 px-3 py-2 shrink-0 z-10 print:hidden shadow-2xs">
+            {/* MOBILE & TABLET VIEW SWITCHER (< 1024px) */}
+            <div className="lg:hidden flex items-center justify-around bg-white border-b border-gray-200 px-4 py-2.5 shrink-0 z-10 print:hidden shadow-2xs">
               <button
                 type="button"
                 onClick={() => setDesignMobileTab('settings')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   designMobileTab === 'settings' 
                     ? 'bg-blue-600 text-white shadow-2xs' 
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 <Sliders className="w-3.5 h-3.5" />
-                <span>Design</span>
+                <span>Design Controls</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setDesignMobileTab('preview')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   designMobileTab === 'preview' 
                     ? 'bg-blue-600 text-white shadow-2xs' 
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 <Eye className="w-3.5 h-3.5" />
-                <span>Preview</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setDesignMobileTab('ats')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  designMobileTab === 'ats' 
-                    ? 'bg-blue-600 text-white shadow-2xs' 
-                    : 'text-slate-600 hover:bg-slate-100'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>ATS ({activeResume.atsScore || 85})</span>
+                <span>Live Preview</span>
               </button>
             </div>
 
-            {/* THREE-COLUMN WORKSPACE */}
-            <div className="flex-1 flex min-h-0 overflow-hidden print:overflow-visible">
-              
-              {/* 1. LEFT PANEL: SLIM DESIGN CONTROLS (210–230px) */}
-              <aside className={`w-full md:w-[220px] bg-white border-r border-gray-200 flex flex-col shrink-0 h-full overflow-y-auto scrollbar-thin print:hidden text-left ${
-                designMobileTab === 'settings' ? 'block' : 'hidden xl:flex'
-              }`}>
-                {/* Header */}
-                <div className="p-3.5 border-b border-gray-100">
-                  <h2 className="text-sm font-bold text-slate-900">Design</h2>
-                </div>
+            {/* TWO-COLUMN WORKSPACE */}
+            <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 lg:p-7 print:p-0 print:overflow-visible scrollbar-thin">
+              <div className="max-w-[1520px] mx-auto h-full flex flex-col lg:flex-row gap-6 print:block">
+                
+                {/* COLUMN 1: DESIGN CONTROLS (~28-32% width) */}
+                <aside className={`w-full lg:w-[320px] xl:w-[360px] shrink-0 flex flex-col print:hidden text-left ${
+                  designMobileTab === 'settings' ? 'block' : 'hidden lg:flex'
+                }`}>
+                  {/* Column Header matching reference image */}
+                  <div className="mb-4">
+                    <h2 className="text-xl font-bold tracking-tight text-slate-900 font-display">Design</h2>
+                    <p className="text-xs text-slate-500 font-medium mt-0.5">Customize the look and feel of your resume</p>
+                  </div>
 
-                <div className="divide-y divide-gray-100">
-                  
-                  {/* ACCORDION 1: TEMPLATE */}
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setDesignAccordion(prev => ({ ...prev, templates: !prev.templates }))}
-                      className="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-slate-50 transition-colors cursor-pointer"
-                    >
-                      <div className="flex items-center gap-2 text-slate-800 text-xs font-bold">
-                        <LayoutGrid className="w-4 h-4 text-blue-600" />
-                        <span>Template</span>
-                      </div>
-                      {designAccordion.templates ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
-                    </button>
+                  <div className="space-y-3">
+                    
+                    {/* 1. TEMPLATE ACCORDION CARD */}
+                    <div className="bg-white border border-gray-200/90 rounded-2xl shadow-2xs overflow-hidden transition-all">
+                      <button
+                        type="button"
+                        onClick={() => setDesignAccordion(prev => ({ ...prev, templates: !prev.templates }))}
+                        className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50/70 transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5 text-slate-900 text-xs font-bold">
+                          <LayoutGrid className="w-4 h-4 text-blue-600" />
+                          <span>Template</span>
+                        </div>
+                        {designAccordion.templates ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                      </button>
 
-                    {designAccordion.templates && (
-                      <div className="px-3.5 pb-3.5 space-y-2">
-                        <div className="p-2.5 rounded-xl border border-gray-200 bg-slate-50/50 flex gap-2.5 items-start">
-                          {/* Mini Document Thumbnail Icon */}
-                          <div className="w-8 h-11 bg-white border border-gray-300 rounded shadow-2xs flex flex-col p-1 gap-0.5 shrink-0">
-                            <div className="w-full h-1 bg-blue-600 rounded-2xs" />
-                            <div className="w-3/4 h-0.5 bg-slate-300 rounded-2xs" />
-                            <div className="w-full h-0.5 bg-slate-200 rounded-2xs" />
-                            <div className="w-full h-0.5 bg-slate-200 rounded-2xs" />
-                            <div className="w-1/2 h-0.5 bg-slate-200 rounded-2xs" />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="text-xs font-bold text-slate-900 truncate" title={activeTemplateObj.name}>
-                              {activeTemplateObj.name}
+                      {designAccordion.templates && (
+                        <div className="px-4 pb-4 pt-1">
+                          <div className="p-3 rounded-xl border border-gray-200 bg-slate-50/40 flex items-center gap-3">
+                            {/* Stylized Document Thumbnail */}
+                            <div className="w-12 h-16 bg-white border border-slate-300 rounded shadow-2xs flex flex-col p-1.5 gap-1 shrink-0 overflow-hidden relative">
+                              {activeTemplateObj.layoutStyle === 'sidebar' ? (
+                                <div className="flex h-full gap-1">
+                                  <div className="w-1/3 h-full rounded-2xs" style={{ backgroundColor: activeTemplateObj.accentColor || '#1e3a8a' }} />
+                                  <div className="flex-1 flex flex-col gap-1 py-0.5">
+                                    <div className="w-full h-1 bg-slate-300 rounded-2xs" />
+                                    <div className="w-4/5 h-0.5 bg-slate-200 rounded-2xs" />
+                                    <div className="w-full h-0.5 bg-slate-200 rounded-2xs" />
+                                    <div className="w-2/3 h-0.5 bg-slate-200 rounded-2xs" />
+                                  </div>
+                                </div>
+                              ) : (
+                                <>
+                                  <div className="w-full h-2 rounded-2xs" style={{ backgroundColor: activeTemplateObj.accentColor || '#1e3a8a' }} />
+                                  <div className="w-3/4 h-1 bg-slate-300 rounded-2xs" />
+                                  <div className="w-full h-0.5 bg-slate-200 rounded-2xs" />
+                                  <div className="w-full h-0.5 bg-slate-200 rounded-2xs" />
+                                  <div className="w-1/2 h-0.5 bg-slate-200 rounded-2xs" />
+                                </>
+                              )}
                             </div>
-                            <p className="text-[10px] text-slate-500 line-clamp-1 mt-0.5">
-                              {activeTemplateObj.tag || 'Clean and professional'}
-                            </p>
-                            <button
-                              type="button"
-                              onClick={() => setShowTemplateModal(true)}
-                              className="mt-1.5 text-[11px] font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer transition-colors"
-                            >
-                              <span>Change Template</span>
-                              <ArrowRight className="w-3 h-3" />
-                            </button>
+
+                            <div className="min-w-0 flex-1">
+                              <div className="text-xs font-bold text-slate-900 truncate" title={activeTemplateObj.name}>
+                                {activeTemplateObj.name}
+                              </div>
+                              <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
+                                {activeTemplateObj.tag || 'Clean and professional'}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => setShowTemplateModal(true)}
+                                className="mt-2 text-xs font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50/80 hover:bg-indigo-100/80 border border-indigo-200/60 rounded-lg px-3 py-1.5 flex items-center gap-1.5 transition-colors cursor-pointer w-fit"
+                              >
+                                <span>Change Template</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    )}
-                  </div>
+                      )}
+                    </div>
 
-                  {/* ACCORDION 2: TYPOGRAPHY */}
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setDesignAccordion(prev => ({ ...prev, typography: !prev.typography }))}
-                      className="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-slate-50 transition-colors cursor-pointer"
-                    >
-                      <div className="flex items-center gap-2 text-slate-800 text-xs font-bold">
-                        <Type className="w-4 h-4 text-blue-600" />
-                        <span>Typography</span>
-                      </div>
-                      {designAccordion.typography ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
-                    </button>
-
-                    {designAccordion.typography && (
-                      <div className="px-3.5 pb-3.5 space-y-3">
-                        <div className="space-y-1">
-                          <label className="text-[10px] font-semibold text-slate-500">Font Family</label>
-                          <select
-                            value={designSettings.font}
-                            onChange={e => setDesignSettings(prev => ({ ...prev, font: e.target.value as any }))}
-                            className="w-full bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-blue-500 cursor-pointer"
-                          >
-                            <option value="sans">Inter (Recommended)</option>
-                            <option value="serif">Georgia (Classic Serif)</option>
-                            <option value="mono">JetBrains Mono (Technical)</option>
-                          </select>
+                    {/* 2. TYPOGRAPHY ACCORDION CARD */}
+                    <div className="bg-white border border-gray-200/90 rounded-2xl shadow-2xs overflow-hidden transition-all">
+                      <button
+                        type="button"
+                        onClick={() => setDesignAccordion(prev => ({ ...prev, typography: !prev.typography }))}
+                        className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50/70 transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5 text-slate-900 text-xs font-bold">
+                          <span className="text-blue-600 font-serif font-bold text-sm leading-none">Aa</span>
+                          <span>Typography</span>
                         </div>
+                        {designAccordion.typography ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                      </button>
 
-                        <div className="space-y-1">
-                          <label className="text-[10px] font-semibold text-slate-500">Font Size</label>
-                          <div className="grid grid-cols-3 gap-1 bg-slate-100 p-0.5 rounded-lg text-xs font-bold">
-                            <button
-                              type="button"
-                              onClick={() => setDesignSettings(prev => ({ ...prev, fontSize: 'compact' }))}
-                              className={`py-1 rounded-md transition-all cursor-pointer ${
-                                designSettings.fontSize === 'compact' ? 'bg-white text-blue-600 shadow-2xs font-extrabold' : 'text-slate-600 hover:text-slate-900'
-                              }`}
+                      {designAccordion.typography && (
+                        <div className="px-4 pb-4 pt-1 space-y-3.5">
+                          <div className="space-y-1.5">
+                            <label className="text-[11px] font-semibold text-slate-500">Font Family</label>
+                            <select
+                              value={designSettings.font}
+                              onChange={e => setDesignSettings(prev => ({ ...prev, font: e.target.value as any }))}
+                              className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer shadow-2xs"
                             >
-                              S
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setDesignSettings(prev => ({ ...prev, fontSize: 'balanced' }))}
-                              className={`py-1 rounded-md transition-all cursor-pointer ${
-                                designSettings.fontSize === 'balanced' ? 'bg-white text-blue-600 shadow-2xs font-extrabold' : 'text-slate-600 hover:text-slate-900'
-                              }`}
-                            >
-                              M
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setDesignSettings(prev => ({ ...prev, fontSize: 'large' }))}
-                              className={`py-1 rounded-md transition-all cursor-pointer ${
-                                designSettings.fontSize === 'large' ? 'bg-white text-blue-600 shadow-2xs font-extrabold' : 'text-slate-600 hover:text-slate-900'
-                              }`}
-                            >
-                              L
-                            </button>
+                              <option value="sans">Inter (Recommended)</option>
+                              <option value="serif">Merriweather (Classic Serif)</option>
+                              <option value="mono">JetBrains Mono (Technical)</option>
+                            </select>
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <label className="text-[11px] font-semibold text-slate-500">Font Size</label>
+                            <div className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                              <button
+                                type="button"
+                                onClick={() => setDesignSettings(prev => ({ ...prev, fontSize: 'compact' }))}
+                                className={`py-1.5 rounded-lg transition-all cursor-pointer ${
+                                  designSettings.fontSize === 'compact'
+                                    ? 'bg-white text-blue-600 shadow-2xs font-extrabold border border-slate-200/50'
+                                    : 'text-slate-600 hover:text-slate-900'
+                                }`}
+                              >
+                                S
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDesignSettings(prev => ({ ...prev, fontSize: 'balanced' }))}
+                                className={`py-1.5 rounded-lg transition-all cursor-pointer ${
+                                  designSettings.fontSize === 'balanced'
+                                    ? 'bg-white text-blue-600 shadow-2xs font-extrabold border border-slate-200/50'
+                                    : 'text-slate-600 hover:text-slate-900'
+                                }`}
+                              >
+                                M
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDesignSettings(prev => ({ ...prev, fontSize: 'large' }))}
+                                className={`py-1.5 rounded-lg transition-all cursor-pointer ${
+                                  designSettings.fontSize === 'large'
+                                    ? 'bg-white text-blue-600 shadow-2xs font-extrabold border border-slate-200/50'
+                                    : 'text-slate-600 hover:text-slate-900'
+                                }`}
+                              >
+                                L
+                              </button>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    )}
-                  </div>
+                      )}
+                    </div>
 
-                  {/* ACCORDION 3: COLORS */}
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setDesignAccordion(prev => ({ ...prev, color: !prev.color }))}
-                      className="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-slate-50 transition-colors cursor-pointer"
-                    >
-                      <div className="flex items-center gap-2 text-slate-800 text-xs font-bold">
-                        <Palette className="w-4 h-4 text-blue-600" />
-                        <span>Colors</span>
-                      </div>
-                      {designAccordion.color ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
-                    </button>
+                    {/* 3. COLORS ACCORDION CARD */}
+                    <div className="bg-white border border-gray-200/90 rounded-2xl shadow-2xs overflow-hidden transition-all">
+                      <button
+                        type="button"
+                        onClick={() => setDesignAccordion(prev => ({ ...prev, color: !prev.color }))}
+                        className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50/70 transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5 text-slate-900 text-xs font-bold">
+                          <Palette className="w-4 h-4 text-blue-600" />
+                          <span>Colors</span>
+                        </div>
+                        {designAccordion.color ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                      </button>
 
-                    {designAccordion.color && (
-                      <div className="px-3.5 pb-3.5 space-y-2">
-                        <p className="text-[10px] text-slate-500">Accent Color</p>
-                        <div className="flex flex-wrap gap-2">
+                      {designAccordion.color && (
+                        <div className="px-4 pb-4 pt-1 space-y-2.5">
+                          <label className="text-[11px] font-semibold text-slate-500">Accent Color</label>
+                          <div className="flex flex-wrap gap-2.5">
+                            {[
+                              { name: 'Slate', color: '#0f172a' },
+                              { name: 'Navy', color: '#1e3a8a' },
+                              { name: 'Blue', color: '#2563eb' },
+                              { name: 'Indigo', color: '#4f46e5' },
+                              { name: 'Teal', color: '#0f766e' },
+                              { name: 'Emerald', color: '#059669' },
+                              { name: 'Amber', color: '#92400e' },
+                              { name: 'Rose', color: '#e11d48' }
+                            ].map(c => (
+                              <button
+                                key={c.color}
+                                type="button"
+                                onClick={() => setDesignSettings(prev => ({ ...prev, accentColor: c.color }))}
+                                className={`w-7 h-7 rounded-xl transition-all cursor-pointer ${
+                                  designSettings.accentColor === c.color 
+                                    ? 'ring-2 ring-blue-500 ring-offset-2 scale-110 shadow-xs' 
+                                    : 'hover:scale-105 opacity-85 hover:opacity-100'
+                                }`}
+                                style={{ backgroundColor: c.color }}
+                                title={c.name}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* 4. SPACING ACCORDION CARD */}
+                    <div className="bg-white border border-gray-200/90 rounded-2xl shadow-2xs overflow-hidden transition-all">
+                      <button
+                        type="button"
+                        onClick={() => setDesignAccordion(prev => ({ ...prev, spacing: !prev.spacing }))}
+                        className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50/70 transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5 text-slate-900 text-xs font-bold">
+                          <Sliders className="w-4 h-4 text-blue-600" />
+                          <span>Spacing</span>
+                        </div>
+                        {designAccordion.spacing ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                      </button>
+
+                      {designAccordion.spacing && (
+                        <div className="px-4 pb-4 pt-1 space-y-3">
+                          <div className="space-y-1.5">
+                            <label className="text-[11px] font-semibold text-slate-500">Page Margins</label>
+                            <select
+                              value={designSettings.margins}
+                              onChange={e => setDesignSettings(prev => ({ ...prev, margins: e.target.value as any }))}
+                              className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer shadow-2xs"
+                            >
+                              <option value="compact">Compact (Fit 1 Page)</option>
+                              <option value="balanced">Balanced (Recommended)</option>
+                              <option value="generous">Generous</option>
+                            </select>
+                          </div>
+                          <div className="space-y-1.5">
+                            <label className="text-[11px] font-semibold text-slate-500">Section Spacing</label>
+                            <select
+                              value={designSettings.spacing}
+                              onChange={e => setDesignSettings(prev => ({ ...prev, spacing: e.target.value as any }))}
+                              className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer shadow-2xs"
+                            >
+                              <option value="compact">Compact</option>
+                              <option value="balanced">Balanced</option>
+                              <option value="spacious">Spacious</option>
+                            </select>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* 5. SECTIONS ACCORDION CARD */}
+                    <div className="bg-white border border-gray-200/90 rounded-2xl shadow-2xs overflow-hidden transition-all">
+                      <button
+                        type="button"
+                        onClick={() => setDesignAccordion(prev => ({ ...prev, sections: !prev.sections }))}
+                        className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50/70 transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5 text-slate-900 text-xs font-bold">
+                          <FileText className="w-4 h-4 text-blue-600" />
+                          <span>Sections</span>
+                        </div>
+                        {designAccordion.sections ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                      </button>
+
+                      {designAccordion.sections && (
+                        <div className="px-4 pb-4 pt-1 space-y-2">
+                          <label className="text-[11px] font-semibold text-slate-500 block mb-1">Visible Sections</label>
                           {[
-                            { name: 'Slate', color: '#0f172a' },
-                            { name: 'Navy', color: '#1e3a8a' },
-                            { name: 'Blue', color: '#2563eb' },
-                            { name: 'Teal', color: '#0f766e' },
-                            { name: 'Emerald', color: '#059669' },
-                            { name: 'Amber', color: '#92400e' }
-                          ].map(c => (
-                            <button
-                              key={c.color}
-                              type="button"
-                              onClick={() => setDesignSettings(prev => ({ ...prev, accentColor: c.color }))}
-                              className={`w-6 h-6 rounded-lg transition-transform cursor-pointer ${
-                                designSettings.accentColor === c.color ? 'ring-2 ring-blue-500 ring-offset-2 scale-110 shadow-xs' : 'hover:scale-105 opacity-80 hover:opacity-100'
-                              }`}
-                              style={{ backgroundColor: c.color }}
-                              title={c.name}
-                            />
+                            { key: 'summary', label: 'Professional Summary' },
+                            { key: 'skills', label: 'Technical Skills' },
+                            { key: 'experience', label: 'Work Experience' },
+                            { key: 'projects', label: 'Projects' },
+                            { key: 'education', label: 'Education' },
+                            { key: 'certifications', label: 'Certifications' }
+                          ].map(sec => (
+                            <label key={sec.key} className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-slate-50 text-slate-700 cursor-pointer transition-colors">
+                              <span className="text-xs font-medium">{sec.label}</span>
+                              <input
+                                type="checkbox"
+                                checked={designSettings.sectionVisibility[sec.key as keyof typeof designSettings.sectionVisibility]}
+                                onChange={e => setDesignSettings(prev => ({
+                                  ...prev,
+                                  sectionVisibility: {
+                                    ...prev.sectionVisibility,
+                                    [sec.key]: e.target.checked
+                                  }
+                                }))}
+                                className="w-4 h-4 rounded text-blue-600 accent-blue-600 cursor-pointer"
+                              />
+                            </label>
                           ))}
                         </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* ACCORDION 4: SPACING */}
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setDesignAccordion(prev => ({ ...prev, spacing: !prev.spacing }))}
-                      className="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-slate-50 transition-colors cursor-pointer"
-                    >
-                      <div className="flex items-center gap-2 text-slate-800 text-xs font-bold">
-                        <Sliders className="w-4 h-4 text-blue-600" />
-                        <span>Spacing</span>
-                      </div>
-                      {designAccordion.spacing ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
-                    </button>
-
-                    {designAccordion.spacing && (
-                      <div className="px-3.5 pb-3.5 space-y-2.5">
-                        <div className="space-y-1">
-                          <label className="text-[10px] font-semibold text-slate-500">Page Margins</label>
-                          <select
-                            value={designSettings.margins}
-                            onChange={e => setDesignSettings(prev => ({ ...prev, margins: e.target.value as any }))}
-                            className="w-full bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs text-slate-800"
-                          >
-                            <option value="compact">Compact (Fit 1 Page)</option>
-                            <option value="balanced">Balanced (Recommended)</option>
-                            <option value="generous">Generous</option>
-                          </select>
-                        </div>
-                        <div className="space-y-1">
-                          <label className="text-[10px] font-semibold text-slate-500">Section Spacing</label>
-                          <select
-                            value={designSettings.spacing}
-                            onChange={e => setDesignSettings(prev => ({ ...prev, spacing: e.target.value as any }))}
-                            className="w-full bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs text-slate-800"
-                          >
-                            <option value="compact">Compact</option>
-                            <option value="balanced">Balanced</option>
-                            <option value="spacious">Spacious</option>
-                          </select>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* ACCORDION 5: SECTIONS */}
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setDesignAccordion(prev => ({ ...prev, sections: !prev.sections }))}
-                      className="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-slate-50 transition-colors cursor-pointer"
-                    >
-                      <div className="flex items-center gap-2 text-slate-800 text-xs font-bold">
-                        <FileText className="w-4 h-4 text-blue-600" />
-                        <span>Sections</span>
-                      </div>
-                      {designAccordion.sections ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
-                    </button>
-
-                    {designAccordion.sections && (
-                      <div className="px-3.5 pb-3.5 space-y-1.5 text-xs">
-                        {[
-                          { key: 'summary', label: 'Summary' },
-                          { key: 'skills', label: 'Technical Skills' },
-                          { key: 'experience', label: 'Experience' },
-                          { key: 'projects', label: 'Projects' },
-                          { key: 'education', label: 'Education' },
-                          { key: 'certifications', label: 'Certifications' }
-                        ].map(sec => (
-                          <label key={sec.key} className="flex items-center justify-between py-1 text-slate-700 cursor-pointer">
-                            <span className="text-[11px] font-medium">{sec.label}</span>
-                            <input
-                              type="checkbox"
-                              checked={designSettings.sectionVisibility[sec.key as keyof typeof designSettings.sectionVisibility]}
-                              onChange={e => setDesignSettings(prev => ({
-                                ...prev,
-                                sectionVisibility: {
-                                  ...prev.sectionVisibility,
-                                  [sec.key]: e.target.checked
-                                }
-                              }))}
-                              className="w-3.5 h-3.5 rounded accent-blue-600 cursor-pointer"
-                            />
-                          </label>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                </div>
-              </aside>
-
-              {/* 2. CENTER CANVAS: DOMINANT LIVE A4 RESUME PREVIEW */}
-              <main className={`flex-1 min-w-0 flex flex-col items-center bg-[#f4f6f8] h-full overflow-y-auto p-4 sm:p-6 lg:p-8 scrollbar-thin print:p-0 print:overflow-visible print:bg-white ${
-                designMobileTab === 'preview' ? 'flex' : 'hidden xl:flex'
-              }`}>
-                
-                {/* Minimal Top Toolbar Matching Reference Image */}
-                <div className="w-full max-w-[780px] flex items-center justify-between mb-3 px-1">
-                  <h3 className="text-sm font-bold text-slate-900">Live Preview</h3>
-                  
-                  <div className="flex items-center gap-2">
-                    {/* Zoom controls: - 100% + */}
-                    <div className="flex items-center bg-white border border-gray-200 rounded-lg shadow-2xs overflow-hidden">
-                      <button
-                        type="button"
-                        onClick={() => setZoomLevel(prev => Math.max(60, prev - 10))}
-                        className="px-2.5 py-1 text-slate-600 hover:bg-slate-50 transition-colors font-bold text-xs cursor-pointer active:scale-95"
-                        title="Zoom out"
-                      >
-                        -
-                      </button>
-                      <span className="px-2 py-1 text-[11px] font-semibold text-slate-700 min-w-[44px] text-center select-none font-mono">
-                        {zoomLevel}%
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setZoomLevel(prev => Math.min(130, prev + 10))}
-                        className="px-2.5 py-1 text-slate-600 hover:bg-slate-50 transition-colors font-bold text-xs cursor-pointer active:scale-95"
-                        title="Zoom in"
-                      >
-                        +
-                      </button>
+                      )}
                     </div>
 
-                    {/* Layout toggles */}
-                    <div className="flex items-center bg-white border border-gray-200 rounded-lg p-0.5 shadow-2xs">
-                      <button
-                        type="button"
-                        onClick={() => setZoomLevel(100)}
-                        className={`p-1.5 rounded text-slate-600 hover:text-blue-600 hover:bg-slate-50 cursor-pointer ${zoomLevel === 100 ? 'text-blue-600 bg-blue-50' : ''}`}
-                        title="100% Zoom"
-                      >
-                        <Columns className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setZoomLevel(90)}
-                        className={`p-1.5 rounded text-slate-600 hover:text-blue-600 hover:bg-slate-50 cursor-pointer ${zoomLevel === 90 ? 'text-blue-600 bg-blue-50' : ''}`}
-                        title="Fit View"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
                   </div>
-                </div>
+                </aside>
 
-                {/* Toast Notification (Template Switched / Applied) */}
-                {templateToastNotice && (
-                  <div className="w-full max-w-[780px] mb-2 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center justify-between shadow-lg animate-fade-in print:hidden">
+                {/* COLUMN 2: LIVE RESUME PREVIEW (~68-72% width) */}
+                <section className={`flex-1 min-w-0 flex flex-col bg-white border border-gray-200/90 rounded-2xl shadow-2xs overflow-hidden h-full print:border-none print:shadow-none print:rounded-none print:bg-white ${
+                  designMobileTab === 'preview' ? 'flex' : 'hidden lg:flex'
+                }`}>
+                  {/* Header Bar inside the Card matching reference image */}
+                  <div className="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between shrink-0 bg-white print:hidden">
+                    <h3 className="text-sm font-bold text-slate-900">Live Preview</h3>
+
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <span>{templateToastNotice}</span>
-                    </div>
-                    <button onClick={() => setTemplateToastNotice(null)} className="text-slate-400 hover:text-white cursor-pointer">
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
-
-                {/* Dominant Centered A4 Document Sheet */}
-                <div className="w-full flex justify-center py-2">
-                  <div 
-                    id="resume-printable-sheet"
-                    style={{ 
-                      transform: `scale(${zoomLevel / 100})`, 
-                      transformOrigin: 'top center'
-                    }}
-                    className={`w-full max-w-[760px] min-h-[960px] bg-white rounded-lg shadow-sm border border-slate-200/90 text-gray-900 transition-all print:shadow-none print:p-0 print:rounded-none print:max-w-none print:border-none ${
-                      activeTemplate === 'sidebar' 
-                        ? 'p-0 overflow-hidden' 
-                        : designSettings.margins === 'compact' 
-                          ? 'p-6 sm:p-7' 
-                          : designSettings.margins === 'generous' 
-                            ? 'p-10 sm:p-12' 
-                            : 'p-8 sm:p-10'
-                    } ${
-                      designSettings.font === 'serif' 
-                        ? 'font-serif' 
-                        : designSettings.font === 'mono' 
-                          ? 'font-mono' 
-                          : 'font-sans'
-                    } ${
-                      designSettings.fontSize === 'compact' 
-                        ? 'text-[13px] leading-relaxed' 
-                        : designSettings.fontSize === 'large' 
-                          ? 'text-[15px] leading-loose' 
-                          : 'text-[14px] leading-normal'
-                    }`}
-                  >
-                    <ResumeTemplateRenderer 
-                      template={activeTemplate}
-                      personal={activeResume.personal}
-                      summary={designSettings.sectionVisibility.summary ? (highlightKeywords ? renderHighlightedText(activeResume.summary) : activeResume.summary) : null}
-                      experience={designSettings.sectionVisibility.experience ? (highlightKeywords ? activeResume.experience.map(exp => ({ ...exp, description: renderHighlightedText(exp.description) })) : activeResume.experience) : []}
-                      education={designSettings.sectionVisibility.education ? activeResume.education : []}
-                      projects={designSettings.sectionVisibility.projects ? (highlightKeywords ? activeResume.projects.map(proj => ({ ...proj, description: renderHighlightedText(proj.description) })) : activeResume.projects) : []}
-                      skills={designSettings.sectionVisibility.skills ? activeResume.skills : { languages: '', frameworks: '', tools: '', competencies: '' }}
-                      certifications={designSettings.sectionVisibility.certifications ? activeResume.certifications : []}
-                    />
-                  </div>
-                </div>
-
-              </main>
-
-              {/* 3. RIGHT PANEL: SLIM ATS INSIGHTS (210–240px) */}
-              <aside className={`w-full md:w-[230px] bg-white border-l border-gray-200 flex flex-col shrink-0 h-full overflow-y-auto scrollbar-thin print:hidden text-left ${
-                designMobileTab === 'ats' ? 'block' : 'hidden xl:flex'
-              }`}>
-                {/* Header */}
-                <div className="p-3.5 border-b border-gray-100">
-                  <h2 className="text-sm font-bold text-slate-900">ATS Insights</h2>
-                </div>
-
-                <div className="p-3.5 space-y-4 flex-1">
-                  
-                  {/* Circular Score Gauge Matching Reference Image */}
-                  <div className="flex items-center gap-3">
-                    <div className="relative w-15 h-15 shrink-0 flex items-center justify-center">
-                      <svg className="w-15 h-15 transform -rotate-90" viewBox="0 0 36 36">
-                        <path
-                          className="text-slate-100"
-                          strokeWidth="3.5"
-                          stroke="currentColor"
-                          fill="none"
-                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                        />
-                        <path
-                          className="text-emerald-500 transition-all duration-500"
-                          strokeDasharray={`${activeResume.atsScore || 85}, 100`}
-                          strokeWidth="3.5"
-                          strokeLinecap="round"
-                          stroke="currentColor"
-                          fill="none"
-                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                        />
-                      </svg>
-                      <div className="absolute flex flex-col items-center">
-                        <span className="text-base font-black text-slate-900 leading-none">{activeResume.atsScore || 85}</span>
-                        <span className="text-[8px] text-slate-400 font-bold">/ 100</span>
+                      {/* Zoom controls: - 100% + */}
+                      <div className="flex items-center bg-slate-50 border border-gray-200 rounded-xl overflow-hidden shadow-2xs">
+                        <button
+                          type="button"
+                          onClick={() => setZoomLevel(prev => Math.max(50, prev - 10))}
+                          className="px-2.5 py-1 text-slate-600 hover:bg-slate-200/60 transition-colors font-bold text-xs cursor-pointer active:scale-95"
+                          title="Zoom out"
+                        >
+                          -
+                        </button>
+                        <span className="px-2 py-1 text-[11px] font-semibold text-slate-700 min-w-[44px] text-center select-none font-mono">
+                          {zoomLevel}%
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setZoomLevel(prev => Math.min(130, prev + 10))}
+                          className="px-2.5 py-1 text-slate-600 hover:bg-slate-200/60 transition-colors font-bold text-xs cursor-pointer active:scale-95"
+                          title="Zoom in"
+                        >
+                          +
+                        </button>
                       </div>
-                    </div>
 
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-emerald-600">Good Match</div>
-                      <p className="text-[10px] text-slate-500 leading-tight mt-0.5">
-                        Your resume is well-optimized for this role. A few improvements can make it even stronger.
-                      </p>
+                      {/* View layout toggle icons */}
+                      <div className="flex items-center bg-slate-50 border border-gray-200 rounded-xl p-0.5 shadow-2xs">
+                        <button
+                          type="button"
+                          onClick={() => setZoomLevel(100)}
+                          className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                            zoomLevel === 100 ? 'text-blue-600 bg-white shadow-2xs' : 'text-slate-600 hover:text-blue-600 hover:bg-slate-100'
+                          }`}
+                          title="100% Actual Size"
+                        >
+                          <Columns className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setZoomLevel(85)}
+                          className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                            zoomLevel === 85 ? 'text-blue-600 bg-white shadow-2xs' : 'text-slate-600 hover:text-blue-600 hover:bg-slate-100'
+                          }`}
+                          title="Fit to View"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Improve with AI Button */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const firstPending = contextualImprovements.find(c => c.status === 'pending');
-                      if (firstPending) {
-                        handleAcceptContextualImprovement(firstPending.id);
-                      } else {
-                        goToStep('review');
-                      }
-                    }}
-                    className="w-full py-2 px-3 bg-indigo-50/90 hover:bg-indigo-100 text-indigo-600 border border-indigo-200/80 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Improve with AI</span>
-                  </button>
-
-                  {/* Top Suggestions (3 Numbered Pill Items) */}
-                  <div className="space-y-2 pt-1 border-t border-gray-100">
-                    <h3 className="text-xs font-bold text-slate-900">Top Suggestions</h3>
-
-                    <div className="space-y-2">
-                      {/* Suggestion 1 */}
-                      <div 
-                        onClick={() => {
-                          const item = contextualImprovements.find(c => c.id === 'ci-1');
-                          if (item && item.status === 'pending') handleAcceptContextualImprovement('ci-1');
-                        }}
-                        className="p-2.5 rounded-xl border border-gray-100 hover:border-gray-200 hover:bg-slate-50 transition-colors flex items-start gap-2.5 cursor-pointer group"
-                      >
-                        <div className="w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
-                          1
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="text-[11px] font-bold text-slate-900 leading-snug group-hover:text-blue-600 transition-colors">
-                            Add more role-specific keywords
-                          </div>
-                          <p className="text-[10px] text-slate-500 mt-0.5 leading-tight">
-                            Include terms like &ldquo;React&rdquo;, &ldquo;Node.js&rdquo;, &ldquo;API development&rdquo;
-                          </p>
-                        </div>
-                        <ChevronRight className="w-3 h-3 text-slate-400 group-hover:translate-x-0.5 transition-transform shrink-0 mt-1" />
+                  {/* Toast Notification (Template Switched / Applied) */}
+                  {templateToastNotice && (
+                    <div className="mx-4 mt-3 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center justify-between shadow-lg animate-fade-in print:hidden">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <span>{templateToastNotice}</span>
                       </div>
-
-                      {/* Suggestion 2 */}
-                      <div 
-                        onClick={() => {
-                          const item = contextualImprovements.find(c => c.id === 'ci-3');
-                          if (item && item.status === 'pending') handleAcceptContextualImprovement('ci-3');
-                        }}
-                        className="p-2.5 rounded-xl border border-gray-100 hover:border-gray-200 hover:bg-slate-50 transition-colors flex items-start gap-2.5 cursor-pointer group"
-                      >
-                        <div className="w-5 h-5 rounded-full bg-blue-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
-                          2
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="text-[11px] font-bold text-slate-900 leading-snug group-hover:text-blue-600 transition-colors">
-                            Highlight measurable impact
-                          </div>
-                          <p className="text-[10px] text-slate-500 mt-0.5 leading-tight">
-                            Use numbers to show your achievements
-                          </p>
-                        </div>
-                        <ChevronRight className="w-3 h-3 text-slate-400 group-hover:translate-x-0.5 transition-transform shrink-0 mt-1" />
-                      </div>
-
-                      {/* Suggestion 3 */}
-                      <div 
-                        onClick={() => {
-                          const item = contextualImprovements.find(c => c.id === 'ci-2');
-                          if (item && item.status === 'pending') handleAcceptContextualImprovement('ci-2');
-                        }}
-                        className="p-2.5 rounded-xl border border-gray-100 hover:border-gray-200 hover:bg-slate-50 transition-colors flex items-start gap-2.5 cursor-pointer group"
-                      >
-                        <div className="w-5 h-5 rounded-full bg-purple-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
-                          3
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="text-[11px] font-bold text-slate-900 leading-snug group-hover:text-blue-600 transition-colors">
-                            Strengthen technical skills section
-                          </div>
-                          <p className="text-[10px] text-slate-500 mt-0.5 leading-tight">
-                            Add tools and technologies relevant to the job
-                          </p>
-                        </div>
-                        <ChevronRight className="w-3 h-3 text-slate-400 group-hover:translate-x-0.5 transition-transform shrink-0 mt-1" />
-                      </div>
+                      <button onClick={() => setTemplateToastNotice(null)} className="text-slate-400 hover:text-white cursor-pointer">
+                        <X className="w-3.5 h-3.5" />
+                      </button>
                     </div>
+                  )}
 
-                    <button
-                      type="button"
-                      onClick={() => setShowAtsScoreModal(true)}
-                      className="text-[11px] font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer transition-colors pt-1"
+                  {/* Document Canvas with Neutral-Gray Background */}
+                  <div className="flex-1 min-h-0 bg-[#f4f6f8] overflow-y-auto p-4 sm:p-6 lg:p-8 flex justify-center items-start scrollbar-thin print:p-0 print:overflow-visible print:bg-white">
+                    <div 
+                      id="resume-printable-sheet"
+                      style={{ 
+                        transform: `scale(${zoomLevel / 100})`, 
+                        transformOrigin: 'top center'
+                      }}
+                      className={`w-full max-w-[780px] min-h-[1050px] bg-white rounded shadow-md border border-slate-200/80 text-gray-900 transition-all print:shadow-none print:p-0 print:rounded-none print:max-w-none print:border-none ${
+                        activeTemplate === 'sidebar' 
+                          ? 'p-0 overflow-hidden' 
+                          : designSettings.margins === 'compact' 
+                            ? 'p-6 sm:p-7' 
+                            : designSettings.margins === 'generous' 
+                              ? 'p-10 sm:p-12' 
+                              : 'p-8 sm:p-10'
+                      } ${
+                        designSettings.font === 'serif' 
+                          ? 'font-serif' 
+                          : designSettings.font === 'mono' 
+                            ? 'font-mono' 
+                            : 'font-sans'
+                      } ${
+                        designSettings.fontSize === 'compact' 
+                          ? 'text-[13px] leading-relaxed' 
+                          : designSettings.fontSize === 'large' 
+                            ? 'text-[15px] leading-loose' 
+                            : 'text-[14px] leading-normal'
+                      }`}
                     >
-                      <span>View Full ATS Report</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
-                  </div>
-
-                  {/* Looks good! card matching reference image */}
-                  <div className="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-150 flex items-start gap-2.5">
-                    <div className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
-                      <Check className="w-3 h-3 stroke-[3]" />
-                    </div>
-                    <div>
-                      <h4 className="text-xs font-bold text-slate-900">Looks good!</h4>
-                      <p className="text-[10px] text-slate-600 mt-0.5 leading-tight">
-                        Your resume follows a clean structure and is easy to read.
-                      </p>
+                      <ResumeTemplateRenderer 
+                        template={activeTemplate}
+                        personal={activeResume.personal}
+                        summary={designSettings.sectionVisibility.summary ? activeResume.summary : null}
+                        experience={designSettings.sectionVisibility.experience ? activeResume.experience : []}
+                        education={designSettings.sectionVisibility.education ? activeResume.education : []}
+                        projects={designSettings.sectionVisibility.projects ? activeResume.projects : []}
+                        skills={designSettings.sectionVisibility.skills ? activeResume.skills : { languages: '', frameworks: '', tools: '', competencies: '' }}
+                        certifications={designSettings.sectionVisibility.certifications ? activeResume.certifications : []}
+                      />
                     </div>
                   </div>
+                </section>
 
-                </div>
-              </aside>
-
+              </div>
             </div>
 
             {/* PERSISTENT BOTTOM FOOTER BAR MATCHING REFERENCE IMAGE */}
-            <footer className="bg-white border-t border-gray-200 px-6 py-2.5 flex items-center justify-between shrink-0 z-20 print:hidden">
-              <div className="flex items-center gap-2 text-xs font-medium text-emerald-600">
+            <footer className="bg-white border-t border-gray-200 px-6 py-3 flex items-center justify-between shrink-0 z-20 print:hidden shadow-xs">
+              <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
                 <div className="w-4 h-4 rounded-full bg-emerald-100 flex items-center justify-center">
                   <Check className="w-2.5 h-2.5 text-emerald-600 stroke-[3]" />
                 </div>
                 <span>Changes saved automatically</span>
               </div>
 
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={handlePrevStep}
-                  className="px-4 py-1.5 bg-white hover:bg-slate-50 border border-gray-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-4 py-2 bg-white hover:bg-slate-50 border border-gray-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Back</span>
@@ -4315,7 +4172,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                 <button
                   type="button"
                   onClick={handleNextStep}
-                  className="px-5 py-1.5 bg-[#0f172a] hover:bg-slate-800 text-white rounded-xl text-xs font-black flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer active:scale-95"
+                  className="px-5 py-2 bg-[#0f172a] hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer active:scale-95"
                 >
                   <span>Next: Review</span>
                   <ArrowRight className="w-3.5 h-3.5" />
