@@ -10,7 +10,7 @@
         "resumesCreated": 12
       },
       "lastActive": "2026-10-19T11:00:25.513Z",
-      "updatedAt": "2026-10-21T18:00:33.414Z",
+      "updatedAt": "2026-10-21T18:21:48.014Z",
       "statusReason": "Verified active status"
     },
     "devender.kumar@gmail.com": {
@@ -63,9 +63,177 @@
       "lastActive": "2026-10-21T18:00:30.319Z",
       "updatedAt": "2026-10-21T18:00:30.321Z",
       "statusReason": "Appealed and verified clean"
+    },
+    "candidate.test.1792606843711@jobmerge.ai": {
+      "email": "candidate.test.1792606843711@jobmerge.ai",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-10-21T18:20:43.730Z",
+      "updatedAt": "2026-10-21T18:20:43.731Z",
+      "statusReason": "Appealed and verified clean"
+    },
+    "candidate.test.1792606900545@jobmerge.ai": {
+      "email": "candidate.test.1792606900545@jobmerge.ai",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-10-21T18:21:40.564Z",
+      "updatedAt": "2026-10-21T18:21:40.565Z",
+      "statusReason": "Appealed and verified clean"
     }
   },
   "auditLogs": [
+    {
+      "id": "audit_1792606908014_6rxgl",
+      "adminEmail": "system_test",
+      "targetUserEmail": "avasarama04@gmail.com",
+      "action": "unblock_user",
+      "details": "Account status updated from active to active",
+      "reason": "Verified active status",
+      "timestamp": "2026-10-21T18:21:48.014Z"
+    },
+    {
+      "id": "audit_1792606908012_rffeg",
+      "adminEmail": "system_test",
+      "targetUserEmail": "avasarama04@gmail.com",
+      "action": "promote_plan",
+      "details": "Plan changed from VIP to VIP",
+      "reason": "Automated test upgrade",
+      "timestamp": "2026-10-21T18:21:48.012Z"
+    },
+    {
+      "id": "audit_1792606900565_8uj9l",
+      "adminEmail": "avasarama04@gmail.com",
+      "targetUserEmail": "candidate.test.1792606900545@jobmerge.ai",
+      "action": "reset_usage",
+      "details": "Reset usage counters (all) to 0",
+      "timestamp": "2026-10-21T18:21:40.565Z"
+    },
+    {
+      "id": "audit_1792606900557_0odn1",
+      "adminEmail": "avasarama04@gmail.com",
+      "targetUserEmail": "candidate.test.1792606900545@jobmerge.ai",
+      "action": "unblock_user",
+      "details": "Account status updated from blocked to active",
+      "reason": "Appealed and verified clean",
+      "timestamp": "2026-10-21T18:21:40.557Z"
+    },
+    {
+      "id": "audit_1792606900554_u58qf",
+      "adminEmail": "avasarama04@gmail.com",
+      "targetUserEmail": "candidate.test.1792606900545@jobmerge.ai",
+      "action": "block_user",
+      "details": "Account status updated from active to blocked",
+      "reason": "Suspicious bot activity detected",
+      "timestamp": "2026-10-21T18:21:40.554Z"
+    },
+    {
+      "id": "audit_1792606900552_5uw66",
+      "adminEmail": "avasarama04@gmail.com",
+      "targetUserEmail": "candidate.test.1792606900545@jobmerge.ai",
+      "action": "demote_plan",
+      "details": "Plan changed from VIP to Free",
+      "reason": "Subscription lapsed",
+      "timestamp": "2026-10-21T18:21:40.552Z"
+    },
+    {
+      "id": "audit_1792606900551_h8u3b",
+      "adminEmail": "avasarama04@gmail.com",
+      "targetUserEmail": "candidate.test.1792606900545@jobmerge.ai",
+      "action": "promote_plan",
+      "details": "Plan changed from Pro to VIP",
+      "reason": "Enterprise accelerator upgrade",
+      "timestamp": "2026-10-21T18:21:40.551Z"
+    },
+    {
+      "id": "audit_1792606900549_tic1k",
+      "adminEmail": "avasarama04@gmail.com",
+      "targetUserEmail": "candidate.test.1792606900545@jobmerge.ai",
+      "action": "promote_plan",
+      "details": "Plan changed from Free to Pro",
+      "reason": "Customer subscription verified",
+      "timestamp": "2026-10-21T18:21:40.549Z"
+    },
+    {
+      "id": "audit_1792606848599_88v83",
+      "adminEmail": "system_test",
+      "targetUserEmail": "avasarama04@gmail.com",
+      "action": "unblock_user",
+      "details": "Account status updated from active to active",
+      "reason": "Verified active status",
+      "timestamp": "2026-10-21T18:20:48.599Z"
+    },
+    {
+      "id": "audit_1792606848596_8mla9",
+      "adminEmail": "system_test",
+      "targetUserEmail": "avasarama04@gmail.com",
+      "action": "promote_plan",
+      "details": "Plan changed from VIP to VIP",
+      "reason": "Automated test upgrade",
+      "timestamp": "2026-10-21T18:20:48.597Z"
+    },
+    {
+      "id": "audit_1792606843731_mufgt",
+      "adminEmail": "avasarama04@gmail.com",
+      "targetUserEmail": "candidate.test.1792606843711@jobmerge.ai",
+      "action": "reset_usage",
+      "details": "Reset usage counters (all) to 0",
+      "timestamp": "2026-10-21T18:20:43.731Z"
+    },
+    {
+      "id": "audit_1792606843725_x3cak",
+      "adminEmail": "avasarama04@gmail.com",
+      "targetUserEmail": "candidate.test.1792606843711@jobmerge.ai",
+      "action": "unblock_user",
+      "details": "Account status updated from blocked to active",
+      "reason": "Appealed and verified clean",
+      "timestamp": "2026-10-21T18:20:43.725Z"
+    },
+    {
+      "id": "audit_1792606843721_04nm6",
+      "adminEmail": "avasarama04@gmail.com",
+      "targetUserEmail": "candidate.test.1792606843711@jobmerge.ai",
+      "action": "block_user",
+      "details": "Account status updated from active to blocked",
+      "reason": "Suspicious bot activity detected",
+      "timestamp": "2026-10-21T18:20:43.721Z"
+    },
+    {
+      "id": "audit_1792606843719_baalf",
+      "adminEmail": "avasarama04@gmail.com",
+      "targetUserEmail": "candidate.test.1792606843711@jobmerge.ai",
+      "action": "demote_plan",
+      "details": "Plan changed from VIP to Free",
+      "reason": "Subscription lapsed",
+      "timestamp": "2026-10-21T18:20:43.719Z"
+    },
+    {
+      "id": "audit_1792606843715_jniav",
+      "adminEmail": "avasarama04@gmail.com",
+      "targetUserEmail": "candidate.test.1792606843711@jobmerge.ai",
+      "action": "promote_plan",
+      "details": "Plan changed from Pro to VIP",
+      "reason": "Enterprise accelerator upgrade",
+      "timestamp": "2026-10-21T18:20:43.715Z"
+    },
+    {
+      "id": "audit_1792606843714_3lzj6",
+      "adminEmail": "avasarama04@gmail.com",
+      "targetUserEmail": "candidate.test.1792606843711@jobmerge.ai",
+      "action": "promote_plan",
+      "details": "Plan changed from Free to Pro",
+      "reason": "Customer subscription verified",
+      "timestamp": "2026-10-21T18:20:43.714Z"
+    },
     {
       "id": "audit_1792605633414_k5dg9",
       "adminEmail": "system_test",

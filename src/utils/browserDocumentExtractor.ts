@@ -149,6 +149,9 @@ async function decompressFlate(data: Uint8Array): Promise<Uint8Array | null> {
  * Fallback PDF text extractor directly from binary stream data.
  */
 async function extractTextFromPdfStreamFallback(arrayBuffer: ArrayBuffer): Promise<string> {
+  if (!arrayBuffer || arrayBuffer.byteLength === 0) {
+    throw new Error('PDF document buffer is empty or could not be read. Please upload a standard text-based PDF or paste your resume text directly.');
+  }
   const bytes = new Uint8Array(arrayBuffer);
   const latin1Decoder = new TextDecoder('latin1');
   const rawString = latin1Decoder.decode(bytes);
@@ -219,6 +222,10 @@ async function extractTextFromPdfStreamFallback(arrayBuffer: ArrayBuffer): Promi
  * Extracts plain text from a PDF file completely within the browser.
  */
 export async function extractTextFromPdf(arrayBuffer: ArrayBuffer): Promise<string> {
+  // Always create isolated clones so the worker cannot detach the original or fallback buffer
+  const workerBuffer = arrayBuffer.slice(0);
+  const fallbackBuffer = arrayBuffer.slice(0);
+
   try {
     const pdfjsLib = await getPdfJsLib();
 
@@ -228,7 +235,7 @@ export async function extractTextFromPdf(arrayBuffer: ArrayBuffer): Promise<stri
     }
 
     const docParams: any = {
-      data: new Uint8Array(arrayBuffer),
+      data: new Uint8Array(workerBuffer),
       useSystemFonts: true,
       isEvalSupported: false,
     };
@@ -273,7 +280,7 @@ export async function extractTextFromPdf(arrayBuffer: ArrayBuffer): Promise<stri
   }
 
   // Graceful fallback if PDF.js fails
-  return await extractTextFromPdfStreamFallback(arrayBuffer);
+  return await extractTextFromPdfStreamFallback(fallbackBuffer);
 }
 
 /**

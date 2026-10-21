@@ -330,7 +330,19 @@ export default function App() {
       if (isSignedIn) {
         try {
           const token = await getToken({ template: 'supabase' });
-          setSupabaseClient(getSupabaseClient(token));
+          if (token) {
+            const client = getSupabaseClient(token);
+            // Verify if Clerk JWT template is recognized by Supabase
+            const { error } = await client.from('job_posts').select('id').limit(1);
+            if (error && (error.code === 'PGRST301' || error.message?.includes('JWT') || error.message?.includes('key'))) {
+              console.warn('[Supabase] Clerk JWT not decoded by Supabase (template secret mismatch). Falling back to public anon client.');
+              setSupabaseClient(supabase);
+              return;
+            }
+            setSupabaseClient(client);
+            return;
+          }
+          setSupabaseClient(supabase);
         } catch (e) {
           console.error("Error fetching Supabase token from Clerk:", e);
           setSupabaseClient(supabase);
@@ -353,11 +365,21 @@ export default function App() {
       const syncProfile = async () => {
         try {
           // Try to fetch profile
-          const { data: profile, error } = await supabaseClient
+          let profileResult = await supabaseClient
             .from('profiles')
             .select('*')
             .eq('email', email)
             .single();
+
+          if (profileResult.error && (profileResult.error.code === 'PGRST301' || profileResult.error.message?.includes('JWT'))) {
+            profileResult = await supabase
+              .from('profiles')
+              .select('*')
+              .eq('email', email)
+              .single();
+          }
+
+          const profile = profileResult.data;
             
           if (profile) {
             setUserProfile({
@@ -588,13 +610,23 @@ export default function App() {
           } catch (e) {}
         }
 
-        const { data, error } = await supabaseClient
+        let dataResult = await supabaseClient
           .from('job_posts')
           .select('*')
           .eq('status', 'active')
           .order('created_at', { ascending: false });
 
-        if (error) throw error;
+        if (dataResult.error && (dataResult.error.code === 'PGRST301' || dataResult.error.message?.includes('JWT'))) {
+          // If custom Clerk JWT token is rejected by Supabase, seamlessly fallback to public anon client
+          dataResult = await supabase
+            .from('job_posts')
+            .select('*')
+            .eq('status', 'active')
+            .order('created_at', { ascending: false });
+        }
+
+        if (dataResult.error) throw dataResult.error;
+        const data = dataResult.data;
 
         if (data && data.length > 0) {
           const mappedJobs: Job[] = data.map(dbJob => {

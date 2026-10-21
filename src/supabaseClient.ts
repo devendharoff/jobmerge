@@ -19,6 +19,10 @@ export const getSupabaseClient = (clerkToken?: string | null) => {
     return supabase;
   }
   return createClient(supabaseUrl, supabaseAnonKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
     global: {
       headers: {
         Authorization: `Bearer ${clerkToken}`,
