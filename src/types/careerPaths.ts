@@ -25,6 +25,8 @@ export interface GraphNodeData {
   type: NodeType;
   description?: string;
   stageNumber?: number;
+  parentStageNumber?: number;
+  isSpecialization?: boolean;
   hasChildren: boolean;
   isCollapsed: boolean;
   childCount: number;

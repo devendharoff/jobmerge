@@ -1,14 +1,12 @@
-import { MarkerType, Node, Edge, Position } from '@xyflow/react';
+import { MarkerType, Node, Edge } from '@xyflow/react';
 import { Career, RoadmapNode, GraphNodeData } from '../../types/careerPaths';
+import { getStageTheme } from './CareerIcons';
 
-export const STAGE_WIDTH = 340;
-export const STAGE_HEIGHT = 105;
-export const TOPIC_WIDTH = 300;
-export const TOPIC_HEIGHT = 62;
-export const SPEC_WIDTH = 320;
-export const SPEC_HEIGHT = 78;
-export const SUBTOPIC_WIDTH = 270;
-export const SUBTOPIC_HEIGHT = 56;
+export const STAGE_CARD_WIDTH = 460;
+export const STAGE_CARD_HEIGHT = 74;
+export const TOPIC_CARD_WIDTH = 176;
+export const TOPIC_CARD_HEIGHT = 58;
+export const TOPIC_GAP = 14;
 
 export interface LayoutResult {
   nodes: Node<GraphNodeData>[];
@@ -26,13 +24,11 @@ export function computeCareerLayout(
   const root = career.roadmap;
   const isRootCollapsed = collapsedNodeIds.has(root.id);
 
-  // Root Node placement
-  const rootX = 80;
-  const rootY = 40;
+  // 1. Root Node (Centered at X = 0)
   const rootNode: Node<GraphNodeData> = {
     id: root.id,
     type: 'careerRoot',
-    position: { x: rootX, y: rootY },
+    position: { x: -(STAGE_CARD_WIDTH / 2), y: 30 },
     data: {
       id: root.id,
       label: root.label,
@@ -52,36 +48,46 @@ export function computeCareerLayout(
     return { nodes, edges };
   }
 
-  const spineX = 80;
-  let currentY = rootY + 160;
-
+  // 2. Stages and Horizontal Topic Branches
+  let currentY = 150;
   let previousStageId: string | null = null;
 
-  root.children.forEach((stage, stageIndex) => {
+  const stages = root.children;
+
+  stages.forEach((stage, stageIndex) => {
     const isStageCollapsed = collapsedNodeIds.has(stage.id);
+    const isSpecialization = stage.type === 'specialization';
+    const stageNumber = stage.stageNumber || (stageIndex + 1);
+    const theme = getStageTheme(stageNumber, isSpecialization);
     const stageY = currentY;
+
+    // Separate normal topics from any nested specializations
+    const allTopics = stage.children || [];
+    const regularTopics = allTopics.filter(t => t.type !== 'specialization');
+    const specTopics = allTopics.filter(t => t.type === 'specialization');
 
     // Add Stage Node
     const stageNode: Node<GraphNodeData> = {
       id: stage.id,
       type: 'stageNode',
-      position: { x: spineX, y: stageY },
+      position: { x: -(STAGE_CARD_WIDTH / 2), y: stageY },
       data: {
         id: stage.id,
         label: stage.label,
-        type: 'stage',
-        stageNumber: stage.stageNumber || (stageIndex + 1),
+        type: stage.type,
+        stageNumber,
+        isSpecialization,
         description: stage.description,
-        hasChildren: Boolean(stage.children && stage.children.length > 0),
+        hasChildren: allTopics.length > 0,
         isCollapsed: isStageCollapsed,
-        childCount: stage.children ? stage.children.length : 0,
+        childCount: regularTopics.length,
         careerTitle: career.title,
         onToggleCollapse
       }
     };
     nodes.push(stageNode);
 
-    // Spine Edge: from Root to Stage 1, or previous Stage to current Stage
+    // Spine Edge: from Root to Stage 1, or from previous Stage to this Stage
     if (stageIndex === 0) {
       edges.push({
         id: `edge-root-${stage.id}`,
@@ -91,12 +97,12 @@ export function computeCareerLayout(
         targetHandle: 'top',
         type: 'smoothstep',
         animated: true,
-        style: { stroke: '#4f46e5', strokeWidth: 3 },
+        style: { stroke: '#2563eb', strokeWidth: 2.5 },
         markerEnd: {
           type: MarkerType.ArrowClosed,
-          width: 18,
-          height: 18,
-          color: '#4f46e5'
+          width: 16,
+          height: 16,
+          color: '#2563eb'
         }
       });
     } else if (previousStageId) {
@@ -108,87 +114,87 @@ export function computeCareerLayout(
         targetHandle: 'top',
         type: 'smoothstep',
         animated: true,
-        style: { stroke: '#4f46e5', strokeWidth: 3 },
+        style: { stroke: '#2563eb', strokeWidth: 2.5 },
         markerEnd: {
           type: MarkerType.ArrowClosed,
-          width: 18,
-          height: 18,
-          color: '#4f46e5'
+          width: 16,
+          height: 16,
+          color: '#2563eb'
         }
       });
     }
 
     previousStageId = stage.id;
 
-    // Calculate topics layout if stage is expanded
-    let stageTotalHeight = STAGE_HEIGHT;
+    let stageSpan = STAGE_CARD_HEIGHT;
 
-    if (!isStageCollapsed && stage.children && stage.children.length > 0) {
-      const topicsX = spineX + STAGE_WIDTH + 90;
-      let topicCurrentY = stageY;
+    // Render topics horizontally centered underneath the stage
+    if (!isStageCollapsed && regularTopics.length > 0) {
+      const topicCount = regularTopics.length;
+      const totalRowWidth = topicCount * TOPIC_CARD_WIDTH + (topicCount - 1) * TOPIC_GAP;
+      const startX = -(totalRowWidth / 2);
+      const topicY = stageY + STAGE_CARD_HEIGHT + 36;
 
-      stage.children.forEach((topic) => {
+      let maxTopicBranchHeight = TOPIC_CARD_HEIGHT;
+
+      regularTopics.forEach((topic, topicIdx) => {
+        const topicX = startX + topicIdx * (TOPIC_CARD_WIDTH + TOPIC_GAP);
         const isTopicCollapsed = collapsedNodeIds.has(topic.id);
         const hasSubtopics = Boolean(topic.children && topic.children.length > 0);
-        const isSpec = topic.type === 'specialization';
 
-        const thisTopicY = topicCurrentY;
-        const topicNode: Node<GraphNodeData> = {
+        nodes.push({
           id: topic.id,
-          type: isSpec ? 'specializationNode' : 'topicNode',
-          position: { x: topicsX, y: thisTopicY },
+          type: 'topicNode',
+          position: { x: topicX, y: topicY },
           data: {
             id: topic.id,
             label: topic.label,
             type: topic.type,
+            stageNumber,
+            parentStageNumber: stageNumber,
             description: topic.description,
             hasChildren: hasSubtopics,
             isCollapsed: isTopicCollapsed,
             childCount: topic.children ? topic.children.length : 0,
             onToggleCollapse
           }
-        };
-        nodes.push(topicNode);
+        });
 
         // Edge from Stage to Topic
         edges.push({
           id: `edge-${stage.id}-${topic.id}`,
           source: stage.id,
-          sourceHandle: 'right',
+          sourceHandle: 'bottom',
           target: topic.id,
-          targetHandle: 'left',
-          type: 'bezier',
-          style: {
-            stroke: isSpec ? '#a855f7' : '#818cf8',
-            strokeWidth: isSpec ? 2.5 : 2,
-            strokeDasharray: isSpec ? '5,5' : undefined
-          },
+          targetHandle: 'top',
+          type: 'smoothstep',
+          style: { stroke: theme.connectorColor, strokeWidth: 1.8 },
           markerEnd: {
             type: MarkerType.ArrowClosed,
-            width: 14,
-            height: 14,
-            color: isSpec ? '#a855f7' : '#818cf8'
+            width: 12,
+            height: 12,
+            color: theme.connectorColor
           }
         });
 
-        // Subtopics layout if present and expanded
-        let topicBranchHeight = isSpec ? SPEC_HEIGHT : TOPIC_HEIGHT;
-
+        // Subtopics if expanded
         if (hasSubtopics && !isTopicCollapsed && topic.children) {
-          const subtopicsX = topicsX + TOPIC_WIDTH + 80;
-          let subtopicY = thisTopicY;
+          const subCount = topic.children.length;
+          const subY = topicY + TOPIC_CARD_HEIGHT + 24;
 
-          topic.children.forEach((subtopic) => {
-            const isSubSpec = subtopic.type === 'specialization';
+          topic.children.forEach((sub, subIdx) => {
+            const subNodeY = subY + subIdx * (TOPIC_CARD_HEIGHT + 10);
             nodes.push({
-              id: subtopic.id,
-              type: isSubSpec ? 'specializationNode' : 'topicNode',
-              position: { x: subtopicsX, y: subtopicY },
+              id: sub.id,
+              type: 'topicNode',
+              position: { x: topicX, y: subNodeY },
               data: {
-                id: subtopic.id,
-                label: subtopic.label,
-                type: subtopic.type,
-                description: subtopic.description,
+                id: sub.id,
+                label: sub.label,
+                type: sub.type,
+                stageNumber,
+                parentStageNumber: stageNumber,
+                description: sub.description,
                 hasChildren: false,
                 isCollapsed: false,
                 childCount: 0,
@@ -197,37 +203,126 @@ export function computeCareerLayout(
             });
 
             edges.push({
-              id: `edge-${topic.id}-${subtopic.id}`,
+              id: `edge-${topic.id}-${sub.id}`,
               source: topic.id,
-              sourceHandle: 'right',
-              target: subtopic.id,
-              targetHandle: 'left',
-              type: 'bezier',
-              style: { stroke: '#a5b4fc', strokeWidth: 2 },
-              markerEnd: {
-                type: MarkerType.ArrowClosed,
-                width: 12,
-                height: 12,
-                color: '#a5b4fc'
-              }
+              sourceHandle: 'bottom',
+              target: sub.id,
+              targetHandle: 'top',
+              type: 'smoothstep',
+              style: { stroke: '#94a3b8', strokeWidth: 1.5 }
             });
-
-            subtopicY += SUBTOPIC_HEIGHT + 14;
           });
 
-          const totalSubtopicsHeight = subtopicY - thisTopicY;
-          topicBranchHeight = Math.max(topicBranchHeight, totalSubtopicsHeight);
+          const branchHeight = TOPIC_CARD_HEIGHT + 24 + subCount * (TOPIC_CARD_HEIGHT + 10);
+          maxTopicBranchHeight = Math.max(maxTopicBranchHeight, branchHeight);
         }
-
-        topicCurrentY += topicBranchHeight + 14;
       });
 
-      const totalTopicsSpan = topicCurrentY - stageY;
-      stageTotalHeight = Math.max(STAGE_HEIGHT, totalTopicsSpan);
+      stageSpan = STAGE_CARD_HEIGHT + 36 + maxTopicBranchHeight;
     }
 
-    // Advance currentY for the next stage with generous padding
-    currentY += stageTotalHeight + 85;
+    currentY += stageSpan + 55;
+
+    // If this stage contains optional specializations and stage is NOT collapsed,
+    // render the Specializations section as an explicit dedicated branch (matching the reference image!)
+    if (specTopics.length > 0 && !isStageCollapsed) {
+      const specStageId = `${stage.id}-specs`;
+      const isSpecCollapsed = collapsedNodeIds.has(specStageId);
+      const specY = currentY;
+
+      // Specialization Stage Node
+      nodes.push({
+        id: specStageId,
+        type: 'stageNode',
+        position: { x: -(STAGE_CARD_WIDTH / 2), y: specY },
+        data: {
+          id: specStageId,
+          label: 'Specializations (Optional)',
+          type: 'specialization',
+          isSpecialization: true,
+          stageNumber: stageNumber + 1,
+          description: 'Explore specific areas based on your interest.',
+          hasChildren: true,
+          isCollapsed: isSpecCollapsed,
+          childCount: specTopics.length,
+          careerTitle: career.title,
+          onToggleCollapse
+        }
+      });
+
+      // Spine edge from stage 6 to Specializations (Optional)
+      edges.push({
+        id: `edge-${stage.id}-${specStageId}`,
+        source: stage.id,
+        sourceHandle: 'bottom',
+        target: specStageId,
+        targetHandle: 'top',
+        type: 'smoothstep',
+        animated: true,
+        style: { stroke: '#10b981', strokeWidth: 2.5 },
+        markerEnd: {
+          type: MarkerType.ArrowClosed,
+          width: 16,
+          height: 16,
+          color: '#10b981'
+        }
+      });
+
+      previousStageId = specStageId;
+
+      let specSpan = STAGE_CARD_HEIGHT;
+
+      if (!isSpecCollapsed) {
+        const specCount = specTopics.length;
+        const totalSpecWidth = specCount * TOPIC_CARD_WIDTH + (specCount - 1) * TOPIC_GAP;
+        const startX = -(totalSpecWidth / 2);
+        const specTopicY = specY + STAGE_CARD_HEIGHT + 36;
+
+        specTopics.forEach((specTopic, sIdx) => {
+          const specTopicX = startX + sIdx * (TOPIC_CARD_WIDTH + TOPIC_GAP);
+
+          nodes.push({
+            id: specTopic.id,
+            type: 'topicNode',
+            position: { x: specTopicX, y: specTopicY },
+            data: {
+              id: specTopic.id,
+              label: specTopic.label,
+              type: 'specialization',
+              isSpecialization: true,
+              stageNumber: 7,
+              parentStageNumber: 7,
+              description: specTopic.description,
+              hasChildren: false,
+              isCollapsed: false,
+              childCount: 0,
+              onToggleCollapse
+            }
+          });
+
+          // Edge from Specializations node to specialization topics
+          edges.push({
+            id: `edge-${specStageId}-${specTopic.id}`,
+            source: specStageId,
+            sourceHandle: 'bottom',
+            target: specTopic.id,
+            targetHandle: 'top',
+            type: 'smoothstep',
+            style: { stroke: '#10b981', strokeWidth: 1.8 },
+            markerEnd: {
+              type: MarkerType.ArrowClosed,
+              width: 12,
+              height: 12,
+              color: '#10b981'
+            }
+          });
+        });
+
+        specSpan = STAGE_CARD_HEIGHT + 36 + TOPIC_CARD_HEIGHT;
+      }
+
+      currentY += specSpan + 55;
+    }
   });
 
   return { nodes, edges };

@@ -1457,42 +1457,87 @@ export default function App() {
       {activeScreen === 'CareerPaths' && (
         <div className="flex-1 flex flex-col h-screen overflow-hidden bg-[#f8f9fa] relative">
           {/* Top JobMerge Navigation Bar */}
-          <header className="bg-white/95 backdrop-blur-md border-b border-gray-200/80 px-4 sm:px-6 py-3 flex items-center justify-between shrink-0 shadow-xs z-30">
+          <header className="bg-white border-b border-gray-200/80 px-4 sm:px-8 py-3 flex items-center justify-between shrink-0 shadow-2xs z-30">
+            {/* Logo */}
             <div className="flex items-center gap-3">
               <button 
                 onClick={() => setActiveScreen('Landing')}
                 className="flex items-center gap-2 cursor-pointer focus:outline-none group"
               >
                 <img src="/jobmerge-icon.png" alt="JobMerge Logo" className="h-8 w-auto object-contain group-hover:scale-105 transition-transform" />
-                <span className="font-extrabold text-xl text-gray-900 tracking-tight font-display font-black">JobMerge</span>
+                <span className="font-extrabold text-xl text-slate-900 tracking-tight font-display font-black">JobMerge</span>
               </button>
-              <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-indigo-50 text-[#4f46e5] border border-indigo-200/60">
-                Career Paths
-              </span>
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-3">
-              <button
+            {/* Middle Nav Links */}
+            <nav className="hidden md:flex items-center gap-6 text-xs font-bold text-slate-600">
+              <button 
                 onClick={() => setActiveScreen('Landing')}
-                className="px-3 py-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 transition-colors cursor-pointer"
+                className="hover:text-indigo-600 transition-colors cursor-pointer"
               >
                 Home
               </button>
-              {isSignedIn || isLoggedIn ? (
-                <button
-                  onClick={() => {
+              <button 
+                onClick={() => setActiveScreen('CareerPaths')}
+                className="text-[#4f46e5] font-black px-2.5 py-1 bg-indigo-50 rounded-lg cursor-pointer flex items-center gap-1.5"
+              >
+                <span>Career Paths</span>
+              </button>
+              <button 
+                onClick={() => {
+                  if (isSignedIn || isLoggedIn) {
                     setActiveScreen('Dashboard');
-                    setActiveDashboardTab('CareerPaths');
-                  }}
-                  className="px-3.5 py-2 text-xs font-bold text-gray-700 hover:text-indigo-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors cursor-pointer"
-                >
-                  Dashboard
-                </button>
+                    setActiveDashboardTab('JobStudio');
+                  } else {
+                    setActiveScreen('SignIn');
+                  }
+                }}
+                className="hover:text-indigo-600 transition-colors cursor-pointer"
+              >
+                Resume
+              </button>
+              <button 
+                onClick={() => {
+                  if (isSignedIn || isLoggedIn) {
+                    setActiveScreen('Dashboard');
+                    setActiveDashboardTab('FindJobs');
+                  } else {
+                    setActiveScreen('Landing');
+                    setTimeout(() => {
+                      document.getElementById('jobs-showcase')?.scrollIntoView({ behavior: 'smooth' });
+                    }, 100);
+                  }
+                }}
+                className="hover:text-indigo-600 transition-colors cursor-pointer"
+              >
+                Jobs
+              </button>
+            </nav>
+
+            {/* Right Actions */}
+            <div className="flex items-center gap-2 sm:gap-3">
+              {isSignedIn || isLoggedIn ? (
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => {
+                      setActiveScreen('Dashboard');
+                      setActiveDashboardTab('CareerPaths');
+                    }}
+                    className="px-3.5 py-1.5 text-xs font-bold text-gray-700 hover:text-indigo-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors cursor-pointer"
+                  >
+                    Dashboard
+                  </button>
+                  <img 
+                    alt={userProfile.name} 
+                    className="w-8 h-8 rounded-full object-cover border border-gray-200 shadow-2xs"
+                    src={userProfile.avatarUrl} 
+                  />
+                </div>
               ) : (
                 <>
                   <button
                     onClick={() => setActiveScreen('SignIn')}
-                    className="px-3.5 py-2 text-xs font-bold text-gray-600 hover:text-gray-900 transition-colors cursor-pointer"
+                    className="px-3.5 py-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 transition-colors cursor-pointer"
                   >
                     Sign in
                   </button>
