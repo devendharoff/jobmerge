@@ -2210,46 +2210,53 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
     <div className="flex-grow flex flex-col h-full bg-[#fafbfa] text-slate-800 antialiased overflow-hidden">
       
       {/* HEADER SECTION / WORKFLOW STEPPER */}
-      <header className="bg-white border-b border-gray-200/80 px-6 py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shrink-0 shadow-xs print:hidden">
+      <header className="bg-white border-b border-gray-200/80 px-6 py-3.5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shrink-0 shadow-2xs print:hidden">
         
-        {/* Studio Branding & Nav */}
+        {/* Studio Branding & Title */}
         <div className="flex items-center gap-3">
-          <div onClick={() => goToStep('home')} className="cursor-pointer flex items-center gap-2">
-            <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center text-white font-black shadow-xs">
-              M
-            </div>
-            <div>
-              <h2 className="text-sm font-black tracking-tight text-slate-900 font-display">Resume Studio</h2>
-              <p className="text-[10px] font-semibold text-gray-500">{activeResume.name} • {activeResume.version}</p>
-            </div>
-          </div>
-          <span className="text-gray-300">|</span>
-          <div className="text-[10px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-lg flex items-center gap-1">
-            <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
-            <span>{autosaveIndicator}</span>
+          <div onClick={() => goToStep('home')} className="cursor-pointer text-left">
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 font-display">Resume Studio</h1>
+            <p className="text-xs text-slate-500 font-medium">Design your resume</p>
           </div>
         </div>
 
-        {/* Dynamic Workflow indicator */}
+        {/* Numbered Stepper matching the reference image */}
         {currentStep !== 'home' && (
-          <nav aria-label="Workflow progress" className="flex items-center gap-1 text-[11px] font-black uppercase tracking-wider overflow-x-auto w-full md:w-auto scrollbar-none py-1">
+          <nav aria-label="Workflow progress" className="hidden md:flex items-center">
             {steps.map((s, idx) => {
+              const stepNum = idx + 1;
               const isActive = s.label === currentStep || 
                 (currentStep === 'jobMatchDetails' && s.label === 'jobMatch') ||
                 (currentStep === 'tailorSummary' && s.label === 'tailor');
+              const isPast = steps.findIndex(x => x.label === currentStep) > idx;
+
               return (
                 <React.Fragment key={s.label}>
-                  {idx > 0 && <span className="text-slate-300 text-[10px] px-0.5">›</span>}
+                  {idx > 0 && (
+                    <div className={`w-6 sm:w-8 lg:w-12 h-0.5 mx-1 transition-colors ${isPast ? 'bg-blue-600' : 'bg-slate-200'}`} />
+                  )}
                   <button
                     type="button"
                     onClick={() => goToStep(s.label)}
-                    className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                      isActive 
-                        ? 'bg-indigo-50 text-indigo-700 font-black border border-indigo-200 shadow-2xs' 
-                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
-                    }`}
+                    className="flex flex-col items-center group cursor-pointer"
                   >
-                    {s.display}
+                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold transition-all ${
+                      isActive 
+                        ? 'bg-blue-600 text-white shadow-2xs' 
+                        : isPast 
+                          ? 'border-2 border-blue-600 text-blue-600 bg-white' 
+                          : 'border border-slate-300 text-slate-400 bg-white group-hover:border-slate-400'
+                    }`}>
+                      {stepNum}
+                    </div>
+                    <div className="flex flex-col items-center mt-1">
+                      <span className={`text-[10px] font-bold tracking-tight ${
+                        isActive ? 'text-blue-600 font-extrabold' : isPast ? 'text-slate-700' : 'text-slate-400'
+                      }`}>
+                        {s.display}
+                      </span>
+                      {isActive && <span className="w-5 h-0.5 bg-blue-600 rounded-full mt-0.5" />}
+                    </div>
                   </button>
                 </React.Fragment>
               );
@@ -2257,35 +2264,32 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
           </nav>
         )}
 
-        {/* Top actions */}
+        {/* Save Status matching reference image */}
         <div className="flex items-center gap-2">
-          {currentStep !== 'home' && (
-            <button 
-              onClick={() => setIsQuickEditOpen(true)}
-              className="px-3.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-extrabold cursor-pointer transition-all flex items-center gap-1.5 shadow-xs"
-              title="Edit any text in your resume at any stage"
-            >
-              <Edit3 className="w-3.5 h-3.5" />
-              <span>Edit Resume</span>
-            </button>
-          )}
-          {currentStep !== 'home' && (
-            <button 
-              onClick={handlePrevStep}
-              className="px-3 py-1.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 rounded-xl text-xs font-extrabold cursor-pointer transition-all flex items-center gap-1"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back</span>
-            </button>
-          )}
-          {currentStep !== 'home' && currentStep !== 'export' && (
-            <button 
-              onClick={handleNextStep}
-              className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-black cursor-pointer transition-all flex items-center gap-1 shadow-xs"
-            >
-              <span>Next</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+          <div className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-150 px-3 py-1 rounded-full flex items-center gap-1.5 shadow-2xs">
+            <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+            <span>{autosaveIndicator === 'Saved locally' ? 'Saved 2 minutes ago' : autosaveIndicator}</span>
+          </div>
+
+          {currentStep !== 'editor' && (
+            <div className="flex items-center gap-2 ml-2">
+              <button 
+                onClick={handlePrevStep}
+                className="px-3 py-1.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 rounded-xl text-xs font-bold cursor-pointer transition-all flex items-center gap-1"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back</span>
+              </button>
+              {currentStep !== 'export' && (
+                <button 
+                  onClick={handleNextStep}
+                  className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-black cursor-pointer transition-all flex items-center gap-1 shadow-xs"
+                >
+                  <span>Next</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
           )}
         </div>
       </header>
@@ -3709,421 +3713,303 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
           </div>
         )}
 
-        {/* ==================== SCREEN 08: DESIGN (DOCUMENT-FOCUSED REDESIGN) ==================== */}
+        {/* ==================== SCREEN 08: DESIGN (CALM DOCUMENT-FIRST THREE-COLUMN) ==================== */}
         {currentStep === 'editor' && (
-          <div className="flex-1 flex flex-col min-h-0 bg-[#f4f5f7] overflow-hidden print:bg-white print:overflow-visible">
+          <div className="flex-1 flex flex-col min-h-0 bg-[#f4f6f8] overflow-hidden print:bg-white print:overflow-visible">
             
-            {/* MOBILE VIEW SWITCHER TABS (< 1024px) */}
-            <div className="lg:hidden flex items-center justify-around bg-white border-b border-gray-200 px-3 py-2 shrink-0 z-10 print:hidden shadow-2xs">
+            {/* MOBILE & TABLET VIEW SWITCHER (< 1150px) */}
+            <div className="xl:hidden flex items-center justify-around bg-white border-b border-gray-200 px-3 py-2 shrink-0 z-10 print:hidden shadow-2xs">
               <button
                 type="button"
                 onClick={() => setDesignMobileTab('settings')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   designMobileTab === 'settings' 
-                    ? 'bg-indigo-600 text-white shadow-2xs' 
+                    ? 'bg-blue-600 text-white shadow-2xs' 
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 <Sliders className="w-3.5 h-3.5" />
-                <span>Design Settings</span>
+                <span>Design</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setDesignMobileTab('preview')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   designMobileTab === 'preview' 
-                    ? 'bg-indigo-600 text-white shadow-2xs' 
+                    ? 'bg-blue-600 text-white shadow-2xs' 
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 <Eye className="w-3.5 h-3.5" />
-                <span>Document Preview</span>
+                <span>Preview</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setDesignMobileTab('ats')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   designMobileTab === 'ats' 
-                    ? 'bg-indigo-600 text-white shadow-2xs' 
+                    ? 'bg-blue-600 text-white shadow-2xs' 
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>ATS Insights ({activeResume.atsScore})</span>
+                <span>ATS ({activeResume.atsScore || 85})</span>
               </button>
             </div>
 
-            {/* THREE-COLUMN DESKTOP WORKSPACE */}
+            {/* THREE-COLUMN WORKSPACE */}
             <div className="flex-1 flex min-h-0 overflow-hidden print:overflow-visible">
               
-              {/* 1. LEFT PANEL: COMPACT COLLAPSIBLE DESIGN SETTINGS */}
-              <aside className={`w-full lg:w-[290px] xl:w-[320px] bg-white border-r border-gray-200/80 flex flex-col shrink-0 h-full overflow-y-auto scrollbar-thin print:hidden text-left ${
-                designMobileTab === 'settings' ? 'block' : 'hidden lg:flex'
+              {/* 1. LEFT PANEL: SLIM DESIGN CONTROLS (210–230px) */}
+              <aside className={`w-full md:w-[220px] bg-white border-r border-gray-200 flex flex-col shrink-0 h-full overflow-y-auto scrollbar-thin print:hidden text-left ${
+                designMobileTab === 'settings' ? 'block' : 'hidden xl:flex'
               }`}>
-                {/* Panel Header */}
-                <div className="p-4 sm:p-4.5 border-b border-gray-150 flex items-center justify-between shrink-0 bg-slate-50/70">
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shadow-2xs">
-                      <Sliders className="w-3.5 h-3.5" />
-                    </div>
-                    <div>
-                      <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 font-display">
-                        Design & Layout
-                      </h3>
-                      <p className="text-[10px] text-slate-500 font-medium">Style document formatting</p>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setDesignSettings({
-                      font: 'sans',
-                      fontSize: 'balanced',
-                      spacing: 'balanced',
-                      margins: 'balanced',
-                      accentColor: activeTemplateObj.accentColor || '#0f172a',
-                      sectionVisibility: {
-                        summary: true,
-                        experience: true,
-                        education: true,
-                        projects: true,
-                        skills: true,
-                        certifications: true
-                      }
-                    })}
-                    className="text-[10px] font-bold text-slate-500 hover:text-indigo-600 px-2 py-1 rounded-md hover:bg-slate-100 transition-colors cursor-pointer"
-                    title="Reset to default styles"
-                  >
-                    Reset
-                  </button>
+                {/* Header */}
+                <div className="p-3.5 border-b border-gray-100">
+                  <h2 className="text-sm font-bold text-slate-900">Design</h2>
                 </div>
 
-                <div className="p-4 sm:p-4.5 space-y-4 flex-1">
+                <div className="divide-y divide-gray-100">
                   
-                  {/* ACCORDION 1: TEMPLATE SELECTOR */}
-                  <div className="border border-gray-200 rounded-2xl overflow-hidden shadow-2xs bg-white">
+                  {/* ACCORDION 1: TEMPLATE */}
+                  <div>
                     <button
                       type="button"
                       onClick={() => setDesignAccordion(prev => ({ ...prev, templates: !prev.templates }))}
-                      className="w-full p-3 bg-slate-50/80 hover:bg-slate-50 flex items-center justify-between text-left transition-colors cursor-pointer"
+                      className="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-slate-50 transition-colors cursor-pointer"
                     >
-                      <div className="flex items-center gap-2">
-                        <LayoutGrid className="w-3.5 h-3.5 text-indigo-600" />
-                        <span className="text-xs font-bold text-slate-900">Resume Template</span>
+                      <div className="flex items-center gap-2 text-slate-800 text-xs font-bold">
+                        <LayoutGrid className="w-4 h-4 text-blue-600" />
+                        <span>Template</span>
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-1.5 py-0.5 rounded-md">
-                          {activeTemplateObj.category}
-                        </span>
-                        {designAccordion.templates ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
-                      </div>
+                      {designAccordion.templates ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
                     </button>
 
                     {designAccordion.templates && (
-                      <div className="p-3 border-t border-gray-150 space-y-3">
-                        {/* Active Template overview */}
-                        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-left">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">Active Template</span>
-                            <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                              {activeTemplateObj.atsBadge}
-                            </span>
+                      <div className="px-3.5 pb-3.5 space-y-2">
+                        <div className="p-2.5 rounded-xl border border-gray-200 bg-slate-50/50 flex gap-2.5 items-start">
+                          {/* Mini Document Thumbnail Icon */}
+                          <div className="w-8 h-11 bg-white border border-gray-300 rounded shadow-2xs flex flex-col p-1 gap-0.5 shrink-0">
+                            <div className="w-full h-1 bg-blue-600 rounded-2xs" />
+                            <div className="w-3/4 h-0.5 bg-slate-300 rounded-2xs" />
+                            <div className="w-full h-0.5 bg-slate-200 rounded-2xs" />
+                            <div className="w-full h-0.5 bg-slate-200 rounded-2xs" />
+                            <div className="w-1/2 h-0.5 bg-slate-200 rounded-2xs" />
                           </div>
-                          <div className="text-xs font-black text-slate-900 mt-1 truncate" title={activeTemplateObj.name}>
-                            {activeTemplateObj.name}
-                          </div>
-                          <p className="text-[10px] text-slate-500 line-clamp-1 mt-0.5">{activeTemplateObj.tag}</p>
-                        </div>
-
-                        {/* 4 Curated Thumbnail Previews */}
-                        <div className="space-y-1.5">
-                          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Quick Switch</span>
-                          <div className="grid grid-cols-2 gap-2">
-                            {TEMPLATE_OPTIONS.slice(0, 4).map(tpl => {
-                              const isSel = tpl.id === activeTemplate;
-                              return (
-                                <button
-                                  key={tpl.id}
-                                  type="button"
-                                  onClick={() => {
-                                    setActiveTemplate(tpl.id);
-                                    setDesignSettings(prev => ({ ...prev, accentColor: tpl.accentColor }));
-                                    showTemplateToast(`Template applied: ${tpl.name}`);
-                                  }}
-                                  className={`p-2 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
-                                    isSel 
-                                      ? 'border-indigo-600 bg-indigo-50/50 ring-2 ring-indigo-600/20 shadow-2xs' 
-                                      : 'border-gray-200 bg-white hover:border-indigo-300 hover:bg-slate-50'
-                                  }`}
-                                >
-                                  <div className="flex items-center justify-between w-full mb-1">
-                                    <span 
-                                      className="w-2.5 h-2.5 rounded-full shrink-0 shadow-2xs" 
-                                      style={{ backgroundColor: tpl.accentColor }} 
-                                    />
-                                    {isSel && <Check className="w-3 h-3 text-indigo-600" />}
-                                  </div>
-                                  <div className="text-[11px] font-bold text-slate-900 line-clamp-1 leading-tight">
-                                    {tpl.name}
-                                  </div>
-                                  <span className="text-[9px] text-slate-400 mt-0.5">{tpl.category}</span>
-                                </button>
-                              );
-                            })}
+                          <div className="min-w-0 flex-1">
+                            <div className="text-xs font-bold text-slate-900 truncate" title={activeTemplateObj.name}>
+                              {activeTemplateObj.name}
+                            </div>
+                            <p className="text-[10px] text-slate-500 line-clamp-1 mt-0.5">
+                              {activeTemplateObj.tag || 'Clean and professional'}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => setShowTemplateModal(true)}
+                              className="mt-1.5 text-[11px] font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer transition-colors"
+                            >
+                              <span>Change Template</span>
+                              <ArrowRight className="w-3 h-3" />
+                            </button>
                           </div>
                         </div>
-
-                        {/* Browse All Templates Modal Button */}
-                        <button
-                          type="button"
-                          onClick={() => setShowTemplateModal(true)}
-                          className="w-full py-2 px-3 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-2xs cursor-pointer"
-                        >
-                          <LayoutGrid className="w-3.5 h-3.5" />
-                          <span>Browse All 17 Templates</span>
-                        </button>
                       </div>
                     )}
                   </div>
 
                   {/* ACCORDION 2: TYPOGRAPHY */}
-                  <div className="border border-gray-200 rounded-2xl overflow-hidden shadow-2xs bg-white">
+                  <div>
                     <button
                       type="button"
                       onClick={() => setDesignAccordion(prev => ({ ...prev, typography: !prev.typography }))}
-                      className="w-full p-3 bg-slate-50/80 hover:bg-slate-50 flex items-center justify-between text-left transition-colors cursor-pointer"
+                      className="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-slate-50 transition-colors cursor-pointer"
                     >
-                      <div className="flex items-center gap-2">
-                        <Type className="w-3.5 h-3.5 text-indigo-600" />
-                        <span className="text-xs font-bold text-slate-900">Typography & Font</span>
+                      <div className="flex items-center gap-2 text-slate-800 text-xs font-bold">
+                        <Type className="w-4 h-4 text-blue-600" />
+                        <span>Typography</span>
                       </div>
                       {designAccordion.typography ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
                     </button>
 
                     {designAccordion.typography && (
-                      <div className="p-3 border-t border-gray-150 space-y-3">
-                        {/* Font Family Selection */}
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Font Family</label>
-                          <div className="space-y-1.5">
-                            {[
-                              { id: 'sans', name: 'Clean Sans-Serif', desc: 'Modern & Clean (Inter / Helvetica)', style: 'font-sans' },
-                              { id: 'serif', name: 'Classic Serif', desc: 'Executive & Academic (Georgia / Times)', style: 'font-serif' },
-                              { id: 'mono', name: 'Technical Mono', desc: 'Engineering & Code (JetBrains)', style: 'font-mono' }
-                            ].map(f => {
-                              const isSel = designSettings.font === f.id;
-                              return (
-                                <button
-                                  key={f.id}
-                                  type="button"
-                                  onClick={() => setDesignSettings(prev => ({ ...prev, font: f.id as any }))}
-                                  className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer ${
-                                    isSel 
-                                      ? 'border-indigo-600 bg-indigo-50/40 ring-1 ring-indigo-600/20' 
-                                      : 'border-gray-200 hover:border-slate-300 bg-white'
-                                  }`}
-                                >
-                                  <div>
-                                    <div className={`text-xs font-bold text-slate-900 ${f.style}`}>{f.name}</div>
-                                    <div className="text-[10px] text-slate-500 font-medium">{f.desc}</div>
-                                  </div>
-                                  {isSel && <Check className="w-3.5 h-3.5 text-indigo-600 shrink-0" />}
-                                </button>
-                              );
-                            })}
-                          </div>
+                      <div className="px-3.5 pb-3.5 space-y-3">
+                        <div className="space-y-1">
+                          <label className="text-[10px] font-semibold text-slate-500">Font Family</label>
+                          <select
+                            value={designSettings.font}
+                            onChange={e => setDesignSettings(prev => ({ ...prev, font: e.target.value as any }))}
+                            className="w-full bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-blue-500 cursor-pointer"
+                          >
+                            <option value="sans">Inter (Recommended)</option>
+                            <option value="serif">Georgia (Classic Serif)</option>
+                            <option value="mono">JetBrains Mono (Technical)</option>
+                          </select>
                         </div>
 
-                        {/* Font Size Scaling */}
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Font Size Scale</label>
-                          <div className="grid grid-cols-3 gap-1.5">
-                            {[
-                              { id: 'compact', label: 'Compact', detail: '92%' },
-                              { id: 'balanced', label: 'Balanced', detail: '100%' },
-                              { id: 'large', label: 'Large', detail: '108%' }
-                            ].map(sz => {
-                              const isSel = designSettings.fontSize === sz.id;
-                              return (
-                                <button
-                                  key={sz.id}
-                                  type="button"
-                                  onClick={() => setDesignSettings(prev => ({ ...prev, fontSize: sz.id as any }))}
-                                  className={`py-1.5 px-2 rounded-xl border text-center transition-all cursor-pointer ${
-                                    isSel 
-                                      ? 'bg-slate-900 text-white border-slate-900 shadow-2xs' 
-                                      : 'bg-slate-50 text-slate-700 border-gray-200 hover:bg-slate-100'
-                                  }`}
-                                >
-                                  <div className="text-[11px] font-bold">{sz.label}</div>
-                                  <div className={`text-[9px] ${isSel ? 'text-slate-300' : 'text-slate-400'}`}>{sz.detail}</div>
-                                </button>
-                              );
-                            })}
+                        <div className="space-y-1">
+                          <label className="text-[10px] font-semibold text-slate-500">Font Size</label>
+                          <div className="grid grid-cols-3 gap-1 bg-slate-100 p-0.5 rounded-lg text-xs font-bold">
+                            <button
+                              type="button"
+                              onClick={() => setDesignSettings(prev => ({ ...prev, fontSize: 'compact' }))}
+                              className={`py-1 rounded-md transition-all cursor-pointer ${
+                                designSettings.fontSize === 'compact' ? 'bg-white text-blue-600 shadow-2xs font-extrabold' : 'text-slate-600 hover:text-slate-900'
+                              }`}
+                            >
+                              S
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDesignSettings(prev => ({ ...prev, fontSize: 'balanced' }))}
+                              className={`py-1 rounded-md transition-all cursor-pointer ${
+                                designSettings.fontSize === 'balanced' ? 'bg-white text-blue-600 shadow-2xs font-extrabold' : 'text-slate-600 hover:text-slate-900'
+                              }`}
+                            >
+                              M
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDesignSettings(prev => ({ ...prev, fontSize: 'large' }))}
+                              className={`py-1 rounded-md transition-all cursor-pointer ${
+                                designSettings.fontSize === 'large' ? 'bg-white text-blue-600 shadow-2xs font-extrabold' : 'text-slate-600 hover:text-slate-900'
+                              }`}
+                            >
+                              L
+                            </button>
                           </div>
                         </div>
                       </div>
                     )}
                   </div>
 
-                  {/* ACCORDION 3: ACCENT COLOR */}
-                  <div className="border border-gray-200 rounded-2xl overflow-hidden shadow-2xs bg-white">
+                  {/* ACCORDION 3: COLORS */}
+                  <div>
                     <button
                       type="button"
                       onClick={() => setDesignAccordion(prev => ({ ...prev, color: !prev.color }))}
-                      className="w-full p-3 bg-slate-50/80 hover:bg-slate-50 flex items-center justify-between text-left transition-colors cursor-pointer"
+                      className="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-slate-50 transition-colors cursor-pointer"
                     >
-                      <div className="flex items-center gap-2">
-                        <Palette className="w-3.5 h-3.5 text-indigo-600" />
-                        <span className="text-xs font-bold text-slate-900">Accent Color</span>
+                      <div className="flex items-center gap-2 text-slate-800 text-xs font-bold">
+                        <Palette className="w-4 h-4 text-blue-600" />
+                        <span>Colors</span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span 
-                          className="w-3.5 h-3.5 rounded-full border border-gray-200 shadow-2xs" 
-                          style={{ backgroundColor: designSettings.accentColor }} 
-                        />
-                        {designAccordion.color ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
-                      </div>
+                      {designAccordion.color ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
                     </button>
 
                     {designAccordion.color && (
-                      <div className="p-3 border-t border-gray-150 space-y-2">
-                        <p className="text-[10px] text-slate-500">Select professional accent for titles and divider highlights:</p>
-                        <div className="flex flex-wrap gap-2 pt-1">
+                      <div className="px-3.5 pb-3.5 space-y-2">
+                        <p className="text-[10px] text-slate-500">Accent Color</p>
+                        <div className="flex flex-wrap gap-2">
                           {[
                             { name: 'Slate', color: '#0f172a' },
                             { name: 'Navy', color: '#1e3a8a' },
-                            { name: 'Indigo', color: '#4f46e5' },
+                            { name: 'Blue', color: '#2563eb' },
                             { name: 'Teal', color: '#0f766e' },
                             { name: 'Emerald', color: '#059669' },
-                            { name: 'Amber', color: '#92400e' },
-                            { name: 'Burgundy', color: '#831843' }
-                          ].map(c => {
-                            const isSel = designSettings.accentColor === c.color;
-                            return (
-                              <button
-                                key={c.color}
-                                type="button"
-                                onClick={() => setDesignSettings(prev => ({ ...prev, accentColor: c.color }))}
-                                className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
-                                  isSel ? 'ring-2 ring-indigo-500 ring-offset-2 scale-110 shadow-xs' : 'hover:scale-105 opacity-85 hover:opacity-100'
-                                }`}
-                                style={{ backgroundColor: c.color }}
-                                title={c.name}
-                              >
-                                {isSel && <Check className="w-3.5 h-3.5 text-white" />}
-                              </button>
-                            );
-                          })}
+                            { name: 'Amber', color: '#92400e' }
+                          ].map(c => (
+                            <button
+                              key={c.color}
+                              type="button"
+                              onClick={() => setDesignSettings(prev => ({ ...prev, accentColor: c.color }))}
+                              className={`w-6 h-6 rounded-lg transition-transform cursor-pointer ${
+                                designSettings.accentColor === c.color ? 'ring-2 ring-blue-500 ring-offset-2 scale-110 shadow-xs' : 'hover:scale-105 opacity-80 hover:opacity-100'
+                              }`}
+                              style={{ backgroundColor: c.color }}
+                              title={c.name}
+                            />
+                          ))}
                         </div>
                       </div>
                     )}
                   </div>
 
-                  {/* ACCORDION 4: SPACING & MARGINS */}
-                  <div className="border border-gray-200 rounded-2xl overflow-hidden shadow-2xs bg-white">
+                  {/* ACCORDION 4: SPACING */}
+                  <div>
                     <button
                       type="button"
                       onClick={() => setDesignAccordion(prev => ({ ...prev, spacing: !prev.spacing }))}
-                      className="w-full p-3 bg-slate-50/80 hover:bg-slate-50 flex items-center justify-between text-left transition-colors cursor-pointer"
+                      className="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-slate-50 transition-colors cursor-pointer"
                     >
-                      <div className="flex items-center gap-2">
-                        <Columns className="w-3.5 h-3.5 text-indigo-600" />
-                        <span className="text-xs font-bold text-slate-900">Spacing & Margins</span>
+                      <div className="flex items-center gap-2 text-slate-800 text-xs font-bold">
+                        <Sliders className="w-4 h-4 text-blue-600" />
+                        <span>Spacing</span>
                       </div>
                       {designAccordion.spacing ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
                     </button>
 
                     {designAccordion.spacing && (
-                      <div className="p-3 border-t border-gray-150 space-y-3">
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Page Margins</label>
+                      <div className="px-3.5 pb-3.5 space-y-2.5">
+                        <div className="space-y-1">
+                          <label className="text-[10px] font-semibold text-slate-500">Page Margins</label>
                           <select
                             value={designSettings.margins}
                             onChange={e => setDesignSettings(prev => ({ ...prev, margins: e.target.value as any }))}
-                            className="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-indigo-500 cursor-pointer"
+                            className="w-full bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs text-slate-800"
                           >
-                            <option value="compact">Compact (16mm — Fits 1 Page)</option>
-                            <option value="balanced">Balanced (20mm — Recommended)</option>
-                            <option value="generous">Generous (24mm — Executive Airy)</option>
+                            <option value="compact">Compact (Fit 1 Page)</option>
+                            <option value="balanced">Balanced (Recommended)</option>
+                            <option value="generous">Generous</option>
                           </select>
                         </div>
-
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Section Spacing</label>
+                        <div className="space-y-1">
+                          <label className="text-[10px] font-semibold text-slate-500">Section Spacing</label>
                           <select
                             value={designSettings.spacing}
                             onChange={e => setDesignSettings(prev => ({ ...prev, spacing: e.target.value as any }))}
-                            className="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-indigo-500 cursor-pointer"
+                            className="w-full bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs text-slate-800"
                           >
-                            <option value="compact">Compact Density (Maximizes Content)</option>
-                            <option value="balanced">Balanced Spacing (Recommended)</option>
-                            <option value="spacious">Spacious Breathing Room</option>
+                            <option value="compact">Compact</option>
+                            <option value="balanced">Balanced</option>
+                            <option value="spacious">Spacious</option>
                           </select>
                         </div>
                       </div>
                     )}
                   </div>
 
-                  {/* ACCORDION 5: SECTION VISIBILITY */}
-                  <div className="border border-gray-200 rounded-2xl overflow-hidden shadow-2xs bg-white">
+                  {/* ACCORDION 5: SECTIONS */}
+                  <div>
                     <button
                       type="button"
                       onClick={() => setDesignAccordion(prev => ({ ...prev, sections: !prev.sections }))}
-                      className="w-full p-3 bg-slate-50/80 hover:bg-slate-50 flex items-center justify-between text-left transition-colors cursor-pointer"
+                      className="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-slate-50 transition-colors cursor-pointer"
                     >
-                      <div className="flex items-center gap-2">
-                        <FileText className="w-3.5 h-3.5 text-indigo-600" />
-                        <span className="text-xs font-bold text-slate-900">Section Visibility</span>
+                      <div className="flex items-center gap-2 text-slate-800 text-xs font-bold">
+                        <FileText className="w-4 h-4 text-blue-600" />
+                        <span>Sections</span>
                       </div>
                       {designAccordion.sections ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
                     </button>
 
                     {designAccordion.sections && (
-                      <div className="p-3 border-t border-gray-150 space-y-2">
-                        <p className="text-[10px] text-slate-500">Toggle sections shown in the live preview:</p>
-                        <div className="space-y-1 text-xs font-bold text-slate-700">
-                          {[
-                            { key: 'summary', label: 'Professional Summary' },
-                            { key: 'experience', label: 'Work Experience' },
-                            { key: 'education', label: 'Education Credentials' },
-                            { key: 'projects', label: 'Key Projects' },
-                            { key: 'skills', label: 'Technical Skills' },
-                            { key: 'certifications', label: 'Certifications' }
-                          ].map(sec => {
-                            const isVisible = designSettings.sectionVisibility[sec.key as keyof typeof designSettings.sectionVisibility];
-                            return (
-                              <label key={sec.key} className="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 cursor-pointer">
-                                <span className={isVisible ? 'text-slate-900' : 'text-slate-400 line-through'}>{sec.label}</span>
-                                <input
-                                  type="checkbox"
-                                  checked={isVisible}
-                                  onChange={e => setDesignSettings(prev => ({
-                                    ...prev,
-                                    sectionVisibility: {
-                                      ...prev.sectionVisibility,
-                                      [sec.key]: e.target.checked
-                                    }
-                                  }))}
-                                  className="w-4 h-4 text-indigo-600 rounded cursor-pointer accent-indigo-600"
-                                />
-                              </label>
-                            );
-                          })}
-                        </div>
-
-                        <div className="pt-2 border-t border-gray-150">
-                          <button
-                            type="button"
-                            onClick={() => setIsQuickEditOpen(true)}
-                            className="w-full py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-gray-200"
-                          >
-                            <Edit3 className="w-3.5 h-3.5 text-indigo-600" />
-                            <span>Edit Section Details</span>
-                          </button>
-                        </div>
+                      <div className="px-3.5 pb-3.5 space-y-1.5 text-xs">
+                        {[
+                          { key: 'summary', label: 'Summary' },
+                          { key: 'skills', label: 'Technical Skills' },
+                          { key: 'experience', label: 'Experience' },
+                          { key: 'projects', label: 'Projects' },
+                          { key: 'education', label: 'Education' },
+                          { key: 'certifications', label: 'Certifications' }
+                        ].map(sec => (
+                          <label key={sec.key} className="flex items-center justify-between py-1 text-slate-700 cursor-pointer">
+                            <span className="text-[11px] font-medium">{sec.label}</span>
+                            <input
+                              type="checkbox"
+                              checked={designSettings.sectionVisibility[sec.key as keyof typeof designSettings.sectionVisibility]}
+                              onChange={e => setDesignSettings(prev => ({
+                                ...prev,
+                                sectionVisibility: {
+                                  ...prev.sectionVisibility,
+                                  [sec.key]: e.target.checked
+                                }
+                              }))}
+                              className="w-3.5 h-3.5 rounded accent-blue-600 cursor-pointer"
+                            />
+                          </label>
+                        ))}
                       </div>
                     )}
                   </div>
@@ -4131,95 +4017,64 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                 </div>
               </aside>
 
-              {/* 2. CENTER CANVAS: LARGE A4 RESUME PREVIEW (PRIMARY FOCUS) */}
-              <div className={`flex-1 flex flex-col items-center min-h-0 h-full overflow-y-auto p-4 sm:p-6 lg:p-8 scrollbar-thin print:p-0 print:overflow-visible print:bg-white ${
-                designMobileTab === 'preview' ? 'flex' : 'hidden lg:flex'
+              {/* 2. CENTER CANVAS: DOMINANT LIVE A4 RESUME PREVIEW */}
+              <main className={`flex-1 min-w-0 flex flex-col items-center bg-[#f4f6f8] h-full overflow-y-auto p-4 sm:p-6 lg:p-8 scrollbar-thin print:p-0 print:overflow-visible print:bg-white ${
+                designMobileTab === 'preview' ? 'flex' : 'hidden xl:flex'
               }`}>
                 
-                {/* Minimal Floating Toolbar Above A4 Canvas */}
-                <div className="w-full max-w-[760px] bg-white border border-gray-200/90 px-4 py-2.5 rounded-2xl flex flex-wrap items-center justify-between gap-2.5 mb-3 shadow-xs text-xs font-bold text-slate-600 print:hidden shrink-0">
+                {/* Minimal Top Toolbar Matching Reference Image */}
+                <div className="w-full max-w-[780px] flex items-center justify-between mb-3 px-1">
+                  <h3 className="text-sm font-bold text-slate-900">Live Preview</h3>
+                  
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
-                      A4 • 210 × 297 mm
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={() => setShowTemplateModal(true)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-bold border border-indigo-200 transition-colors cursor-pointer"
-                      title="Switch to another template"
-                    >
-                      <LayoutGrid className="w-3 h-3 text-indigo-600" />
-                      <span className="font-extrabold truncate max-w-[150px]">{activeTemplateObj.name}</span>
-                      <span className="text-[9px] uppercase font-black text-indigo-900 bg-indigo-200/60 px-1 py-0.2 rounded">Change</span>
-                    </button>
-                  </div>
-
-                  {/* Document Zoom & Keywords Toggle & Print */}
-                  <div className="flex items-center gap-2.5 ml-auto">
-                    {/* Zoom Controls */}
-                    <div className="flex items-center bg-slate-50 border border-gray-200 rounded-lg overflow-hidden">
-                      <button 
+                    {/* Zoom controls: - 100% + */}
+                    <div className="flex items-center bg-white border border-gray-200 rounded-lg shadow-2xs overflow-hidden">
+                      <button
                         type="button"
-                        onClick={() => setZoomLevel(prev => Math.max(60, prev - 10))} 
-                        className="px-2 py-1 hover:bg-slate-200/70 text-slate-600 font-black cursor-pointer active:scale-95"
+                        onClick={() => setZoomLevel(prev => Math.max(60, prev - 10))}
+                        className="px-2.5 py-1 text-slate-600 hover:bg-slate-50 transition-colors font-bold text-xs cursor-pointer active:scale-95"
                         title="Zoom out"
                       >
                         -
                       </button>
-                      <span className="px-2 py-1 text-[11px] font-extrabold text-slate-700 min-w-[42px] text-center select-none font-mono">
+                      <span className="px-2 py-1 text-[11px] font-semibold text-slate-700 min-w-[44px] text-center select-none font-mono">
                         {zoomLevel}%
                       </span>
-                      <button 
+                      <button
                         type="button"
-                        onClick={() => setZoomLevel(prev => Math.min(140, prev + 10))} 
-                        className="px-2 py-1 hover:bg-slate-200/70 text-slate-600 font-black cursor-pointer active:scale-95"
+                        onClick={() => setZoomLevel(prev => Math.min(130, prev + 10))}
+                        className="px-2.5 py-1 text-slate-600 hover:bg-slate-50 transition-colors font-bold text-xs cursor-pointer active:scale-95"
                         title="Zoom in"
                       >
                         +
                       </button>
                     </div>
 
-                    <button 
-                      type="button"
-                      onClick={() => setZoomLevel(100)}
-                      className="hidden sm:inline-block px-2 py-1 text-[10px] font-bold text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-                      title="Reset zoom to 100%"
-                    >
-                      Fit
-                    </button>
-
-                    <span className="text-gray-200">|</span>
-
-                    {/* Keywords Highlight Toggle */}
-                    <button 
-                      type="button"
-                      onClick={() => setHighlightKeywords(!highlightKeywords)} 
-                      className={`px-2.5 py-1 rounded-xl border text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer ${
-                        highlightKeywords 
-                          ? 'bg-amber-50 border-amber-300 text-amber-900 shadow-2xs' 
-                          : 'bg-white text-slate-600 border-gray-200 hover:bg-slate-50'
-                      }`}
-                      title="Highlight job keywords in live resume"
-                    >
-                      <Sparkles className="w-3 h-3 text-amber-500" />
-                      <span>Highlights: {highlightKeywords ? 'ON' : 'OFF'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handlePrint}
-                      className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-                      title="Print or Save as PDF"
-                    >
-                      <Printer className="w-3.5 h-3.5" />
-                    </button>
+                    {/* Layout toggles */}
+                    <div className="flex items-center bg-white border border-gray-200 rounded-lg p-0.5 shadow-2xs">
+                      <button
+                        type="button"
+                        onClick={() => setZoomLevel(100)}
+                        className={`p-1.5 rounded text-slate-600 hover:text-blue-600 hover:bg-slate-50 cursor-pointer ${zoomLevel === 100 ? 'text-blue-600 bg-blue-50' : ''}`}
+                        title="100% Zoom"
+                      >
+                        <Columns className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setZoomLevel(90)}
+                        className={`p-1.5 rounded text-slate-600 hover:text-blue-600 hover:bg-slate-50 cursor-pointer ${zoomLevel === 90 ? 'text-blue-600 bg-blue-50' : ''}`}
+                        title="Fit View"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </div>
 
-                {/* Template Switched Toast */}
+                {/* Toast Notification (Template Switched / Applied) */}
                 {templateToastNotice && (
-                  <div className="w-full max-w-[760px] mb-2 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center justify-between shadow-lg animate-fade-in print:hidden">
+                  <div className="w-full max-w-[780px] mb-2 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center justify-between shadow-lg animate-fade-in print:hidden">
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                       <span>{templateToastNotice}</span>
@@ -4230,15 +4085,15 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                   </div>
                 )}
 
-                {/* Large A4 Resume Sheet Container */}
-                <div className="w-full flex justify-center py-2 sm:py-4">
+                {/* Dominant Centered A4 Document Sheet */}
+                <div className="w-full flex justify-center py-2">
                   <div 
                     id="resume-printable-sheet"
                     style={{ 
                       transform: `scale(${zoomLevel / 100})`, 
                       transformOrigin: 'top center'
                     }}
-                    className={`w-full max-w-[760px] min-h-[960px] bg-white rounded-xl shadow-xl border border-gray-250/90 text-gray-900 transition-all print:shadow-none print:p-0 print:rounded-none print:max-w-none print:border-none ${
+                    className={`w-full max-w-[760px] min-h-[960px] bg-white rounded-lg shadow-sm border border-slate-200/90 text-gray-900 transition-all print:shadow-none print:p-0 print:rounded-none print:max-w-none print:border-none ${
                       activeTemplate === 'sidebar' 
                         ? 'p-0 overflow-hidden' 
                         : designSettings.margins === 'compact' 
@@ -4273,194 +4128,164 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                   </div>
                 </div>
 
-              </div>
+              </main>
 
-              {/* 3. RIGHT PANEL: COMPACT ATS INSIGHTS & CONTEXTUAL AI IMPROVEMENTS */}
-              <aside className={`w-full lg:w-[290px] xl:w-[320px] bg-white border-l border-gray-200/80 flex flex-col shrink-0 h-full overflow-y-auto scrollbar-thin print:hidden text-left ${
-                designMobileTab === 'ats' ? 'block' : 'hidden lg:flex'
+              {/* 3. RIGHT PANEL: SLIM ATS INSIGHTS (210–240px) */}
+              <aside className={`w-full md:w-[230px] bg-white border-l border-gray-200 flex flex-col shrink-0 h-full overflow-y-auto scrollbar-thin print:hidden text-left ${
+                designMobileTab === 'ats' ? 'block' : 'hidden xl:flex'
               }`}>
-                {/* Panel Header */}
-                <div className="p-4 sm:p-4.5 border-b border-gray-150 flex items-center justify-between shrink-0 bg-slate-50/70">
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shadow-2xs">
-                      <Sparkles className="w-3.5 h-3.5" />
+                {/* Header */}
+                <div className="p-3.5 border-b border-gray-100">
+                  <h2 className="text-sm font-bold text-slate-900">ATS Insights</h2>
+                </div>
+
+                <div className="p-3.5 space-y-4 flex-1">
+                  
+                  {/* Circular Score Gauge Matching Reference Image */}
+                  <div className="flex items-center gap-3">
+                    <div className="relative w-15 h-15 shrink-0 flex items-center justify-center">
+                      <svg className="w-15 h-15 transform -rotate-90" viewBox="0 0 36 36">
+                        <path
+                          className="text-slate-100"
+                          strokeWidth="3.5"
+                          stroke="currentColor"
+                          fill="none"
+                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                        />
+                        <path
+                          className="text-emerald-500 transition-all duration-500"
+                          strokeDasharray={`${activeResume.atsScore || 85}, 100`}
+                          strokeWidth="3.5"
+                          strokeLinecap="round"
+                          stroke="currentColor"
+                          fill="none"
+                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                        />
+                      </svg>
+                      <div className="absolute flex flex-col items-center">
+                        <span className="text-base font-black text-slate-900 leading-none">{activeResume.atsScore || 85}</span>
+                        <span className="text-[8px] text-slate-400 font-bold">/ 100</span>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 font-display">
-                        ATS Insights
-                      </h3>
-                      <p className="text-[10px] text-slate-500 font-medium">Live recruiter score & suggestions</p>
+
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-emerald-600">Good Match</div>
+                      <p className="text-[10px] text-slate-500 leading-tight mt-0.5">
+                        Your resume is well-optimized for this role. A few improvements can make it even stronger.
+                      </p>
                     </div>
                   </div>
 
-                  <span className="text-xs font-black text-indigo-650 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-lg">
-                    {activeResume.atsScore}/100
-                  </span>
-                </div>
+                  {/* Improve with AI Button */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const firstPending = contextualImprovements.find(c => c.status === 'pending');
+                      if (firstPending) {
+                        handleAcceptContextualImprovement(firstPending.id);
+                      } else {
+                        goToStep('review');
+                      }
+                    }}
+                    className="w-full py-2 px-3 bg-indigo-50/90 hover:bg-indigo-100 text-indigo-600 border border-indigo-200/80 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Improve with AI</span>
+                  </button>
 
-                <div className="p-4 sm:p-4.5 space-y-4 flex-1">
-                  
-                  {/* ATS Overall Score Card */}
-                  <div className="bg-gradient-to-br from-indigo-50/70 via-white to-slate-50 border border-indigo-100/90 p-4 rounded-2xl shadow-2xs space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">Recruiter Match</span>
-                        <div className="text-2xl font-black text-slate-900 font-display">{activeResume.atsScore}<span className="text-sm text-slate-400 font-normal"> / 100</span></div>
+                  {/* Top Suggestions (3 Numbered Pill Items) */}
+                  <div className="space-y-2 pt-1 border-t border-gray-100">
+                    <h3 className="text-xs font-bold text-slate-900">Top Suggestions</h3>
+
+                    <div className="space-y-2">
+                      {/* Suggestion 1 */}
+                      <div 
+                        onClick={() => {
+                          const item = contextualImprovements.find(c => c.id === 'ci-1');
+                          if (item && item.status === 'pending') handleAcceptContextualImprovement('ci-1');
+                        }}
+                        className="p-2.5 rounded-xl border border-gray-100 hover:border-gray-200 hover:bg-slate-50 transition-colors flex items-start gap-2.5 cursor-pointer group"
+                      >
+                        <div className="w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                          1
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[11px] font-bold text-slate-900 leading-snug group-hover:text-blue-600 transition-colors">
+                            Add more role-specific keywords
+                          </div>
+                          <p className="text-[10px] text-slate-500 mt-0.5 leading-tight">
+                            Include terms like &ldquo;React&rdquo;, &ldquo;Node.js&rdquo;, &ldquo;API development&rdquo;
+                          </p>
+                        </div>
+                        <ChevronRight className="w-3 h-3 text-slate-400 group-hover:translate-x-0.5 transition-transform shrink-0 mt-1" />
                       </div>
-                      <span className="text-[10px] font-extrabold px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200">
-                        {activeResume.atsScore >= 90 ? 'Top 5% Ready' : activeResume.atsScore >= 80 ? 'Competitive' : 'Needs Optimization'}
-                      </span>
-                    </div>
 
-                    <p className="text-[11px] text-slate-600 leading-snug">
-                      Tailored for: <strong className="text-slate-900">{activeResume.targetRole || 'Full-Stack Developer'}</strong>
-                      {activeResume.targetCompany ? ` at ${activeResume.targetCompany}` : ''}
-                    </p>
+                      {/* Suggestion 2 */}
+                      <div 
+                        onClick={() => {
+                          const item = contextualImprovements.find(c => c.id === 'ci-3');
+                          if (item && item.status === 'pending') handleAcceptContextualImprovement('ci-3');
+                        }}
+                        className="p-2.5 rounded-xl border border-gray-100 hover:border-gray-200 hover:bg-slate-50 transition-colors flex items-start gap-2.5 cursor-pointer group"
+                      >
+                        <div className="w-5 h-5 rounded-full bg-blue-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                          2
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[11px] font-bold text-slate-900 leading-snug group-hover:text-blue-600 transition-colors">
+                            Highlight measurable impact
+                          </div>
+                          <p className="text-[10px] text-slate-500 mt-0.5 leading-tight">
+                            Use numbers to show your achievements
+                          </p>
+                        </div>
+                        <ChevronRight className="w-3 h-3 text-slate-400 group-hover:translate-x-0.5 transition-transform shrink-0 mt-1" />
+                      </div>
+
+                      {/* Suggestion 3 */}
+                      <div 
+                        onClick={() => {
+                          const item = contextualImprovements.find(c => c.id === 'ci-2');
+                          if (item && item.status === 'pending') handleAcceptContextualImprovement('ci-2');
+                        }}
+                        className="p-2.5 rounded-xl border border-gray-100 hover:border-gray-200 hover:bg-slate-50 transition-colors flex items-start gap-2.5 cursor-pointer group"
+                      >
+                        <div className="w-5 h-5 rounded-full bg-purple-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                          3
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[11px] font-bold text-slate-900 leading-snug group-hover:text-blue-600 transition-colors">
+                            Strengthen technical skills section
+                          </div>
+                          <p className="text-[10px] text-slate-500 mt-0.5 leading-tight">
+                            Add tools and technologies relevant to the job
+                          </p>
+                        </div>
+                        <ChevronRight className="w-3 h-3 text-slate-400 group-hover:translate-x-0.5 transition-transform shrink-0 mt-1" />
+                      </div>
+                    </div>
 
                     <button
                       type="button"
                       onClick={() => setShowAtsScoreModal(true)}
-                      className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer transition-colors"
+                      className="text-[11px] font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer transition-colors pt-1"
                     >
-                      <Info className="w-3.5 h-3.5" />
-                      <span>How is this score computed?</span>
+                      <span>View Full ATS Report</span>
+                      <ArrowRight className="w-3 h-3" />
                     </button>
                   </div>
 
-                  {/* Category Breakdown (Compact & Non-Dominant) */}
-                  <div className="border border-gray-200 rounded-2xl p-3.5 space-y-2.5 bg-white shadow-2xs">
-                    <h4 className="text-[10px] font-black uppercase tracking-wider text-slate-500">Score Breakdown</h4>
-                    
-                    <div className="space-y-2 text-[10px] font-bold text-slate-600">
-                      {[
-                        { label: 'Keyword match density', val: 95 },
-                        { label: 'Technical skills relevance', val: 92 },
-                        { label: 'ATS format compliance', val: 98 },
-                        { label: 'Section hierarchy & clarity', val: 94 }
-                      ].map((stat, idx) => (
-                        <div key={idx} className="space-y-1">
-                          <div className="flex justify-between items-center text-[10px]">
-                            <span>{stat.label}</span>
-                            <span className="font-extrabold text-slate-900">{stat.val}%</span>
-                          </div>
-                          <div className="w-full bg-slate-100 h-1 rounded-full overflow-hidden">
-                            <div className="bg-indigo-600 h-1 rounded-full transition-all duration-300" style={{ width: `${stat.val}%` }}></div>
-                          </div>
-                        </div>
-                      ))}
+                  {/* Looks good! card matching reference image */}
+                  <div className="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-150 flex items-start gap-2.5">
+                    <div className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                      <Check className="w-3 h-3 stroke-[3]" />
                     </div>
-                  </div>
-
-                  {/* ATS Safe Guardrails */}
-                  <div className="border border-emerald-100 bg-emerald-50/50 rounded-2xl p-3.5 space-y-2">
-                    <div className="flex items-center gap-1.5 text-emerald-800 font-bold text-xs">
-                      <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                      <span>ATS Safe Guardrails</span>
+                    <div>
+                      <h4 className="text-xs font-bold text-slate-900">Looks good!</h4>
+                      <p className="text-[10px] text-slate-600 mt-0.5 leading-tight">
+                        Your resume follows a clean structure and is easy to read.
+                      </p>
                     </div>
-                    <ul className="space-y-1 text-[11px] text-emerald-900/90 font-medium">
-                      <li className="flex items-center gap-1.5">
-                        <Check className="w-3 h-3 text-emerald-600 shrink-0" />
-                        <span>100% text-parseable layout (No tables)</span>
-                      </li>
-                      <li className="flex items-center gap-1.5">
-                        <Check className="w-3 h-3 text-emerald-600 shrink-0" />
-                        <span>Standard ATS heading labels detected</span>
-                      </li>
-                      <li className="flex items-center gap-1.5">
-                        <Check className="w-3 h-3 text-emerald-600 shrink-0" />
-                        <span>Reverse chronological chronology</span>
-                      </li>
-                    </ul>
-                  </div>
-
-                  {/* CONTEXTUAL AI IMPROVEMENTS (Interactive Accept / Reject) */}
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                        <h4 className="text-xs font-black uppercase tracking-wider text-slate-900">
-                          AI Optimizations
-                        </h4>
-                      </div>
-                      <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-1.5 py-0.2 rounded-md">
-                        {contextualImprovements.filter(c => c.status === 'pending').length} Pending
-                      </span>
-                    </div>
-
-                    <div className="space-y-2.5">
-                      {contextualImprovements.map(item => {
-                        const isAccepted = item.status === 'accepted';
-                        const isDismissed = item.status === 'dismissed';
-
-                        if (isDismissed) return null;
-
-                        return (
-                          <div 
-                            key={item.id}
-                            className={`p-3 rounded-2xl border transition-all text-left space-y-2 ${
-                              isAccepted 
-                                ? 'bg-emerald-50/70 border-emerald-200' 
-                                : 'bg-white border-gray-200 hover:border-indigo-300 shadow-2xs'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-1.5">
-                              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-150">
-                                {item.section}
-                              </span>
-                              <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                                {item.impact}
-                              </span>
-                            </div>
-
-                            <div>
-                              <h5 className="text-xs font-bold text-slate-900 leading-snug">{item.title}</h5>
-                              <p className="text-[10px] text-slate-500 mt-0.5 leading-relaxed">{item.why}</p>
-                            </div>
-
-                            {/* Snippet comparison preview */}
-                            <div className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-[10px] text-slate-700 leading-relaxed max-h-[85px] overflow-y-auto scrollbar-thin">
-                              <span className="font-extrabold text-indigo-600 block mb-0.5">Proposed addition:</span>
-                              {item.after}
-                            </div>
-
-                            {/* Action Buttons: Accept / Dismiss */}
-                            {isAccepted ? (
-                              <div className="flex items-center gap-1.5 text-emerald-700 text-[11px] font-bold pt-1">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                                <span>Applied to live resume</span>
-                              </div>
-                            ) : (
-                              <div className="flex items-center gap-2 pt-1">
-                                <button
-                                  type="button"
-                                  onClick={() => handleDismissContextualImprovement(item.id)}
-                                  className="flex-1 py-1 px-2 text-[11px] font-bold text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer border border-transparent"
-                                >
-                                  Dismiss
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleAcceptContextualImprovement(item.id)}
-                                  className="flex-1 py-1 px-2 text-[11px] font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-all shadow-2xs cursor-pointer flex items-center justify-center gap-1 active:scale-95"
-                                >
-                                  <Check className="w-3 h-3" />
-                                  <span>Accept</span>
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => goToStep('review')}
-                      className="w-full mt-3 py-2 bg-indigo-50 hover:bg-indigo-100/90 text-indigo-700 border border-indigo-200 text-xs font-black rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-                    >
-                      <span>Deep AI Audit in Review Step</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
                   </div>
 
                 </div>
@@ -4468,39 +4293,31 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
 
             </div>
 
-            {/* PERSISTENT BOTTOM NAVIGATION BAR */}
-            <footer className="bg-white border-t border-gray-200/90 px-4 sm:px-6 py-2.5 flex items-center justify-between shrink-0 z-20 print:hidden shadow-xs">
-              <div className="flex items-center gap-3">
+            {/* PERSISTENT BOTTOM FOOTER BAR MATCHING REFERENCE IMAGE */}
+            <footer className="bg-white border-t border-gray-200 px-6 py-2.5 flex items-center justify-between shrink-0 z-20 print:hidden">
+              <div className="flex items-center gap-2 text-xs font-medium text-emerald-600">
+                <div className="w-4 h-4 rounded-full bg-emerald-100 flex items-center justify-center">
+                  <Check className="w-2.5 h-2.5 text-emerald-600 stroke-[3]" />
+                </div>
+                <span>Changes saved automatically</span>
+              </div>
+
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={handlePrevStep}
-                  className="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                  className="px-4 py-1.5 bg-white hover:bg-slate-50 border border-gray-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Back to Tailor</span>
-                </button>
-                <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                  <span>{autosaveIndicator}</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsQuickEditOpen(true)}
-                  className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-bold transition-all cursor-pointer"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                  <span>Edit Content</span>
+                  <span>Back</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleNextStep}
-                  className="px-4 py-1.5 bg-slate-900 hover:bg-indigo-600 text-white rounded-xl text-xs font-black flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
+                  className="px-5 py-1.5 bg-[#0f172a] hover:bg-slate-800 text-white rounded-xl text-xs font-black flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer active:scale-95"
                 >
-                  <span>Next: Review & Export</span>
+                  <span>Next: Review</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
