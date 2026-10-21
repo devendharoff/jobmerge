@@ -1879,12 +1879,104 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
     }
   };
 
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = reader.result as string;
+        const base64 = res.includes(',') ? res.split(',')[1] : res;
+        resolve(base64);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const applyStructuredProfile = (data: any) => {
+    const newPersonal = {
+      ...BLANK_RESUME.personal,
+      ...(data.personal || {}),
+    };
+    const newSkills: SkillsGrouped = data.skills && typeof data.skills === 'object' && data.skills.languages !== undefined
+      ? {
+          languages: data.skills.languages || '',
+          frameworks: data.skills.frameworks || '',
+          tools: data.skills.tools || '',
+          competencies: data.skills.competencies || ''
+        }
+      : typeof data.skills === 'string'
+      ? { languages: data.skills, frameworks: '', tools: '', competencies: '' }
+      : { ...BLANK_RESUME.skills, ...(data.skills || {}) };
+
+    const newExp: WorkExp[] = Array.isArray(data.experience) ? data.experience : [];
+    const newEdu: Education[] = Array.isArray(data.education) ? data.education : [];
+    const newProj: Project[] = Array.isArray(data.projects) ? data.projects : [];
+    const newCert: string[] = Array.isArray(data.certifications) ? data.certifications : [];
+    const newSummary = data.summary || '';
+    const newConfidence = data.confidenceScores || {
+      name: newPersonal.name ? 95 : 20,
+      email: newPersonal.email ? 95 : 20,
+      phone: newPersonal.phone ? 90 : 20,
+      skills: 90,
+      experience: newExp.length > 0 ? 90 : 20,
+      education: newEdu.length > 0 ? 90 : 20,
+      overall: 90
+    };
+
+    setPersonal(newPersonal);
+    setSummary(newSummary);
+    setSkillsGrouped(newSkills);
+    setExperience(newExp);
+    setEducation(newEdu);
+    setProjects(newProj);
+    setCertifications(newCert);
+    setConfidenceScores(newConfidence);
+
+    // Sync immediately into resumes list and storage
+    setResumes(prev => {
+      const updated = prev.map(r => r.id === selectedResumeId ? {
+        ...r,
+        name: newPersonal.name ? `${newPersonal.name}'s Resume` : r.name,
+        personal: newPersonal,
+        summary: newSummary,
+        skills: newSkills,
+        experience: newExp,
+        education: newEdu,
+        projects: newProj,
+        certifications: newCert,
+        lastUpdated: 'Just now'
+      } : r);
+      try {
+        localStorage.setItem('jobmerge_studio_resumes', JSON.stringify(updated));
+      } catch (e) {}
+      return updated;
+    });
+
+    // Also sync to candidate persona
+    try {
+      const rawPersona = localStorage.getItem('jobmerge_user_persona');
+      const persona = rawPersona ? JSON.parse(rawPersona) : {};
+      if (newPersonal.phone) persona.phoneNumber = newPersonal.phone;
+      if (newPersonal.email) persona.email = newPersonal.email;
+      if (newPersonal.name) {
+        const parts = newPersonal.name.split(' ');
+        persona.firstName = parts[0];
+        persona.lastName = parts.slice(1).join(' ');
+      }
+      if (newPersonal.location) persona.currentCity = newPersonal.location;
+      if (newPersonal.linkedin) persona.linkedinUrl = newPersonal.linkedin;
+      if (newPersonal.portfolio) persona.websiteUrl = newPersonal.portfolio;
+      localStorage.setItem('jobmerge_user_persona', JSON.stringify(persona));
+    } catch (e) {}
+  };
+
   const applyLocalExtraction = (text: string) => {
     const result = extractProfileFromTextBrowser(text);
-    setPersonal({
+    const newPersonal = {
       ...BLANK_RESUME.personal,
       ...result.personal,
-    });
+    };
+    setPersonal(newPersonal);
     setSummary(result.summary || '');
     setSkillsGrouped(result.skills);
     setExperience(result.experience);
@@ -1892,6 +1984,26 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
     setProjects(result.projects);
     setCertifications(result.certifications);
     setConfidenceScores(result.confidenceScores);
+
+    // Sync immediately into resumes list and storage
+    setResumes(prev => {
+      const updated = prev.map(r => r.id === selectedResumeId ? {
+        ...r,
+        name: result.personal.name ? `${result.personal.name}'s Resume` : r.name,
+        personal: newPersonal,
+        summary: result.summary || '',
+        skills: result.skills,
+        experience: result.experience,
+        education: result.education,
+        projects: result.projects,
+        certifications: result.certifications,
+        lastUpdated: 'Just now'
+      } : r);
+      try {
+        localStorage.setItem('jobmerge_studio_resumes', JSON.stringify(updated));
+      } catch (e) {}
+      return updated;
+    });
 
     // Sync extracted contact info to local candidate persona
     if (result.personal.phone || result.personal.email || result.personal.name) {
@@ -1928,17 +2040,21 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
     setUploadProgress(15);
     setExtractionStage('Reading file locally in browser...');
 
+    const ext = file.name.split('.').pop()?.toUpperCase() || 'DOCUMENT';
+    let text = '';
+
+    // 1. Primary Attempt: Browser-local direct extraction
     try {
       setUploadProgress(35);
-      const ext = file.name.split('.').pop()?.toUpperCase() || 'DOCUMENT';
-      setExtractionStage(`Extracting ${ext} text directly in browser window (0 servers)...`);
+      setExtractionStage(`Extracting ${ext} text directly in browser window...`);
 
-      const text = await extractDocumentTextInBrowser(file);
+      text = await extractDocumentTextInBrowser(file);
+    } catch (browserErr: any) {
+      console.warn('[ResumeStudio] In-browser direct extraction failed, attempting server fallback:', browserErr);
+    }
 
-      if (!text || text.trim().length < 20) {
-        throw new Error('No readable text could be extracted from this document. If this is a scanned or image-only PDF, please paste your resume text below.');
-      }
-
+    // 2. If browser extraction produced valid text, structure it immediately
+    if (text && text.trim().length >= 25) {
       setUploadProgress(75);
       setExtractionStage('Structuring resume sections in browser...');
 
@@ -1952,14 +2068,51 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
         setUploadProgress(0);
         setExtractionStage('');
       }, 350);
-    } catch (err: any) {
-      console.warn('[ResumeStudio] In-browser extraction error:', err);
-      setUploadProgress(0);
-      setExtractionStage('');
-      setExtractionError(err?.message || 'Could not parse document in browser.');
-      setExtractionErrorDetail('Upload a text-based PDF or DOCX file, or paste your resume text below for instant offline extraction.');
-      setIsPasteMode(true);
+      return;
     }
+
+    // 3. Resilient Secondary Fallback: Server-side multi-engine parser endpoint
+    try {
+      setUploadProgress(50);
+      setExtractionStage(`Refining ${ext} with high-accuracy resume parser...`);
+
+      const base64 = await fileToBase64(file);
+      const res = await fetch('/api/parse-resume', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          resumeFile: base64,
+          fileName: file.name
+        })
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data && (data.personal?.name || (data.experience && data.experience.length > 0) || data.skills)) {
+          setUploadProgress(85);
+          setExtractionStage('Structuring parsed resume profile...');
+          applyStructuredProfile(data);
+
+          setUploadProgress(100);
+          setExtractionStage('Resume extraction complete!');
+          setTimeout(() => {
+            goToStep('profile');
+            setUploadProgress(0);
+            setExtractionStage('');
+          }, 350);
+          return;
+        }
+      }
+    } catch (serverErr: any) {
+      console.warn('[ResumeStudio] Server extraction fallback error:', serverErr);
+    }
+
+    // 4. If both browser and server extraction could not read the document:
+    setUploadProgress(0);
+    setExtractionStage('');
+    setExtractionError('Could not extract readable text from this document.');
+    setExtractionErrorDetail('Upload a text-based PDF or Word (.docx) file, or paste your resume text below for instant offline extraction.');
+    setIsPasteMode(true);
   };
 
   const performPasteExtraction = () => {

@@ -5,21 +5,24 @@
 
 // Helper to safely load PDF.js in both browser and SSR contexts
 async function getPdfJsLib(): Promise<any> {
-  if (typeof window === 'undefined') {
-    // Legacy build avoids DOMMatrix reference errors in Node / SSR
-    return await import('pdfjs-dist/legacy/build/pdf.mjs');
-  }
-
-  const pdfjs = await import('pdfjs-dist');
   try {
-    if (pdfjs.GlobalWorkerOptions && !pdfjs.GlobalWorkerOptions.workerSrc) {
-      // Use local same-origin worker served from public/ directory
-      pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+    // Universal legacy build avoids DOMMatrix & canvas environment crashes in Node, Vite, and Next.js
+    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    if (typeof window !== 'undefined' && pdfjs?.GlobalWorkerOptions) {
+      if (!pdfjs.GlobalWorkerOptions.workerSrc) {
+        // Prefer local worker served from public directory
+        pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
+      }
     }
-  } catch (e) {
-    console.warn('[PDF.js] Could not set workerSrc:', e);
+    return pdfjs;
+  } catch (err) {
+    console.warn('[PDF.js] Primary legacy import failed, trying generic build:', err);
+    const pdfjs = await import('pdfjs-dist');
+    if (typeof window !== 'undefined' && pdfjs?.GlobalWorkerOptions && !pdfjs.GlobalWorkerOptions.workerSrc) {
+      pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
+    }
+    return pdfjs;
   }
-  return pdfjs;
 }
 
 /**
@@ -224,14 +227,18 @@ async function extractTextFromPdfStreamFallback(arrayBuffer: ArrayBuffer): Promi
 export async function extractTextFromPdf(arrayBuffer: ArrayBuffer): Promise<string> {
   // Always create isolated clones so the worker cannot detach the original or fallback buffer
   const workerBuffer = arrayBuffer.slice(0);
+  const fakeWorkerBuffer = arrayBuffer.slice(0);
   const fallbackBuffer = arrayBuffer.slice(0);
 
+  // 1. Primary Attempt: Standard PDF.js worker
   try {
     const pdfjsLib = await getPdfJsLib();
 
     // Ensure workerSrc points to local same-origin worker
     if (typeof window !== 'undefined' && pdfjsLib.GlobalWorkerOptions) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+      if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
+      }
     }
 
     const docParams: any = {
@@ -276,10 +283,53 @@ export async function extractTextFromPdf(arrayBuffer: ArrayBuffer): Promise<stri
       return trimmed;
     }
   } catch (pdfErr) {
-    console.warn('[PDF.js] Worker extraction failed, falling back to direct stream parsing:', pdfErr);
+    console.warn('[PDF.js] Worker extraction failed, attempting in-thread fake worker extraction:', pdfErr);
   }
 
-  // Graceful fallback if PDF.js fails
+  // 2. Secondary Attempt: Fake-Worker / In-thread execution (zero network worker dependencies)
+  try {
+    const pdfjsLib = await getPdfJsLib();
+    const docParams: any = {
+      data: new Uint8Array(fakeWorkerBuffer),
+      useSystemFonts: true,
+      isEvalSupported: false,
+      disableWorker: true,
+    };
+
+    const loadingTask = pdfjsLib.getDocument(docParams);
+    const pdf = await loadingTask.promise;
+    let fullText = '';
+
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const textContent = await page.getTextContent();
+      let lastY: number | null = null;
+      let pageText = '';
+
+      for (const item of textContent.items as any[]) {
+        if ('str' in item) {
+          if (lastY !== null && Math.abs(item.transform[5] - lastY) > 4) {
+            pageText += '\n';
+          } else if (pageText.length > 0 && !pageText.endsWith('\n') && !pageText.endsWith(' ')) {
+            pageText += ' ';
+          }
+          pageText += item.str;
+          lastY = item.transform[5];
+        }
+      }
+
+      fullText += pageText.trim() + '\n\n';
+    }
+
+    const trimmed = fullText.trim();
+    if (trimmed.length > 20) {
+      return trimmed;
+    }
+  } catch (fakeWorkerErr) {
+    console.warn('[PDF.js] In-thread fake worker extraction failed, falling back to binary stream scan:', fakeWorkerErr);
+  }
+
+  // 3. Tertiary Fallback: Binary content stream parser
   return await extractTextFromPdfStreamFallback(fallbackBuffer);
 }
 
