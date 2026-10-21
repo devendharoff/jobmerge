@@ -1,9 +1,8 @@
 import { CAREER_ROADMAPS, getAllCareers, getCareerById, searchCareers } from '../src/data/careerRoadmaps';
-import { computeCareerLayout } from '../src/components/career-paths/layoutEngine';
 
 async function runCareerPathsIntegrationTests() {
   console.log("========================================================================");
-  console.log(" EXECUTING CAREER PATHS & MIND MAP INTEGRATION TESTS ");
+  console.log(" EXECUTING CAREER PATHS & VERTICAL TREE INTEGRATION TESTS ");
   console.log("========================================================================\n");
 
   const careers = getAllCareers();
@@ -54,59 +53,51 @@ async function runCareerPathsIntegrationTests() {
   }
   console.log("   ✓ All 20 career titles, descriptions, and icons verified.");
 
-  // Test 3: Layout generation for all 20 careers (Expanded & Collapsed states)
-  console.log("\n3. Testing Layout Engine across all 20 careers...");
+  // Test 3: Verify sequential learning tree structure for all 20 careers
+  console.log("\n3. Testing Vertical Tree Structure across all 20 careers...");
   for (const career of careers) {
-    const dummyToggle = () => {};
-
-    // 3a: Fully expanded layout
-    const expanded = computeCareerLayout(career, new Set(), dummyToggle);
-    if (!expanded.nodes || expanded.nodes.length === 0) {
-      throw new Error(`Layout produced 0 nodes for ${career.title}`);
-    }
-    if (!expanded.edges || expanded.edges.length === 0) {
-      throw new Error(`Layout produced 0 edges for ${career.title}`);
+    if (!career.roadmap || career.roadmap.type !== 'root') {
+      throw new Error(`Career "${career.title}" roadmap is not a valid root node`);
     }
 
-    const nodeIds = new Set(expanded.nodes.map(n => n.id));
-
-    // Verify all edges connect valid nodes (no dangling edges)
-    for (const edge of expanded.edges) {
-      if (!nodeIds.has(edge.source)) {
-        throw new Error(`Edge source "${edge.source}" not found in nodes of "${career.title}"`);
-      }
-      if (!nodeIds.has(edge.target)) {
-        throw new Error(`Edge target "${edge.target}" not found in nodes of "${career.title}"`);
-      }
+    const stages = career.roadmap.children || [];
+    if (stages.length < 4) {
+      throw new Error(`Career "${career.title}" has insufficient stages (${stages.length})`);
     }
 
-    // Verify coordinates are valid finite numbers
-    for (const node of expanded.nodes) {
-      if (typeof node.position.x !== 'number' || isNaN(node.position.x) || !isFinite(node.position.x)) {
-        throw new Error(`Invalid X coordinate for node "${node.id}" in "${career.title}"`);
+    let previousStageNumber = 0;
+    for (let i = 0; i < stages.length; i++) {
+      const stage = stages[i];
+      if (stage.type !== 'stage') {
+        throw new Error(`Expected stage node in "${career.title}", found ${stage.type}`);
       }
-      if (typeof node.position.y !== 'number' || isNaN(node.position.y) || !isFinite(node.position.y)) {
-        throw new Error(`Invalid Y coordinate for node "${node.id}" in "${career.title}"`);
+      if (stage.stageNumber !== undefined) {
+        if (stage.stageNumber <= previousStageNumber) {
+          throw new Error(`Stage numbering out of order in "${career.title}": ${stage.stageNumber} <= ${previousStageNumber}`);
+        }
+        previousStageNumber = stage.stageNumber;
       }
-    }
 
-    // 3b: Collapsed layout (collapse all stages)
-    const collapsedStageIds = new Set<string>();
-    career.roadmap.children?.forEach(s => collapsedStageIds.add(s.id));
+      const children = stage.children || [];
+      if (children.length === 0) {
+        throw new Error(`Stage "${stage.label}" in "${career.title}" has no topics`);
+      }
 
-    const collapsed = computeCareerLayout(career, collapsedStageIds, dummyToggle);
-    // When stages are collapsed, node count should be exactly Root + number of Stages
-    const expectedCollapsedCount = 1 + (career.roadmap.children?.length || 0);
-    if (collapsed.nodes.length !== expectedCollapsedCount) {
-      throw new Error(
-        `Collapsed layout for "${career.title}" expected ${expectedCollapsedCount} nodes, got ${collapsed.nodes.length}`
-      );
+      // Check each topic/specialization
+      for (const child of children) {
+        if (!['topic', 'specialization'].includes(child.type)) {
+          throw new Error(`Unexpected child node type "${child.type}" in stage "${stage.label}" of "${career.title}"`);
+        }
+        if (!child.label || child.label.trim().length === 0) {
+          throw new Error(`Empty label in stage "${stage.label}" of "${career.title}"`);
+        }
+      }
     }
   }
-  console.log("   ✓ Layout engine successfully computed clean coordinates and edge graphs for all 20 careers in both expanded and collapsed states.");
+  console.log("   ✓ All 20 careers have valid, sequential, and fully populated learning stages and topics.");
 
   // Test 4: Subtopic branching (Mobile App Developer and AI Research Scientist)
-  console.log("\n4. Testing nested subtopics branching...");
+  console.log("\n4. Testing nested subtopics and specialization branches...");
   const mobileDev = getCareerById('mobile-app-developer');
   if (!mobileDev) throw new Error('Mobile App Developer not found');
   const stage2 = mobileDev.roadmap.children?.find(s => s.label.includes('Choose a Development Path'));
@@ -120,7 +111,15 @@ async function runCareerPathsIntegrationTests() {
   if (!stage4 || !stage4.children || stage4.children.length < 5) {
     throw new Error('AI Research Scientist Stage 4 does not contain expected research specializations');
   }
-  console.log("   ✓ Nested branches and specializations correctly represented.");
+
+  const aiMl = getCareerById('ai-ml-engineer');
+  if (!aiMl) throw new Error('AI / Machine Learning Engineer not found');
+  const mlStage6 = aiMl.roadmap.children?.find(s => s.label.includes('Deployment and MLOps'));
+  const mlSpecs = (mlStage6?.children || []).filter(c => c.type === 'specialization');
+  if (mlSpecs.length < 3) {
+    throw new Error('AI / Machine Learning Engineer MLOps stage does not contain expected specializations');
+  }
+  console.log("   ✓ Nested branches and specializations correctly represented and partitioned.");
 
   // Test 5: Search & Filter functionality
   console.log("\n5. Testing search filters...");

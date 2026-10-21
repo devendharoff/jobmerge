@@ -67,7 +67,7 @@ export function CareerPathsManager({ initialCareerId = null, onNavigateHome }: C
       {/* 
         DESKTOP TWO-PANEL LAYOUT (>= 1024px)
         Left: ~340px - 400px searchable directory (30-35% width)
-        Right: 65-70% full interactive canvas
+        Right: 65-70% full vertical interactive learning tree
       */}
       <div className="hidden lg:flex w-full h-full">
         {/* Left Career Directory Panel */}
@@ -79,7 +79,7 @@ export function CareerPathsManager({ initialCareerId = null, onNavigateHome }: C
           />
         </div>
 
-        {/* Right Interactive Canvas Panel */}
+        {/* Right Vertical Connected Roadmap View Panel */}
         <div className="flex-1 h-full min-w-0">
           <CareerRoadmapView 
             career={selectedCareer} 
