@@ -1474,13 +1474,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <button onClick={() => setActiveModal('security')} className="hover:text-emerald-600 text-emerald-600 font-extrabold transition-colors cursor-pointer uppercase tracking-wider text-[10px] flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" /> Security Shield
               </button>
-              <span className="text-gray-200">|</span>
-              <button 
-                onClick={() => onNavigate('AdminSignIn')} 
-                className="hover:text-[#3f37c9] text-indigo-500 font-extrabold transition-colors cursor-pointer uppercase tracking-wider text-[10px]"
-              >
-                Admin Portal
-              </button>
+
             </div>
           </div>
         </div>

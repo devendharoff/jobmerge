@@ -1219,6 +1219,8 @@ export default function App() {
       if (urlParams.get('career') || urlParams.get('tab') === 'CareerPaths') {
         setActiveScreen('CareerPaths');
         setActiveDashboardTab('CareerPaths');
+      } else if (urlParams.get('admin') === 'true' || window.location.hash === '#admin') {
+        setActiveScreen('AdminSignIn');
       }
     }
   }, []);

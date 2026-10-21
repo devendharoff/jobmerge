@@ -31,6 +31,7 @@ import { runDeterministicExtractionEngine } from "./services/deterministicExtrac
 import { saveDeterministicResume, getDeterministicResumeById, getDeterministicResumeRaw, reprocessDeterministicResume, updateDeterministicResume } from "./services/deterministicDb.js";
 import { createJob, getJobByResumeId, processExtractionJobAsync } from "./services/extractionJobManager.js";
 import { calculateTraceableJobScore } from "./services/scoring/scoringEngine.js";
+import { generateSmartResumeTailoring } from "./services/tailoring/tailoringEngine.js";
 import { createClient } from "@supabase/supabase-js";
 import { 
   getUserGovernance, 
@@ -1487,6 +1488,32 @@ Return ONLY a valid JSON with this structure:
   }
 });
 
+// Smart Resume Tailoring Engine Endpoint
+app.post("/api/tailor-resume", async (req, res) => {
+  try {
+    const { resumeData, jobDescription, targetRole, targetCompany, candidateClarifications } = req.body;
+
+    if (!jobDescription || !resumeData) {
+      return res.status(400).json({ error: "Missing jobDescription or resumeData for tailoring." });
+    }
+
+    const ai = getAiClient();
+    const result = await generateSmartResumeTailoring({
+      resumeData,
+      jobDescription,
+      targetRole,
+      targetCompany,
+      candidateClarifications: candidateClarifications || {},
+      aiClient: ai
+    });
+
+    return res.json(result);
+  } catch (error: any) {
+    console.error("Error in /api/tailor-resume:", error);
+    return res.status(500).json({ error: error.message || "Failed to generate tailored resume suggestions." });
+  }
+});
+
 // AI Cover Letter Generator Endpoint
 app.post("/api/generate-cover-letter", async (req, res) => {
   try {
@@ -1931,6 +1958,44 @@ function broadcastAdminEvent(event: any) {
     } catch (_) {}
   });
 }
+
+// 0. Super Admin Secure Authentication Endpoint
+app.post("/api/admin/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const adminEmail = (process.env.ADMIN_EMAIL || "avasarama04@gmail.com").toLowerCase().trim();
+    const adminPass = process.env.ADMIN_PASSWORD || "admin123";
+
+    if (!email || !password) {
+      return res.status(400).json({ success: false, error: "Email and password are required." });
+    }
+
+    const inputEmail = String(email).toLowerCase().trim();
+    const inputPass = String(password);
+
+    if (inputEmail !== adminEmail) {
+      return res.status(401).json({ success: false, error: "Access Denied: Invalid administrator credentials." });
+    }
+
+    const passBuffer = Buffer.from(inputPass);
+    const expectedBuffer = Buffer.from(adminPass);
+
+    if (passBuffer.length !== expectedBuffer.length || !crypto.timingSafeEqual(passBuffer, expectedBuffer)) {
+      return res.status(401).json({ success: false, error: "Access Denied: Invalid administrator credentials." });
+    }
+
+    return res.json({
+      success: true,
+      admin: {
+        email: adminEmail,
+        name: "Super Admin",
+        role: "Platform Owner"
+      }
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: "Authentication service error." });
+  }
+});
 
 // 1. GET Real Authoritative Platform Metrics
 app.get("/api/admin/metrics", async (req, res) => {
