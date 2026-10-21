@@ -24,11 +24,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const content = (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script src="https://checkout.razorpay.com/v1/checkout.js" async />
       </head>
-      <body className="bg-[#f8f9fa] antialiased">
+      <body className="bg-[#f8f9fa] antialiased" suppressHydrationWarning>
         {children}
       </body>
     </html>
@@ -44,8 +44,8 @@ export default function RootLayout({
 
   // Safe fallback if Clerk publishable key is not set in Vercel environment variables
   return (
-    <html lang="en">
-      <body className="bg-[#f8f9fa] antialiased min-h-screen flex items-center justify-center p-6 font-sans">
+    <html lang="en" suppressHydrationWarning>
+      <body className="bg-[#f8f9fa] antialiased min-h-screen flex items-center justify-center p-6 font-sans" suppressHydrationWarning>
         <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-gray-200 shadow-xl text-center space-y-4">
           <div className="w-12 h-12 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center text-xl font-bold mx-auto">
             ⚠️
