@@ -56,6 +56,61 @@ interface ResumeVersion {
   certifications: string[];
 }
 
+export type ResumePageSettings = {
+  paperSize: 'A4' | 'LETTER';
+  margins: {
+    top: number;
+    right: number;
+    bottom: number;
+    left: number;
+  };
+  bodyFontSize: number;
+  paginationMode: 'prefer-one-page';
+};
+
+export const DEFAULT_PAGE_SETTINGS: ResumePageSettings = {
+  paperSize: 'A4',
+  margins: {
+    top: 0.6,
+    right: 0.6,
+    bottom: 0.6,
+    left: 0.6,
+  },
+  bodyFontSize: 10.5,
+  paginationMode: 'prefer-one-page',
+};
+
+export function getMarginsInPx(margins: ResumePageSettings['margins']) {
+  // Converts inch margins consistently to 43.2px at 0.6in (43.2pt / 15.24mm)
+  return {
+    top: margins.top * 72,
+    right: margins.right * 72,
+    bottom: margins.bottom * 72,
+    left: margins.left * 72,
+  };
+}
+
+export function getPaperDimensions(paperSize: ResumePageSettings['paperSize']) {
+  if (paperSize === 'LETTER') {
+    return {
+      name: 'US Letter',
+      widthPx: 816, // 8.5in * 96
+      heightPx: 1056, // 11in * 96
+      widthMm: 215.9,
+      heightMm: 279.4,
+      cssSize: 'letter',
+    };
+  }
+  return {
+    name: 'A4',
+    widthPx: 794, // 210mm * (96 / 25.4) ~ 793.7px
+    heightPx: 1123, // 297mm * (96 / 25.4) ~ 1122.5px
+    widthMm: 210,
+    heightMm: 297,
+    cssSize: 'A4',
+  };
+}
+
 interface Resume {
   id: string;
   name: string;
@@ -81,6 +136,7 @@ interface Resume {
   projects: Project[];
   certifications: string[];
   versions: ResumeVersion[];
+  pageSettings?: ResumePageSettings;
 }
 
 interface ResumeStudioProps {
@@ -339,7 +395,8 @@ const BLANK_RESUME: Resume = {
   education: [],
   projects: [],
   certifications: [],
-  versions: []
+  versions: [],
+  pageSettings: DEFAULT_PAGE_SETTINGS
 };
 
 // Keep DEFAULT_RESUME as an alias so existing code referencing it still compiles
@@ -1422,8 +1479,50 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
   });
 
   const [designMobileTab, setDesignMobileTab] = useState<'preview' | 'settings'>('preview');
+  const [pageSettings, setPageSettings] = useState<ResumePageSettings>(() => {
+    try {
+      const saved = localStorage.getItem('jobmerge_resume_page_settings');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return activeResume.pageSettings || DEFAULT_PAGE_SETTINGS;
+  });
+
+  const resumeSheetRef = useRef<HTMLDivElement>(null);
+  const [detectedPageCount, setDetectedPageCount] = useState(1);
+
+  const paperDim = getPaperDimensions(pageSettings.paperSize);
+  const marginPx = getMarginsInPx(pageSettings.margins);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('jobmerge_resume_page_settings', JSON.stringify(pageSettings));
+      setResumes(prev => prev.map(r => r.id === selectedResumeId ? { ...r, pageSettings } : r));
+    } catch (e) {}
+  }, [pageSettings, selectedResumeId]);
+
+  useEffect(() => {
+    const updatePagination = () => {
+      if (resumeSheetRef.current) {
+        const height = resumeSheetRef.current.scrollHeight;
+        const pageH = paperDim.heightPx;
+        const pages = Math.max(1, Math.ceil((height - 15) / pageH));
+        setDetectedPageCount(pages);
+      }
+    };
+    updatePagination();
+    const timer = setTimeout(updatePagination, 150);
+    return () => clearTimeout(timer);
+  }, [
+    activeResume,
+    activeTemplate,
+    pageSettings,
+    designSettings,
+    paperDim.heightPx
+  ]);
+
   const [designAccordion, setDesignAccordion] = useState({
     templates: true,
+    pageSetup: false,
     typography: true,
     color: false,
     spacing: false,
@@ -1559,13 +1658,22 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
     const r = activeResume;
     const name = personal.name || 'Candidate';
     
-    // Construct MS Word-compatible HTML string
+    // Construct MS Word-compatible HTML string with exact page dimensions & margins
+    const docxWidth = pageSettings.paperSize === 'LETTER' ? '8.5in 11in' : '210mm 297mm';
+    const docxMargin = `${pageSettings.margins.top}in ${pageSettings.margins.right}in ${pageSettings.margins.bottom}in ${pageSettings.margins.left}in`;
+    const docxFontSize = `${pageSettings.bodyFontSize}pt`;
+    
     let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
 <head>
   <meta charset="utf-8">
   <title>${name} - Resume</title>
   <style>
-    body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.25; color: #333333; margin: 1in; }
+    @page {
+      size: ${docxWidth};
+      margin: ${docxMargin};
+      mso-page-orientation: portrait;
+    }
+    body { font-family: Calibri, Arial, sans-serif; font-size: ${docxFontSize}; line-height: 1.25; color: #333333; margin: ${docxMargin}; }
     h1 { font-size: 18pt; font-weight: bold; margin-bottom: 2pt; text-align: center; color: #000000; text-transform: uppercase; }
     .contact-info { text-align: center; font-size: 9.5pt; color: #475569; margin-bottom: 12pt; }
     h2 { font-size: 12.5pt; font-weight: bold; color: #1e3a8a; border-bottom: 1px solid #cbd5e1; margin-top: 14pt; margin-bottom: 6pt; text-transform: uppercase; }
@@ -3823,7 +3931,119 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                       )}
                     </div>
 
-                    {/* 2. TYPOGRAPHY ACCORDION CARD */}
+                    {/* 2. PAGE SETUP ACCORDION CARD (FIXED DIMENSIONS & MARGINS) */}
+                    <div className="bg-white border border-gray-200/90 rounded-2xl shadow-2xs overflow-hidden transition-all">
+                      <button
+                        type="button"
+                        onClick={() => setDesignAccordion(prev => ({ ...prev, pageSetup: !prev.pageSetup }))}
+                        className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50/70 transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5 text-slate-900 text-xs font-bold">
+                          <FileText className="w-4 h-4 text-blue-600" />
+                          <span>Page Setup</span>
+                          <span className="text-[10px] font-normal text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">
+                            {paperDim.name} · {pageSettings.margins.top}&quot;
+                          </span>
+                        </div>
+                        {designAccordion.pageSetup ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                      </button>
+
+                      {designAccordion.pageSetup && (
+                        <div className="px-4 pb-4 pt-1 space-y-3.5">
+                          {/* Paper Size */}
+                          <div className="space-y-1.5">
+                            <label className="text-[11px] font-semibold text-slate-500">Paper Size</label>
+                            <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                              <button
+                                type="button"
+                                onClick={() => setPageSettings(prev => ({ ...prev, paperSize: 'A4' }))}
+                                className={`py-1.5 rounded-lg transition-all cursor-pointer text-center ${
+                                  pageSettings.paperSize === 'A4'
+                                    ? 'bg-white text-blue-600 shadow-2xs font-extrabold border border-slate-200/50'
+                                    : 'text-slate-600 hover:text-slate-900'
+                                }`}
+                              >
+                                A4 (210 × 297 mm)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setPageSettings(prev => ({ ...prev, paperSize: 'LETTER' }))}
+                                className={`py-1.5 rounded-lg transition-all cursor-pointer text-center ${
+                                  pageSettings.paperSize === 'LETTER'
+                                    ? 'bg-white text-blue-600 shadow-2xs font-extrabold border border-slate-200/50'
+                                    : 'text-slate-600 hover:text-slate-900'
+                                }`}
+                              >
+                                US Letter (8.5 × 11 in)
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Margins */}
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between">
+                              <label className="text-[11px] font-semibold text-slate-500">Page Margins (All Sides)</label>
+                              <span className="text-[10px] text-slate-400 font-mono">
+                                {(pageSettings.margins.top * 96).toFixed(1)}px · {(pageSettings.margins.top * 25.4).toFixed(1)}mm
+                              </span>
+                            </div>
+                            <select
+                              value={pageSettings.margins.top}
+                              onChange={e => {
+                                const val = parseFloat(e.target.value);
+                                setPageSettings(prev => ({
+                                  ...prev,
+                                  margins: { top: val, right: val, bottom: val, left: val }
+                                }));
+                              }}
+                              className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer shadow-2xs"
+                            >
+                              <option value={0.6}>0.6 inches (Standard / Recommended)</option>
+                              <option value={0.5}>0.5 inches (Compact / Fit 1 Page)</option>
+                              <option value={0.75}>0.75 inches (Generous / Formal)</option>
+                              <option value={1.0}>1.0 inch (Traditional)</option>
+                            </select>
+                          </div>
+
+                          {/* Body Font Size */}
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between">
+                              <label className="text-[11px] font-semibold text-slate-500">Body Font Size</label>
+                              <span className="text-[10px] text-slate-400 font-mono">{pageSettings.bodyFontSize} pt</span>
+                            </div>
+                            <div className="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                              {[9.5, 10.0, 10.5, 11.5].map(size => (
+                                <button
+                                  key={size}
+                                  type="button"
+                                  onClick={() => setPageSettings(prev => ({ ...prev, bodyFontSize: size }))}
+                                  className={`py-1.5 rounded-lg transition-all cursor-pointer text-center ${
+                                    pageSettings.bodyFontSize === size
+                                      ? 'bg-white text-blue-600 shadow-2xs font-extrabold border border-slate-200/50'
+                                      : 'text-slate-600 hover:text-slate-900'
+                                  }`}
+                                >
+                                  {size} pt
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Pagination Preference */}
+                          <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                              <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
+                              <span>Pagination: Prefer One Page</span>
+                            </div>
+                            <p className="text-[10px] text-slate-500 leading-normal">
+                              Fits content naturally on 1 page when possible. Additional pages flow gracefully without truncating or shrinking content.
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* 3. TYPOGRAPHY ACCORDION CARD */}
                     <div className="bg-white border border-gray-200/90 rounded-2xl shadow-2xs overflow-hidden transition-all">
                       <button
                         type="button"
@@ -3857,36 +4077,45 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                             <div className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
                               <button
                                 type="button"
-                                onClick={() => setDesignSettings(prev => ({ ...prev, fontSize: 'compact' }))}
+                                onClick={() => {
+                                  setDesignSettings(prev => ({ ...prev, fontSize: 'compact' }));
+                                  setPageSettings(prev => ({ ...prev, bodyFontSize: 9.5 }));
+                                }}
                                 className={`py-1.5 rounded-lg transition-all cursor-pointer ${
-                                  designSettings.fontSize === 'compact'
+                                  pageSettings.bodyFontSize === 9.5 || designSettings.fontSize === 'compact'
                                     ? 'bg-white text-blue-600 shadow-2xs font-extrabold border border-slate-200/50'
                                     : 'text-slate-600 hover:text-slate-900'
                                 }`}
                               >
-                                S
+                                S (9.5pt)
                               </button>
                               <button
                                 type="button"
-                                onClick={() => setDesignSettings(prev => ({ ...prev, fontSize: 'balanced' }))}
+                                onClick={() => {
+                                  setDesignSettings(prev => ({ ...prev, fontSize: 'balanced' }));
+                                  setPageSettings(prev => ({ ...prev, bodyFontSize: 10.5 }));
+                                }}
                                 className={`py-1.5 rounded-lg transition-all cursor-pointer ${
-                                  designSettings.fontSize === 'balanced'
+                                  pageSettings.bodyFontSize === 10.5 || designSettings.fontSize === 'balanced'
                                     ? 'bg-white text-blue-600 shadow-2xs font-extrabold border border-slate-200/50'
                                     : 'text-slate-600 hover:text-slate-900'
                                 }`}
                               >
-                                M
+                                M (10.5pt)
                               </button>
                               <button
                                 type="button"
-                                onClick={() => setDesignSettings(prev => ({ ...prev, fontSize: 'large' }))}
+                                onClick={() => {
+                                  setDesignSettings(prev => ({ ...prev, fontSize: 'large' }));
+                                  setPageSettings(prev => ({ ...prev, bodyFontSize: 11.5 }));
+                                }}
                                 className={`py-1.5 rounded-lg transition-all cursor-pointer ${
-                                  designSettings.fontSize === 'large'
+                                  pageSettings.bodyFontSize === 11.5 || designSettings.fontSize === 'large'
                                     ? 'bg-white text-blue-600 shadow-2xs font-extrabold border border-slate-200/50'
                                     : 'text-slate-600 hover:text-slate-900'
                                 }`}
                               >
-                                L
+                                L (11.5pt)
                               </button>
                             </div>
                           </div>
@@ -3894,7 +4123,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                       )}
                     </div>
 
-                    {/* 3. COLORS ACCORDION CARD */}
+                    {/* 4. COLORS ACCORDION CARD */}
                     <div className="bg-white border border-gray-200/90 rounded-2xl shadow-2xs overflow-hidden transition-all">
                       <button
                         type="button"
@@ -3940,7 +4169,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                       )}
                     </div>
 
-                    {/* 4. SPACING ACCORDION CARD */}
+                    {/* 5. SPACING ACCORDION CARD */}
                     <div className="bg-white border border-gray-200/90 rounded-2xl shadow-2xs overflow-hidden transition-all">
                       <button
                         type="button"
@@ -3959,13 +4188,20 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                           <div className="space-y-1.5">
                             <label className="text-[11px] font-semibold text-slate-500">Page Margins</label>
                             <select
-                              value={designSettings.margins}
-                              onChange={e => setDesignSettings(prev => ({ ...prev, margins: e.target.value as any }))}
+                              value={pageSettings.margins.top}
+                              onChange={e => {
+                                const val = parseFloat(e.target.value);
+                                setPageSettings(prev => ({
+                                  ...prev,
+                                  margins: { top: val, right: val, bottom: val, left: val }
+                                }));
+                              }}
                               className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer shadow-2xs"
                             >
-                              <option value="compact">Compact (Fit 1 Page)</option>
-                              <option value="balanced">Balanced (Recommended)</option>
-                              <option value="generous">Generous</option>
+                              <option value={0.5}>Compact (0.5 in · 48px)</option>
+                              <option value={0.6}>Balanced (0.6 in · 57.6px Recommended)</option>
+                              <option value={0.75}>Generous (0.75 in · 72px)</option>
+                              <option value={1.0}>Traditional (1.0 in · 96px)</option>
                             </select>
                           </div>
                           <div className="space-y-1.5">
@@ -3984,7 +4220,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                       )}
                     </div>
 
-                    {/* 5. SECTIONS ACCORDION CARD */}
+                    {/* 6. SECTIONS ACCORDION CARD */}
                     <div className="bg-white border border-gray-200/90 rounded-2xl shadow-2xs overflow-hidden transition-all">
                       <button
                         type="button"
@@ -4038,7 +4274,12 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                 }`}>
                   {/* Header Bar inside the Card matching reference image */}
                   <div className="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between shrink-0 bg-white print:hidden">
-                    <h3 className="text-sm font-bold text-slate-900">Live Preview</h3>
+                    <div className="flex items-center gap-2.5">
+                      <h3 className="text-sm font-bold text-slate-900">Live Preview</h3>
+                      <span className="text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200/60 px-2 py-0.5 rounded-md">
+                        {paperDim.name} · {detectedPageCount} {detectedPageCount === 1 ? 'Page' : 'Pages'}
+                      </span>
+                    </div>
 
                     <div className="flex items-center gap-2">
                       {/* Zoom controls: - 100% + */}
@@ -4103,36 +4344,72 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                     </div>
                   )}
 
+                  {/* Non-blocking Multi-page notice */}
+                  {detectedPageCount > 1 && (
+                    <div className="mx-4 mt-3 p-3 bg-amber-50/90 border border-amber-200/80 rounded-xl flex items-center justify-between text-xs text-amber-900 print:hidden animate-fade-in">
+                      <div className="flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                        <div>
+                          <span className="font-bold">Resume spans {detectedPageCount} pages.</span>
+                          <span className="text-amber-800 ml-1">Content flows smoothly across pages without clipping.</span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPageSettings(prev => ({
+                            ...prev,
+                            margins: { top: 0.5, right: 0.5, bottom: 0.5, left: 0.5 },
+                            bodyFontSize: 10.0
+                          }));
+                        }}
+                        className="px-2.5 py-1 bg-amber-200/70 hover:bg-amber-200 text-amber-900 font-bold rounded-lg text-[11px] cursor-pointer transition-colors shrink-0 ml-3"
+                      >
+                        Fit to 1 Page
+                      </button>
+                    </div>
+                  )}
+
                   {/* Document Canvas with Neutral-Gray Background */}
                   <div className="flex-1 min-h-0 bg-[#f4f6f8] overflow-y-auto p-4 sm:p-6 lg:p-8 flex justify-center items-start scrollbar-thin print:p-0 print:overflow-visible print:bg-white">
                     <div 
                       id="resume-printable-sheet"
+                      ref={resumeSheetRef}
                       style={{ 
+                        width: `${paperDim.widthPx}px`,
+                        minHeight: `${paperDim.heightPx}px`,
+                        paddingTop: activeTemplate === 'sidebar' ? 0 : `${marginPx.top}px`,
+                        paddingRight: `${marginPx.right}px`,
+                        paddingBottom: `${marginPx.bottom}px`,
+                        paddingLeft: activeTemplate === 'sidebar' ? 0 : `${marginPx.left}px`,
+                        fontSize: `${pageSettings.bodyFontSize}pt`,
                         transform: `scale(${zoomLevel / 100})`, 
-                        transformOrigin: 'top center'
+                        transformOrigin: 'top center',
+                        boxSizing: 'border-box'
                       }}
-                      className={`w-full max-w-[780px] min-h-[1050px] bg-white rounded shadow-md border border-slate-200/80 text-gray-900 transition-all print:shadow-none print:p-0 print:rounded-none print:max-w-none print:border-none ${
-                        activeTemplate === 'sidebar' 
-                          ? 'p-0 overflow-hidden' 
-                          : designSettings.margins === 'compact' 
-                            ? 'p-6 sm:p-7' 
-                            : designSettings.margins === 'generous' 
-                              ? 'p-10 sm:p-12' 
-                              : 'p-8 sm:p-10'
+                      className={`bg-white rounded shadow-md border border-slate-200/80 text-gray-900 transition-all relative print:shadow-none print:p-0 print:rounded-none print:max-w-none print:border-none ${
+                        activeTemplate === 'sidebar' ? 'overflow-hidden' : ''
                       } ${
                         designSettings.font === 'serif' 
                           ? 'font-serif' 
                           : designSettings.font === 'mono' 
                             ? 'font-mono' 
                             : 'font-sans'
-                      } ${
-                        designSettings.fontSize === 'compact' 
-                          ? 'text-[13px] leading-relaxed' 
-                          : designSettings.fontSize === 'large' 
-                            ? 'text-[15px] leading-loose' 
-                            : 'text-[14px] leading-normal'
                       }`}
                     >
+                      {/* Multi-page break boundary indicators (screen preview only) */}
+                      {detectedPageCount > 1 && Array.from({ length: detectedPageCount - 1 }).map((_, i) => (
+                        <div 
+                          key={i}
+                          style={{ top: `${paperDim.heightPx * (i + 1)}px` }}
+                          className="absolute left-0 right-0 border-t-2 border-dashed border-slate-300 z-10 pointer-events-none flex items-center justify-center -translate-y-1/2 print:hidden"
+                        >
+                          <span className="bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-2xs">
+                            Page ${i + 1} End (${paperDim.name}) · Page ${i + 2} Start
+                          </span>
+                        </div>
+                      ))}
+
                       <ResumeTemplateRenderer 
                         template={activeTemplate}
                         personal={activeResume.personal}
@@ -4607,7 +4884,17 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
       </main>
 
       <style>{`
+        @page {
+          size: ${pageSettings.paperSize === 'LETTER' ? 'letter portrait' : 'A4 portrait'};
+          margin: ${pageSettings.margins.top}in ${pageSettings.margins.right}in ${pageSettings.margins.bottom}in ${pageSettings.margins.left}in;
+        }
         @media print {
+          html, body {
+            background: white !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+          }
           body * {
             visibility: hidden !important;
           }
@@ -4625,6 +4912,17 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
             border: none !important;
             box-shadow: none !important;
             transform: none !important;
+            font-size: ${pageSettings.bodyFontSize}pt !important;
+          }
+          
+          /* Prevent awkward cuts */
+          h1, h2, h3, .section-heading, .job-header {
+            break-after: avoid !important;
+            page-break-after: avoid !important;
+          }
+          p, li, tr, .experience-item, .project-item, .education-item {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
           }
         }
       `}</style>
