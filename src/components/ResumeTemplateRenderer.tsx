@@ -6,7 +6,7 @@ interface WorkExp {
   company: string;
   role: string;
   dates: string;
-  description: string;
+  description: React.ReactNode;
   technologies?: string;
 }
 
@@ -21,7 +21,7 @@ interface Education {
 interface Project {
   title: string;
   technologies: string;
-  description: string;
+  description: React.ReactNode;
 }
 
 interface SkillsGrouped {
@@ -47,7 +47,7 @@ interface ResumeTemplateRendererProps {
   experience: WorkExp[];
   education: Education[];
   projects: Project[];
-  skills: SkillsGrouped;
+  skills: SkillsGrouped | string[] | any;
   certifications?: string[];
 }
 

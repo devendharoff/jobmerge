@@ -899,13 +899,14 @@ app.post("/api/score-traceable", async (req, res) => {
 
 // AI Resume Parsing & Text Extraction Endpoint
 app.post("/api/parse-resume", async (req, res) => {
+  const startTime = Date.now();
   let text = "";
   let extractedChars = 0;
 
   try {
     const { resumeFile, resumeText, fileName } = req.body;
     const safeFileName = fileName ? String(fileName).replace(/[^\w.\-]/g, '_') : 'unnamed';
-    console.log(`[ResumeUpload] File received: ${safeFileName}, base64 length = ${resumeFile?.length ?? 0}`);
+    console.log(`[ResumeUpload] Received file: ${safeFileName}, base64 length = ${resumeFile?.length ?? 0}`);
 
     // ── 1. Input validation ───────────────────────────────────────────────────
     if (!resumeFile && !resumeText) {
@@ -919,7 +920,7 @@ app.post("/api/parse-resume", async (req, res) => {
     // ── 2. File type detection ────────────────────────────────────────────────
     const fileType = resumeFile
       ? detectFileType(safeFileName, resumeFile)
-      : "pdf"; // resumeText path — treat as pre-extracted
+      : "pdf"; // resumeText path — treat as pre-extracted text
 
     if (fileType === "unsupported") {
       return res.status(415).json({
@@ -972,79 +973,206 @@ app.post("/api/parse-resume", async (req, res) => {
     }
 
     extractedChars = text.replace(/\s/g, '').length; // non-whitespace chars
-    console.log(`[ResumeParser] Pages: N/A | Extracted characters: ${extractedChars}`);
+    console.log(`[ResumeParser] Extracted ${extractedChars} characters in ${Date.now() - startTime}ms`);
 
     // ── 4. Scanned / empty PDF guard ──────────────────────────────────────────
     if (extractedChars < 80) {
       console.warn(`[ResumeParser] Extracted text too short (${extractedChars} chars) — likely a scanned PDF`);
       return res.status(422).json({
         error: "This resume appears to be a scanned image.",
-        detail: "We couldn't read text from this PDF. Please upload a text-based PDF or DOCX version of your resume.",
-        stage: "ocr_required"
+        detail: "We couldn't read text from this PDF. Please upload a text-based PDF or DOCX version of your resume, or use OCR.",
+        stage: "ocr_required",
+        isScanned: true
       });
     }
 
-    // ── 5. Local deterministic pre-parse (for confidence seeding) ─────────────
+    // ── 5. Local deterministic pre-parse ──────────────────────────────────────
     const localPreParse = extractProfileFromText(text);
-    console.log(`[ResumeParser] Sections detected: local pass found name="${localPreParse.personal.name}", email="${localPreParse.personal.email ? '***@***' : 'none'}", skills=${(localPreParse.skills.languages + localPreParse.skills.frameworks + localPreParse.skills.tools).split(',').filter(Boolean).length}`);
 
-    // ── 5. Instant 100% Deterministic Extraction Engine (< 50ms) ───────────
-    console.log("[ResumeAPI] Running 100% Fact-Based Deterministic Engine...");
+    // ── 6. Deterministic Extraction Engine ─────────────────────────────────────
+    console.log("[ResumeAPI] Running Fact-Based Deterministic Engine...");
     const buffer = resumeFile ? Buffer.from(resumeFile, 'base64') : Buffer.from(text);
-    const canonical = await runDeterministicExtractionEngine(buffer, safeFileName);
-
-    // Map canonical resume data for legacy component compatibility
-    const mappedProfile = {
-      personal: {
-        name: canonical.personal.name.value || localPreParse.personal.name || "",
-        title: canonical.experience[0]?.title.raw || "",
-        email: canonical.personal.email.value || localPreParse.personal.email || "",
-        phone: canonical.personal.phone.raw || localPreParse.personal.phone || "",
-        location: canonical.personal.location.value || localPreParse.personal.location || "",
-        github: canonical.personal.github.value || localPreParse.personal.github || "",
-        linkedin: canonical.personal.linkedin.value || localPreParse.personal.linkedin || "",
-        portfolio: canonical.personal.portfolio.value || localPreParse.personal.portfolio || ""
-      },
-      summary: canonical.summary.value || "",
-      skills: {
-        languages: canonical.skills.map(s => s.raw_value).join(', '),
-        frameworks: "",
-        tools: "",
-        competencies: ""
-      },
-      experience: canonical.experience.map(e => ({
-        company: e.company.raw,
-        role: e.title.raw,
-        dates: e.date.raw,
-        description: e.description.join('\n• '),
-        technologies: ""
-      })),
-      education: canonical.education.map(e => ({
-        school: e.institution,
-        degree: e.degree,
-        year: e.date.raw,
-        gpa: e.grade ? `${e.grade.type}: ${e.grade.raw}` : "",
-        coursework: ""
-      })),
-      projects: canonical.projects.map(p => ({
-        title: p.name,
-        technologies: p.technologies.join(', '),
-        description: p.description.join(' ')
-      })),
-      certifications: canonical.certifications.map(c => c.name),
-      canonical,
-      confidenceScores: {
-        name: canonical.personal.name.value ? 99 : 0,
-        email: canonical.personal.email.value ? 99 : 0,
-        phone: canonical.personal.phone.raw ? 95 : 0,
-        skills: canonical.skills.length > 0 ? 95 : 0,
-        experience: canonical.experience.length > 0 ? 95 : 0,
-        education: canonical.education.length > 0 ? 95 : 0,
-        overall: 95
+    const effectiveFileName = resumeFile ? safeFileName : 'resume.txt';
+    let canonical: any = null;
+    try {
+      canonical = await runDeterministicExtractionEngine(buffer, effectiveFileName);
+      if (canonical?.validation?.status === "failed" && canonical.validation.items?.some((i: any) => i.code === "SCANNED_DOCUMENT_DETECTED")) {
+        return res.status(422).json({
+          error: "This resume appears to be a scanned image.",
+          detail: "We couldn't read text from this PDF. Please upload a text-based PDF or DOCX version of your resume.",
+          stage: "ocr_required",
+          isScanned: true
+        });
       }
+    } catch (detErr: any) {
+      console.warn("[ResumeAPI] Deterministic engine error, using local pre-parse:", detErr.message);
+    }
+
+    // Build base mapped profile without any fake mock defaults
+    const mappedProfile: any = {
+      personal: {
+        name: canonical?.personal?.name?.value || localPreParse.personal?.name || "",
+        title: canonical?.experience?.[0]?.title?.raw || "",
+        email: canonical?.personal?.email?.value || localPreParse.personal?.email || "",
+        phone: canonical?.personal?.phone?.raw || localPreParse.personal?.phone || "",
+        location: canonical?.personal?.location?.value || localPreParse.personal?.location || "",
+        github: canonical?.personal?.github?.value || localPreParse.personal?.github || "",
+        linkedin: canonical?.personal?.linkedin?.value || localPreParse.personal?.linkedin || "",
+        portfolio: canonical?.personal?.portfolio?.value || localPreParse.personal?.portfolio || ""
+      },
+      summary: canonical?.summary?.value || localPreParse.summary || "",
+      skills: {
+        languages: localPreParse.skills?.languages || (canonical?.skills ? canonical.skills.map((s: any) => s.raw_value).join(', ') : ""),
+        frameworks: localPreParse.skills?.frameworks || "",
+        tools: localPreParse.skills?.tools || "",
+        competencies: localPreParse.skills?.competencies || ""
+      },
+      experience: (canonical?.experience && canonical.experience.length > 0)
+        ? canonical.experience.map((e: any) => ({
+            company: e.company?.raw || "",
+            role: e.title?.raw || "",
+            dates: e.date?.raw || "",
+            description: Array.isArray(e.description) ? e.description.join('\n• ') : (e.description || ""),
+            technologies: ""
+          }))
+        : (localPreParse.experience || []),
+      education: (canonical?.education && canonical.education.length > 0)
+        ? canonical.education.map((e: any) => ({
+            school: e.institution || "",
+            degree: e.degree || "",
+            year: e.date?.raw || "",
+            gpa: e.grade ? `${e.grade.type}: ${e.grade.raw}` : "",
+            coursework: ""
+          }))
+        : (localPreParse.education || []),
+      projects: (canonical?.projects && canonical.projects.length > 0)
+        ? canonical.projects.map((p: any) => ({
+            title: p.name || "",
+            technologies: Array.isArray(p.technologies) ? p.technologies.join(', ') : (p.technologies || ""),
+            description: Array.isArray(p.description) ? p.description.join(' ') : (p.description || "")
+          }))
+        : (localPreParse.projects || []),
+      certifications: (canonical?.certifications && canonical.certifications.length > 0)
+        ? canonical.certifications.map((c: any) => c.name || String(c))
+        : (localPreParse.certifications || []),
+      rawText: text
     };
 
-    console.log(`[ResumeAPI] Fast Extraction Completed in <50ms for ${safeFileName}`);
+    // ── 7. Semantic AI Extraction / Disambiguation (if Gemini is available) ────
+    const aiClientInstance = getAiClient();
+    if (aiClientInstance && process.env.GEMINI_API_KEY) {
+      try {
+        const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+        const prompt = `You are a precise, factual resume parsing engine.
+Extract structured resume data from the text below.
+CRITICAL RULES:
+- ONLY extract facts explicitly present in the text.
+- DO NOT invent, assume, or extrapolate any dates, company names, job titles, or institutions.
+- If a section or field is missing from the text, return empty string "" or empty array [].
+- Return JSON strictly matching this structure:
+{
+  "name": string,
+  "title": string,
+  "summary": string,
+  "experience": [
+    { "company": string, "role": string, "dates": string, "description": string, "technologies": string }
+  ],
+  "education": [
+    { "school": string, "degree": string, "year": string, "gpa": string }
+  ],
+  "projects": [
+    { "title": string, "technologies": string, "description": string }
+  ],
+  "certifications": string[]
+}
+
+Resume Text:
+"""
+${text.slice(0, 10000)}
+"""`;
+
+        const aiResponse = await aiClientInstance.models.generateContent({
+          model,
+          contents: prompt,
+          config: { responseMimeType: "application/json" }
+        });
+
+        const aiRaw = aiResponse.text?.trim();
+        if (aiRaw) {
+          const aiData = JSON.parse(aiRaw);
+          if (!mappedProfile.personal.name && aiData.name) mappedProfile.personal.name = String(aiData.name).trim();
+          if (!mappedProfile.personal.title && aiData.title) mappedProfile.personal.title = String(aiData.title).trim();
+          if (!mappedProfile.summary && aiData.summary) mappedProfile.summary = String(aiData.summary).trim();
+
+          if (mappedProfile.experience.length === 0 && Array.isArray(aiData.experience) && aiData.experience.length > 0) {
+            mappedProfile.experience = aiData.experience.map((e: any) => ({
+              company: String(e.company || '').trim(),
+              role: String(e.role || '').trim(),
+              dates: String(e.dates || '').trim(),
+              description: Array.isArray(e.description) ? e.description.join('\n• ') : String(e.description || '').trim(),
+              technologies: String(e.technologies || '').trim()
+            }));
+          }
+
+          if (mappedProfile.education.length === 0 && Array.isArray(aiData.education) && aiData.education.length > 0) {
+            mappedProfile.education = aiData.education.map((e: any) => ({
+              school: String(e.school || '').trim(),
+              degree: String(e.degree || '').trim(),
+              year: String(e.year || '').trim(),
+              gpa: String(e.gpa || '').trim(),
+              coursework: ""
+            }));
+          }
+
+          if (mappedProfile.projects.length === 0 && Array.isArray(aiData.projects) && aiData.projects.length > 0) {
+            mappedProfile.projects = aiData.projects.map((p: any) => ({
+              title: String(p.title || '').trim(),
+              technologies: String(p.technologies || '').trim(),
+              description: Array.isArray(p.description) ? p.description.join(' ') : String(p.description || '').trim()
+            }));
+          }
+
+          if (mappedProfile.certifications.length === 0 && Array.isArray(aiData.certifications) && aiData.certifications.length > 0) {
+            mappedProfile.certifications = aiData.certifications.map((c: any) => String(c).trim()).filter(Boolean);
+          }
+        }
+      } catch (aiErr: any) {
+        console.warn("[ResumeParser] AI enrichment skipped:", aiErr.message || aiErr);
+      }
+    }
+
+    // ── 8. Confidence scoring & Metadata ──────────────────────────────────────
+    const durationMs = Date.now() - startTime;
+    mappedProfile.confidenceScores = {
+      name: mappedProfile.personal.name ? 98 : 0,
+      email: mappedProfile.personal.email ? 99 : 0,
+      phone: mappedProfile.personal.phone ? 95 : 0,
+      skills: (mappedProfile.skills.languages || mappedProfile.skills.frameworks || mappedProfile.skills.tools) ? 95 : 0,
+      experience: mappedProfile.experience.length > 0 ? 95 : 0,
+      education: mappedProfile.education.length > 0 ? 95 : 0,
+      overall: Math.min(99, Math.round(
+        (mappedProfile.personal.name ? 20 : 0) +
+        (mappedProfile.personal.email ? 20 : 0) +
+        (mappedProfile.personal.phone ? 10 : 0) +
+        (mappedProfile.skills.languages ? 20 : 0) +
+        (mappedProfile.experience.length > 0 ? 20 : 0) +
+        (mappedProfile.education.length > 0 ? 10 : 0)
+      ))
+    };
+
+    mappedProfile.metadata = {
+      fileType,
+      charCount: extractedChars,
+      durationMs,
+      hasName: !!mappedProfile.personal.name,
+      hasEmail: !!mappedProfile.personal.email,
+      hasPhone: !!mappedProfile.personal.phone,
+      experienceCount: mappedProfile.experience.length,
+      educationCount: mappedProfile.education.length,
+      projectsCount: mappedProfile.projects.length
+    };
+
+    console.log(`[ResumeAPI] Extraction complete in ${durationMs}ms | Sections found: exp=${mappedProfile.experience.length}, edu=${mappedProfile.education.length}, proj=${mappedProfile.projects.length}`);
     return res.json(mappedProfile);
 
   } catch (error: any) {
@@ -1052,7 +1180,11 @@ app.post("/api/parse-resume", async (req, res) => {
     if (text && text.replace(/\s/g, '').length >= 80) {
       try {
         const fallbackResult = extractProfileFromText(text);
-        return res.json(fallbackResult);
+        return res.json({
+          ...fallbackResult,
+          rawText: text,
+          metadata: { charCount: text.length, durationMs: Date.now() - startTime }
+        });
       } catch (localErr: any) {
         console.error("[ResumeParser] Local extraction also failed:", localErr.message);
       }

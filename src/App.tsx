@@ -158,7 +158,7 @@ export function getPlatformInfo(job: Job) {
 
 export default function App() {
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>('Landing');
-  const [activeDashboardTab, setActiveDashboardTab] = useState<'Dashboard' | 'FindJobs' | 'Salaries' | 'JobStudio' | 'Applications' | 'Saved' | 'AutoApply' | 'Profile' | 'ResumeScoreChecker' | 'DeterministicExtractor' | 'CareerPaths'>('Dashboard');
+  const [activeDashboardTab, setActiveDashboardTab] = useState<'Dashboard' | 'FindJobs' | 'Salaries' | 'JobStudio' | 'Applications' | 'Saved' | 'AutoApply' | 'Profile' | 'ResumeScoreChecker' | 'DeterministicExtractor' | 'CareerPaths' | 'Admin'>('Dashboard');
   const [activeFilterCategory, setActiveFilterCategory] = useState<string>('Recommended');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   
@@ -303,7 +303,7 @@ export default function App() {
       showToast("🔒 Security Shield: Please sign in to access " + screen);
     } else {
       setActiveScreen(screen);
-      if (tab) setActiveDashboardTab(tab);
+      if (tab) setActiveDashboardTab(tab as any);
     }
   };
 
@@ -510,7 +510,7 @@ export default function App() {
       setIsLoggedIn(true);
       if (activeScreen === 'SignIn' || activeScreen === 'SignUp' || activeScreen === 'Landing' || redirectIntentScreen) {
         setActiveScreen(redirectIntentScreen || 'Dashboard');
-        if (redirectIntentTab) setActiveDashboardTab(redirectIntentTab);
+        if (redirectIntentTab) setActiveDashboardTab(redirectIntentTab as any);
         setRedirectIntentScreen(null);
         setRedirectIntentTab(null);
       }
@@ -3041,7 +3041,7 @@ export default function App() {
                     </span>
                   </div>
                   <p className="text-xs font-semibold text-gray-700 leading-relaxed">
-                    {selectedJobDetailModal.aiMatchExplanation || `This Software Engineering role matches your core experience perfectly based on your registered skills: ${userProfile.skills.slice(0, 4).join(', ')}. Your profile aligns closely with the company's technology stack.`}
+                    {(selectedJobDetailModal as any).aiMatchExplanation || `This Software Engineering role matches your core experience perfectly based on your registered skills: ${userProfile.skills.slice(0, 4).join(', ')}. Your profile aligns closely with the company's technology stack.`}
                   </p>
                 </div>
               )}

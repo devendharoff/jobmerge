@@ -42,11 +42,11 @@ export function parseExperience(
       // Remaining text on the date line or previous line for Title / Company
       const lineWithoutDate = line.replace(datePattern, "").replace(/[,|\-–]/g, " ").trim();
 
-      let titleRaw = "Software Engineer";
-      let companyRaw = "Company";
+      let titleRaw = "";
+      let companyRaw = "";
 
       if (lineWithoutDate) {
-        const parts = lineWithoutDate.split(/\s{2,}|\|/).map((p) => p.trim()).filter(Boolean);
+        const parts = lineWithoutDate.split(/\s{2,}|\||\s+at\s+/i).map((p) => p.trim()).filter(Boolean);
         if (parts.length >= 2) {
           titleRaw = parts[0];
           companyRaw = parts[1];
@@ -80,12 +80,13 @@ export function parseExperience(
     } else {
       if (currentExp) {
         currentBullets.push(line);
-      } else {
-        // Start a fallback first entry
+      } else if (line.length > 3 && line.length < 80) {
+        // Start first entry from heading line
+        const parts = line.split(/[,|]|(?:\s+at\s+)/i).map((p) => p.trim()).filter(Boolean);
         currentExp = {
           id: `exp_1`,
-          title: { raw: line },
-          company: { raw: "Organization" },
+          title: { raw: parts[0] || line },
+          company: { raw: parts[1] || "" },
           date: parseDateString(""),
           description: [],
           source: findSourceForText(line, pages, "experience")
@@ -94,7 +95,7 @@ export function parseExperience(
     }
   });
 
-  if (currentExp && (currentExp.title?.raw || currentExp.company?.raw)) {
+  if (currentExp && (currentExp.title?.raw || currentExp.company?.raw || currentBullets.length > 0)) {
     currentExp.description = [...currentBullets];
     experiences.push(currentExp as Experience);
   }

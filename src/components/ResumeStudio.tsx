@@ -4,13 +4,14 @@ import {
   X, AlertCircle, AlertTriangle, ExternalLink, FileText, BookOpen, Briefcase, Award, LayoutGrid, Activity, 
   Columns, Eye, Settings, Undo, Redo, ZoomIn, ZoomOut, Copy, History, Sliders, Info, ShieldCheck, 
   ChevronRight, ChevronDown, ChevronUp, Calendar, MapPin, Mail, Phone, Globe, Trash, RefreshCw, User, Award as CertIcon, Edit3,
-  Palette, Type, Cloud
+  Palette, Type, Cloud, Loader2
 } from 'lucide-react';
 import ResumeTemplateRenderer from './ResumeTemplateRenderer';
 import { TemplateId } from './ResumeBuilder';
 import SmartTailorEngine from './SmartTailorEngine';
 import { extractKeywordsFromJD } from '../../services/jdAnalyzer';
 import { extractDocumentTextInBrowser } from '../utils/browserDocumentExtractor';
+import { classifyResumeText } from '../utils/resumeClassifier';
 import { supabase } from '../supabaseClient';
 import { TraceableJobMatchScoreResult } from '../../services/scoring/types';
 import { TailoringResponse, TailoringSuggestion } from '../../services/tailoring/types';
@@ -21,6 +22,10 @@ interface WorkExp {
   dates: string;
   description: string;
   technologies?: string;
+  location?: string;
+  employmentType?: string;
+  provenance?: 'verified' | 'needs_review';
+  reviewReason?: string;
 }
 
 interface Education {
@@ -29,12 +34,19 @@ interface Education {
   year: string;
   gpa?: string;
   coursework?: string;
+  fieldOfStudy?: string;
+  provenance?: 'verified' | 'needs_review';
+  reviewReason?: string;
 }
 
 interface Project {
   title: string;
   technologies: string;
   description: string;
+  dates?: string;
+  url?: string;
+  provenance?: 'verified' | 'needs_review';
+  reviewReason?: string;
 }
 
 interface SkillsGrouped {
@@ -42,6 +54,7 @@ interface SkillsGrouped {
   frameworks: string;
   tools: string;
   competencies: string;
+  databases?: string;
 }
 
 interface ResumeVersion {
@@ -546,353 +559,44 @@ type BrowserExtractResult = {
 };
 
 function extractProfileFromTextBrowser(text: string, userProfile?: any): BrowserExtractResult {
-  const clean = (text || '').replace(/\r\n/g, '\n');
-  const lines = clean.split('\n').map(l => l.replace(/[\t]+/g, ' | ').trim()).filter(Boolean);
-  const lower = clean.toLowerCase();
+  const classified = classifyResumeText(text);
 
-  // 1. Email extraction
-  const emailMatch = clean.match(/[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}/);
-  const email = emailMatch ? emailMatch[0] : (userProfile?.email || '');
-
-  // 2. Phone extraction
-  const phonePatterns = [
-    /(?:\+?\d{1,3}[-.\s]?)?\(?\d{3,5}\)?[-.\s]?\d{3,4}[-.\s]?\d{3,4}/g,
-    /(?:\+?91[-.\s]?)?[6-9]\d{9}/g,
-    /(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/g,
-    /\b\d{5}[-.\s]?\d{5}\b/g
-  ];
-  let extractedPhone = '';
-  for (const pattern of phonePatterns) {
-    const matches = [...clean.matchAll(pattern)].map(m => m[0].trim());
-    for (const match of matches) {
-      const digits = match.replace(/\D/g, '');
-      const isDateRange = /^(?:19|20)\d{2}(?:19|20)\d{2}$/.test(digits);
-      if (digits.length >= 10 && digits.length <= 14 && !isDateRange) {
-        extractedPhone = match;
-        break;
-      }
-    }
-    if (extractedPhone) break;
-  }
-  if (!extractedPhone && (userProfile?.phone || userProfile?.phoneNumber)) {
-    extractedPhone = userProfile.phone || userProfile.phoneNumber;
-  }
-
-  // 3. Location extraction
-  let extractedLocation = '';
-  const locMatch = clean.match(/(?:location|address|residence|based in)[:\s]*([^\n,]+,[^\n]+)/i);
-  if (locMatch && locMatch[1]) {
-    extractedLocation = locMatch[1].trim().slice(0, 50);
-  } else {
-    for (const line of lines.slice(0, 10)) {
-      if (line.includes('@') || line.includes('http') || line.length > 60) continue;
-      const geoMatch = line.match(/\b([A-Z][a-zA-Z\s]+,\s*[A-Z][a-zA-Z\s]+(?:,\s*[A-Z][a-zA-Z\s]+)?)\b/);
-      if (geoMatch && !geoMatch[1].toLowerCase().includes('university') && !geoMatch[1].toLowerCase().includes('institute')) {
-        extractedLocation = geoMatch[1].trim();
-        break;
-      }
-    }
-  }
-  if (!extractedLocation && (userProfile?.location || userProfile?.currentCity)) {
-    extractedLocation = userProfile.location || userProfile.currentCity;
-  }
-
-  // 4. Social & Portfolio links
-  const linkedinMatch = clean.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/(?:in|pub|company|school|groups)\/[\w\-_%./]+/i);
-  const githubMatch = clean.match(/(?:https?:\/\/)?(?:www\.)?github\.com\/[\w\-./]+/i);
-  const portfolioMatch = clean.match(/(?:https?:\/\/)?(?:www\.)?(?!linkedin|github|twitter|facebook|instagram|youtube|medium|quora|reddit)[\w-]+\.(?:com|org|net|io|dev|me|in|co|app|ai|xyz|tech|design|studio|agency|online)[\w\-./]*/i);
-
-  const linkedin = linkedinMatch ? linkedinMatch[0] : (userProfile?.linkedin || userProfile?.linkedinUrl || '');
-  const github = githubMatch ? githubMatch[0] : (userProfile?.github || userProfile?.githubUrl || '');
-  const portfolio = portfolioMatch ? portfolioMatch[0] : (userProfile?.portfolio || userProfile?.websiteUrl || '');
-
-  // 5. Candidate Name
-  let candidateName = '';
-  const commonWords = new Set(['resume', 'curriculum', 'vitae', 'cv', 'contact', 'profile', 'about', 'me', 'email', 'phone', 'address', 'skills', 'experience', 'education', 'projects', 'objective', 'summary', 'work', 'references', 'language', 'languages', 'achievements', 'certifications']);
-  for (const line of lines.slice(0, 8)) {
-    const cleanLine = line.replace(/[\t\r\n|]+/g, ' ').replace(/[^\p{L}\s\-'.]/gu, '').replace(/\s{2,}/g, ' ').trim();
-    const words = cleanLine.split(' ').filter(Boolean);
-    if (words.length >= 1 && words.length <= 5) {
-      const isCommon = words.some(w => commonWords.has(w.toLowerCase()));
-      if (!isCommon && !line.includes('@') && !line.includes('http') && !/\d/.test(line)) {
-        candidateName = cleanLine;
-        break;
-      }
-    }
-  }
-  if (!candidateName) {
-    candidateName = userProfile?.name || (userProfile?.firstName ? `${userProfile.firstName} ${userProfile.lastName || ''}`.trim() : '') || 'Professional Candidate';
-  }
-
-  // 6. Professional Title
-  let professionalTitle = '';
-  const titleKeywords = /(engineer|developer|architect|manager|lead|scientist|analyst|designer|consultant|specialist|director|officer|administrator|intern|associate|consultant|head|principal|staff|senior|junior|executive|founder|cto|ceo|pm|product|mentor)/i;
-  for (const line of lines.slice(0, 15)) {
-    if (titleKeywords.test(line) && !line.includes('@') && !/university|college|school|institute|cgpa|gpa|bachelor|master|degree|percentage/i.test(line) && line.length < 80) {
-      professionalTitle = line.replace(/[|\t]+/g, ' - ').trim();
-      break;
-    }
-  }
-  if (!professionalTitle) {
-    professionalTitle = userProfile?.role || 'Software Engineer';
-  }
-
-  // 7. Skills extraction
-  const skillBuckets = { languages: [] as string[], frameworks: [] as string[], tools: [] as string[], competencies: [] as string[] };
-  const seen = new Set<string>();
-
-  // A. Scan dictionary
-  Object.entries(BROWSER_SKILL_MAP).forEach(([key, entry]) => {
-    if (seen.has(entry.name.toLowerCase())) return;
-    const pattern = new RegExp('(^|[^a-z0-9])' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9]|$)', 'i');
-    if (pattern.test(lower)) {
-      skillBuckets[entry.bucket].push(entry.name);
-      seen.add(entry.name.toLowerCase());
-    }
-  });
-
-  const sectionPoints = [
-    { label: 'experience', idx: lower.search(/work experience|professional experience|employment|work( history)?|experience/) },
-    { label: 'education', idx: lower.search(/education|academic|qualification|degree/) },
-    { label: 'projects', idx: lower.search(/project|personal project|key project/) },
-    { label: 'skills', idx: lower.search(/skills|technical skills|core competencies|technologies/) },
-  ].filter(s => s.idx >= 0).sort((a, b) => a.idx - b.idx);
-  const getSectionRange = (label: string): [number, number] => {
-    const start = sectionPoints.find(s => s.label === label);
-    if (!start) return [-1, -1];
-    const next = sectionPoints.find(s => s.idx > start.idx);
-    return [start.idx, next ? next.idx : clean.length];
-  };
-
-  // B. Scan explicit skills section for raw skills
-  const skillsRange = getSectionRange('skills');
-  if (skillsRange[0] >= 0) {
-    const skillsChunk = clean.slice(skillsRange[0], skillsRange[1]);
-    const skillsLines = skillsChunk.split('\n').map(l => l.replace(/[\t]+/g, ' | ').trim()).filter(Boolean).slice(1);
-    for (const line of skillsLines) {
-      const items = line.split(/[,•|·/:]/).map(s => s.trim().replace(/^[:\-–]/, '').trim()).filter(s => s.length > 1 && s.length < 35);
-      for (const item of items) {
-        const itemLower = item.toLowerCase();
-        if (!seen.has(itemLower) && !/skills|technical|proficiencies|languages|technologies|frameworks|tools/i.test(itemLower)) {
-          seen.add(itemLower);
-          const cat = categorizeSkill(item);
-          skillBuckets[cat].push(item);
-        }
-      }
-    }
-  }
-
-  // 8. Work Experience
-  const experiences: WorkExp[] = [];
-  const expRange = getSectionRange('experience');
-  if (expRange[0] >= 0) {
-    const expChunk = clean.slice(expRange[0], expRange[1]);
-    const expLines = expChunk.split('\n').map(l => l.replace(/[\t]+/g, ' | ').trim()).filter(Boolean);
-    const dateRegex = /((?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*)?(?:19|20)\d{2}\s*[-–to\s]+\s*(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*)?(?:(?:19|20)\d{2}|present|current))/i;
-    let curExp: Partial<WorkExp> | null = null;
-
-    for (const line of expLines.slice(1)) {
-      const dMatch = line.match(dateRegex);
-      if (dMatch) {
-        if (curExp && (curExp.company || curExp.role)) {
-          experiences.push({
-            company: curExp.company || 'Company',
-            role: curExp.role || 'Software Engineer',
-            dates: curExp.dates || dMatch[0],
-            description: curExp.description || '',
-            technologies: curExp.technologies || ''
-          });
-        }
-        const withoutDate = line.replace(dMatch[0], '').replace(/[|\-–\t]+$/, '').trim();
-        const parts = withoutDate.split('|').map(p => p.trim()).filter(Boolean);
-        curExp = {
-          company: parts[0] || 'Engineering Department',
-          role: parts[1] || parts[0] || professionalTitle || 'Software Engineer',
-          dates: dMatch[0],
-          description: '',
-          technologies: ''
-        };
-      } else if (curExp) {
-        const bullet = line.replace(/^[\s•\-\*—]\s*/, '').trim();
-        if (bullet.length > 5) {
-          curExp.description = curExp.description ? curExp.description + '\n• ' + bullet : '• ' + bullet;
-        }
-      } else if (line.length > 5 && !line.startsWith('•')) {
-        const parts = line.split('|').map(p => p.trim()).filter(Boolean);
-        curExp = {
-          company: parts[0] || 'Company',
-          role: parts[1] || professionalTitle || 'Software Engineer',
-          dates: 'Recent',
-          description: '',
-          technologies: ''
-        };
-      }
-    }
-    if (curExp && (curExp.company || curExp.role)) {
-      experiences.push({
-        company: curExp.company || 'Company',
-        role: curExp.role || 'Software Engineer',
-        dates: curExp.dates || 'Recent',
-        description: curExp.description || '',
-        technologies: curExp.technologies || ''
-      });
-    }
-
-    if (experiences.length === 0 && expLines.length > 1) {
-      experiences.push({
-        company: expLines[1]?.split('|')[0]?.trim() || 'Software Engineering',
-        role: expLines[1]?.split('|')[1]?.trim() || professionalTitle || 'Software Engineer',
-        dates: 'Recent',
-        description: expLines.slice(2).map(l => l.replace(/^[\s•\-\*—]\s*/, '')).join('\n• '),
-        technologies: ''
-      });
-    }
-  }
-
-  // 9. Education
-  const educations: Education[] = [];
-  const eduRange = getSectionRange('education');
-  if (eduRange[0] >= 0) {
-    const eduChunk = clean.slice(eduRange[0], eduRange[1]);
-    const eduLines = eduChunk.split('\n').map(l => l.replace(/[\t]+/g, ' | ').trim()).filter(Boolean);
-    let curEdu: Partial<Education> | null = null;
-
-    for (const line of eduLines.slice(1)) {
-      const yearMatch = line.match(/((?:19|20)\d{2}\s*[-–]\s*(?:(?:19|20)\d{2}|present|current))|((?:19|20)\d{2})/);
-      const isSchool = /university|college|institute|school|academy|polytechnic/i.test(line);
-      const isDegree = /bachelor|master|b\.?tech|m\.?tech|b\.?e|m\.?e|b\.?sc|m\.?sc|degree|diploma|intermediate/i.test(line);
-
-      if (isSchool || isDegree || yearMatch) {
-        if (curEdu && (curEdu.school || curEdu.degree)) {
-          educations.push({
-            school: curEdu.school || 'University / College',
-            degree: curEdu.degree || 'Bachelor of Science / Engineering',
-            year: curEdu.year || '',
-            gpa: curEdu.gpa || '',
-            coursework: curEdu.coursework || ''
-          });
-        }
-        const parts = line.split('|').map(p => p.trim()).filter(Boolean);
-        curEdu = {
-          school: isSchool ? parts[0] : (curEdu?.school || parts[0] || ''),
-          degree: isDegree ? parts[0] : (parts[1] || ''),
-          year: yearMatch ? yearMatch[0] : (curEdu?.year || ''),
-          gpa: line.match(/cgpa[:\s]*([\d.]+(?:\/\d+)?)/i)?.[1] || '',
-          coursework: ''
-        };
-      }
-    }
-    if (curEdu && (curEdu.school || curEdu.degree)) {
-      educations.push({
-        school: curEdu.school || 'University / College',
-        degree: curEdu.degree || 'Bachelor of Science / Engineering',
-        year: curEdu.year || '',
-        gpa: curEdu.gpa || '',
-        coursework: curEdu.coursework || ''
-      });
-    }
-
-    if (educations.length === 0 && eduLines.length > 1) {
-      educations.push({
-        school: eduLines[1]?.split('|')[0]?.trim() || 'University / College',
-        degree: eduLines[1]?.split('|')[1]?.trim() || 'Bachelor of Engineering / Science',
-        year: 'Recent',
-        gpa: '',
-        coursework: ''
-      });
-    }
-  }
-
-  // 10. Projects
-  const projRange = getSectionRange('projects');
-  const projects: Project[] = [];
-  if (projRange[0] >= 0) {
-    const chunk = clean.slice(projRange[0], projRange[1]);
-    const projLines = chunk.split('\n').map(l => l.replace(/[\t]+/g, ' | ').trim()).filter(Boolean).slice(1);
-    let curProj: Partial<Project> | null = null;
-    for (const line of projLines) {
-      const shortBullet = line.replace(/^[\s•\-\*—]\s*/, '');
-      if (line.includes(':') && line.length < 90 && !line.startsWith('•')) {
-        if (curProj && curProj.title) projects.push({ title: curProj.title, technologies: curProj.technologies || '', description: curProj.description || '' });
-        const parts = line.split(':');
-        curProj = { title: parts[0].trim(), description: parts.slice(1).join(':').trim() };
-      } else if (line.length < 80 && !line.startsWith('•') && line.length > 3) {
-        if (curProj && curProj.title) projects.push({ title: curProj.title, technologies: curProj.technologies || '', description: curProj.description || '' });
-        curProj = { title: line };
-      } else if (curProj) {
-        curProj.description = curProj.description ? curProj.description + '\n• ' + shortBullet : '• ' + shortBullet;
-      }
-    }
-    if (curProj && curProj.title) projects.push({ title: curProj.title, technologies: curProj.technologies || '', description: curProj.description || '' });
-
-    if (projects.length === 0 && projLines.length > 0) {
-      projects.push({
-        title: projLines[0]?.split(':')[0]?.trim() || 'Key Project',
-        technologies: '',
-        description: projLines.slice(1).map(l => l.replace(/^[\s•\-\*—]\s*/, '')).join('\n• ')
-      });
-    }
-  }
-
-  // 11. Certifications & Achievements
-  const certifications: string[] = [];
-  const certIdx = lower.search(/certif|award|achievement/);
-  if (certIdx >= 0) {
-    const endIdx = clean.indexOf('\n\n', certIdx);
-    const chunk = clean.slice(certIdx, endIdx === -1 ? clean.length : endIdx);
-    chunk.split('\n').slice(1).forEach(line => {
-      const trimmed = line.replace(/^[\s•\-\*—]\s*/, '').trim();
-      if (trimmed.length > 5 && trimmed.length < 200) certifications.push(trimmed);
-    });
-  }
-
-  // 12. Professional Summary
-  let summary = '';
-  const objIdx = lower.search(/objective|summary|professional summary|about me|profile|personal profile/);
-  if (objIdx >= 0) {
-    const nxt = sectionPoints.find(s => s.idx > objIdx);
-    const end = nxt ? nxt.idx : Math.min(objIdx + 1200, clean.length);
-    const chunkLines = clean.slice(objIdx, end).split('\n').slice(1).map(l => l.trim()).filter(Boolean);
-    summary = chunkLines.filter(l => l.length > 20).join(' ').slice(0, 600);
-  } else if (lines.length > 15) {
-    summary = lines.slice(lines.findIndex(l => l.length > 100) + 1 || 4, 14).join(' ').slice(0, 500);
-  }
-  if (!summary && professionalTitle) {
-    summary = `${professionalTitle} with a proven background in designing scalable solutions, solving complex technical challenges, and delivering production-quality applications.`;
-  }
-
-  const skillsCount = skillBuckets.languages.length + skillBuckets.frameworks.length + skillBuckets.tools.length + skillBuckets.competencies.length;
-  const nameScore = candidateName ? 95 : 30;
-  const emailScore = email ? 99 : 30;
-  const phoneScore = extractedPhone ? 95 : 30;
-  const skillsScore = skillsCount >= 4 ? 95 : skillsCount > 0 ? 80 : 40;
-  const expScore = experiences.length > 0 ? 95 : 40;
-  const eduScore = educations.length > 0 ? 95 : 40;
-  const overall = Math.min(99, Math.round(nameScore * 0.15 + emailScore * 0.12 + phoneScore * 0.08 + skillsScore * 0.22 + expScore * 0.25 + eduScore * 0.18));
+  const candidateName = classified.personal.name || userProfile?.name || '';
+  const email = classified.personal.email || userProfile?.email || '';
+  const toolsFormatted = [classified.skills.databases, classified.skills.tools].filter(Boolean).join(', ');
 
   return {
     personal: {
       name: candidateName,
-      title: professionalTitle,
+      title: classified.personal.title || userProfile?.role || '',
       email: email,
-      phone: extractedPhone,
-      location: extractedLocation,
-      github: github,
-      linkedin: linkedin,
-      portfolio: portfolio,
+      phone: classified.personal.phone || '',
+      location: classified.personal.location || '',
+      github: classified.personal.github || '',
+      linkedin: classified.personal.linkedin || '',
+      portfolio: classified.personal.portfolio || '',
     },
-    summary,
+    summary: classified.summary,
     skills: {
-      languages: skillBuckets.languages.join(', '),
-      frameworks: skillBuckets.frameworks.join(', '),
-      tools: skillBuckets.tools.join(', '),
-      competencies: skillBuckets.competencies.join(', '),
+      languages: classified.skills.languages,
+      frameworks: classified.skills.frameworks,
+      tools: toolsFormatted,
+      competencies: classified.skills.competencies,
+      databases: classified.skills.databases,
     },
-    experience: experiences,
-    education: educations,
-    projects,
-    certifications: certifications.slice(0, 8),
-    confidenceScores: { name: nameScore, email: emailScore, phone: phoneScore, skills: skillsScore, experience: expScore, education: eduScore, overall },
+    experience: classified.experience,
+    education: classified.education,
+    projects: classified.projects,
+    certifications: classified.certifications.map(c => c.name),
+    confidenceScores: {
+      name: candidateName ? 95 : 0,
+      email: email ? 99 : 0,
+      phone: classified.personal.phone ? 95 : 0,
+      skills: classified.confidence.skills,
+      experience: classified.confidence.experience,
+      education: classified.confidence.education,
+      overall: classified.confidence.overall,
+    },
   };
 }
 
@@ -1161,6 +865,12 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
     education: 0,
     overall: 0
   });
+  type ExtractionStatus = 'idle' | 'uploading' | 'extracting' | 'success' | 'partial_success' | 'error';
+  const [extractionStatus, setExtractionStatus] = useState<ExtractionStatus>('idle');
+  const [extractionWarning, setExtractionWarning] = useState<string | null>(null);
+  const [isScannedDocument, setIsScannedDocument] = useState<boolean>(false);
+  const [uploadedFileName, setUploadedFileName] = useState<string>('');
+  const isExtractingRef = useRef<boolean>(false);
   const [extractionError, setExtractionError] = useState<string | null>(null);
   const [extractionErrorDetail, setExtractionErrorDetail] = useState<string | null>(null);
   const [isPasteMode, setIsPasteMode] = useState(false);
@@ -1337,7 +1047,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
     setResumes(prev => prev.map(r => r.id === selectedResumeId ? {
       ...r,
       skillsGrouped: newSkills,
-      skills: Object.values(newSkills).filter(Boolean).join(', '),
+      skills: newSkills,
       atsScore: Math.min(99, (r.atsScore || 80) + 3)
     } : r));
 
@@ -1479,7 +1189,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
     setResumes(prev => prev.map(r => r.id === selectedResumeId ? {
       ...r,
       skillsGrouped: newSkills,
-      skills: Object.values(newSkills).filter(Boolean).join(', '),
+      skills: newSkills,
       summary: newSummary,
       experience: newExp,
       projects: newProjects,
@@ -1992,8 +1702,14 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
 
   const applyStructuredProfile = (data: any) => {
     const newPersonal = {
-      ...BLANK_RESUME.personal,
-      ...(data.personal || {}),
+      name: data.personal?.name || '',
+      title: data.personal?.title || '',
+      email: data.personal?.email || '',
+      phone: data.personal?.phone || '',
+      location: data.personal?.location || '',
+      github: data.personal?.github || '',
+      linkedin: data.personal?.linkedin || '',
+      portfolio: data.personal?.portfolio || '',
     };
     const newSkills: SkillsGrouped = data.skills && typeof data.skills === 'object' && data.skills.languages !== undefined
       ? {
@@ -2004,7 +1720,7 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
         }
       : typeof data.skills === 'string'
       ? { languages: data.skills, frameworks: '', tools: '', competencies: '' }
-      : { ...BLANK_RESUME.skills, ...(data.skills || {}) };
+      : { languages: '', frameworks: '', tools: '', competencies: '' };
 
     const newExp: WorkExp[] = Array.isArray(data.experience) ? data.experience : [];
     const newEdu: Education[] = Array.isArray(data.education) ? data.education : [];
@@ -2012,13 +1728,20 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
     const newCert: string[] = Array.isArray(data.certifications) ? data.certifications : [];
     const newSummary = data.summary || '';
     const newConfidence = data.confidenceScores || {
-      name: newPersonal.name ? 95 : 20,
-      email: newPersonal.email ? 95 : 20,
-      phone: newPersonal.phone ? 90 : 20,
-      skills: 90,
-      experience: newExp.length > 0 ? 90 : 20,
-      education: newEdu.length > 0 ? 90 : 20,
-      overall: 90
+      name: newPersonal.name ? 95 : 0,
+      email: newPersonal.email ? 95 : 0,
+      phone: newPersonal.phone ? 90 : 0,
+      skills: (newSkills.languages || newSkills.frameworks || newSkills.tools) ? 90 : 0,
+      experience: newExp.length > 0 ? 90 : 0,
+      education: newEdu.length > 0 ? 90 : 0,
+      overall: Math.min(99, Math.round(
+        (newPersonal.name ? 20 : 0) +
+        (newPersonal.email ? 20 : 0) +
+        (newPersonal.phone ? 10 : 0) +
+        (newSkills.languages ? 20 : 0) +
+        (newExp.length > 0 ? 20 : 0) +
+        (newEdu.length > 0 ? 10 : 0)
+      ))
     };
 
     setPersonal(newPersonal);
@@ -2030,11 +1753,27 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
     setCertifications(newCert);
     setConfidenceScores(newConfidence);
 
-    // Sync immediately into resumes list and storage
+    // Track missing sections for partial success reporting
+    const missing: string[] = [];
+    if (!newPersonal.name) missing.push('Candidate name');
+    if (!newPersonal.email) missing.push('Email');
+    if (!newPersonal.phone) missing.push('Phone');
+    if (newExp.length === 0) missing.push('Work experience');
+    if (newEdu.length === 0) missing.push('Education');
+
+    if (missing.length > 0) {
+      setExtractionStatus('partial_success');
+      setExtractionWarning(`Resume parsed with partial fields. Could not detect: ${missing.join(', ')}.`);
+    } else {
+      setExtractionStatus('success');
+      setExtractionWarning(null);
+    }
+
+    // Sync into resumes list
     setResumes(prev => {
       const updated = prev.map(r => r.id === selectedResumeId ? {
         ...r,
-        name: newPersonal.name ? `${newPersonal.name}'s Resume` : r.name,
+        name: newPersonal.name ? `${newPersonal.name}'s Resume` : (uploadedFileName ? uploadedFileName.replace(/\.[^/.]+$/, '') : r.name),
         personal: newPersonal,
         summary: newSummary,
         skills: newSkills,
@@ -2049,39 +1788,21 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
       } catch (e) {}
       return updated;
     });
-
-    // Also sync to candidate persona
-    try {
-      const rawPersona = localStorage.getItem('jobmerge_user_persona');
-      const persona = rawPersona ? JSON.parse(rawPersona) : {};
-      if (newPersonal.phone) persona.phoneNumber = newPersonal.phone;
-      if (newPersonal.email) persona.email = newPersonal.email;
-      if (newPersonal.name) {
-        const parts = newPersonal.name.split(' ');
-        persona.firstName = parts[0];
-        persona.lastName = parts.slice(1).join(' ');
-      }
-      if (newPersonal.location) persona.currentCity = newPersonal.location;
-      if (newPersonal.linkedin) persona.linkedinUrl = newPersonal.linkedin;
-      if (newPersonal.portfolio) persona.websiteUrl = newPersonal.portfolio;
-      localStorage.setItem('jobmerge_user_persona', JSON.stringify(persona));
-    } catch (e) {}
   };
 
   const applyLocalExtraction = (text: string) => {
-    const result = extractProfileFromTextBrowser(text, userProfile);
+    const result = extractProfileFromTextBrowser(text);
     const newPersonal = {
-      ...BLANK_RESUME.personal,
-      name: result.personal.name || userProfile?.name || (userProfile?.firstName ? `${userProfile.firstName} ${userProfile.lastName || ''}`.trim() : '') || 'Professional Candidate',
-      title: result.personal.title || userProfile?.role || 'Software Engineer',
-      email: result.personal.email || userProfile?.email || '',
-      phone: result.personal.phone || userProfile?.phone || userProfile?.phoneNumber || '',
-      location: result.personal.location || userProfile?.location || userProfile?.currentCity || '',
-      github: result.personal.github || userProfile?.githubUrl || '',
-      linkedin: result.personal.linkedin || userProfile?.linkedinUrl || '',
-      portfolio: result.personal.portfolio || userProfile?.websiteUrl || '',
+      name: result.personal.name || '',
+      title: result.personal.title || '',
+      email: result.personal.email || '',
+      phone: result.personal.phone || '',
+      location: result.personal.location || '',
+      github: result.personal.github || '',
+      linkedin: result.personal.linkedin || '',
+      portfolio: result.personal.portfolio || '',
     };
-    const newSummary = result.summary || (newPersonal.title ? `${newPersonal.title} with a proven background in delivering scalable software systems, writing maintainable code, and shipping reliable applications.` : '');
+    const newSummary = result.summary || '';
     
     setPersonal(newPersonal);
     setSummary(newSummary);
@@ -2090,21 +1811,27 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
     setEducation(result.education);
     setProjects(result.projects);
     setCertifications(result.certifications);
-    setConfidenceScores({
-      name: newPersonal.name ? 98 : 30,
-      email: newPersonal.email ? 99 : 30,
-      phone: newPersonal.phone ? 95 : 30,
-      skills: Object.values(result.skills).filter(Boolean).length > 0 ? 95 : 40,
-      experience: result.experience.length > 0 ? 95 : 40,
-      education: result.education.length > 0 ? 95 : 40,
-      overall: Math.min(99, Math.max(88, result.confidenceScores.overall))
-    });
+    setConfidenceScores(result.confidenceScores);
 
-    // Sync immediately into resumes list and storage
+    const missing: string[] = [];
+    if (!newPersonal.name) missing.push('Candidate name');
+    if (!newPersonal.email) missing.push('Email');
+    if (!newPersonal.phone) missing.push('Phone');
+    if (result.experience.length === 0) missing.push('Work experience');
+    if (result.education.length === 0) missing.push('Education');
+
+    if (missing.length > 0) {
+      setExtractionStatus('partial_success');
+      setExtractionWarning(`Resume parsed with partial fields. Could not detect: ${missing.join(', ')}.`);
+    } else {
+      setExtractionStatus('success');
+      setExtractionWarning(null);
+    }
+
     setResumes(prev => {
       const updated = prev.map(r => r.id === selectedResumeId ? {
         ...r,
-        name: newPersonal.name ? `${newPersonal.name}'s Resume` : r.name,
+        name: newPersonal.name ? `${newPersonal.name}'s Resume` : (uploadedFileName ? uploadedFileName.replace(/\.[^/.]+$/, '') : r.name),
         personal: newPersonal,
         summary: newSummary,
         skills: result.skills,
@@ -2119,104 +1846,175 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
       } catch (e) {}
       return updated;
     });
-
-    // Sync extracted contact info to local candidate persona
-    try {
-      const rawPersona = localStorage.getItem('jobmerge_user_persona');
-      const persona = rawPersona ? JSON.parse(rawPersona) : {};
-      if (newPersonal.phone) persona.phoneNumber = newPersonal.phone;
-      if (newPersonal.email) persona.email = newPersonal.email;
-      if (newPersonal.name) {
-        const parts = newPersonal.name.split(' ');
-        persona.firstName = parts[0];
-        persona.lastName = parts.slice(1).join(' ');
-      }
-      if (newPersonal.location) persona.currentCity = newPersonal.location;
-      if (newPersonal.linkedin) persona.linkedinUrl = newPersonal.linkedin;
-      if (newPersonal.portfolio) persona.websiteUrl = newPersonal.portfolio;
-      localStorage.setItem('jobmerge_user_persona', JSON.stringify(persona));
-    } catch (e) {}
   };
 
   const extractActualResumeData = async (file: File) => {
+    // Guard against duplicate submissions while extracting
+    if (isExtractingRef.current) return;
+    isExtractingRef.current = true;
+
     setExtractionError(null);
     setExtractionErrorDetail(null);
+    setExtractionWarning(null);
+    setIsScannedDocument(false);
+    setUploadedFileName(file.name);
+    setExtractionStatus('uploading');
     setUploadProgress(15);
-    setExtractionStage('Reading file locally in browser...');
+    setExtractionStage('Reading file locally...');
 
-    const ext = file.name.split('.').pop()?.toUpperCase() || 'DOCUMENT';
-    let text = '';
+    // Clean reset of working state so sequential uploads never leak old data
+    setPersonal({ ...BLANK_RESUME.personal });
+    setSummary('');
+    setSkillsGrouped({ ...BLANK_RESUME.skills });
+    setExperience([]);
+    setEducation([]);
+    setProjects([]);
+    setCertifications([]);
+    setConfidenceScores({ name: 0, email: 0, phone: 0, skills: 0, experience: 0, education: 0, overall: 0 });
 
-    // 1. Primary Attempt: Browser-local direct extraction
-    try {
-      setUploadProgress(35);
-      setExtractionStage(`Extracting ${ext} text directly in browser window...`);
-
-      text = await extractDocumentTextInBrowser(file);
-    } catch (browserErr: any) {
-      console.warn('[ResumeStudio] In-browser direct extraction failed, attempting server fallback:', browserErr);
+    // File validation
+    if (file.size > 10 * 1024 * 1024) {
+      setExtractionStatus('error');
+      setExtractionError('File exceeds 10MB limit.');
+      setExtractionErrorDetail(`The uploaded file size is ${(file.size / (1024 * 1024)).toFixed(1)}MB. Maximum supported size is 10MB.`);
+      setUploadProgress(0);
+      setExtractionStage('');
+      isExtractingRef.current = false;
+      return;
     }
 
-    // 2. If browser extraction produced valid text, structure it immediately
-    if (text && text.trim().length >= 20) {
-      setUploadProgress(75);
-      setExtractionStage('Structuring resume sections in browser...');
+    const ext = file.name.split('.').pop()?.toLowerCase();
+    if (ext !== 'pdf' && ext !== 'docx' && ext !== 'txt') {
+      setExtractionStatus('error');
+      setExtractionError('Unsupported file format.');
+      setExtractionErrorDetail('Please upload a PDF (.pdf), Word (.docx), or Text (.txt) file.');
+      setUploadProgress(0);
+      setExtractionStage('');
+      isExtractingRef.current = false;
+      return;
+    }
 
-      applyLocalExtraction(text);
-      setPasteModeText(text);
+    try {
+      setExtractionStatus('extracting');
+      setUploadProgress(35);
+      setExtractionStage(`Extracting text from ${file.name}...`);
+
+      let text = '';
+      try {
+        text = await extractDocumentTextInBrowser(file);
+      } catch (browserErr: any) {
+        if (browserErr?.isScanned) {
+          setIsScannedDocument(true);
+          setExtractionStatus('error');
+          setExtractionError('This resume appears to be a scanned image.');
+          setExtractionErrorDetail('No readable text layer was found in this PDF. Please upload a text-based document or paste your resume text.');
+          setUploadProgress(0);
+          setExtractionStage('');
+          isExtractingRef.current = false;
+          return;
+        }
+        console.warn('[ResumeStudio] In-browser direct extraction failed, attempting server fallback:', browserErr?.message || browserErr);
+      }
+
+      setUploadProgress(60);
+      setExtractionStage('Parsing structured resume fields...');
+
+      let base64 = '';
+      try {
+        base64 = await fileToBase64(file);
+      } catch (e) {}
+
+      let serverSuccess = false;
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 20000);
+
+        const res = await fetch('/api/parse-resume', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            resumeFile: base64,
+            resumeText: text || undefined,
+            fileName: file.name
+          }),
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        if (res.status === 422) {
+          const errData = await res.json().catch(() => ({}));
+          setExtractionStatus('error');
+          setIsScannedDocument(!!errData.isScanned);
+          setExtractionError(errData.error || 'Could not extract text from document.');
+          setExtractionErrorDetail(errData.detail || 'The document may be scanned or image-only.');
+          setUploadProgress(0);
+          setExtractionStage('');
+          isExtractingRef.current = false;
+          return;
+        }
+
+        if (res.status === 415) {
+          setExtractionStatus('error');
+          setExtractionError('Unsupported file format.');
+          setExtractionErrorDetail('Please upload a valid PDF or Word (.docx) document.');
+          setUploadProgress(0);
+          setExtractionStage('');
+          isExtractingRef.current = false;
+          return;
+        }
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data) {
+            setUploadProgress(90);
+            setExtractionStage('Applying structured profile...');
+            applyStructuredProfile(data);
+            if (data.rawText) setPasteModeText(data.rawText);
+            serverSuccess = true;
+          }
+        }
+      } catch (fetchErr: any) {
+        console.warn('[ResumeStudio] Server parse fetch failed or timed out:', fetchErr?.message || fetchErr);
+      }
+
+      // If server was offline or unavailable, fallback to browser extracted text
+      if (!serverSuccess) {
+        if (text && text.trim().length >= 80) {
+          setUploadProgress(90);
+          setExtractionStage('Structuring extracted fields locally...');
+          applyLocalExtraction(text);
+          setPasteModeText(text);
+        } else {
+          setExtractionStatus('error');
+          setExtractionError('Could not extract readable text from this document.');
+          setExtractionErrorDetail('Upload a text-based PDF or Word (.docx) file, or paste your resume text below.');
+          setIsPasteMode(true);
+          setUploadProgress(0);
+          setExtractionStage('');
+          isExtractingRef.current = false;
+          return;
+        }
+      }
 
       setUploadProgress(100);
-      setExtractionStage('In-browser extraction complete!');
+      setExtractionStage('Extraction complete!');
       setTimeout(() => {
         goToStep('profile');
         setUploadProgress(0);
         setExtractionStage('');
-      }, 300);
-      return;
+      }, 350);
+
+    } catch (err: any) {
+      console.error('[ResumeStudio] Unexpected extraction error:', err);
+      setExtractionStatus('error');
+      setExtractionError(err?.message || 'An unexpected error occurred during extraction.');
+      setExtractionErrorDetail('Please try uploading a text-based PDF or Word document, or paste your resume text.');
+      setUploadProgress(0);
+      setExtractionStage('');
+    } finally {
+      isExtractingRef.current = false;
     }
-
-    // 3. Resilient Secondary Fallback: Server-side multi-engine parser endpoint
-    try {
-      setUploadProgress(50);
-      setExtractionStage(`Refining ${ext} with backup resume engine...`);
-
-      const base64 = await fileToBase64(file);
-      const res = await fetch('/api/parse-resume', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          resumeFile: base64,
-          fileName: file.name
-        })
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        if (data && (data.personal?.name || (data.experience && data.experience.length > 0) || data.skills)) {
-          setUploadProgress(85);
-          setExtractionStage('Structuring parsed resume profile...');
-          applyStructuredProfile(data);
-
-          setUploadProgress(100);
-          setExtractionStage('Resume extraction complete!');
-          setTimeout(() => {
-            goToStep('profile');
-            setUploadProgress(0);
-            setExtractionStage('');
-          }, 300);
-          return;
-        }
-      }
-    } catch (serverErr: any) {
-      console.warn('[ResumeStudio] Server extraction fallback error:', serverErr);
-    }
-
-    // 4. If both browser and server extraction could not read the document:
-    setUploadProgress(0);
-    setExtractionStage('');
-    setExtractionError('Could not extract readable text from this document.');
-    setExtractionErrorDetail('Upload a text-based PDF or Word (.docx) file, or paste your resume text below for instant offline extraction.');
-    setIsPasteMode(true);
   };
 
   const performPasteExtraction = () => {
@@ -2749,22 +2547,52 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
   };
 
   // Add / remove / update handlers for lists
-  const addWork = () => setExperience([...experience, { company: '', role: '', dates: '', description: '', technologies: '' }]);
+  const addWork = () => setExperience([...experience, { company: '', role: '', dates: '', description: '', technologies: '', employmentType: 'Full-time', provenance: 'verified' }]);
   const removeWork = (idx: number) => setExperience(experience.filter((_, i) => i !== idx));
   const updateWork = (idx: number, field: keyof WorkExp, val: string) => {
     setExperience(prev => prev.map((item, i) => i === idx ? { ...item, [field]: val } : item));
   };
+  const moveExperienceToProjects = (idx: number) => {
+    const item = experience[idx];
+    if (!item) return;
+    const newProj: Project = {
+      title: item.role || item.company || 'Project',
+      technologies: item.technologies || '',
+      description: item.description,
+      dates: item.dates,
+      provenance: 'verified',
+    };
+    setProjects(prev => [...prev, newProj]);
+    setExperience(prev => prev.filter((_, i) => i !== idx));
+    showTemplateToast(`Moved "${item.role || item.company}" to Projects section.`);
+  };
 
-  const addEdu = () => setEducation([...education, { school: '', degree: '', year: '', coursework: '' }]);
+  const addEdu = () => setEducation([...education, { school: '', degree: '', year: '', coursework: '', provenance: 'verified' }]);
   const removeEdu = (idx: number) => setEducation(education.filter((_, i) => i !== idx));
   const updateEdu = (idx: number, field: keyof Education, val: string) => {
     setEducation(prev => prev.map((item, i) => i === idx ? { ...item, [field]: val } : item));
   };
 
-  const addProj = () => setProjects([...projects, { title: '', technologies: '', description: '' }]);
+  const addProj = () => setProjects([...projects, { title: '', technologies: '', description: '', provenance: 'verified' }]);
   const removeProj = (idx: number) => setProjects(projects.filter((_, i) => i !== idx));
   const updateProj = (idx: number, field: keyof Project, val: string) => {
     setProjects(prev => prev.map((item, i) => i === idx ? { ...item, [field]: val } : item));
+  };
+  const moveProjectToExperience = (idx: number) => {
+    const item = projects[idx];
+    if (!item) return;
+    const newExp: WorkExp = {
+      company: 'Organization',
+      role: item.title,
+      dates: item.dates || '',
+      description: item.description,
+      technologies: item.technologies,
+      employmentType: 'Full-time',
+      provenance: 'verified',
+    };
+    setExperience(prev => [...prev, newExp]);
+    setProjects(prev => prev.filter((_, i) => i !== idx));
+    showTemplateToast(`Moved "${item.title}" to Work Experience.`);
   };
 
   const handleAddCert = (e: React.FormEvent) => {
@@ -2997,32 +2825,62 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
               <div className="flex-1 w-full space-y-4">
                 <div>
                   <h2 className="text-lg font-extrabold text-slate-905 font-display">Upload your Resume</h2>
-                  <p className="text-xs text-gray-500 font-semibold mt-0.5">PDF or Word document format — processed 100% in your browser without servers.</p>
+                  <p className="text-xs text-gray-500 font-semibold mt-0.5">PDF or Word document format (.pdf, .docx, .txt) — extracts real document text.</p>
                 </div>
 
                 <input 
                   type="file" 
                   ref={fileInputRef}
+                  disabled={extractionStatus === 'uploading' || extractionStatus === 'extracting'}
                   onChange={(e) => {
                     if (e.target.files && e.target.files.length > 0) {
                       extractActualResumeData(e.target.files[0]);
                     }
                   }}
                   className="hidden"
-                  accept=".pdf,.docx,.txt,.doc"
+                  accept=".pdf,.docx,.txt"
                 />
 
                 <div 
-                  onDragOver={handleDragOver}
+                  onDragOver={(e) => {
+                    if (extractionStatus !== 'uploading' && extractionStatus !== 'extracting') {
+                      handleDragOver(e);
+                    }
+                  }}
                   onDragLeave={handleDragLeave}
-                  onDrop={handleDrop}
-                  onClick={() => fileInputRef.current?.click()}
-                  className={`border-2 border-dashed rounded-3xl p-8 flex flex-col items-center justify-center gap-3 transition-all cursor-pointer h-[180px] ${
-                    dragOver ? 'border-indigo-500 bg-indigo-50/20' : 'border-gray-250 bg-gray-50 hover:bg-gray-100'
+                  onDrop={(e) => {
+                    if (extractionStatus !== 'uploading' && extractionStatus !== 'extracting') {
+                      handleDrop(e);
+                    }
+                  }}
+                  onClick={() => {
+                    if (extractionStatus !== 'uploading' && extractionStatus !== 'extracting') {
+                      fileInputRef.current?.click();
+                    }
+                  }}
+                  className={`border-2 border-dashed rounded-3xl p-8 flex flex-col items-center justify-center gap-3 transition-all h-[180px] ${
+                    extractionStatus === 'uploading' || extractionStatus === 'extracting'
+                      ? 'border-indigo-300 bg-indigo-50/40 cursor-not-allowed opacity-85'
+                      : dragOver
+                      ? 'border-indigo-500 bg-indigo-50/20 cursor-pointer'
+                      : 'border-gray-250 bg-gray-50 hover:bg-gray-100 cursor-pointer'
                   }`}
                 >
-                  <Upload className="w-7 h-7 text-gray-400" />
-                  <p className="text-xs font-bold text-gray-650">Drop your resume here or <span className="text-indigo-600 hover:underline">Browse</span></p>
+                  {extractionStatus === 'uploading' || extractionStatus === 'extracting' ? (
+                    <>
+                      <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
+                      <div className="text-center">
+                        <p className="text-xs font-bold text-slate-800">{extractionStage || 'Extracting authentic fields...'}</p>
+                        <p className="text-[10px] text-gray-500 mt-0.5">{uploadedFileName ? `Parsing ${uploadedFileName}` : 'Processing real document structure...'}</p>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="w-7 h-7 text-gray-400" />
+                      <p className="text-xs font-bold text-gray-650">Drop your resume here or <span className="text-indigo-600 hover:underline">Browse</span></p>
+                      <p className="text-[10px] text-gray-400">Supported formats: PDF (text-based), Word (.docx), plain text (.txt)</p>
+                    </>
+                  )}
                 </div>
 
                 {uploadProgress > 0 && (
@@ -3037,16 +2895,52 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                   </div>
                 )}
 
-                {extractionError && (
+                {/* Scanned Document Alert */}
+                {isScannedDocument && (
+                  <div className="rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3 flex gap-3 items-start animate-fade-in">
+                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-bold text-amber-900">Scanned Document (OCR Required)</p>
+                      <p className="text-[11px] text-amber-800 mt-0.5">
+                        This PDF contains scanned image pages without a selectable text layer. JobMerge requires a digital text-based PDF or DOCX file, or you can paste your resume text below.
+                      </p>
+                      <div className="mt-2 flex gap-3">
+                        <button
+                          onClick={() => {
+                            setIsScannedDocument(false);
+                            setExtractionError(null);
+                            setExtractionErrorDetail(null);
+                            fileInputRef.current?.click();
+                          }}
+                          className="text-[10px] font-black text-amber-850 underline hover:text-amber-950"
+                        >
+                          Upload a digital PDF/DOCX
+                        </button>
+                        <button
+                          onClick={() => {
+                            setIsPasteMode(true);
+                          }}
+                          className="text-[10px] font-black text-indigo-600 underline hover:text-indigo-800"
+                        >
+                          Paste text manually
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Standard Extraction Error */}
+                {extractionError && !isScannedDocument && (
                   <div className="rounded-2xl bg-red-50 border border-red-200 px-4 py-3 flex gap-3 items-start animate-fade-in">
                     <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-bold text-red-700">Couldn't extract resume</p>
                       <p className="text-[11px] text-red-600 mt-0.5">{extractionError}</p>
-                      <p className="text-[10px] text-red-400 mt-1">Supported formats: PDF (text-based) and DOCX</p>
+                      {extractionErrorDetail && <p className="text-[10px] text-red-500 mt-0.5">{extractionErrorDetail}</p>}
+                      <p className="text-[10px] text-red-400 mt-1">Supported formats: PDF (text-based), Word (.docx), and plain text (.txt)</p>
                     </div>
                     <button
-                      onClick={() => { setExtractionError(null); fileInputRef.current?.click(); }}
+                      onClick={() => { setExtractionError(null); setExtractionErrorDetail(null); fileInputRef.current?.click(); }}
                       className="text-[10px] font-black text-red-600 underline shrink-0"
                     >
                       Try again
@@ -3096,6 +2990,22 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
               </div>
               <div className="text-[10px] text-gray-450 font-black uppercase tracking-wider">Verification Layer</div>
             </div>
+
+            {/* Partial Extraction Warning Banner */}
+            {extractionWarning && (
+              <div className="bg-amber-50/70 border-b border-amber-200/80 px-6 py-2.5 flex items-center justify-between text-xs text-amber-900 shrink-0">
+                <div className="flex items-center gap-2 font-semibold">
+                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                  <span>{extractionWarning} Please enter any missing details below.</span>
+                </div>
+                <button 
+                  onClick={() => setExtractionWarning(null)}
+                  className="text-[10px] font-bold text-amber-700 hover:text-amber-900 ml-4 underline"
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
 
             {/* Editable Profile area */}
             <div className="flex-grow overflow-y-auto p-6 sm:p-10 max-w-4xl mx-auto w-full space-y-6">
@@ -3238,7 +3148,10 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
               {/* Work Experience Section */}
               <div className="border border-gray-200/80 p-5 rounded-3xl bg-slate-50/50 space-y-4">
                 <div className="flex justify-between items-center">
-                  <h3 className="text-xs font-black uppercase text-slate-805 tracking-wider">Work Experience</h3>
+                  <div>
+                    <h3 className="text-xs font-black uppercase text-slate-805 tracking-wider">Work Experience</h3>
+                    <p className="text-[11px] text-gray-500 font-medium">Distinct employment & internship records with verified boundaries</p>
+                  </div>
                   <button 
                     onClick={addWork} 
                     className="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-extrabold flex items-center gap-1 shadow-xs cursor-pointer"
@@ -3248,42 +3161,112 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                 </div>
                 {experience.map((exp, idx) => (
                   <div key={idx} className="bg-white border border-gray-200 p-4 rounded-2xl space-y-3 relative text-xs">
-                    <div className="flex justify-between items-center">
-                      <span className="font-extrabold text-slate-900">Position #{idx + 1}</span>
-                      <button onClick={() => removeWork(idx)} className="text-red-500 hover:text-red-700 text-[10px] font-bold flex items-center gap-1 cursor-pointer">
-                        <Trash2 className="w-3.5 h-3.5" /> Remove
-                      </button>
+                    <div className="flex flex-wrap justify-between items-center gap-2 border-b border-gray-100 pb-2.5">
+                      <div className="flex items-center gap-2">
+                        <span className="font-extrabold text-slate-900">Position #{idx + 1}</span>
+                        {exp.provenance === 'needs_review' ? (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 flex items-center gap-1" title={exp.reviewReason || 'Please review this entry'}>
+                            <AlertTriangle className="w-3 h-3 text-amber-600" />
+                            <span>Needs Review</span>
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                            <span>Verified Extraction</span>
+                          </span>
+                        )}
+                        {exp.employmentType === 'Internship' && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                            Internship
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button 
+                          onClick={() => moveExperienceToProjects(idx)} 
+                          className="text-[10px] font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg flex items-center gap-1 cursor-pointer transition-colors"
+                          title="Reclassify this entry as an independent Project"
+                        >
+                          <ArrowRight className="w-3 h-3" /> Move to Projects
+                        </button>
+                        <button onClick={() => removeWork(idx)} className="text-red-500 hover:text-red-700 text-[10px] font-bold flex items-center gap-1 cursor-pointer">
+                          <Trash2 className="w-3.5 h-3.5" /> Remove
+                        </button>
+                      </div>
+                    </div>
+                    {exp.reviewReason && exp.provenance === 'needs_review' && (
+                      <div className="text-[11px] text-amber-800 bg-amber-50/70 border border-amber-200 rounded-lg p-2 font-medium">
+                        💡 {exp.reviewReason}
+                      </div>
+                    )}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-gray-500">Role / Job Title</label>
+                        <input 
+                          type="text" 
+                          placeholder="e.g. Senior Frontend Developer" 
+                          value={exp.role} 
+                          onChange={e => updateWork(idx, 'role', e.target.value)}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-gray-500">Company / Employer</label>
+                        <input 
+                          type="text" 
+                          placeholder="e.g. Google" 
+                          value={exp.company} 
+                          onChange={e => updateWork(idx, 'company', e.target.value)}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-gray-500">Employment Type</label>
+                        <select
+                          value={exp.employmentType || 'Full-time'}
+                          onChange={e => updateWork(idx, 'employmentType' as any, e.target.value)}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                        >
+                          <option value="Full-time">Full-time</option>
+                          <option value="Internship">Internship</option>
+                          <option value="Contract">Contract</option>
+                          <option value="Part-time">Part-time</option>
+                          <option value="Freelance">Freelance</option>
+                        </select>
+                      </div>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <input 
-                        type="text" 
-                        placeholder="Role / Title (e.g. Senior Frontend Developer)" 
-                        value={exp.role} 
-                        onChange={e => updateWork(idx, 'role', e.target.value)}
-                        className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
-                      />
-                      <input 
-                        type="text" 
-                        placeholder="Company Name (e.g. Google)" 
-                        value={exp.company} 
-                        onChange={e => updateWork(idx, 'company', e.target.value)}
-                        className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-gray-500">Dates / Duration</label>
+                        <input 
+                          type="text" 
+                          placeholder="e.g. Jan 2022 – Present" 
+                          value={exp.dates} 
+                          onChange={e => updateWork(idx, 'dates', e.target.value)}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-gray-500">Technologies Used</label>
+                        <input 
+                          type="text" 
+                          placeholder="e.g. React, TypeScript, Docker" 
+                          value={exp.technologies || ''} 
+                          onChange={e => updateWork(idx, 'technologies', e.target.value)}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-bold text-gray-500">Responsibilities & Measurable Achievements</label>
+                      <textarea 
+                        rows={3} 
+                        placeholder="Key achievements and bullet points..." 
+                        value={exp.description} 
+                        onChange={e => updateWork(idx, 'description', e.target.value)}
+                        className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 font-medium text-slate-800 focus:outline-none focus:bg-white resize-none"
                       />
                     </div>
-                    <input 
-                      type="text" 
-                      placeholder="Dates (e.g. Jan 2022 – Present)" 
-                      value={exp.dates} 
-                      onChange={e => updateWork(idx, 'dates', e.target.value)}
-                      className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
-                    />
-                    <textarea 
-                      rows={3} 
-                      placeholder="Key achievements and bullet points..." 
-                      value={exp.description} 
-                      onChange={e => updateWork(idx, 'description', e.target.value)}
-                      className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 font-medium text-slate-800 focus:outline-none focus:bg-white resize-none"
-                    />
                   </div>
                 ))}
               </div>
@@ -3291,7 +3274,10 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
               {/* Education Section */}
               <div className="border border-gray-200/80 p-5 rounded-3xl bg-slate-50/50 space-y-4">
                 <div className="flex justify-between items-center">
-                  <h3 className="text-xs font-black uppercase text-slate-805 tracking-wider">Education</h3>
+                  <div>
+                    <h3 className="text-xs font-black uppercase text-slate-805 tracking-wider">Education</h3>
+                    <p className="text-[11px] text-gray-500 font-medium">Degrees, universities, grades, and academic achievements</p>
+                  </div>
                   <button 
                     onClick={addEdu} 
                     className="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-extrabold flex items-center gap-1 shadow-xs cursor-pointer"
@@ -3301,35 +3287,77 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                 </div>
                 {education.map((edu, idx) => (
                   <div key={idx} className="bg-white border border-gray-200 p-4 rounded-2xl space-y-3 relative text-xs">
-                    <div className="flex justify-between items-center">
-                      <span className="font-extrabold text-slate-900">Education #{idx + 1}</span>
+                    <div className="flex justify-between items-center border-b border-gray-100 pb-2">
+                      <div className="flex items-center gap-2">
+                        <span className="font-extrabold text-slate-900">Education #{idx + 1}</span>
+                        {edu.provenance === 'needs_review' ? (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 flex items-center gap-1">
+                            <AlertTriangle className="w-3 h-3 text-amber-600" /> Needs Review
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                            <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Verified Extraction
+                          </span>
+                        )}
+                      </div>
                       <button onClick={() => removeEdu(idx)} className="text-red-500 hover:text-red-700 text-[10px] font-bold flex items-center gap-1 cursor-pointer">
                         <Trash2 className="w-3.5 h-3.5" /> Remove
                       </button>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-gray-500">Degree & Field of Study</label>
+                        <input 
+                          type="text" 
+                          placeholder="e.g. B.Tech in Computer Science" 
+                          value={edu.degree} 
+                          onChange={e => updateEdu(idx, 'degree', e.target.value)}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-gray-500">Institution / University</label>
+                        <input 
+                          type="text" 
+                          placeholder="e.g. Stanford University" 
+                          value={edu.school} 
+                          onChange={e => updateEdu(idx, 'school', e.target.value)}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-gray-500">Graduation Year / Dates</label>
+                        <input 
+                          type="text" 
+                          placeholder="e.g. 2020 – 2024" 
+                          value={edu.year} 
+                          onChange={e => updateEdu(idx, 'year', e.target.value)}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-gray-500">Grade / CGPA / Percentage</label>
+                        <input 
+                          type="text" 
+                          placeholder="e.g. 3.9 / 4.0 or 8.9 CGPA" 
+                          value={edu.gpa || ''} 
+                          onChange={e => updateEdu(idx, 'gpa', e.target.value)}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-bold text-gray-500">Relevant Coursework</label>
                       <input 
                         type="text" 
-                        placeholder="Degree (e.g. B.S. Computer Science)" 
-                        value={edu.degree} 
-                        onChange={e => updateEdu(idx, 'degree', e.target.value)}
-                        className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
-                      />
-                      <input 
-                        type="text" 
-                        placeholder="Institution / University" 
-                        value={edu.school} 
-                        onChange={e => updateEdu(idx, 'school', e.target.value)}
-                        className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                        placeholder="e.g. Distributed Systems, Cloud Architecture, Algorithms" 
+                        value={edu.coursework || ''} 
+                        onChange={e => updateEdu(idx, 'coursework', e.target.value)}
+                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
                       />
                     </div>
-                    <input 
-                      type="text" 
-                      placeholder="Graduation Year (e.g. 2023)" 
-                      value={edu.year} 
-                      onChange={e => updateEdu(idx, 'year', e.target.value)}
-                      className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
-                    />
                   </div>
                 ))}
               </div>
@@ -3337,7 +3365,10 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
               {/* Projects Section */}
               <div className="border border-gray-200/80 p-5 rounded-3xl bg-slate-50/50 space-y-4">
                 <div className="flex justify-between items-center">
-                  <h3 className="text-xs font-black uppercase text-slate-805 tracking-wider">Projects</h3>
+                  <div>
+                    <h3 className="text-xs font-black uppercase text-slate-805 tracking-wider">Projects</h3>
+                    <p className="text-[11px] text-gray-500 font-medium">Independent initiatives, open source, and technical systems</p>
+                  </div>
                   <button 
                     onClick={addProj} 
                     className="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-extrabold flex items-center gap-1 shadow-xs cursor-pointer"
@@ -3347,35 +3378,86 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                 </div>
                 {projects.map((proj, idx) => (
                   <div key={idx} className="bg-white border border-gray-200 p-4 rounded-2xl space-y-3 relative text-xs">
-                    <div className="flex justify-between items-center">
-                      <span className="font-extrabold text-slate-900">Project #{idx + 1}</span>
-                      <button onClick={() => removeProj(idx)} className="text-red-500 hover:text-red-700 text-[10px] font-bold flex items-center gap-1 cursor-pointer">
-                        <Trash2 className="w-3.5 h-3.5" /> Remove
-                      </button>
+                    <div className="flex flex-wrap justify-between items-center gap-2 border-b border-gray-100 pb-2">
+                      <div className="flex items-center gap-2">
+                        <span className="font-extrabold text-slate-900">Project #{idx + 1}</span>
+                        {proj.provenance === 'needs_review' ? (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 flex items-center gap-1" title={proj.reviewReason}>
+                            <AlertTriangle className="w-3 h-3 text-amber-600" /> Needs Review
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                            <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Verified Extraction
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button 
+                          onClick={() => moveProjectToExperience(idx)} 
+                          className="text-[10px] font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg flex items-center gap-1 cursor-pointer transition-colors"
+                          title="Reclassify this entry into Work Experience"
+                        >
+                          <ArrowLeft className="w-3 h-3" /> Move to Experience
+                        </button>
+                        <button onClick={() => removeProj(idx)} className="text-red-500 hover:text-red-700 text-[10px] font-bold flex items-center gap-1 cursor-pointer">
+                          <Trash2 className="w-3.5 h-3.5" /> Remove
+                        </button>
+                      </div>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <input 
-                        type="text" 
-                        placeholder="Project Title" 
-                        value={proj.title} 
-                        onChange={e => updateProj(idx, 'title', e.target.value)}
-                        className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
-                      />
-                      <input 
-                        type="text" 
-                        placeholder="Technologies Used" 
-                        value={proj.technologies} 
-                        onChange={e => updateProj(idx, 'technologies', e.target.value)}
-                        className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-gray-500">Project Name / Title</label>
+                        <input 
+                          type="text" 
+                          placeholder="e.g. AutoKube Autonomous Controller" 
+                          value={proj.title} 
+                          onChange={e => updateProj(idx, 'title', e.target.value)}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-gray-500">Technologies & Frameworks</label>
+                        <input 
+                          type="text" 
+                          placeholder="e.g. Go, Kubernetes, Prometheus" 
+                          value={proj.technologies} 
+                          onChange={e => updateProj(idx, 'technologies', e.target.value)}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-gray-500">Project URL / Repository</label>
+                        <input 
+                          type="text" 
+                          placeholder="e.g. github.com/user/project" 
+                          value={proj.url || ''} 
+                          onChange={e => updateProj(idx, 'url', e.target.value)}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-gray-500">Dates / Year</label>
+                        <input 
+                          type="text" 
+                          placeholder="e.g. 2023" 
+                          value={proj.dates || ''} 
+                          onChange={e => updateProj(idx, 'dates', e.target.value)}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-bold text-gray-500">Description & Outcomes</label>
+                      <textarea 
+                        rows={3} 
+                        placeholder="Architecture, contributions, metrics..." 
+                        value={proj.description} 
+                        onChange={e => updateProj(idx, 'description', e.target.value)}
+                        className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 font-medium text-slate-800 focus:outline-none focus:bg-white resize-none"
                       />
                     </div>
-                    <textarea 
-                      rows={2} 
-                      placeholder="Project description..." 
-                      value={proj.description} 
-                      onChange={e => updateProj(idx, 'description', e.target.value)}
-                      className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 font-medium text-slate-800 focus:outline-none focus:bg-white resize-none"
-                    />
                   </div>
                 ))}
               </div>
@@ -5159,9 +5241,9 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                   template={activeTemplate}
                   personal={personal}
                   summary={highlightKeywords ? renderHighlightedText(summary) : summary}
-                  experience={highlightKeywords ? experience.map(exp => ({ ...exp, description: renderHighlightedText(exp.description) })) : experience}
+                  experience={highlightKeywords ? (experience.map(exp => ({ ...exp, description: renderHighlightedText(exp.description) })) as any) : experience}
                   education={education}
-                  projects={highlightKeywords ? projects.map(proj => ({ ...proj, description: renderHighlightedText(proj.description) })) : projects}
+                  projects={highlightKeywords ? (projects.map(proj => ({ ...proj, description: renderHighlightedText(proj.description) })) as any) : projects}
                   skills={skillsGrouped}
                   certifications={certifications}
                 />

@@ -34,8 +34,25 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number, errorMessage: st
 
 export async function parseDocument(
   buffer: Buffer,
-  fileType: "pdf" | "docx"
+  fileType: "pdf" | "docx" | "txt"
 ): Promise<ParsedDocument> {
+  if (fileType === "txt") {
+    const rawText = buffer.toString("utf8");
+    const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const blocks: TextBlock[] = lines.map((text, idx) => ({
+      id: `block_p1_l${idx + 1}`,
+      text,
+      line: idx + 1
+    }));
+    return {
+      full_text: rawText,
+      pages: [{ page: 1, text: rawText, blocks }],
+      page_count: 1,
+      isScannedOrImageOnly: rawText.replace(/\s/g, "").length < 80,
+      char_count: rawText.replace(/\s/g, "").length
+    };
+  }
+
   return withTimeout(
     fileType === "docx" ? parseDocxDocument(buffer) : parsePdfDocument(buffer),
     EXTRACTION_TIMEOUT_MS,
@@ -100,7 +117,7 @@ async function parsePdfDocument(buffer: Buffer): Promise<ParsedDocument> {
     // 1. Try pdf-parse v2 (PDFParse class)
     if (pdfParseMod && pdfParseMod.PDFParse) {
       try {
-        const parser = new pdfParseMod.PDFParse(uint8);
+        const parser = new pdfParseMod.PDFParse({ data: buffer });
         const textResult = await parser.getText();
         fullText = textResult.text || "";
         pageCount = textResult.total || (textResult.pages ? textResult.pages.length : 1);
@@ -165,24 +182,16 @@ async function parsePdfDocument(buffer: Buffer): Promise<ParsedDocument> {
       pageCount = 1;
       rawPagesText = [fullText];
     } else {
-      const asciiMatches = (rawStr.match(/[\x20-\x7E\t\r\n]{4,}/g) || [])
-        .map(s => s.trim())
-        .filter(s => !s.startsWith("%PDF") && !s.startsWith("endobj") && !s.startsWith("stream") && !s.includes("Font") && s.length > 3);
-      
-      if (asciiMatches.length > 3) {
-        fullText = asciiMatches.join("\n");
+      const textFallback = buffer.toString("utf8");
+      if (textFallback.replace(/\s/g, "").length >= 80 && !err.message.includes("timed out")) {
+        fullText = textFallback;
         pageCount = 1;
         rawPagesText = [fullText];
       } else {
-        const textFallback = buffer.toString("utf8");
-        if (textFallback.replace(/\s/g, "").length >= 30 && !err.message.includes("timed out")) {
-          fullText = textFallback;
-          pageCount = 1;
-          rawPagesText = [fullText];
-        } else {
-          console.error("[DeterministicParser] PDF extraction error:", err.message);
-          throw new Error(`Failed to parse PDF document: ${err.message}`);
-        }
+        // Mark as scanned / image-only without readable text layer
+        fullText = "";
+        pageCount = 1;
+        rawPagesText = [""];
       }
     }
   }

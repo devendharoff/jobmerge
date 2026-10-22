@@ -366,7 +366,7 @@ export default function AIResumeReview({
                 type="button"
                 onClick={() => { setActiveInputTab('jd'); setError(''); }}
                 className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-2 ${
-                  activeInputTab === 'jd' ? 'bg-[#4f46e5] text-white shadow-sm' : 'text-gray-400 hover:text-gray-600'
+                  (activeInputTab as string) === 'jd' ? 'bg-[#4f46e5] text-white shadow-sm' : 'text-gray-400 hover:text-gray-600'
                 }`}
               >
                 <Target className="w-3.5 h-3.5" />

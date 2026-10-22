@@ -56,10 +56,26 @@ export function validateResumeFile(buffer: Buffer, fileName: string): FileValida
 
   let detectedType: "pdf" | "docx" | "unsupported" = "unsupported";
 
-  if (isPdfMagic || ext === "pdf") {
+  if (isPdfMagic) {
     detectedType = "pdf";
-  } else if (isDocxMagic || ext === "docx") {
+  } else if (isDocxMagic) {
     detectedType = "docx";
+  } else if (ext === "pdf") {
+    return {
+      isValid: false,
+      detectedType: "unsupported",
+      fileHash,
+      fileSizeBytes,
+      error: `File "${fileName}" appears to be corrupted or not a valid PDF document (missing PDF header).`
+    };
+  } else if (ext === "docx") {
+    return {
+      isValid: false,
+      detectedType: "unsupported",
+      fileHash,
+      fileSizeBytes,
+      error: `File "${fileName}" appears to be corrupted or not a valid Word (.docx) document (missing zip header).`
+    };
   }
 
   if (detectedType === "unsupported") {

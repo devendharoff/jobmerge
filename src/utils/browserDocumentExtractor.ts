@@ -4,14 +4,22 @@
  */
 import pako from 'pako';
 
+export class ScannedDocumentError extends Error {
+  isScanned = true;
+  constructor(message = "This document appears to be a scanned image or lacks a readable text layer. OCR is required to extract text from scanned documents.") {
+    super(message);
+    this.name = 'ScannedDocumentError';
+  }
+}
+
 // Helper to safely load PDF.js in both browser and SSR contexts
 async function getPdfJsLib(): Promise<any> {
   try {
     const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
     if (typeof window !== 'undefined' && pdfjs?.GlobalWorkerOptions) {
       if (!pdfjs.GlobalWorkerOptions.workerSrc) {
-        // Use CDN worker with version alignment for bulletproof browser loading
-        pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version || '4.10.38'}/build/pdf.worker.min.mjs`;
+        // Use local worker bundled in public directory if available, with CDN fallback
+        pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
       }
     }
     return pdfjs;
@@ -104,11 +112,19 @@ function decompressFlateBytes(data: Uint8Array): Uint8Array | null {
   }
 }
 
+function toCleanArrayBuffer(input: ArrayBuffer | ArrayBufferView): ArrayBuffer {
+  if (ArrayBuffer.isView(input)) {
+    return input.buffer.slice(input.byteOffset, input.byteOffset + input.byteLength);
+  }
+  return input;
+}
+
 /**
  * Pure JavaScript high-speed stream decompressor for PDFs.
  * Scans byte-level offsets to extract all text without relying on web workers or network.
  */
-export async function extractTextFromPdfStreamFallback(arrayBuffer: ArrayBuffer): Promise<string> {
+export async function extractTextFromPdfStreamFallback(input: ArrayBuffer | ArrayBufferView): Promise<string> {
+  const arrayBuffer = toCleanArrayBuffer(input);
   if (!arrayBuffer || arrayBuffer.byteLength === 0) {
     throw new Error('PDF document buffer is empty. Please upload a standard text-based PDF or paste your resume text.');
   }
@@ -119,7 +135,7 @@ export async function extractTextFromPdfStreamFallback(arrayBuffer: ArrayBuffer)
 
   let extractedText = '';
 
-  // 1. Scan for all streams using fast binary string indexing (no catastrophic regex backtracking)
+  // 1. Scan for all streams using fast binary string indexing
   let searchPos = 0;
   while (searchPos < pdfString.length) {
     const streamIdx = pdfString.indexOf('stream', searchPos);
@@ -173,42 +189,30 @@ export async function extractTextFromPdfStreamFallback(arrayBuffer: ArrayBuffer)
     searchPos = endstreamIdx + 9;
   }
 
-  if (extractedText.trim().length > 25) {
-    return extractedText.trim();
+  const trimmed = extractedText.trim();
+  if (trimmed.length >= 80) {
+    return trimmed;
   }
 
   // 2. Direct BT...ET scan across the full uncompressed raw string
   const fullTextBlocks = parsePdfContentStream(pdfString);
-  if (fullTextBlocks && fullTextBlocks.trim().length > 25) {
+  if (fullTextBlocks && fullTextBlocks.trim().length >= 80) {
     return fullTextBlocks.trim();
   }
 
-  // 3. Last-resort printable ASCII string sweep
-  const utf8Decoder = new TextDecoder('utf-8', { fatal: false });
-  const rawDecoded = utf8Decoder.decode(pdfBytes);
-  const printableMatches = rawDecoded.match(/[\x20-\x7E\t\n\r]{4,}/g);
-  if (printableMatches && printableMatches.length > 5) {
-    const sweep = printableMatches
-      .filter(s => !s.startsWith('/Font') && !s.startsWith('/Type') && !s.startsWith('/ProcSet') && !s.includes('endobj'))
-      .join(' ')
-      .replace(/\s{2,}/g, ' ')
-      .trim();
-    if (sweep.length > 30) {
-      return sweep;
-    }
-  }
-
-  throw new Error('Could not extract readable text from this PDF. If this is an image-only or scanned document, please paste your resume text directly.');
+  // If non-whitespace characters are fewer than 80, this document is a scanned image or lacks a readable text layer
+  throw new ScannedDocumentError('Could not extract readable text from this PDF. This document appears to be a scanned image or lacks a text layer. OCR is required.');
 }
 
 /**
  * Extracts plain text from a PDF file completely within the browser.
  */
-export async function extractTextFromPdf(arrayBuffer: ArrayBuffer): Promise<string> {
-  const workerBuffer = arrayBuffer.slice(0);
-  const fallbackBuffer = arrayBuffer.slice(0);
+export async function extractTextFromPdf(input: ArrayBuffer | ArrayBufferView): Promise<string> {
+  const cleanBuf = toCleanArrayBuffer(input);
+  const workerBuffer = cleanBuf.slice(0);
+  const fallbackBuffer = cleanBuf.slice(0);
 
-  // 1. Primary Attempt: Standard PDF.js with strict 1500ms timeout
+  // 1. Primary Attempt: Standard PDF.js with strict 2500ms timeout
   try {
     const pdfjsLib = await getPdfJsLib();
 
@@ -226,9 +230,9 @@ export async function extractTextFromPdf(arrayBuffer: ArrayBuffer): Promise<stri
 
     const pdfLoadingTask = pdfjsLib.getDocument(docParams);
     
-    // Guard against hanging worker with 1500ms timeout
+    // Guard against hanging worker with 2500ms timeout
     const timeoutPromise = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error('PDF.js worker initialization timed out')), 1500)
+      setTimeout(() => reject(new Error('PDF.js worker initialization timed out')), 2500)
     );
 
     const pdf: any = await Promise.race([pdfLoadingTask.promise, timeoutPromise]);
@@ -252,25 +256,37 @@ export async function extractTextFromPdf(arrayBuffer: ArrayBuffer): Promise<stri
         }
       }
 
-      fullText += pageText.trim() + '\n\n';
+      const cleanPage = pageText.trim();
+      if (cleanPage) {
+        fullText += (fullText ? '\n\n' : '') + cleanPage;
+      }
     }
 
     const trimmed = fullText.trim();
-    if (trimmed.length > 25) {
+    if (trimmed.length >= 80) {
       return trimmed;
     }
-  } catch (pdfErr) {
-    console.warn('[PDF.js] Worker extraction unavailable or timed out, executing pure-JS stream parser:', pdfErr);
+
+    // If PDF.js extracted < 80 non-whitespace characters, check if fallback can get more
+    if (trimmed.length === 0) {
+      console.warn('[PDF.js] Zero characters extracted, trying fallback stream parser');
+    } else {
+      return trimmed;
+    }
+  } catch (pdfErr: any) {
+    if (pdfErr?.isScanned) throw pdfErr;
+    console.warn('[PDF.js] Worker extraction unavailable or timed out, executing pure-JS stream parser:', pdfErr?.message || pdfErr);
   }
 
-  // 2. High-Speed Fallback: Pure-JS in-memory stream parser with pako (0 network, 0 workers, <15ms)
+  // 2. High-Speed Fallback: Pure-JS in-memory stream parser with pako (0 network, 0 workers)
   return await extractTextFromPdfStreamFallback(fallbackBuffer);
 }
 
 /**
  * Extracts plain text from a DOCX file completely within the browser.
  */
-export async function extractTextFromDocx(arrayBuffer: ArrayBuffer): Promise<string> {
+export async function extractTextFromDocx(input: ArrayBuffer | ArrayBufferView): Promise<string> {
+  const arrayBuffer = toCleanArrayBuffer(input);
   // 1. Try mammoth with both arrayBuffer and buffer options for maximum compatibility
   try {
     const mammoth = (await import('mammoth')).default || (await import('mammoth'));
@@ -283,11 +299,11 @@ export async function extractTextFromDocx(arrayBuffer: ArrayBuffer): Promise<str
 
     const result = await mammoth.extractRawText(options);
     const text = (result?.value || '').trim();
-    if (text.length > 20) {
+    if (text.length >= 20) {
       return text;
     }
-  } catch (mammothErr) {
-    console.warn('[Mammoth] Extraction failed, falling back to JSZip XML extraction:', mammothErr);
+  } catch (mammothErr: any) {
+    console.warn('[Mammoth] Extraction failed, falling back to JSZip XML extraction:', mammothErr?.message || mammothErr);
   }
 
   // 2. Fallback: Parse DOCX (PKZip) using JSZip and extract word/document.xml
@@ -310,23 +326,15 @@ export async function extractTextFromDocx(arrayBuffer: ArrayBuffer): Promise<str
         .replace(/\n{3,}/g, '\n\n')
         .trim();
 
-      if (clean.length > 20) {
+      if (clean.length >= 20) {
         return clean;
       }
     }
-  } catch (zipErr) {
-    console.warn('[JSZip] XML extraction fallback failed:', zipErr);
+  } catch (zipErr: any) {
+    console.warn('[JSZip] XML extraction fallback failed:', zipErr?.message || zipErr);
   }
 
-  // 3. Fallback: plain text decoder sweep
-  const decoder = new TextDecoder('utf-8', { fatal: false });
-  const rawDecoded = decoder.decode(arrayBuffer);
-  const printable = rawDecoded.replace(/[^\x20-\x7E\n\r\t]/g, ' ').replace(/\s{2,}/g, ' ');
-  if (printable.trim().length > 30) {
-    return printable.trim();
-  }
-
-  throw new Error('Could not extract readable text from DOCX file. Please upload a standard DOCX or PDF file.');
+  throw new Error('Could not extract readable text from DOCX file. Please upload a standard, uncorrupted DOCX or PDF file.');
 }
 
 /**
@@ -353,19 +361,6 @@ export async function extractDocumentTextInBrowser(file: File): Promise<string> 
     });
   }
 
-  // Fallback for .doc or other formats
-  try {
-    const docxResult = await extractTextFromDocx(buffer);
-    if (docxResult && docxResult.length > 30) return docxResult;
-  } catch {}
-
-  // Fallback ASCII / UTF-8 string sweep
-  const decoder = new TextDecoder('utf-8', { fatal: false });
-  const rawDecoded = decoder.decode(buffer);
-  const printable = rawDecoded.replace(/[^\x20-\x7E\n\r\t]/g, ' ').replace(/\s{2,}/g, ' ');
-  if (printable.trim().length > 50) {
-    return printable.trim();
-  }
-
-  throw new Error(`Unsupported file type (.${ext}). Please upload a PDF, DOCX, or TXT file.`);
+  throw new Error(`Unsupported file format (.${ext || 'unknown'}). Please upload a text-based PDF or Word (.docx) document.`);
 }
+

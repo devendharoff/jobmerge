@@ -29,9 +29,21 @@ export function parseEducation(
 
     if (isDegreeLine || dateMatch) {
       let degree = line;
-      let institution = "University / College";
+      let institution = "";
       let fieldOfStudy: string | null = null;
       let grade: Grade | null = null;
+
+      // Check if degree and institution are on the same line separated by comma, |, -, or at
+      const inlineParts = line.split(/\s*,\s*|\s+[|–—-]\s+|\s+at\s+/i);
+      if (inlineParts.length >= 2) {
+        if (degreeRegex.test(inlineParts[0])) {
+          degree = inlineParts[0].trim();
+          institution = inlineParts[1].replace(datePattern, '').trim();
+        } else if (degreeRegex.test(inlineParts[1])) {
+          institution = inlineParts[0].trim();
+          degree = inlineParts[1].trim();
+        }
+      }
 
       const gradeMatch = line.match(gradeRegex);
       if (gradeMatch) {
@@ -51,8 +63,8 @@ export function parseEducation(
         };
       }
 
-      // Check next line for institution if present
-      if (idx + 1 < lines.length && !degreeRegex.test(lines[idx + 1])) {
+      // Check next line for institution if not already found
+      if (!institution && idx + 1 < lines.length && !degreeRegex.test(lines[idx + 1]) && !datePattern.test(lines[idx + 1])) {
         institution = lines[idx + 1];
       }
 

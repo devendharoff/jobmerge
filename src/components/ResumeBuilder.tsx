@@ -1007,9 +1007,9 @@ export default function ResumeBuilder({ userProfile, onOpenPricing }: ResumeBuil
                 template={template}
                 personal={personal}
                 summary={highlightKeywords ? renderHighlightedText(summary) : summary}
-                experience={highlightKeywords ? experience.map(exp => ({ ...exp, description: renderHighlightedText(exp.description) })) : experience}
+                experience={highlightKeywords ? (experience.map(exp => ({ ...exp, description: renderHighlightedText(exp.description) })) as any) : experience}
                 education={education}
-                projects={highlightKeywords ? projects.map(proj => ({ ...proj, description: renderHighlightedText(proj.description) })) : projects}
+                projects={highlightKeywords ? (projects.map(proj => ({ ...proj, description: renderHighlightedText(proj.description) })) as any) : projects}
                 skills={highlightKeywords ? skills.map(skill => renderHighlightedSkill(skill)) : skills}
               />
 
