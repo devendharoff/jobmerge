@@ -4,7 +4,7 @@ import {
   X, AlertCircle, AlertTriangle, ExternalLink, FileText, BookOpen, Briefcase, Award, LayoutGrid, Activity, 
   Columns, Eye, Settings, Undo, Redo, ZoomIn, ZoomOut, Copy, History, Sliders, Info, ShieldCheck, 
   ChevronRight, ChevronDown, ChevronUp, Calendar, MapPin, Mail, Phone, Globe, Trash, RefreshCw, User, Award as CertIcon, Edit3,
-  Palette, Type, Cloud, Loader2
+  Palette, Type, Cloud, Loader2, Download
 } from 'lucide-react';
 import ResumeTemplateRenderer from './ResumeTemplateRenderer';
 import { TemplateId } from './ResumeBuilder';
@@ -15,6 +15,7 @@ import { classifyResumeText } from '../utils/resumeClassifier';
 import { supabase } from '../supabaseClient';
 import { TraceableJobMatchScoreResult } from '../../services/scoring/types';
 import { TailoringResponse, TailoringSuggestion } from '../../services/tailoring/types';
+import { generateResumeDocxBlob, downloadResumePdf } from '../utils/resumeExportEngine';
 
 interface WorkExp {
   company: string;
@@ -1301,6 +1302,9 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
   });
 
   const resumeSheetRef = useRef<HTMLDivElement>(null);
+  const exportResumeSheetRef = useRef<HTMLDivElement>(null);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [isExportingDocx, setIsExportingDocx] = useState(false);
   const [detectedPageCount, setDetectedPageCount] = useState(1);
 
   const paperDim = getPaperDimensions(pageSettings.paperSize);
@@ -1464,175 +1468,91 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
       document.title = originalTitle;
     }, 1000);
   };
+
   const handlePrintPdf = () => {
     handlePrint();
     setExportFeedback({
       type: 'pdf',
-      message: 'Print dialog opened. Select "Save as PDF" as the Destination in the print dialog. Enable "Background graphics" under More Settings to preserve template styling, then click Save.'
+      message: 'Browser print dialog opened. Select "Save as PDF" as the Destination. Enable "Background graphics" under More Settings to preserve template styling, then click Save.'
     });
   };
 
-  const handleDownloadDocx = () => {
-    const r = activeResume;
-    const name = personal.name || 'Candidate';
-    
-    // Construct MS Word-compatible HTML string with exact page dimensions & margins
-    const docxWidth = pageSettings.paperSize === 'LETTER' ? '8.5in 11in' : '210mm 297mm';
-    const docxMargin = `${pageSettings.margins.top}in ${pageSettings.margins.right}in ${pageSettings.margins.bottom}in ${pageSettings.margins.left}in`;
-    const docxFontSize = `${pageSettings.bodyFontSize}pt`;
-    
-    let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-<head>
-  <meta charset="utf-8">
-  <title>${name} - Resume</title>
-  <style>
-    @page {
-      size: ${docxWidth};
-      margin: ${docxMargin};
-      mso-page-orientation: portrait;
-    }
-    body { font-family: Calibri, Arial, sans-serif; font-size: ${docxFontSize}; line-height: 1.25; color: #333333; margin: ${docxMargin}; }
-    h1 { font-size: 18pt; font-weight: bold; margin-bottom: 2pt; text-align: center; color: #000000; text-transform: uppercase; }
-    .contact-info { text-align: center; font-size: 9.5pt; color: #475569; margin-bottom: 12pt; }
-    h2 { font-size: 12.5pt; font-weight: bold; color: #1e3a8a; border-bottom: 1px solid #cbd5e1; margin-top: 14pt; margin-bottom: 6pt; text-transform: uppercase; }
-    .section-desc { font-size: 10.5pt; margin-bottom: 8pt; text-align: justify; }
-    .item { margin-bottom: 10pt; }
-    .item-header { font-weight: bold; font-size: 11pt; color: #000000; }
-    .item-meta { font-style: italic; color: #475569; margin-bottom: 2pt; }
-    .item-tech { font-size: 9.5pt; font-weight: bold; color: #0f766e; margin-bottom: 2pt; }
-    .bullets { margin: 0; padding-left: 18pt; }
-    .bullet-item { margin-bottom: 3pt; font-size: 10.5pt; }
-    .skills-table { width: 100%; border-collapse: collapse; margin-top: 4pt; }
-    .skills-row { margin-bottom: 4pt; }
-    .skills-label { font-weight: bold; font-size: 10.5pt; color: #0f172a; width: 130px; vertical-align: top; }
-    .skills-val { font-size: 10.5pt; color: #334155; }
-  </style>
-</head>
-<body>
-  <h1>${name}</h1>
-  <div class="contact-info">
-    ${[
-      personal.phone && `Phone: ${personal.phone}`,
-      personal.email && `Email: ${personal.email}`,
-      personal.location && `Location: ${personal.location}`,
-      personal.linkedin && `LinkedIn: ${personal.linkedin}`,
-      personal.github && `GitHub: ${personal.github}`,
-      personal.portfolio && `Portfolio: ${personal.portfolio}`
-    ].filter(Boolean).join('  |  ')}
-  </div>
-`;
-
-    if (summary) {
-      html += `<h2>Professional Summary</h2>
-  <div class="section-desc">${summary}</div>
-`;
-    }
-
-    if (skillsGrouped && (skillsGrouped.languages || skillsGrouped.frameworks || skillsGrouped.tools || skillsGrouped.competencies)) {
-      html += `<h2>Core Competencies & Skills</h2>
-  <table class="skills-table">
-`;
-      if (skillsGrouped.languages) {
-        html += `    <tr class="skills-row"><td class="skills-label">Languages:</td><td class="skills-val">${skillsGrouped.languages}</td></tr>\n`;
-      }
-      if (skillsGrouped.frameworks) {
-        html += `    <tr class="skills-row"><td class="skills-label">Frameworks & Libs:</td><td class="skills-val">${skillsGrouped.frameworks}</td></tr>\n`;
-      }
-      if (skillsGrouped.tools) {
-        html += `    <tr class="skills-row"><td class="skills-label">Tools & Platforms:</td><td class="skills-val">${skillsGrouped.tools}</td></tr>\n`;
-      }
-      if (skillsGrouped.competencies) {
-        html += `    <tr class="skills-row"><td class="skills-label">Methodologies:</td><td class="skills-val">${skillsGrouped.competencies}</td></tr>\n`;
-      }
-      html += `  </table>\n`;
-    }
-
-    if (experience && experience.length > 0) {
-      html += `<h2>Work History</h2>\n`;
-      experience.forEach(exp => {
-        html += `  <div class="item">
-    <table style="width:100%; border-collapse:collapse;">
-      <tr>
-        <td class="item-header" style="text-align:left;">${exp.role} &nbsp;—&nbsp; ${exp.company}</td>
-        <td class="item-header" style="text-align:right;">${exp.dates}</td>
-      </tr>
-    </table>
-`;
-        if (exp.technologies) {
-          html += `    <div class="item-tech">Technologies: ${exp.technologies}</div>\n`;
-        }
-        if (exp.description) {
-          html += `    <ul class="bullets">\n`;
-          const bullets = exp.description.split('\n').map(b => b.replace(/^[•\-\*]\s*/, '').trim()).filter(Boolean);
-          bullets.forEach(bullet => {
-            html += `      <li class="bullet-item">${bullet}</li>\n`;
-          });
-          html += `    </ul>\n`;
-        }
-        html += `  </div>\n`;
+  const handleDirectDownloadPdf = async () => {
+    const target = exportResumeSheetRef.current || resumeSheetRef.current || document.getElementById('resume-printable-sheet');
+    if (!target) {
+      setExportFeedback({
+        type: 'pdf',
+        message: 'Could not find resume canvas element to render PDF. Please ensure the preview has loaded.'
       });
+      return;
     }
-
-    if (projects && projects.length > 0) {
-      html += `<h2>Key Projects</h2>\n`;
-      projects.forEach(proj => {
-        html += `  <div class="item">
-    <table style="width:100%; border-collapse:collapse;">
-      <tr>
-        <td class="item-header" style="text-align:left;">${proj.title}</td>
-        <td class="item-header" style="text-align:right; font-weight:normal; font-style:italic;">${proj.technologies}</td>
-      </tr>
-    </table>
-    <div style="font-size:10.5pt; color:#334155; margin-top:2px;">${proj.description}</div>
-  </div>\n`;
+    setIsExportingPdf(true);
+    try {
+      const exportData = {
+        personal,
+        summary,
+        skills: skillsGrouped,
+        experience,
+        education,
+        projects,
+        certifications,
+        targetRole: activeResume.targetRole,
+        targetCompany: activeResume.targetCompany
+      };
+      const fileName = await downloadResumePdf(target, exportData, pageSettings, userProfile);
+      setExportFeedback({
+        type: 'pdf',
+        message: `Successfully downloaded high-resolution PDF: "${fileName}" with embedded candidate metadata (Author: ${personal.name || userProfile?.name || 'Candidate'}). File is ATS-ready!`
       });
-    }
-
-    if (education && education.length > 0) {
-      html += `<h2>Education</h2>\n`;
-      education.forEach(edu => {
-        html += `  <div class="item">
-    <table style="width:100%; border-collapse:collapse;">
-      <tr>
-        <td class="item-header" style="text-align:left;">${edu.degree}</td>
-        <td class="item-header" style="text-align:right;">${edu.year}</td>
-      </tr>
-    </table>
-    <div class="item-meta">${edu.school}</div>
-    ${edu.coursework ? `<div style="font-size:9.5pt; color:#475569; italic;">Relevant Coursework: ${edu.coursework}</div>` : ''}
-  </div>\n`;
+    } catch (err: any) {
+      console.error('PDF Export error:', err);
+      setExportFeedback({
+        type: 'pdf',
+        message: `Direct PDF download could not render: ${err?.message || 'Rendering error'}. Opening browser print dialog fallback...`
       });
+      handlePrint();
+    } finally {
+      setIsExportingPdf(false);
     }
+  };
 
-    if (certifications && certifications.length > 0 && certifications[0]) {
-      html += `<h2>Certifications</h2>
-  <ul class="bullets">
-`;
-      certifications.forEach(cert => {
-        if (cert && cert.trim()) {
-          html += `    <li class="bullet-item">${cert}</li>\n`;
-        }
+  const handleDownloadDocx = async () => {
+    setIsExportingDocx(true);
+    try {
+      const exportData = {
+        personal,
+        summary,
+        skills: skillsGrouped,
+        experience,
+        education,
+        projects,
+        certifications,
+        targetRole: activeResume.targetRole,
+        targetCompany: activeResume.targetCompany
+      };
+      const { blob, fileName } = await generateResumeDocxBlob(exportData, pageSettings, userProfile);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      setExportFeedback({
+        type: 'docx',
+        message: `Successfully downloaded standard Microsoft Word document: "${fileName}" with embedded candidate metadata. Compatible with Microsoft Word, Google Docs, Apple Pages, and ATS parsers.`
       });
-      html += `  </ul>\n`;
+    } catch (err: any) {
+      console.error('DOCX Export error:', err);
+      setExportFeedback({
+        type: 'docx',
+        message: `Failed to export DOCX: ${err?.message || 'Unknown error'}. Please try again.`
+      });
+    } finally {
+      setIsExportingDocx(false);
     }
-
-    html += `</body>\n</html>`;
-
-    // Create Blob and trigger download
-    const blob = new Blob([html], { type: 'application/msword' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${name.replace(/\s+/g, '_')}_Resume.doc`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-
-    setExportFeedback({
-      type: 'docx',
-      message: `Successfully downloaded editable Word file: "${name.replace(/\s+/g, '_')}_Resume.doc". Open it in Microsoft Word, Pages, or Google Docs.`
-    });
   };
 
   const handleCreateLink = () => {
@@ -5138,10 +5058,10 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
 
         {/* ==================== SCREEN 12: EXPORT ==================== */}
         {currentStep === 'export' && (
-          <div className="flex-grow flex flex-col lg:flex-row min-h-0 divide-y lg:divide-y-0 lg:divide-x divide-gray-200 print:hidden animate-fade-in text-left">
+          <div className="flex-grow flex flex-col lg:flex-row min-h-0 divide-y lg:divide-y-0 lg:divide-x divide-gray-200 animate-fade-in text-left print:block print:p-0 print:overflow-visible print:border-none">
             
             {/* LEFT SIDEBAR: DOWNLOAD ACTIONS & CONTROLS */}
-            <div className="w-full lg:w-[450px] bg-white p-6 sm:p-8 flex flex-col justify-between overflow-y-auto shrink-0 space-y-6">
+            <div className="w-full lg:w-[450px] bg-white p-6 sm:p-8 flex flex-col justify-between overflow-y-auto shrink-0 space-y-6 print:hidden">
               
               <div className="space-y-6">
                 <div className="text-center sm:text-left space-y-2">
@@ -5183,38 +5103,72 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
 
                 {/* Download options grid */}
                 <div className="space-y-3.5 pt-2">
+                  {/* PDF Export Card */}
                   <div className="bg-slate-50 border border-gray-200/80 p-4.5 rounded-2xl flex flex-col justify-between shadow-xs">
                     <div className="flex justify-between items-start gap-4">
                       <div>
                         <h4 className="text-xs font-black text-slate-900 font-display">PDF Document</h4>
-                        <p className="text-[10px] text-gray-450 font-medium mt-0.5">Best for online applications and tracking systems.</p>
+                        <p className="text-[10px] text-gray-450 font-medium mt-0.5">High-resolution vector PDF with embedded candidate metadata.</p>
                       </div>
-                      <span className="bg-blue-100 text-blue-800 text-[8px] font-black px-1.5 py-0.5 rounded-md uppercase">Official</span>
+                      <span className="bg-blue-100 text-blue-800 text-[8px] font-black px-1.5 py-0.5 rounded-md uppercase">Official & ATS</span>
                     </div>
-                    <button 
-                      onClick={handlePrintPdf}
-                      className="w-full mt-4 py-2.5 bg-slate-905 hover:bg-slate-800 text-white rounded-xl text-[10px] font-black tracking-wider uppercase cursor-pointer transition-all"
-                    >
-                      Export PDF
-                    </button>
+                    <div className="mt-4 flex flex-col gap-2">
+                      <button 
+                        onClick={handleDirectDownloadPdf}
+                        disabled={isExportingPdf}
+                        className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-[10px] font-black tracking-wider uppercase cursor-pointer transition-all flex items-center justify-center gap-1.5 shadow-xs disabled:opacity-50"
+                      >
+                        {isExportingPdf ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <span>Generating PDF...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Download className="w-3.5 h-3.5" />
+                            <span>Download PDF</span>
+                          </>
+                        )}
+                      </button>
+                      <button 
+                        onClick={handlePrintPdf}
+                        className="w-full py-2 bg-white hover:bg-slate-100 text-slate-700 border border-gray-200 rounded-xl text-[10px] font-bold tracking-wider uppercase cursor-pointer transition-all flex items-center justify-center gap-1.5"
+                      >
+                        <Printer className="w-3.5 h-3.5 text-slate-500" />
+                        <span>Print / Save via Browser</span>
+                      </button>
+                    </div>
                   </div>
 
+                  {/* Word File (DOCX) Card */}
                   <div className="bg-slate-50 border border-gray-200/80 p-4.5 rounded-2xl flex flex-col justify-between shadow-xs">
                     <div className="flex justify-between items-start gap-4">
                       <div>
                         <h4 className="text-xs font-black text-slate-900 font-display">Word File (DOCX)</h4>
-                        <p className="text-[10px] text-gray-450 font-medium mt-0.5">Fully editable local file format for manual edits.</p>
+                        <p className="text-[10px] text-gray-450 font-medium mt-0.5">Standard Microsoft Word format (.docx) with embedded metadata.</p>
                       </div>
                       <span className="bg-teal-100 text-teal-800 text-[8px] font-black px-1.5 py-0.5 rounded-md uppercase">Editable</span>
                     </div>
                     <button 
                       onClick={handleDownloadDocx}
-                      className="w-full mt-4 py-2.5 bg-slate-905 hover:bg-slate-800 text-white rounded-xl text-[10px] font-black tracking-wider uppercase cursor-pointer transition-all"
+                      disabled={isExportingDocx}
+                      className="w-full mt-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-[10px] font-black tracking-wider uppercase cursor-pointer transition-all flex items-center justify-center gap-1.5 shadow-xs disabled:opacity-50"
                     >
-                      Export DOCX
+                      {isExportingDocx ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Generating DOCX...</span>
+                        </>
+                      ) : (
+                        <>
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>Download DOCX</span>
+                        </>
+                      )}
                     </button>
                   </div>
 
+                  {/* Share Link Card */}
                   <div className="bg-slate-50 border border-gray-200/80 p-4.5 rounded-2xl flex flex-col justify-between shadow-xs">
                     <div className="flex justify-between items-start gap-4">
                       <div>
@@ -5247,13 +5201,14 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
             </div>
 
             {/* RIGHT PREVIEW PANEL: EXPORT VIEW CANVAS */}
-            <div className="flex-1 bg-slate-100/90 p-6 overflow-y-auto flex flex-col items-center justify-start min-h-full">
+            <div className="flex-1 bg-slate-100/90 p-6 overflow-y-auto flex flex-col items-center justify-start min-h-full print:p-0 print:m-0 print:bg-white print:overflow-visible print:w-full print:block">
               
               {/* Document Container */}
               <div 
                 id="resume-printable-sheet"
+                ref={exportResumeSheetRef}
                 style={{ transform: `scale(${zoomLevel / 100})`, transformOrigin: 'top center' }}
-                className={`w-full max-w-[620px] min-h-[820px] bg-white rounded-2xl shadow-xl border border-gray-250/90 p-8 sm:p-10 text-gray-900 transition-all ${
+                className={`w-full max-w-[620px] min-h-[820px] bg-white rounded-2xl shadow-xl border border-gray-250/90 p-8 sm:p-10 text-gray-900 transition-all print:p-0 print:m-0 print:border-none print:shadow-none print:rounded-none print:max-w-none print:min-h-0 print:w-full ${
                   activeTemplate === 'sidebar' ? 'p-0 overflow-hidden' : ''
                 }`}
               >
@@ -5410,17 +5365,21 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
             margin: 0 !important;
             padding: 0 !important;
             width: 100% !important;
+            height: auto !important;
+            overflow: visible !important;
+          }
+          header, nav, aside, button, form, .print\:hidden {
+            display: none !important;
           }
           body * {
-            visibility: hidden !important;
+            visibility: hidden;
           }
           #resume-printable-sheet, #resume-printable-sheet * {
             visibility: visible !important;
           }
           #resume-printable-sheet {
-            position: absolute !important;
-            left: 0 !important;
-            top: 0 !important;
+            position: static !important;
+            display: block !important;
             width: 100% !important;
             max-width: 100% !important;
             margin: 0 !important;
