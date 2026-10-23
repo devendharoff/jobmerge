@@ -27,6 +27,12 @@ export function parseEducation(
     const datePattern = /(\d{4}\s*[-–—]\s*\d{4}|\d{4})/;
     const dateMatch = line.match(datePattern);
 
+    // If this line is just a date and we already have a pending education entry without a date, attach it
+    if (!isDegreeLine && dateMatch && result.length > 0 && !result[result.length - 1].date.raw) {
+      result[result.length - 1].date = parseDateString(dateMatch[0]);
+      return;
+    }
+
     if (isDegreeLine || dateMatch) {
       let degree = line;
       let institution = "";

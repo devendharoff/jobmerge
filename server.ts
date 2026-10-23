@@ -28,6 +28,7 @@ const execAsync = promisify(exec);
 
 import { parsePdfBuffer, parseDocx, detectFileType, extractProfileFromText, normalizeSkills } from "./services/resumeParser.js";
 import { runDeterministicExtractionEngine } from "./services/deterministicExtractor/engine.js";
+import { classifyResumeText } from "./src/utils/resumeClassifier.js";
 import { saveDeterministicResume, getDeterministicResumeById, getDeterministicResumeRaw, reprocessDeterministicResume, updateDeterministicResume } from "./services/deterministicDb.js";
 import { createJob, getJobByResumeId, processExtractionJobAsync } from "./services/extractionJobManager.js";
 import { calculateTraceableJobScore } from "./services/scoring/scoringEngine.js";
@@ -1008,51 +1009,66 @@ app.post("/api/parse-resume", async (req, res) => {
       console.warn("[ResumeAPI] Deterministic engine error, using local pre-parse:", detErr.message);
     }
 
+    // Run unified isomorphic classification engine
+    const classified = classifyResumeText(text);
+
     // Build base mapped profile without any fake mock defaults
     const mappedProfile: any = {
       personal: {
-        name: canonical?.personal?.name?.value || localPreParse.personal?.name || "",
-        title: canonical?.experience?.[0]?.title?.raw || "",
-        email: canonical?.personal?.email?.value || localPreParse.personal?.email || "",
-        phone: canonical?.personal?.phone?.raw || localPreParse.personal?.phone || "",
-        location: canonical?.personal?.location?.value || localPreParse.personal?.location || "",
-        github: canonical?.personal?.github?.value || localPreParse.personal?.github || "",
-        linkedin: canonical?.personal?.linkedin?.value || localPreParse.personal?.linkedin || "",
-        portfolio: canonical?.personal?.portfolio?.value || localPreParse.personal?.portfolio || ""
+        name: canonical?.personal?.name?.value || classified.personal?.name || localPreParse.personal?.name || "",
+        title: classified.personal?.title || canonical?.experience?.[0]?.title?.raw || "",
+        email: canonical?.personal?.email?.value || classified.personal?.email || localPreParse.personal?.email || "",
+        phone: canonical?.personal?.phone?.raw || classified.personal?.phone || localPreParse.personal?.phone || "",
+        location: classified.personal?.location || canonical?.personal?.location?.value || localPreParse.personal?.location || "",
+        github: classified.personal?.github || canonical?.personal?.github?.value || localPreParse.personal?.github || "",
+        linkedin: classified.personal?.linkedin || canonical?.personal?.linkedin?.value || localPreParse.personal?.linkedin || "",
+        portfolio: classified.personal?.portfolio || canonical?.personal?.portfolio?.value || localPreParse.personal?.portfolio || ""
       },
-      summary: canonical?.summary?.value || localPreParse.summary || "",
+      summary: classified.summary || canonical?.summary?.value || localPreParse.summary || "",
       skills: {
-        languages: localPreParse.skills?.languages || (canonical?.skills ? canonical.skills.map((s: any) => s.raw_value).join(', ') : ""),
-        frameworks: localPreParse.skills?.frameworks || "",
-        tools: localPreParse.skills?.tools || "",
-        competencies: localPreParse.skills?.competencies || ""
+        languages: classified.skills?.languages || localPreParse.skills?.languages || (canonical?.skills ? canonical.skills.map((s: any) => s.raw_value).join(', ') : ""),
+        frameworks: classified.skills?.frameworks || localPreParse.skills?.frameworks || "",
+        tools: [classified.skills?.databases, classified.skills?.tools].filter(Boolean).join(', ') || localPreParse.skills?.tools || "",
+        competencies: classified.skills?.competencies || localPreParse.skills?.competencies || ""
       },
-      experience: (canonical?.experience && canonical.experience.length > 0)
+      experience: (classified.experience && classified.experience.length > 0)
+        ? classified.experience
+        : (canonical?.experience && canonical.experience.length > 0)
         ? canonical.experience.map((e: any) => ({
             company: e.company?.raw || "",
             role: e.title?.raw || "",
             dates: e.date?.raw || "",
             description: Array.isArray(e.description) ? e.description.join('\n• ') : (e.description || ""),
-            technologies: ""
+            technologies: "",
+            employmentType: 'Full-time',
+            provenance: 'verified'
           }))
         : (localPreParse.experience || []),
-      education: (canonical?.education && canonical.education.length > 0)
+      education: (classified.education && classified.education.length > 0)
+        ? classified.education
+        : (canonical?.education && canonical.education.length > 0)
         ? canonical.education.map((e: any) => ({
             school: e.institution || "",
             degree: e.degree || "",
             year: e.date?.raw || "",
             gpa: e.grade ? `${e.grade.type}: ${e.grade.raw}` : "",
-            coursework: ""
+            coursework: "",
+            provenance: 'verified'
           }))
         : (localPreParse.education || []),
-      projects: (canonical?.projects && canonical.projects.length > 0)
+      projects: (classified.projects && classified.projects.length > 0)
+        ? classified.projects
+        : (canonical?.projects && canonical.projects.length > 0)
         ? canonical.projects.map((p: any) => ({
             title: p.name || "",
             technologies: Array.isArray(p.technologies) ? p.technologies.join(', ') : (p.technologies || ""),
-            description: Array.isArray(p.description) ? p.description.join(' ') : (p.description || "")
+            description: Array.isArray(p.description) ? p.description.join(' ') : (p.description || ""),
+            provenance: 'verified'
           }))
         : (localPreParse.projects || []),
-      certifications: (canonical?.certifications && canonical.certifications.length > 0)
+      certifications: (classified.certifications && classified.certifications.length > 0)
+        ? classified.certifications.map((c: any) => c.name || String(c))
+        : (canonical?.certifications && canonical.certifications.length > 0)
         ? canonical.certifications.map((c: any) => c.name || String(c))
         : (localPreParse.certifications || []),
       rawText: text

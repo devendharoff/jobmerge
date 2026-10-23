@@ -1,4 +1,6 @@
 import { classifyResumeText, segmentResumeSections } from '../src/utils/resumeClassifier';
+import { detectSections } from '../services/deterministicExtractor/sectionDetector';
+import { parseProjects } from '../services/deterministicExtractor/otherParsers';
 
 let passed = 0;
 let total = 0;
@@ -235,6 +237,53 @@ Software Developer | 2021 - 2023
   const parsedAmbiguous = classifyResumeText(ambiguousText);
   assert(parsedAmbiguous.experience.length === 1, 'Extracted ambiguous experience entry');
   assert(parsedAmbiguous.experience[0].provenance === 'needs_review', 'Ambiguous entry without company marked as "needs_review"');
+
+  // --------------------------------------------------------------------------
+  // TEST SCENARIO 5: Project Title vs Description Boundary (Bug Fix Verification)
+  // --------------------------------------------------------------------------
+  console.log('\n5. TEST 5: Project Title & Non-Bullet Description Boundary (No Splitting into Ghost Projects)');
+  const resume5 = `
+DEVENDER SINGH
+devender@example.com | 9876543210 | Bangalore, Karnataka
+github.com/devendersingh | linkedin.com/in/devendersingh
+
+PROJECTS
+JobMerge Resume Studio
+Built an intelligent resume tailoring platform using Next.js and Supabase.
+• Reduced processing latency by 35% through worker threads.
+• Enabled real-time dual-pane side-by-side comparison.
+
+Autonomous Drone Fleet Tracker
+Architected IoT edge gateway routing 25,000 telemetry packets per second.
+• Deployed microservices to AWS ECS with zero-downtime rolling upgrades.
+`;
+
+  const parsed5 = classifyResumeText(resume5);
+
+  // Exactly 2 projects, NOT 4 projects!
+  assert(parsed5.projects.length === 2, `Projects: precisely 2 projects extracted (found ${parsed5.projects.length}, no extra split projects)`);
+  assert(parsed5.projects[0].title.trim() === 'JobMerge Resume Studio', `Project 1: Title is "JobMerge Resume Studio" (got "${parsed5.projects[0].title}")`);
+  assert(parsed5.projects[0].description.includes('Built an intelligent resume tailoring platform'), 'Project 1: Description contains the first sentence ("Built an intelligent...")');
+  assert(parsed5.projects[0].description.includes('Reduced processing latency'), 'Project 1: Description contains bullet points');
+
+  assert(parsed5.projects[1].title.trim() === 'Autonomous Drone Fleet Tracker', `Project 2: Title is "Autonomous Drone Fleet Tracker" (got "${parsed5.projects[1].title}")`);
+  assert(parsed5.projects[1].description.includes('Architected IoT edge gateway routing'), 'Project 2: Description contains initial action sentence');
+
+  // Also test deterministicExtractor parseProjects with raw blocks
+  const pages5 = [{ page: 1, text: resume5, blocks: resume5.split('\n').map((t, i) => ({ id: `b_${i}`, text: t, line: i + 1 })) }];
+  const sections5 = detectSections(pages5);
+  const detProjects = parseProjects(resume5, pages5, sections5);
+  assert(detProjects.length === 2, `Deterministic Parser: exactly 2 projects (got ${detProjects.length})`);
+  assert(detProjects[0].name === 'JobMerge Resume Studio', `Deterministic Parser: Project 1 title is "${detProjects[0].name}"`);
+  assert(detProjects[0].description.some(d => d.includes('Built an intelligent resume tailoring platform')), 'Deterministic Parser: Project 1 description preserves non-bullet sentence');
+
+  // --------------------------------------------------------------------------
+  // TEST SCENARIO 6: Personal Information Field Mapping (GitHub & Location Placement)
+  // --------------------------------------------------------------------------
+  console.log('\n6. TEST 6: Personal Information Field Mapping (GitHub & Location Placement)');
+  assert(parsed5.personal.location === 'Bangalore, Karnataka', `Personal: Location extracted as "Bangalore, Karnataka" (got "${parsed5.personal.location}")`);
+  assert(parsed5.personal.github.includes('devendersingh'), `Personal: GitHub URL preserved as "${parsed5.personal.github}"`);
+  assert(parsed5.personal.linkedin.includes('devendersingh'), `Personal: LinkedIn URL preserved as "${parsed5.personal.linkedin}"`);
 
   console.log('\n========================================================================');
   console.log(` RESULTS: ${passed} / ${total} TESTS PASSED`);

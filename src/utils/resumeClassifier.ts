@@ -632,7 +632,7 @@ export function parseExperienceSection(lines: string[]): ClassifiedExperience[] 
     const dateMatch = line.match(DATE_RANGE_REGEX);
 
     // If an education record got pasted here, skip it
-    if (SCHOOL_KEYWORDS.test(line) && DEGREE_KEYWORDS.test(line)) {
+    if (SCHOOL_KEYWORDS.test(line) || DEGREE_KEYWORDS.test(line)) {
       continue;
     }
 
@@ -757,6 +757,10 @@ function finalizeExperience(entry: Partial<ClassifiedExperience>): ClassifiedExp
 
 // ----------------------------------------------------------------------------
 // Projects Parser
+const ACTION_VERB_REGEX = /^(?:built|developed|implemented|architected|designed|created|engineered|maintained|led|collaborated|wrote|utilized|used|deployed|integrated|automated|spearheaded|orchestrated|trained|fine-tuned|researched|benchmarked|managed|optimized|refactored|added|features|feature|a|an|the|this|in|for|with|by|responsible for|worked on)\b/i;
+
+// ----------------------------------------------------------------------------
+// Projects Parser
 // ----------------------------------------------------------------------------
 export function parseProjectsSection(lines: string[]): ClassifiedProject[] {
   const entries: ClassifiedProject[] = [];
@@ -773,9 +777,10 @@ export function parseProjectsSection(lines: string[]): ClassifiedProject[] {
     // Check if line is purely technologies or purely a URL
     const isPureUrl = Boolean(urlMatch && line.trim() === urlMatch[0]);
     const isTechLine = !isBullet && (
-      /^(?:technologies|tech stack|tools used)[:\s]*/i.test(line) ||
+      /^(?:technologies|tech stack|tools used|built with|stack)[:\s]*/i.test(line) ||
       (line.split(',').length >= 3 && !line.includes(':') && line.length < 80)
     );
+    const isActionSentence = ACTION_VERB_REGEX.test(line.trim()) || line.trim().endsWith('.');
 
     if (isPureUrl && current) {
       current.url = urlMatch![0].trim();
@@ -783,14 +788,19 @@ export function parseProjectsSection(lines: string[]): ClassifiedProject[] {
     }
 
     if (isTechLine && current) {
-      const techs = line.replace(/^(?:technologies|tech stack|tools used)[:\s]*/i, '').replace(dateMatch ? dateMatch[0] : '', '').replace(/[|–—]/g, '').trim();
+      const techs = line.replace(/^(?:technologies|tech stack|tools used|built with|stack)[:\s]*/i, '').replace(dateMatch ? dateMatch[0] : '', '').replace(/[|–—]/g, '').trim();
       current.technologies = current.technologies ? `${current.technologies}, ${techs}` : techs;
       if (dateMatch && !current.dates) current.dates = dateMatch[0].trim();
       continue;
     }
 
-    // A project header line: Not a bullet, not pure URL, not pure tech line
-    const isHeaderLine = !isBullet && !isPureUrl && !isTechLine && line.length < 90;
+    // A project header line: Not a bullet, not pure URL, not pure tech line, not an action sentence
+    const isHeaderLine = !isBullet && !isPureUrl && !isTechLine && !isActionSentence && (
+      line.includes('|') ||
+      line.includes(':') ||
+      !current ||
+      Boolean(current.description || current.technologies)
+    ) && line.length < 80;
 
     if (isHeaderLine) {
       if (current && (current.title || current.description)) {
@@ -836,11 +846,21 @@ export function parseProjectsSection(lines: string[]): ClassifiedProject[] {
         current.url = urlMatch[0].trim();
       }
       const cleanBullet = line.replace(/^[\s•\-\*—▪▸]+\s*/, '').trim();
-      if (cleanBullet.length > 5) {
+      if (cleanBullet.length > 3) {
         current.description = current.description
           ? `${current.description}\n• ${cleanBullet}`
           : `• ${cleanBullet}`;
       }
+    } else {
+      current = {
+        id: `proj_1_${Date.now()}`,
+        title: line.replace(/[|:–—].*$/, '').trim(),
+        technologies: '',
+        description: '',
+        dates: dateMatch ? dateMatch[0].trim() : '',
+        url: urlMatch ? urlMatch[0].trim() : '',
+        provenance: 'verified'
+      };
     }
   }
 
@@ -1059,20 +1079,39 @@ export function classifyResumeText(rawText: string): ClassifiedResume {
   }
 
   // Cross-Section Validation & Anomaly Correction:
-  // If an entry in Experience is actually an educational institution, move it to Education!
+  // 1. If an entry in Experience is actually an educational institution or degree, move it to Education!
   const filteredExperience: ClassifiedExperience[] = [];
   for (const exp of experience) {
-    if (SCHOOL_KEYWORDS.test(exp.company) || SCHOOL_KEYWORDS.test(exp.role)) {
+    if (SCHOOL_KEYWORDS.test(exp.company) || SCHOOL_KEYWORDS.test(exp.role) || DEGREE_KEYWORDS.test(exp.role) || DEGREE_KEYWORDS.test(exp.company)) {
       education.push({
-        id: `edu_recovered_${Date.now()}`,
-        school: exp.company,
-        degree: exp.role,
+        id: `edu_recovered_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+        school: SCHOOL_KEYWORDS.test(exp.company) ? exp.company : exp.role,
+        degree: DEGREE_KEYWORDS.test(exp.role) ? exp.role : (DEGREE_KEYWORDS.test(exp.company) ? exp.company : 'Degree / Program'),
         year: exp.dates,
-        provenance: 'needs_review',
-        reviewReason: 'Reclassified from Experience: contains university keyword.'
+        provenance: 'verified',
+        reviewReason: 'Reclassified from Experience: contains university or degree keyword.'
       });
     } else {
       filteredExperience.push(exp);
+    }
+  }
+
+  // 2. Cross-check education for misclassified employment roles
+  const filteredEducation: ClassifiedEducation[] = [];
+  for (const edu of education) {
+    const isRealEdu = SCHOOL_KEYWORDS.test(edu.school) || DEGREE_KEYWORDS.test(edu.degree) || Boolean(edu.gpa) || Boolean(edu.coursework);
+    if (!isRealEdu && (edu.degree.includes('Developer') || edu.degree.includes('Engineer') || edu.degree.includes('Manager') || edu.degree.includes('Intern'))) {
+      filteredExperience.push({
+        id: `exp_recovered_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+        company: edu.school || 'Organization',
+        role: edu.degree,
+        dates: edu.year,
+        description: '',
+        provenance: 'verified',
+        reviewReason: 'Reclassified from Education: contains job role keyword.'
+      });
+    } else {
+      filteredEducation.push(edu);
     }
   }
 
@@ -1086,7 +1125,7 @@ export function classifyResumeText(rawText: string): ClassifiedResume {
 
   const skillsScore = skills.all.length >= 6 ? 98 : skills.all.length > 0 ? 80 : 0;
   const expScore = filteredExperience.length > 0 ? (filteredExperience.every(e => e.provenance === 'verified') ? 95 : 80) : 70;
-  const eduScore = education.length > 0 ? (education.every(e => e.provenance === 'verified') ? 95 : 80) : 70;
+  const eduScore = filteredEducation.length > 0 ? (filteredEducation.every(e => e.provenance === 'verified') ? 95 : 80) : 70;
   const projScore = projects.length > 0 ? 90 : 70;
   const certScore = certifications.length > 0 ? 90 : 70;
   const summaryScore = summary.length >= 30 ? 95 : 60;
@@ -1105,7 +1144,7 @@ export function classifyResumeText(rawText: string): ClassifiedResume {
     summary,
     skills,
     experience: filteredExperience,
-    education,
+    education: filteredEducation,
     projects,
     certifications,
     additional,

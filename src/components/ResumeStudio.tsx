@@ -3066,6 +3066,26 @@ export default function ResumeStudio({ userProfile, onOpenPricing }: ResumeStudi
                     />
                   </div>
                   <div className="space-y-1">
+                    <label className="font-bold text-gray-500">Location (City, State / Country)</label>
+                    <input 
+                      type="text" 
+                      placeholder="e.g. San Francisco, CA"
+                      value={personal.location || ''} 
+                      onChange={e => setPersonal({...personal, location: e.target.value})} 
+                      className="w-full bg-white border border-gray-200 rounded-xl px-3 py-1.5 text-gray-855 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="font-bold text-gray-500">GitHub Profile URL</label>
+                    <input 
+                      type="text" 
+                      placeholder="e.g. github.com/username"
+                      value={personal.github || ''} 
+                      onChange={e => setPersonal({...personal, github: e.target.value})} 
+                      className="w-full bg-white border border-gray-200 rounded-xl px-3 py-1.5 text-gray-855 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div className="space-y-1">
                     <label className="font-bold text-gray-500">LinkedIn Profile</label>
                     <input 
                       type="text" 

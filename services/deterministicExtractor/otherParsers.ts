@@ -34,6 +34,8 @@ export function parseSummary(
   };
 }
 
+const ACTION_VERB_REGEX = /^(?:built|developed|implemented|architected|designed|created|engineered|maintained|led|collaborated|wrote|utilized|used|deployed|integrated|automated|spearheaded|orchestrated|trained|fine-tuned|researched|benchmarked|managed|optimized|refactored|added|features|a|an|the|this|in|for|with|by)\b/i;
+
 export function parseProjects(
   fullText: string,
   pages: RawPage[],
@@ -55,21 +57,55 @@ export function parseProjects(
 
   lines.forEach((line) => {
     const isBullet = /^[•\-\*\–\d+\.]\s+/.test(line);
+    const isUrl = /^https?:\/\//i.test(line) || /^github\.com/i.test(line);
+    const isTechLine = /^(?:tech|stack|technologies|tools|built with|using)[:\s]*/i.test(line);
+    const isActionSentence = ACTION_VERB_REGEX.test(line) || line.endsWith('.');
 
-    if (!isBullet && line.length < 60) {
+    const isHeaderLine = !isBullet && !isUrl && !isTechLine && !isActionSentence && (
+      line.includes('|') ||
+      line.includes(':') ||
+      !currentProject ||
+      currentBullets.length > 0 ||
+      (currentProject.technologies && currentProject.technologies.length > 0)
+    ) && line.length < 80;
+
+    if (isHeaderLine) {
       if (currentProject && currentProject.name) {
         currentProject.description = [...currentBullets];
         projects.push(currentProject as Project);
         currentBullets = [];
       }
 
+      let name = line;
+      let techs: string[] = [];
+      if (line.includes('|')) {
+        const parts = line.split('|').map(p => p.trim());
+        name = parts[0];
+        if (parts.length > 1) {
+          techs = parts.slice(1).join(', ').split(/[,/]/).map(t => t.trim()).filter(Boolean);
+        }
+      } else if (line.includes(':') && !line.startsWith('http')) {
+        const parts = line.split(':');
+        name = parts[0].trim();
+        const remainder = parts.slice(1).join(':').trim();
+        if (remainder.length > 0) {
+          currentBullets.push(remainder);
+        }
+      }
+
       currentProject = {
         id: `proj_${projects.length + 1}`,
-        name: line,
+        name,
         description: [],
-        technologies: [],
-        source: findSourceForText(line, pages, "projects")
+        technologies: techs,
+        source: findSourceForText(name, pages, "projects")
       };
+    } else if (isTechLine && currentProject) {
+      const cleanTech = line.replace(/^(?:tech|stack|technologies|tools|built with|using)[:\s]*/i, '').trim();
+      const techList = cleanTech.split(/[,/|]/).map(t => t.trim()).filter(Boolean);
+      currentProject.technologies = [...(currentProject.technologies || []), ...techList];
+    } else if (isUrl && currentProject) {
+      currentProject.url = line;
     } else if (isBullet) {
       const clean = line.replace(/^[•\-\*\–\d+\.]\s+/, "").trim();
       currentBullets.push(clean);
