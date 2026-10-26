@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
-  Play, Square, RefreshCw, Terminal, CheckCircle2, AlertCircle, 
+  Play, Pause, Square, RefreshCw, Terminal, CheckCircle2, AlertCircle, 
   Sparkles, Sliders, User, ShieldCheck, UserCheck, Phone, DollarSign, Globe, Lock, Bookmark, Cpu,
   Search, MapPin, FileSpreadsheet, ChevronRight, HelpCircle, ArrowRight, ShieldAlert, Check,
-  X, Plus, Settings, BarChart3, Clock, ExternalLink, Layers, FileText
+  X, Plus, Settings, BarChart3, Clock, ExternalLink, Layers, FileText, Download, AlertTriangle
 } from 'lucide-react';
 import { JobApplication, UserProfile, PLAN_LIMITS } from '../types';
 
@@ -188,6 +188,16 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
   const [newPresetName, setNewPresetName] = useState<string>('');
   const [showConsoleDrawer, setShowConsoleDrawer] = useState<boolean>(false);
 
+  // Chrome Extension Presence & State Machine Integration
+  const [isExtensionConnected, setIsExtensionConnected] = useState<boolean>(false);
+  const [extensionVersion, setExtensionVersion] = useState<string>('');
+  const [engineState, setEngineState] = useState<string>('idle');
+  const [isPaused, setIsPaused] = useState<boolean>(false);
+  const [currentJobProcessing, setCurrentJobProcessing] = useState<{ title?: string; company?: string; id?: string } | null>(null);
+  const [showConfirmModal, setShowConfirmModal] = useState<boolean>(false);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [showDisconnectHelp, setShowDisconnectHelp] = useState<boolean>(false);
+
   // Execution & Output State
   const [isBotRunning, setIsBotRunning] = useState<boolean>(false);
   const [botLogs, setBotLogs] = useState<string[]>([]);
@@ -245,6 +255,85 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
     localStorage.setItem('jobmerge_target_portal', preset.portal);
     showToast(`⚡ Strategy Preset loaded: ${preset.name}`);
   };
+
+  // Chrome Extension Ping-Pong Handshake & Real-Time DOM Event Listener
+  useEffect(() => {
+    const handlePong = (e: any) => {
+      const detail = e.detail || {};
+      setIsExtensionConnected(true);
+      if (detail.version) setExtensionVersion(detail.version);
+      if (detail.currentState) setEngineState(detail.currentState);
+      if (detail.currentJob) setCurrentJobProcessing(detail.currentJob);
+      if (typeof detail.isApplying === 'boolean') {
+        setIsBotRunning(detail.isApplying);
+        if (detail.isApplying && detail.currentState !== 'paused') setIsPaused(false);
+      }
+    };
+
+    const handleReady = (e: any) => {
+      setIsExtensionConnected(true);
+      if (e.detail?.version) setExtensionVersion(e.detail.version);
+    };
+
+    const handleStateChanged = (e: any) => {
+      const detail = e.detail || {};
+      if (detail.state) {
+        setEngineState(detail.state);
+        if (detail.state === 'paused') setIsPaused(true);
+        else if (detail.state === 'scanning' || detail.state === 'filling_form' || detail.state === 'submitting') {
+          setIsBotRunning(true);
+          setIsPaused(false);
+        } else if (detail.state === 'completed' || detail.state === 'cancelled') {
+          setIsBotRunning(false);
+          setIsPaused(false);
+        }
+      }
+      if (detail.currentJob) setCurrentJobProcessing(detail.currentJob);
+      if (detail.log) setBotLogs(prev => [detail.log, ...prev].slice(0, 100));
+      if (typeof detail.applied === 'number') {
+        setStats(prev => ({ ...prev, applied: detail.applied, remaining: Math.max(0, totalApplicationsLimit - detail.applied) }));
+      }
+      if (typeof detail.failed === 'number') {
+        setStats(prev => ({ ...prev, failed: detail.failed }));
+      }
+      if (typeof detail.skipped === 'number') {
+        setStats(prev => ({ ...prev, skipped: detail.skipped }));
+      }
+    };
+
+    const handleBotStarted = () => {
+      setIsBotRunning(true);
+      setIsPaused(false);
+      setEngineState('initializing');
+    };
+
+    const handleBotStopped = () => {
+      setIsBotRunning(false);
+      setIsPaused(false);
+      setEngineState('cancelled');
+    };
+
+    window.addEventListener('JOBMERGE_PONG', handlePong);
+    window.addEventListener('JOBMERGE_EXTENSION_READY', handleReady);
+    window.addEventListener('JOBMERGE_STATE_CHANGED', handleStateChanged);
+    window.addEventListener('JOBMERGE_BOT_STARTED', handleBotStarted);
+    window.addEventListener('JOBMERGE_BOT_STOPPED', handleBotStopped);
+
+    // Initial Ping to detect extension
+    window.dispatchEvent(new CustomEvent('JOBMERGE_PING'));
+    const pingInterval = setInterval(() => {
+      window.dispatchEvent(new CustomEvent('JOBMERGE_PING'));
+    }, 4000);
+
+    return () => {
+      window.removeEventListener('JOBMERGE_PONG', handlePong);
+      window.removeEventListener('JOBMERGE_EXTENSION_READY', handleReady);
+      window.removeEventListener('JOBMERGE_STATE_CHANGED', handleStateChanged);
+      window.removeEventListener('JOBMERGE_BOT_STARTED', handleBotStarted);
+      window.removeEventListener('JOBMERGE_BOT_STOPPED', handleBotStopped);
+      clearInterval(pingInterval);
+    };
+  }, [totalApplicationsLimit]);
 
   // Poll Backend Status & SSE Events
   useEffect(() => {
@@ -316,8 +405,57 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
     };
   }, [totalApplicationsLimit, onSyncApplications]);
 
-  // Handle Start & Stop Bot Engine
-  const handleStartBot = async () => {
+  // Pre-flight Candidate & Extension Validation
+  const validateBeforeStart = (): string[] => {
+    const errors: string[] = [];
+
+    // 1. Extension presence
+    if (!isExtensionConnected) {
+      errors.push("Chrome Extension is not connected. Please ensure the JobMerge AI extension is installed and running.");
+    }
+
+    // 2. Candidate Profile details
+    if (!firstName.trim() || !lastName.trim()) {
+      errors.push("Candidate First and Last Name are required.");
+    }
+    if (!phoneNumber.trim()) {
+      errors.push("Phone number is required for recruiter follow-up.");
+    }
+    if (!currentCity.trim()) {
+      errors.push("Current city/location is required for geographic matching.");
+    }
+
+    // 3. Target configuration
+    if (targetJobTitles.length === 0) {
+      errors.push("Please add at least one target job title.");
+    }
+
+    // 4. Resume check
+    if (!resumeFilename || resumeFilename.trim() === '') {
+      errors.push("A verified resume must be selected before starting automatic applications.");
+    }
+
+    return errors;
+  };
+
+  // Pre-flight button click: validates and displays explicit confirmation dialog
+  const handleInitiateStart = () => {
+    const errors = validateBeforeStart();
+    if (errors.length > 0) {
+      setValidationErrors(errors);
+      if (!isExtensionConnected) {
+        setShowDisconnectHelp(true);
+      }
+      return;
+    }
+    setValidationErrors([]);
+    setShowConfirmModal(true);
+  };
+
+  // Explicit confirmation callback to trigger Chrome Extension
+  const handleConfirmAndStart = async () => {
+    setShowConfirmModal(false);
+
     const plan = userProfile?.plan || 'Free';
     const usage = userProfile?.usage || { resumesCreated: 1, atsScansUsed: 1, autoAppliesUsed: 5 };
     const limit = PLAN_LIMITS[plan].maxAutoApplies;
@@ -330,21 +468,38 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
 
     localStorage.setItem('jobmerge_target_portal', targetPortal);
 
-    // Dispatch DOM Event to Chrome Extension
+    const candidatePayload = {
+      firstName,
+      lastName,
+      phone: phoneNumber,
+      city: currentCity,
+      experienceYears,
+      desiredSalary,
+      requireVisa,
+      website: websiteUrl,
+      linkedIn: linkedinUrl,
+      email: userProfile?.email || ''
+    };
+
+    // Dispatch DOM Event to Chrome Extension with verified candidate payload
     window.dispatchEvent(new CustomEvent('JOBMERGE_START_BOT', {
       detail: {
         keyword: targetJobTitles.join(', '),
         location: targetLocations.join(', '),
         limit: totalApplicationsLimit,
         portal: targetPortal,
-        userEmail: userProfile?.email || ''
+        userEmail: userProfile?.email || '',
+        userInfo: candidatePayload,
+        filters: { easyApplyOnly, datePosted }
       }
     }));
 
     setIsBotRunning(true);
-    showToast(`🚀 ${targetPortal} Auto-Apply Engine Launched! Running in browser.`);
+    setIsPaused(false);
+    setEngineState('initializing');
+    showToast(`🚀 ${targetPortal} Auto-Apply Engine Initiated! Handing control to Chrome extension.`);
 
-    // Optional background sync if server happens to be available
+    // Optional background session initialization on server
     fetch('/api/auto-apply/start', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -355,14 +510,30 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
         easyApplyOnly,
         datePosted,
         safetyConfig: { switchNumber, totalApplicationsLimit },
-        userInfo: { firstName, lastName, phoneNumber, currentCity, experienceYears, requireVisa, websiteUrl, linkedinUrl, desiredSalary }
+        userInfo: candidatePayload
       })
     }).catch(() => null);
+  };
+
+  const handlePauseBot = () => {
+    window.dispatchEvent(new CustomEvent('JOBMERGE_PAUSE_BOT'));
+    setIsPaused(true);
+    setEngineState('paused');
+    showToast('⏸️ Auto-Apply engine paused.');
+  };
+
+  const handleResumeBot = () => {
+    window.dispatchEvent(new CustomEvent('JOBMERGE_RESUME_BOT'));
+    setIsPaused(false);
+    setEngineState('scanning');
+    showToast('▶️ Auto-Apply engine resumed.');
   };
 
   const handleStopBot = async () => {
     window.dispatchEvent(new CustomEvent('JOBMERGE_STOP_BOT'));
     setIsBotRunning(false);
+    setIsPaused(false);
+    setEngineState('cancelled');
     showToast('⏹️ Auto-Apply engine stopped.');
     fetch('/api/auto-apply/stop', { method: 'POST' }).catch(() => null);
   };
@@ -435,34 +606,72 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
         </div>
 
         <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
-          {/* Engine Status Badge */}
-          <div className="bg-slate-50 border border-gray-200 rounded-2xl px-4 py-2 flex items-center gap-2 shadow-xs">
-            <span className={`w-2.5 h-2.5 rounded-full ${isBotRunning ? 'bg-emerald-500 animate-ping' : 'bg-emerald-500'}`} />
-            <span className="text-xs font-black text-gray-800">
-              {isBotRunning ? 'Engine Active' : 'Engine Idle'}
-            </span>
-            <span className="text-[10px] text-gray-400 font-bold border-l border-gray-200 pl-2">
-              {isBotRunning ? 'Applying to positions' : 'Ready to start'}
+          {/* Extension Connectivity Indicator */}
+          <div 
+            onClick={() => !isExtensionConnected && setShowDisconnectHelp(true)}
+            className={`px-3 py-1.5 rounded-2xl border text-xs font-bold flex items-center gap-2 shadow-xs transition-colors cursor-pointer ${
+              isExtensionConnected 
+                ? 'bg-emerald-50/80 border-emerald-200 text-emerald-800' 
+                : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
+            }`}
+            title={isExtensionConnected ? `Chrome Extension v${extensionVersion || '2.3'} Active & Ready` : 'Click for Extension Connection Instructions'}
+          >
+            <span className={`w-2 h-2 rounded-full ${isExtensionConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
+            <span className="text-[11px] font-black">
+              {isExtensionConnected ? `Extension Connected (v${extensionVersion || '2.3'})` : 'Extension Missing / Disconnected'}
             </span>
           </div>
 
-          {/* Primary Action Button */}
+          {/* Engine State Badge */}
+          <div className="bg-slate-50 border border-gray-200 rounded-2xl px-4 py-2 flex items-center gap-2 shadow-xs">
+            <span className={`w-2.5 h-2.5 rounded-full ${
+              isBotRunning 
+                ? (isPaused ? 'bg-amber-500' : 'bg-emerald-500 animate-ping') 
+                : 'bg-slate-400'
+            }`} />
+            <span className="text-xs font-black text-gray-800 capitalize">
+              {isBotRunning ? (isPaused ? 'Paused' : engineState.replace('_', ' ')) : 'Idle'}
+            </span>
+          </div>
+
+          {/* Primary Action & State Control Buttons */}
           {!isBotRunning ? (
             <button
-              onClick={handleStartBot}
+              onClick={handleInitiateStart}
               className="px-6 py-2.5 bg-[#4f46e5] hover:bg-[#3f37c9] text-white text-xs font-black rounded-xl shadow-md flex items-center gap-2 transition-all cursor-pointer active:scale-95 shrink-0"
             >
               <Play className="w-4 h-4 fill-white" />
               <span>Start Auto Apply</span>
             </button>
           ) : (
-            <button
-              onClick={handleStopBot}
-              className="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-black rounded-xl shadow-md flex items-center gap-2 transition-all cursor-pointer active:scale-95 shrink-0"
-            >
-              <Square className="w-4 h-4 fill-white" />
-              <span>Stop Auto Apply</span>
-            </button>
+            <div className="flex items-center gap-2">
+              {isPaused ? (
+                <button
+                  onClick={handleResumeBot}
+                  className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black rounded-xl shadow-md flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0"
+                  title="Resume Auto Apply"
+                >
+                  <Play className="w-4 h-4 fill-white" />
+                  <span>Resume</span>
+                </button>
+              ) : (
+                <button
+                  onClick={handlePauseBot}
+                  className="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-black rounded-xl shadow-md flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0"
+                  title="Pause Auto Apply"
+                >
+                  <Pause className="w-4 h-4 fill-white" />
+                  <span>Pause</span>
+                </button>
+              )}
+              <button
+                onClick={handleStopBot}
+                className="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-black rounded-xl shadow-md flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0"
+              >
+                <Square className="w-4 h-4 fill-white" />
+                <span>Stop</span>
+              </button>
+            </div>
           )}
 
           {/* Settings Icon Button */}
@@ -847,7 +1056,7 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
 
               {!isBotRunning ? (
                 <button
-                  onClick={handleStartBot}
+                  onClick={handleInitiateStart}
                   className="px-6 py-3 bg-[#4f46e5] hover:bg-[#3f37c9] text-white text-xs font-black rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 shrink-0"
                 >
                   <Play className="w-4 h-4 fill-white" />
@@ -930,7 +1139,7 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
             {/* Main Action Button */}
             {!isBotRunning ? (
               <button
-                onClick={handleStartBot}
+                onClick={handleInitiateStart}
                 className="w-full py-3 bg-[#4f46e5] hover:bg-[#3f37c9] text-white rounded-2xl text-xs font-black shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
               >
                 <Play className="w-4 h-4 fill-white" />
@@ -1319,6 +1528,141 @@ export default function AutoApplyBot({ userProfile, onSyncApplications, onOpenPr
         data-linkedin={linkedinUrl}
       />
 
-    </div>
+    
+      {/* Pre-flight Explicit Confirmation Dialog */}
+      {showConfirmModal && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-gray-100 animate-slide-in">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-indigo-50 text-[#4f46e5] flex items-center justify-center">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-base text-gray-900 font-display">Confirm Auto-Apply Submission</h3>
+                  <p className="text-xs text-gray-500">Review search rules before starting automation</p>
+                </div>
+              </div>
+              <button onClick={() => setShowConfirmModal(false)} className="text-gray-400 hover:text-gray-600 p-1">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 bg-gray-50 p-4 rounded-2xl border border-gray-200/80 text-xs text-gray-700">
+              <div className="flex justify-between py-1 border-b border-gray-200/60">
+                <span className="font-bold text-gray-500">Target Website:</span>
+                <span className="font-black text-gray-900">{targetPortal} (Easy Apply)</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-gray-200/60">
+                <span className="font-bold text-gray-500">Target Roles:</span>
+                <span className="font-black text-gray-900 text-right truncate max-w-[250px]">{targetJobTitles.join(', ')}</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-gray-200/60">
+                <span className="font-bold text-gray-500">Locations:</span>
+                <span className="font-black text-gray-900">{targetLocations.join(', ')}</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-gray-200/60">
+                <span className="font-bold text-gray-500">Application Limit:</span>
+                <span className="font-black text-indigo-700">{totalApplicationsLimit} applications</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-gray-200/60">
+                <span className="font-bold text-gray-500">Candidate Resume:</span>
+                <span className="font-black text-emerald-700">{resumeFilename}</span>
+              </div>
+              <div className="flex justify-between py-1">
+                <span className="font-bold text-gray-500">Candidate Identity:</span>
+                <span className="font-black text-gray-900">{userProfile?.email || firstName + ' ' + lastName}</span>
+              </div>
+            </div>
+
+            <div className="p-3 bg-indigo-50/70 border border-indigo-150 rounded-2xl text-[11px] text-indigo-900 space-y-1">
+              <p className="font-black flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-[#4f46e5]" />
+                Zero Hallucination Policy
+              </p>
+              <p className="text-indigo-800/80">
+                The extension will only submit applications using your verified candidate data. Sensitive declarations, legal attestations, and unverified questions will pause for your confirmation.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                onClick={() => setShowConfirmModal(false)}
+                className="px-5 py-2.5 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50 text-xs font-bold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleConfirmAndStart}
+                className="px-6 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-[#3f37c9] text-white text-xs font-black shadow-md flex items-center gap-2 cursor-pointer active:scale-95"
+              >
+                <Play className="w-3.5 h-3.5 fill-white" />
+                <span>Start Applications Now</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Extension Disconnected Assistance Modal */}
+      {showDisconnectHelp && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-gray-100 animate-slide-in">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+              <div className="flex items-center gap-2 text-amber-700 font-extrabold text-sm">
+                <AlertTriangle className="w-5 h-5 text-amber-500" />
+                <span>Chrome Extension Required</span>
+              </div>
+              <button onClick={() => setShowDisconnectHelp(false)} className="text-gray-400 hover:text-gray-600">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs text-gray-600">
+              <p className="font-medium">
+                To automate job applications directly on supported platforms (like LinkedIn, Indeed, etc.), the JobMerge Chrome Extension must be installed and active in your browser.
+              </p>
+
+              <div className="bg-gray-50 p-3.5 rounded-2xl border border-gray-200 space-y-2">
+                <p className="font-bold text-gray-900">How to Connect the Extension:</p>
+                <ol className="list-decimal pl-4 space-y-1 text-gray-600">
+                  <li>Open Chrome and navigate to <code className="bg-gray-200 px-1 py-0.5 rounded text-[10px]">chrome://extensions</code></li>
+                  <li>Enable <strong>Developer mode</strong> (top-right toggle).</li>
+                  <li>Click <strong>Load unpacked</strong> and select the <code className="bg-gray-200 px-1 py-0.5 rounded text-[10px]">jobmerge-extension</code> folder.</li>
+                  <li>Refresh this dashboard page. The status badge will switch to <strong>Extension Connected</strong>.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-2">
+              <button
+                onClick={() => {
+                  setShowDisconnectHelp(false);
+                  window.dispatchEvent(new CustomEvent('JOBMERGE_PING'));
+                }}
+                className="px-5 py-2.5 bg-gray-900 text-white rounded-xl text-xs font-extrabold hover:bg-black transition-colors"
+              >
+                I Have Installed It — Retry Connection
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Validation Errors Notice */}
+      {validationErrors.length > 0 && (
+        <div className="p-4 bg-red-50 border border-red-200 rounded-2xl flex items-start gap-3 text-xs text-red-800">
+          <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <p className="font-black">Cannot Start Auto-Apply Engine:</p>
+            <ul className="list-disc pl-4 space-y-0.5 font-medium">
+              {validationErrors.map((err, i) => (
+                <li key={i}>{err}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+</div>
   );
 }

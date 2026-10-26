@@ -159,16 +159,16 @@
   }
   
   /* Reset resume sheet properties for perfect alignment on A4 pages */
-  #resume-printable-sheet {
+  #resume-printable-sheet,
+  #resume-document {
     border: none !important;
     box-shadow: none !important;
-    padding: 0 !important;
     margin: 0 auto !important;
-    width: 100% !important;
-    max-width: 100% !important;
+    width: 210mm !important;
+    max-width: 210mm !important;
     background: white !important;
-    color: black !important;
-    display: block !important;
+    page-break-after: avoid;
+    page-break-inside: avoid;
   }
 
   /* Enable background colors and borders in PDF print preview */

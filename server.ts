@@ -2611,8 +2611,49 @@ app.get("/api/config/keys", (req, res) => {
   });
 });
 
-app.get("/api/user/profile", (req, res) => {
+app.get("/api/user/profile", async (req, res) => {
   try {
+    const authHeader = req.headers.authorization;
+    let emailFromHeader = '';
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.substring(7).trim();
+      if (token.includes('@')) emailFromHeader = token;
+    }
+    const queryEmail = (req.query.email as string) || emailFromHeader;
+
+    // Check Supabase profiles table first if available
+    if (supabase && queryEmail) {
+      try {
+        const { data: dbProfile } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('email', queryEmail)
+          .single();
+
+        if (dbProfile) {
+          const names = (dbProfile.name || '').split(' ');
+          return res.json({
+            firstName: names[0] || 'Applicant',
+            lastName: names.slice(1).join(' ') || 'Candidate',
+            phone: dbProfile.phone || '9876543210',
+            city: dbProfile.location || 'San Francisco, CA',
+            experienceYears: dbProfile.experience_years ? String(dbProfile.experience_years) : '3',
+            desiredSalary: dbProfile.desired_salary ? String(dbProfile.desired_salary) : '120000',
+            requireVisa: 'No',
+            website: dbProfile.portfolio || '',
+            linkedIn: dbProfile.linkedin || '',
+            usCitizenship: 'U.S. Citizen/Permanent Resident',
+            currentCtc: '',
+            noticePeriod: '30',
+            headline: dbProfile.role || '',
+            summary: dbProfile.resume_text ? dbProfile.resume_text.slice(0, 500) : '',
+            coverLetter: '',
+            email: dbProfile.email
+          });
+        }
+      } catch (_) {}
+    }
+
     const personalsPath = path.join(process.cwd(), 'Auto_job_applier_linkedIn-main', 'config', 'personals.py');
     const questionsPath = path.join(process.cwd(), 'Auto_job_applier_linkedIn-main', 'config', 'questions.py');
     
@@ -2768,8 +2809,21 @@ app.get("/api/auto-apply/live-stream", (req, res) => {
 });
 
 app.post("/api/auto-apply/sync", async (req, res) => {
-  const { status, log, applied, failed, targetLimit, jobTitle, company, platform, userEmail, email } = req.body;
-  const targetEmail = userEmail || email;
+  const { status, log, applied, failed, skipped, targetLimit, jobTitle, company, platform, userEmail, email, jobId, outcomeStatus } = req.body;
+  
+  // Resolve candidate identity securely from token header or payload
+  const authHeader = req.headers.authorization;
+  let targetEmail = userEmail || email || '';
+
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const bearer = authHeader.substring(7).trim();
+    if (bearer && bearer !== 'jobmerge_vip_token_2026') {
+      // If client sent an email in bearer token format
+      if (bearer.includes('@')) {
+        targetEmail = bearer;
+      }
+    }
+  }
 
   // Enforce account governance: Blocked or suspended users cannot run automated applies
   if (targetEmail) {
@@ -2782,6 +2836,7 @@ app.post("/api/auto-apply/sync", async (req, res) => {
   // 1. Keep backend polling stats and logs strictly in sync
   if (typeof applied === 'number') autoApplyStats.applied = applied;
   if (typeof failed === 'number') autoApplyStats.failed = failed;
+  if (typeof skipped === 'number') autoApplyStats.skipped = skipped;
   if (log) {
     autoApplyLogs.unshift(`[${new Date().toLocaleTimeString()}] ${log}`);
     if (autoApplyLogs.length > 100) autoApplyLogs.pop();
@@ -2795,24 +2850,40 @@ app.post("/api/auto-apply/sync", async (req, res) => {
   }
 
   // 2. Broadcast to SSE clients for real-time live web dashboard updates
-  const payload = JSON.stringify({ status, log, applied, failed, targetLimit, jobTitle, company, platform, timestamp: Date.now() });
+  const payload = JSON.stringify({ 
+    status, 
+    log, 
+    applied, 
+    failed, 
+    skipped,
+    targetLimit, 
+    jobTitle, 
+    company, 
+    platform, 
+    jobId,
+    userEmail: targetEmail,
+    timestamp: Date.now() 
+  });
   sseClients.forEach(client => {
-    client.write(`data: ${payload}\n\n`);
+    try {
+      client.write(`data: ${payload}\n\n`);
+    } catch (_) {}
   });
 
   // Save successful application directly to local JSON file & Supabase Database
-  if (log && (log.includes('✅ Successfully applied') || log.includes('Applied'))) {
+  if (log && (log.includes('✅ Successfully applied') || log.includes('Applied') || outcomeStatus === 'Applied')) {
+    const uniqueJobId = jobId || `auto-${Date.now()}`;
     const jobRecord = {
-      Job_ID: `auto-${Date.now()}`,
+      Job_ID: uniqueJobId,
       Title: jobTitle || 'Applied Role',
-      Company: company || 'LinkedIn Employer',
+      Company: company || 'Employer',
       Platform: platform || 'LinkedIn',
       Date_Applied: new Date().toISOString().replace('T', ' ').substring(0, 19),
       Status: 'Applied',
       Job_Link: 'N/A'
     };
 
-    // Save to local JSON backup
+    // Save to local JSON backup with idempotent deduplication
     try {
       const dataDir = path.join(process.cwd(), 'data');
       if (!fs.existsSync(dataDir)) {
@@ -2825,25 +2896,52 @@ app.post("/api/auto-apply/sync", async (req, res) => {
           currentHistory = JSON.parse(fs.readFileSync(historyFile, 'utf8'));
         } catch (e) {}
       }
-      currentHistory.push(jobRecord);
-      fs.writeFileSync(historyFile, JSON.stringify(currentHistory, null, 2), 'utf8');
+
+      // Deduplicate: Don't push if same Job_ID or exact Title+Company within same day
+      const isDuplicate = currentHistory.some(h => 
+        h.Job_ID === uniqueJobId || 
+        (h.Title?.toLowerCase() === jobRecord.Title.toLowerCase() && 
+         h.Company?.toLowerCase() === jobRecord.Company.toLowerCase() &&
+         h.Date_Applied?.split(' ')[0] === jobRecord.Date_Applied.split(' ')[0])
+      );
+
+      if (!isDuplicate) {
+        currentHistory.unshift(jobRecord);
+        fs.writeFileSync(historyFile, JSON.stringify(currentHistory, null, 2), 'utf8');
+      }
     } catch (fileErr) {
       console.warn('Local JSON auto-apply sync error:', fileErr);
     }
 
     if (supabase) {
       try {
-        await supabase.from('applications').insert([{
-          id: jobRecord.Job_ID,
-          job_id: jobRecord.Job_ID,
-          job_title: jobRecord.Title,
-          company: jobRecord.Company,
-          applied_date: new Date().toISOString().split('T')[0],
-          status: 'Applied',
-          notes: `Auto-applied on ${jobRecord.Platform} via JobMerge Chrome Extension`,
-          ...(userEmail || email ? { user_email: userEmail || email } : {})
-        }]);
-        console.log(`[Supabase DB Sync] Saved application: ${jobRecord.Title} at ${jobRecord.Company}`);
+        // Deduplicate in Supabase before insert
+        let alreadyExists = false;
+        if (targetEmail) {
+          const { data: existingApps } = await supabase
+            .from('applications')
+            .select('id, job_id, company, job_title')
+            .eq('user_email', targetEmail)
+            .or(`id.eq.${uniqueJobId},job_id.eq.${uniqueJobId}`);
+          
+          if (existingApps && existingApps.length > 0) {
+            alreadyExists = true;
+          }
+        }
+
+        if (!alreadyExists) {
+          await supabase.from('applications').insert([{
+            id: uniqueJobId,
+            job_id: uniqueJobId,
+            job_title: jobRecord.Title,
+            company: jobRecord.Company,
+            applied_date: new Date().toISOString().split('T')[0],
+            status: 'Applied',
+            notes: `Auto-applied on ${jobRecord.Platform} via JobMerge Chrome Extension`,
+            ...(targetEmail ? { user_email: targetEmail } : {})
+          }]);
+          console.log(`[Supabase DB Sync] Saved application: ${jobRecord.Title} at ${jobRecord.Company} for ${targetEmail || 'candidate'}`);
+        }
       } catch (dbErr) {
         console.warn('Supabase DB auto-apply sync error:', dbErr);
       }

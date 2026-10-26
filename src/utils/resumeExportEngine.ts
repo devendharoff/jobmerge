@@ -498,6 +498,9 @@ export async function generateResumeDocxBlob(
  * Captures the resume DOM element into a high-fidelity PDF file
  * with embedded document metadata (author, title, keywords, etc.)
  * and automatically triggers download.
+ *
+ * Guarantees crisp rendering without blank page artifacts by capturing
+ * in-place with unscaled transform and waiting for web fonts to load.
  */
 export async function downloadResumePdf(
   element: HTMLElement,
@@ -505,8 +508,8 @@ export async function downloadResumePdf(
   settings: ResumeExportSettings,
   userProfile?: { name?: string; email?: string }
 ): Promise<string> {
-  const userName = data.personal.name || userProfile?.name || 'Candidate';
-  const roleTitle = data.personal.title || data.targetRole || 'Professional';
+  const userName = (data.personal.name || userProfile?.name || 'Resume').trim();
+  const roleTitle = (data.personal.title || data.targetRole || 'Professional').trim();
   const fileName = `${userName.replace(/[^a-zA-Z0-9_\-]/g, '_')}_Resume.pdf`;
 
   const isLetter = settings.paperSize === 'LETTER';
@@ -514,55 +517,291 @@ export async function downloadResumePdf(
   const pdfWidth = isLetter ? 612 : 595.28;
   const pdfHeight = isLetter ? 792 : 841.89;
 
-  // Render canvas at 2x scale for crisp, professional print quality
-  const canvas = await html2canvas(element, {
-    scale: 2,
-    useCORS: true,
-    logging: false,
-    backgroundColor: '#ffffff'
-  });
+  // Locate outer container and wrapper to reset transform during capture
+  const printWrapper = document.getElementById('resume-print-wrapper');
+  const printOuter = document.getElementById('resume-print-outer');
+  const scaledPlaceholder = document.getElementById('resume-scaled-placeholder');
 
-  const imgData = canvas.toDataURL('image/png');
-  const imgWidth = pdfWidth;
-  const imgHeight = (canvas.height * pdfWidth) / canvas.width;
+  const prevWrapperTransform = printWrapper ? printWrapper.style.transform : '';
+  const prevWrapperTransformOrigin = printWrapper ? printWrapper.style.transformOrigin : '';
+  const prevOuterWidth = printOuter ? printOuter.style.width : '';
+  const prevOuterMinHeight = printOuter ? printOuter.style.minHeight : '';
+  const prevPlaceholderWidth = scaledPlaceholder ? scaledPlaceholder.style.width : '';
+  const prevPlaceholderMinHeight = scaledPlaceholder ? scaledPlaceholder.style.minHeight : '';
 
-  const pdf = new jsPDF({
-    orientation: 'portrait',
-    unit: 'pt',
-    format: isLetter ? 'letter' : 'a4'
-  });
+  let tempContainer: HTMLElement | null = null;
+  let targetElement = element;
 
-  // Embed user details into PDF metadata
-  const keywordsList = [
-    'Resume',
-    roleTitle,
-    data.skills?.languages,
-    data.skills?.frameworks
-  ].filter(Boolean).join(', ');
+  try {
+    // If element is already in the live DOM, reset zoom scale temporarily for 1:1 crisp render
+    if (element.isConnected) {
+      if (printWrapper) {
+        printWrapper.style.transform = 'none';
+        printWrapper.style.transformOrigin = 'top left';
+      }
+      if (scaledPlaceholder) {
+        scaledPlaceholder.style.width = '794px';
+        scaledPlaceholder.style.minHeight = '1123px';
+      }
+      if (printOuter) {
+        printOuter.style.width = '794px';
+        printOuter.style.minHeight = '1123px';
+      }
+    } else {
+      // Element is detached; append to body at (0,0) with opacity 0 so html2canvas can measure bounds
+      tempContainer = document.createElement('div');
+      tempContainer.style.position = 'fixed';
+      tempContainer.style.left = '0';
+      tempContainer.style.top = '0';
+      tempContainer.style.width = '794px';
+      tempContainer.style.opacity = '0';
+      tempContainer.style.pointerEvents = 'none';
+      tempContainer.style.zIndex = '-9999';
+      tempContainer.style.backgroundColor = '#ffffff';
+      tempContainer.appendChild(element);
+      document.body.appendChild(tempContainer);
+      targetElement = element;
+    }
 
-  pdf.setProperties({
-    title: `${userName} - Resume`,
-    subject: `${roleTitle} Resume`,
-    author: userName,
-    keywords: keywordsList,
-    creator: 'JobMerge Smart Resume Tailoring Engine'
-  });
+    // Ensure all web fonts (DM Sans, Poppins, Inter, Merriweather, JetBrains Mono) are completely loaded
+    if ((document as any).fonts && (document as any).fonts.ready) {
+      try {
+        await (document as any).fonts.ready;
+      } catch (e) {
+        // Continue if fonts API fails
+      }
+    }
 
-  let heightLeft = imgHeight;
-  let position = 0;
+    // Allow browser reflow
+    await new Promise(resolve => setTimeout(resolve, 80));
 
-  // First page
-  pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-  heightLeft -= pdfHeight;
+    const renderWidth = targetElement.offsetWidth || 794;
+    const renderHeight = targetElement.offsetHeight || 1123;
 
-  // Subsequent pages if resume content flows across multiple pages
-  while (heightLeft > 5) {
-    position = position - pdfHeight;
-    pdf.addPage();
-    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+    // Ensure all <img> tags have crossOrigin set to prevent canvas tainting
+    const images = targetElement.querySelectorAll('img');
+    images.forEach(img => {
+      if (!img.crossOrigin) {
+        img.crossOrigin = 'anonymous';
+      }
+    });
+
+    // Render canvas at 2x scale for crisp, professional print quality
+    const canvas = await html2canvas(targetElement, {
+      scale: 2,
+      useCORS: true,
+      allowTaint: false,
+      logging: false,
+      backgroundColor: '#ffffff',
+      width: renderWidth,
+      height: renderHeight,
+      scrollX: 0,
+      scrollY: 0,
+      windowWidth: 1200,
+      imageTimeout: 15000
+    });
+
+    if (!canvas || canvas.width === 0 || canvas.height === 0) {
+      throw new Error('Canvas rendering failed with zero dimensions');
+    }
+
+    const imgData = canvas.toDataURL('image/png');
+    if (!imgData || imgData.length < 2000) {
+      throw new Error('Canvas produced an empty or blank image');
+    }
+
+    const imgWidth = pdfWidth;
+    const imgHeight = (canvas.height * pdfWidth) / canvas.width;
+
+    const pdf = new jsPDF({
+      orientation: 'portrait',
+      unit: 'pt',
+      format: isLetter ? 'letter' : 'a4'
+    });
+
+    // Embed rich user metadata into PDF
+    const skillsKeywords = typeof data.skills === 'object' && data.skills !== null
+      ? Object.values(data.skills).filter(v => typeof v === 'string').join(', ')
+      : Array.isArray(data.skills) ? data.skills.join(', ') : '';
+
+    const keywordsList = [
+      'Resume',
+      roleTitle,
+      userName,
+      skillsKeywords
+    ].filter(Boolean).join(', ');
+
+    pdf.setProperties({
+      title: `${userName} - Professional Resume`,
+      subject: `${roleTitle} Resume`,
+      author: userName,
+      keywords: keywordsList,
+      creator: 'GoResume Pro - ATS Certified Builder'
+    });
+
+    let heightLeft = imgHeight;
+    let position = 0;
+
+    // First page
+    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
     heightLeft -= pdfHeight;
+
+    // Subsequent pages only if resume content meaningfully overflows (> 25pt)
+    while (heightLeft > 25) {
+      position = position - pdfHeight;
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+      heightLeft -= pdfHeight;
+    }
+
+    pdf.save(fileName);
+    return fileName;
+  } finally {
+    // Restore original zoom and wrapper styles immediately
+    if (printWrapper) {
+      printWrapper.style.transform = prevWrapperTransform;
+      printWrapper.style.transformOrigin = prevWrapperTransformOrigin;
+    }
+    if (scaledPlaceholder) {
+      scaledPlaceholder.style.width = prevPlaceholderWidth;
+      scaledPlaceholder.style.minHeight = prevPlaceholderMinHeight;
+    }
+    if (printOuter) {
+      printOuter.style.width = prevOuterWidth;
+      printOuter.style.minHeight = prevOuterMinHeight;
+    }
+    if (tempContainer && document.body.contains(tempContainer)) {
+      document.body.removeChild(tempContainer);
+    }
+  }
+}
+
+/**
+ * Isolated iframe printing for 100% vector, CSS-accurate print preview.
+ * Prevents UI layout collapse, avoids blank page artifacts, and completely
+ * strips out editor controls, inputs, headers, and navigation bars.
+ */
+export function printResumeDocument(element: HTMLElement, title: string = 'Resume'): void {
+  const iframe = document.createElement('iframe');
+  iframe.style.position = 'fixed';
+  iframe.style.right = '0';
+  iframe.style.bottom = '0';
+  iframe.style.width = '0';
+  iframe.style.height = '0';
+  iframe.style.border = '0';
+  iframe.style.zIndex = '-9999';
+  document.body.appendChild(iframe);
+
+  const doc = iframe.contentWindow?.document;
+  if (!doc) {
+    window.print();
+    return;
   }
 
-  pdf.save(fileName);
-  return fileName;
+  // 1. Gather all CSSOM rules from document.styleSheets (captures Tailwind CSS & Next.js compiled styles)
+  let extractedCss = '';
+  try {
+    for (const sheet of Array.from(document.styleSheets)) {
+      try {
+        const rules = sheet.cssRules;
+        if (rules) {
+          for (const rule of Array.from(rules)) {
+            extractedCss += rule.cssText + '\n';
+          }
+        }
+      } catch (e) {
+        if (sheet.href) {
+          extractedCss += `@import url("${sheet.href}");\n`;
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('Could not extract CSSOM rules for print iframe:', err);
+  }
+
+  // 2. Head link tags and preconnects
+  const headLinks = Array.from(document.querySelectorAll('link[rel="stylesheet"], link[rel="preconnect"]'))
+    .map(el => el.outerHTML)
+    .join('\n');
+
+  // 3. Complete Google Fonts families matching GoResume typography
+  const fontLinks = `
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400;1,700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Poppins:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  `;
+
+  // 4. Mirror classes on <html> and <body>
+  const htmlClasses = document.documentElement.className || '';
+  const bodyClasses = document.body.className || '';
+
+  doc.open();
+  doc.write(`
+    <!DOCTYPE html>
+    <html lang="en" class="${htmlClasses}">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>${title}</title>
+        ${fontLinks}
+        ${headLinks}
+        <style>
+          ${extractedCss}
+        </style>
+        <style>
+          @page {
+            size: A4 portrait;
+            margin: 0;
+          }
+          *, *::before, *::after {
+            box-sizing: border-box !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+          html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            width: 210mm !important;
+            min-height: 297mm !important;
+            font-family: inherit;
+          }
+          #resume-document {
+            width: 210mm !important;
+            max-width: 210mm !important;
+            min-height: 297mm !important;
+            box-shadow: none !important;
+            border: none !important;
+            margin: 0 auto !important;
+            transform: none !important;
+            page-break-after: avoid;
+            page-break-inside: avoid;
+          }
+          .no-print {
+            display: none !important;
+          }
+        </style>
+      </head>
+      <body class="${bodyClasses}">
+        ${element.outerHTML}
+      </body>
+    </html>
+  `);
+  doc.close();
+
+  setTimeout(() => {
+    try {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+    } catch (e) {
+      console.error('Iframe print error, falling back:', e);
+      window.print();
+    } finally {
+      setTimeout(() => {
+        if (document.body.contains(iframe)) {
+          document.body.removeChild(iframe);
+        }
+      }, 2500);
+    }
+  }, 350);
 }

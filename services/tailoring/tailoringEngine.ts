@@ -5,10 +5,10 @@ import {
   TailoringRequirement, 
   TailoringInsights, 
   TailoringCareerStage 
-} from './types.js';
-import { TAILORING_SYSTEM_INSTRUCTION } from './prompts.js';
-import { validateSuggestionIntegrity, extractMetricsFromText } from './validator.js';
-import { findSkillEvidenceInText, normalizeSkillName } from '../scoring/scoringEngine.js';
+} from './types';
+import { TAILORING_SYSTEM_INSTRUCTION } from './prompts';
+import { validateSuggestionIntegrity, extractMetricsFromText } from './validator';
+import { findSkillEvidenceInText, normalizeSkillName } from '../scoring/scoringEngine';
 
 interface TailorEngineOptions {
   resumeData: {

@@ -1,4 +1,4 @@
-import { TailoringSuggestion, VerificationStatus } from './types.js';
+import { TailoringSuggestion, VerificationStatus } from './types';
 
 /**
  * Extracts numbers, dollar figures, and percentages from text.

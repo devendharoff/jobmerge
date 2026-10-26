@@ -6,7 +6,7 @@ import {
   X, AlertCircle, BookmarkCheck, Heart, UserCheck, ShieldCheck, Clock, Lock,
   ChevronDown, ExternalLink, PanelLeftClose, PanelLeftOpen, Sidebar,
   Bell, Mic, TrendingUp, Zap, Target, LayoutDashboard, ChevronLeft,
-  MoreHorizontal, MessageSquare, Video, Filter, Grid, List, Menu, Users, Layers
+  MoreHorizontal, MessageSquare, Video, Filter, Grid, List, Menu, Users, Layers, Bot
 } from 'lucide-react';
 import { 
   ActiveScreen, Job, UserProfile, JobApplication, SalaryInsight, UserPlanTier 
@@ -31,6 +31,7 @@ import DeterministicResumeScanner from './components/DeterministicResumeScanner'
 import ResumeScoreChecker from './components/ResumeScoreChecker';
 import { AdminPanel } from './components/AdminPanel';
 import BetaNoJobsNotice from './components/BetaNoJobsNotice';
+import UnifiedDashboardHub from './components/dashboard/UnifiedDashboardHub';
 
 function CircularProgress({ percentage, size = 48, strokeWidth = 4 }: { percentage: number; size?: number; strokeWidth?: number }) {
   const radius = (size - strokeWidth) / 2;
@@ -770,7 +771,7 @@ export default function App() {
     }
 
     setActiveScreen('Dashboard');
-    setActiveDashboardTab('FindJobs');
+    setActiveDashboardTab('Dashboard');
     showToast(`Successfully logged in as ${name}!`);
   };
 
@@ -810,7 +811,7 @@ export default function App() {
     setApplications([]);
     
     setActiveScreen('Dashboard');
-    setActiveDashboardTab('FindJobs');
+    setActiveDashboardTab('Dashboard');
     showToast(`Welcome to JobMerge, ${name}!`);
   };
 
@@ -1682,50 +1683,35 @@ export default function App() {
             </div>
           </header>
 
-          {/* Mobile App-Style Bottom Navigation Bar */}
-          <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-gray-200 z-40 px-2 py-1.5 flex justify-around items-center shadow-lg">
+          {/* Mobile App-Style Bottom Navigation Bar (Strictly 3 Primary Destinations) */}
+          <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-gray-200 z-40 px-4 py-2 flex justify-around items-center shadow-lg">
             <button
-              onClick={() => { setActiveDashboardTab('FindJobs'); setIsMobileMenuOpen(false); }}
-              className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all cursor-pointer min-w-[56px] ${
-                activeDashboardTab === 'FindJobs' ? 'text-[#4f46e5] font-extrabold' : 'text-gray-400 hover:text-gray-700'
+              onClick={() => { setActiveDashboardTab('Dashboard'); setIsMobileMenuOpen(false); }}
+              className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all cursor-pointer min-w-[64px] ${
+                activeDashboardTab === 'Dashboard' ? 'text-[#4f46e5] font-extrabold' : 'text-gray-400 hover:text-gray-700'
               }`}
             >
-              <Search className="w-5 h-5" />
-              <span className="text-[10px] font-bold mt-0.5">Jobs</span>
+              <LayoutDashboard className="w-5 h-5" />
+              <span className="text-[10px] font-bold mt-0.5">Dashboard</span>
             </button>
 
             <button
               onClick={() => { setActiveDashboardTab('JobStudio'); setIsMobileMenuOpen(false); }}
-              className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all cursor-pointer min-w-[56px] ${
+              className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all cursor-pointer min-w-[64px] ${
                 activeDashboardTab === 'JobStudio' ? 'text-[#4f46e5] font-extrabold' : 'text-gray-400 hover:text-gray-700'
               }`}
             >
-              <Zap className="w-5 h-5" />
+              <Sparkles className="w-5 h-5 text-[#635ba9]" />
               <span className="text-[10px] font-bold mt-0.5">Resume Studio</span>
             </button>
 
             <button
-              onClick={() => { setActiveDashboardTab('Saved'); setIsMobileMenuOpen(false); }}
-              className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all cursor-pointer min-w-[56px] relative ${
-                activeDashboardTab === 'Saved' ? 'text-[#4f46e5] font-extrabold' : 'text-gray-400 hover:text-gray-700'
-              }`}
-            >
-              <Bookmark className="w-5 h-5" />
-              <span className="text-[10px] font-bold mt-0.5">Saved</span>
-              {savedJobIds.length > 0 && (
-                <span className="absolute top-0 right-2 bg-[#4f46e5] text-white text-[8px] font-black w-3.5 h-3.5 rounded-full flex items-center justify-center">
-                  {savedJobIds.length}
-                </span>
-              )}
-            </button>
-
-            <button
               onClick={() => { setActiveDashboardTab('AutoApply'); setIsMobileMenuOpen(false); }}
-              className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all cursor-pointer min-w-[56px] ${
+              className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all cursor-pointer min-w-[64px] ${
                 activeDashboardTab === 'AutoApply' ? 'text-[#4f46e5] font-extrabold' : 'text-gray-400 hover:text-gray-700'
               }`}
             >
-              <Sparkles className="w-5 h-5 text-[#4f46e5]" />
+              <Bot className="w-5 h-5 text-[#4f46e5]" />
               <span className="text-[10px] font-bold mt-0.5">Auto-Apply</span>
             </button>
           </nav>
@@ -1757,43 +1743,18 @@ export default function App() {
                     <img src="/jobmerge-icon.png" alt="JobMerge Logo" className="h-8 w-auto object-contain" />
                   </button>
 
-                  {/* Vertical Dock Nav Stack */}
+                  {/* Vertical Dock Nav Stack (3 Primary Items) */}
                   <nav className="space-y-3.5 flex flex-col items-center">
                     <button
-                      onClick={() => setActiveDashboardTab('FindJobs')}
+                      onClick={() => setActiveDashboardTab('Dashboard')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
-                        activeDashboardTab === 'FindJobs'
+                        activeDashboardTab === 'Dashboard'
                           ? 'bg-[#4f46e5]/10 text-[#4f46e5] shadow-xs'
                           : 'text-gray-400 hover:text-gray-800 hover:bg-gray-50'
                       }`}
                       title="Dashboard"
                     >
-                      <Compass className="w-5 h-5" />
-                    </button>
-
-                    <button
-                      onClick={() => setActiveDashboardTab('Saved')}
-                      className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
-                        activeDashboardTab === 'Saved'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] shadow-xs'
-                          : 'text-gray-400 hover:text-gray-800 hover:bg-gray-50'
-                      }`}
-                      title="Saved Jobs"
-                    >
-                      <Bookmark className="w-5 h-5" />
-                      <span className="absolute -top-1 -right-1 bg-indigo-500 text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center">28</span>
-                    </button>
-
-                    <button
-                      onClick={() => setActiveDashboardTab('AutoApply')}
-                      className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
-                        activeDashboardTab === 'AutoApply'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] shadow-xs'
-                          : 'text-gray-400 hover:text-gray-800 hover:bg-gray-50'
-                      }`}
-                      title="LinkedIn Auto-Applier"
-                    >
-                      <Sparkles className="w-5 h-5 text-[#4f46e5]" />
+                      <LayoutDashboard className="w-5 h-5" />
                     </button>
 
                     <button
@@ -1803,47 +1764,22 @@ export default function App() {
                           ? 'bg-[#4f46e5]/10 text-[#4f46e5] shadow-xs'
                           : 'text-gray-400 hover:text-gray-800 hover:bg-gray-50'
                       }`}
-                      title="Resume Studio"
+                      title="Resume Studio (99 Templates)"
                     >
-                      <Zap className="w-5 h-5" />
+                      <Zap className="w-5 h-5 text-[#4f46e5]" />
                     </button>
 
                     <button
-                      onClick={() => setActiveDashboardTab('ResumeScoreChecker')}
+                      onClick={() => setActiveDashboardTab('AutoApply')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
-                        activeDashboardTab === 'ResumeScoreChecker'
+                        activeDashboardTab === 'AutoApply'
                           ? 'bg-[#4f46e5]/10 text-[#4f46e5] shadow-xs'
                           : 'text-gray-400 hover:text-gray-800 hover:bg-gray-50'
                       }`}
-                      title="Resume Score Checker (100-Point ATS)"
+                      title="Auto Apply Applications"
                     >
-                      <ShieldCheck className="w-5 h-5 text-[#4f46e5]" />
+                      <Bot className="w-5 h-5 text-[#4f46e5]" />
                     </button>
-
-                    <button
-                      onClick={() => setActiveDashboardTab('Salaries')}
-                      className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
-                        activeDashboardTab === 'Salaries'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] shadow-xs'
-                          : 'text-gray-400 hover:text-gray-800 hover:bg-gray-50'
-                      }`}
-                      title="Salary Insights"
-                    >
-                      <BarChart3 className="w-5 h-5" />
-                    </button>
-
-                    <button
-                      onClick={() => setActiveDashboardTab('CareerPaths')}
-                      className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
-                        activeDashboardTab === 'CareerPaths'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] shadow-xs'
-                          : 'text-gray-400 hover:text-gray-800 hover:bg-gray-50'
-                      }`}
-                      title="Career Paths Roadmaps"
-                    >
-                      <Layers className="w-5 h-5" />
-                    </button>
-
                   </nav>
                 </div>
 
@@ -1888,9 +1824,9 @@ export default function App() {
                     </button>
                   </div>
 
-                  {/* OVERVIEW Section */}
+                  {/* Navigation Section (Strictly 3 Primary Destinations) */}
                   <div className="space-y-1">
-                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-3 mb-2">Overview</p>
+                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-3 mb-2">Navigation</p>
                     
                     <button
                       onClick={() => setActiveDashboardTab('Dashboard')}
@@ -1907,67 +1843,10 @@ export default function App() {
                     </button>
 
                     <button
-                      onClick={() => setActiveDashboardTab('FindJobs')}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                        activeDashboardTab === 'FindJobs'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
-                          : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <Search className="w-4 h-4" />
-                        <span>Find Jobs</span>
-                      </div>
-                    </button>
-
-                    <button
-                      onClick={() => setActiveDashboardTab('Profile')}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                        activeDashboardTab === 'Profile'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
-                          : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <User className="w-4 h-4" />
-                        <span>My Profile</span>
-                      </div>
-                    </button>
-
-                    <button
-                      onClick={() => setActiveDashboardTab('Saved')}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                        activeDashboardTab === 'Saved'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold'
-                          : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <Bookmark className="w-4 h-4" />
-                        <span>Saved Jobs</span>
-                      </div>
-                      <span className="px-2 py-0.5 bg-indigo-50 text-[#4f46e5] border border-indigo-100 rounded-full text-[10px] font-black">28</span>
-                    </button>
-
-                    <button
-                      onClick={() => setActiveDashboardTab('AutoApply')}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                        activeDashboardTab === 'AutoApply'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold border border-[#4f46e5]/20'
-                          : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <Sparkles className="w-4 h-4 text-[#4f46e5]" />
-                        <span>Auto Apply</span>
-                      </div>
-                    </button>
-
-                    <button
                       onClick={() => setActiveDashboardTab('JobStudio')}
                       className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
                         activeDashboardTab === 'JobStudio'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold'
+                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
                           : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
                       }`}
                     >
@@ -1975,69 +1854,23 @@ export default function App() {
                         <Zap className="w-4 h-4 text-[#4f46e5]" />
                         <span>Resume Studio</span>
                       </div>
+                      <span className="px-2 py-0.5 bg-indigo-50 text-[#4f46e5] border border-indigo-100 rounded-full text-[10px] font-black">99 Tpls</span>
                     </button>
 
                     <button
-                      onClick={() => setActiveDashboardTab('ResumeScoreChecker')}
+                      onClick={() => setActiveDashboardTab('AutoApply')}
                       className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                        activeDashboardTab === 'ResumeScoreChecker'
+                        activeDashboardTab === 'AutoApply'
                           ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
-                          : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <ShieldCheck className="w-4 h-4 text-[#4f46e5]" />
-                        <span>Score Checker</span>
-                      </div>
-                      <span className="px-1.5 py-0.5 bg-indigo-50 text-[#4f46e5] border border-indigo-150 rounded text-[9px] font-black uppercase">
-                        100-Pt ATS
-                      </span>
-                    </button>
-
-                    <button
-                      onClick={() => setActiveDashboardTab('DeterministicExtractor' as any)}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                        activeDashboardTab === ('DeterministicExtractor' as any)
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold border border-[#4f46e5]/20'
                           : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                        <span>Fact Extractor</span>
+                        <Bot className="w-4 h-4 text-[#4f46e5]" />
+                        <span>Auto Apply</span>
                       </div>
-                      <span className="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 text-[9px] font-black rounded border border-emerald-200">No AI</span>
+                      <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[10px] font-black">Active</span>
                     </button>
-
-                    <button
-                      onClick={() => setActiveDashboardTab('Salaries')}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                        activeDashboardTab === 'Salaries'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold'
-                          : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <BarChart3 className="w-4 h-4" />
-                        <span>Salary Insights</span>
-                      </div>
-                    </button>
-
-                    <button
-                      onClick={() => setActiveDashboardTab('CareerPaths')}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                        activeDashboardTab === 'CareerPaths'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
-                          : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <Compass className="w-4 h-4 text-[#4f46e5]" />
-                        <span>Career Paths</span>
-                      </div>
-                      <span className="px-2 py-0.5 bg-indigo-50 text-[#4f46e5] border border-indigo-100 rounded-full text-[10px] font-black">20</span>
-                    </button>
-
 
                     {/* VIP Unlimited Plan Widget Card */}
                     <div className="my-3 p-3.5 bg-gradient-to-br from-indigo-50/90 via-purple-50/70 to-indigo-100/50 border border-indigo-150 rounded-2xl space-y-2.5 shadow-xs">
@@ -2063,19 +1896,6 @@ export default function App() {
                         <span>Plan Details & Status</span>
                       </button>
                     </div>
-                  </div>
-
-                  {/* TOOLS Section */}
-                  <div className="space-y-1 pt-2">
-                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-3 mb-2">Tools</p>
-                    
-                    <button
-                      onClick={() => setActiveDashboardTab('Salaries')}
-                      className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-all cursor-pointer"
-                    >
-                      <Compass className="w-4 h-4" />
-                      <span>Career Paths</span>
-                    </button>
                   </div>
                 </div>
 
@@ -2166,241 +1986,15 @@ export default function App() {
 
             {/* Full Dashboard View */}
             {activeDashboardTab === 'Dashboard' && (
-              <div className="space-y-6 flex-1 flex flex-col">
-                
-                {/* Royal Purple Hero Gradient Banner */}
-                <div className="relative bg-gradient-to-r from-[#4f46e5] via-[#4338ca] to-[#3730a3] rounded-3xl p-7 text-white overflow-hidden shadow-lg shadow-indigo-500/10 flex flex-col md:flex-row items-center justify-between gap-6">
-                  <div className="space-y-2 relative z-10 max-w-xl text-center md:text-left">
-                    <h2 className="text-2xl md:text-3xl font-black tracking-tight font-display leading-snug">
-                      Find the right opportunity for your next career move
-                    </h2>
-                    <p className="text-xs md:text-sm font-medium text-indigo-100">Smart matches, curated for you</p>
-                    <div className="pt-2 flex flex-wrap items-center gap-2.5 justify-center md:justify-start">
-                      <button 
-                        onClick={() => setActiveDashboardTab('FindJobs')}
-                        className="px-6 py-2.5 bg-gray-900 hover:bg-black text-white text-xs font-black rounded-xl shadow-md flex items-center gap-2 transition-all cursor-pointer active:scale-95 inline-flex"
-                      >
-                        <span>Explore Jobs</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
-
-                      <button 
-                        onClick={() => setActiveDashboardTab('ResumeScoreChecker')}
-                        className="px-5 py-2.5 bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-black rounded-xl shadow-xs flex items-center gap-2 transition-all cursor-pointer active:scale-95 inline-flex"
-                      >
-                        <ShieldCheck className="w-4 h-4 text-amber-300" />
-                        <span>Check Resume Score</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Search and Filters Toolbar */}
-                <div className="bg-white rounded-3xl p-4 sm:p-5 border border-gray-200/80 shadow-xs space-y-4">
-                  <div className="flex flex-col sm:flex-row gap-2.5">
-                    <div className="flex-1 flex items-center gap-2.5 bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 focus-within:bg-white focus-within:border-[#4f46e5] focus-within:ring-2 focus-within:ring-[#4f46e5]/10 transition-all">
-                      <Search className="w-4 h-4 text-gray-400 shrink-0" />
-                      <input 
-                        type="text" 
-                        placeholder="Search by title, skills, company or keywords..." 
-                        className="w-full bg-transparent border-none text-xs font-semibold focus:outline-none text-gray-800 placeholder-gray-400"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                      />
-                      <Mic className="w-4 h-4 text-gray-400 shrink-0 cursor-pointer" />
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <button className="flex-1 sm:flex-none px-5 py-2.5 bg-[#4f46e5] hover:bg-[#3f37c9] text-white text-xs font-extrabold rounded-2xl shadow-md transition-all cursor-pointer">
-                        Search
-                      </button>
-
-                      <button 
-                        onClick={() => setIsAllFiltersOpen(!isAllFiltersOpen)}
-                        className="px-4 py-2.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-bold rounded-2xl flex items-center gap-2 cursor-pointer shadow-xs shrink-0"
-                      >
-                        <SlidersHorizontal className="w-4 h-4" />
-                        <span>Advanced</span>
-                        <ChevronDown className="w-3.5 h-3.5 opacity-60" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Filter Tabs & Easy Apply */}
-                  <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between text-xs font-bold pt-1 border-t border-gray-100">
-                    <div className="flex items-center gap-2">
-                      <button 
-                        onClick={() => setEasyApplyOnly(!easyApplyOnly)}
-                        className={`px-3.5 py-1.5 rounded-full border text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                          easyApplyOnly ? 'bg-indigo-50 border-indigo-200 text-[#4f46e5] font-black' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
-                        }`}
-                      >
-                        <Zap className="w-3.5 h-3.5 text-[#4f46e5]" />
-                        <span>Easy Apply</span>
-                      </button>
-                    </div>
-
-                    {/* Category Selection Tabs & Role Level Pills */}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <div className="flex items-center gap-1 bg-gray-100/80 p-1 rounded-2xl overflow-x-auto no-scrollbar max-w-full">
-                        {['Recommended', 'Recent Jobs', 'Saved Jobs', 'Applied Jobs'].map(tab => (
-                          <button 
-                            key={tab}
-                            onClick={() => setActiveFilterCategory(tab)}
-                            className={`px-3.5 py-1.5 rounded-xl text-xs font-black transition-all duration-200 cursor-pointer shrink-0 whitespace-nowrap ${
-                              activeFilterCategory === tab 
-                                ? 'bg-[#4f46e5] text-white shadow-md shadow-[#4f46e5]/20 ring-2 ring-[#4f46e5]/20 font-black' 
-                                : 'text-gray-600 hover:bg-white hover:text-gray-900 font-bold'
-                            }`}
-                          >
-                            {tab}
-                          </button>
-                        ))}
-                      </div>
-
-                      <div className="h-4 w-px bg-gray-200 hidden sm:block" />
-
-                      <div className="flex items-center gap-1 bg-slate-50 p-1 rounded-2xl overflow-x-auto no-scrollbar max-w-full border border-gray-200/60">
-                        {['All', 'Experienced', 'Freshers', 'Graduates', 'Students'].map(cat => (
-                          <button 
-                            key={cat}
-                            onClick={() => setSelectedCategory(cat)}
-                            className={`px-3 py-1 rounded-xl text-[11px] font-extrabold transition-all duration-200 cursor-pointer shrink-0 whitespace-nowrap ${
-                              selectedCategory === cat 
-                                ? 'bg-slate-900 text-white shadow-sm font-black' 
-                                : 'text-gray-500 hover:bg-white hover:text-gray-900'
-                            }`}
-                          >
-                            {cat === 'All' ? 'All Roles' : cat}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Top Intelligence Strip (3 Equal Columns) */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {/* Widget 1: Your Profile Overview */}
-                  <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-xs space-y-4 flex flex-col justify-between">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-black text-gray-900 uppercase tracking-wider font-display">Your Profile Overview</h3>
-                      <button 
-                        onClick={() => setActiveDashboardTab('JobStudio')}
-                        className="text-[10px] font-extrabold text-[#4f46e5] hover:underline cursor-pointer"
-                      >
-                        View full report →
-                      </button>
-                    </div>
-
-                    <div onClick={() => setActiveDashboardTab('JobStudio')} className="cursor-pointer">
-                      <ProfileGaugeRing score={userProfile.profileCompleteness || 91} />
-                    </div>
-
-                    <button 
-                      onClick={() => setActiveDashboardTab('JobStudio')}
-                      className="p-3 bg-indigo-50/60 hover:bg-indigo-100/80 border border-indigo-100 rounded-2xl flex items-center justify-between cursor-pointer transition-colors text-left w-full"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <Sparkles className="w-4 h-4 text-[#4f46e5]" />
-                        <div>
-                          <p className="text-[11px] font-black text-gray-900">Improve your score</p>
-                          <p className="text-[9px] font-bold text-gray-500">8 suggestions available</p>
-                        </div>
-                      </div>
-                      <ChevronRight className="w-4 h-4 text-[#4f46e5]" />
-                    </button>
-                  </div>
-
-                  {/* Widget 2: Target Portals (Beta Auto-Apply) */}
-                  <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-xs space-y-4 flex flex-col justify-between">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-black text-gray-900 uppercase tracking-wider font-display">Target Portals</h3>
-                      <button 
-                        onClick={() => setActiveDashboardTab('AutoApply')}
-                        className="text-[10px] font-extrabold text-[#4f46e5] hover:underline cursor-pointer"
-                      >
-                        Auto Apply Bot →
-                      </button>
-                    </div>
-
-                    <div className="space-y-2 flex-1 flex flex-col justify-center">
-                      {[
-                        { title: 'LinkedIn', desc: 'Easy Apply & 1-Click', badge: 'Ready', color: 'bg-blue-50 text-blue-700 border-blue-200' },
-                        { title: 'Indeed', desc: 'Direct Apply Bot', badge: 'Ready', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
-                        { title: 'Naukri.com', desc: 'Fast Track Applier', badge: 'Ready', color: 'bg-sky-50 text-sky-700 border-sky-200' }
-                      ].map((portal, idx) => (
-                        <div 
-                          key={idx} 
-                          onClick={() => setActiveDashboardTab('AutoApply')}
-                          className="flex items-center justify-between p-2 hover:bg-indigo-50/50 rounded-2xl transition-colors cursor-pointer border border-transparent hover:border-indigo-100"
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 bg-[#4f46e5]/10 rounded-xl flex items-center justify-center font-black text-xs text-[#4f46e5]">
-                              {portal.title[0]}
-                            </div>
-                            <div>
-                              <p className="text-xs font-black text-gray-900">{portal.title}</p>
-                              <p className="text-[10px] text-gray-400 font-bold">{portal.desc}</p>
-                            </div>
-                          </div>
-                          <span className={`text-[9px] font-black border px-2 py-0.5 rounded-full ${portal.color}`}>
-                            {portal.badge}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Widget 3: Market Insights */}
-                  <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-xs space-y-4 flex flex-col justify-between">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-black text-gray-900 uppercase tracking-wider font-display">Market Insights</h3>
-                      <button 
-                        onClick={() => setActiveDashboardTab('Salaries')}
-                        className="text-[10px] font-extrabold text-[#4f46e5] hover:underline cursor-pointer"
-                      >
-                        View all →
-                      </button>
-                    </div>
-
-                    <div 
-                      onClick={() => setActiveDashboardTab('Salaries')}
-                      className="space-y-1 cursor-pointer hover:opacity-90 transition-opacity"
-                    >
-                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Avg. Salary (Your Role)</p>
-                      <div className="flex items-baseline justify-between">
-                        <span className="text-2xl font-black text-gray-900 font-display">₹18.7 LPA</span>
-                        <span className="text-[10px] font-black text-emerald-600">↑ 12% vs last year</span>
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5 pt-2 border-t border-gray-100">
-                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Top Skills in Demand</p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {['React.js', 'Node.js', 'TypeScript', 'AWS', 'SQL'].map(skill => (
-                          <button 
-                            key={skill} 
-                            onClick={() => {
-                              setSearchQuery(skill);
-                              setActiveDashboardTab('FindJobs');
-                            }}
-                            className="px-2 py-0.5 bg-gray-50 border border-gray-200 hover:border-[#4f46e5] hover:text-[#4f46e5] rounded-xl text-[10px] font-black text-gray-700 transition-colors cursor-pointer"
-                          >
-                            {skill}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Beta Launch Notice & Flagship Tool Launchers (No Internal Job Listings) */}
-                <BetaNoJobsNotice
-                  onNavigateToAutoApply={() => setActiveDashboardTab('AutoApply')}
-                  onNavigateToResumeStudio={() => setActiveDashboardTab('JobStudio')}
-                />
-              </div>
+              <UnifiedDashboardHub
+                userProfile={userProfile}
+                onNavigateToResumeStudio={() => setActiveDashboardTab('JobStudio')}
+                onNavigateToAutoApply={() => setActiveDashboardTab('AutoApply')}
+                onNavigateToRoadmap={() => setActiveDashboardTab('CareerPaths')}
+                onNavigateToProfile={() => setActiveDashboardTab('Profile')}
+                onNavigateToSaved={() => setActiveDashboardTab('Saved')}
+                onNavigateToScoreChecker={() => setActiveDashboardTab('ResumeScoreChecker')}
+              />
             )}
 
             {/* User Profile Manager View */}

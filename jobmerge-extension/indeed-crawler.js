@@ -167,7 +167,11 @@ async function startCrawler() {
             'Content-Type': 'application/json',
             ...(apiToken ? { 'Authorization': `Bearer ${apiToken}` } : {})
           },
-          body: JSON.stringify({ status: 'Applying', log: `Opening Indeed job: "${title} | ${company}"` })
+          body: JSON.stringify({ 
+            status: 'Applying', 
+            log: `Opening Indeed job: "${title} | ${company}"`,
+            userEmail: userEmail || personalInfo?.email || ''
+          })
         }).catch(() => {});
 
         await delay(3000);

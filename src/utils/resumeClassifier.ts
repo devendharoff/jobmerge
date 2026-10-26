@@ -286,7 +286,7 @@ const SECTION_HEADER_PATTERNS: SectionHeaderPattern[] = [
   // Work Experience
   {
     kind: 'experience',
-    regex: /^(?:work experience|professional experience|employment history|work history|experience|career history|industry experience|relevant experience|practical experience|employment|professional engagements|professional background)[\s:]*$/i
+    regex: /^(?:work experience|professional experience|employment history|work history|experience|career history|industry experience|relevant experience|practical experience|employment|professional engagements|professional background|internships|internship experience|relevant work experience|work engagements)[\s:]*$/i
   },
   // Projects
   {
@@ -296,12 +296,12 @@ const SECTION_HEADER_PATTERNS: SectionHeaderPattern[] = [
   // Skills
   {
     kind: 'skills',
-    regex: /^(?:skills|technical skills|technical proficiencies|core competencies|key skills|technologies|tools & technologies|tools & tech|technical expertise|skills & abilities|proficiencies|areas of expertise)[\s:]*$/i
+    regex: /^(?:skills|technical skills|technical proficiencies|core competencies|competencies|key competencies|key skills|technologies|tools & technologies|tools & tech|technical expertise|skills & abilities|proficiencies|areas of expertise|skillset|technical skillset|technical stack|tech stack)[\s:]*$/i
   },
   // Certifications
   {
     kind: 'certifications',
-    regex: /^(?:certifications|licenses & certifications|certifications & licenses|certificates|accreditations|professional certifications|credentials)[\s:]*$/i
+    regex: /^(?:certifications|licenses & certifications|certifications & licenses|certificates|accreditations|certifications & accreditations|professional certifications|credentials)[\s:]*$/i
   },
   // Summary / Objective
   {

@@ -8,8 +8,8 @@ import {
   TraceabilityEntry, 
   SuggestedImprovement,
   CategoryBreakdown
-} from "./types.js";
-import { matchSemanticJobFit, extractJobRequirements, extractResumePassages } from "./semanticMatcher.js";
+} from "./types";
+import { matchSemanticJobFit, extractJobRequirements, extractResumePassages } from "./semanticMatcher";
 import { GoogleGenAI } from "@google/genai";
 
 // Comprehensive canonical skill synonym and alias map
