@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <style>
     body {
-      width: 320px;
+      width: 340px;
       margin: 0;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: #f8fafc;
@@ -102,14 +102,14 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 260px;
+      max-width: 280px;
     }
     .session-card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 12px;
       padding: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
     .session-title {
@@ -186,8 +186,35 @@
     .btn-danger:hover {
       background: #fca5a5;
     }
+    .form-group {
+      margin-bottom: 8px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 3px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      background: #fff;
+      box-sizing: border-box;
+      color: #0f172a;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: #4f46e5;
+    }
     .info-footer {
-      margin-top: 12px;
+      margin-top: 10px;
       font-size: 10px;
       color: #94a3b8;
       text-align: center;
@@ -200,7 +227,7 @@
     <div class="header">
       <div class="logo-container">
         <div class="logo-title">🚀 JobMerge</div>
-        <div class="version-tag">v2.2.0</div>
+        <div class="version-tag">v2.4.0</div>
       </div>
       <div id="statusBadge" class="status-pill">
         <span class="status-dot"></span>
@@ -212,17 +239,17 @@
     <div class="account-card">
       <div class="account-row">
         <span class="account-label">Dashboard Account</span>
-        <span id="tierBadge" class="plan-badge">Connected</span>
+        <span id="tierBadge" class="plan-badge">Ready</span>
       </div>
-      <div id="userEmailText" class="account-email">Connecting to Dashboard...</div>
+      <div id="userEmailText" class="account-email">Synchronized with Dashboard</div>
     </div>
 
     <!-- Live Automation Session Stats -->
-    <div class="session-card">
-      <div class="session-title">Automation Session</div>
+    <div id="statsCard" class="session-card" style="display: none;">
+      <div class="session-title">Live Session Progress</div>
       <div class="session-details" id="sessionDetails">
         Portal: <span id="targetPortalText" class="session-portal">LinkedIn</span><br>
-        Targets: <span id="targetKeywordsText" style="color: #475569; font-weight: 600;">Configured on Dashboard</span>
+        Targets: <span id="targetKeywordsText" style="color: #475569; font-weight: 600;">Software Engineer</span>
       </div>
       <div class="stats-grid">
         <div class="stat-box">
@@ -231,22 +258,103 @@
         </div>
         <div class="stat-box">
           <div class="stat-val" id="failedCount">0</div>
-          <div class="stat-label">Skipped / Filtered</div>
+          <div class="stat-label">Skipped / Failed</div>
         </div>
       </div>
     </div>
 
+    <!-- Quick Launcher (Start Applying directly from Extension!) -->
+    <div id="launcherCard" class="session-card">
+      <div class="session-title">🚀 Launch Auto-Apply</div>
+      
+      <div class="form-group">
+        <label>Job Portal</label>
+        <select id="portalSelect">
+          <option value="LinkedIn">LinkedIn (Easy Apply)</option>
+          <option value="Indeed">Indeed (Easily Apply)</option>
+          <option value="Naukri">Naukri.com (FastApply)</option>
+          <option value="Unstop">Unstop (Direct Apply)</option>
+          <option value="Glassdoor">Glassdoor</option>
+          <option value="ZipRecruiter">ZipRecruiter</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Target Role / Keywords</label>
+        <input id="keywordInput" type="text" value="Software Engineer" placeholder="e.g. Software Engineer, React" />
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px;" class="form-group">
+        <div>
+          <label>Location</label>
+          <input id="locationInput" type="text" value="Bengaluru, India" placeholder="City or Remote" />
+        </div>
+        <div>
+          <label>Limit</label>
+          <input id="limitInput" type="number" value="15" min="1" max="100" />
+        </div>
+      </div>
+
+      <div class="form-group" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; margin-top: 4px;">
+        <label style="font-size: 11px; font-weight: 800; color: #1e293b; text-transform: none; margin-bottom: 6px;">How would you like to provide your resume?</label>
+        
+        <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;">
+          <!-- Choice 1: Proceed with pre-existing resume on LinkedIn -->
+          <label id="choiceLabelPreExisting" style="display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px; border-radius: 8px; border: 1.5px solid #3b82f6; background: #eff6ff; cursor: pointer; transition: all 0.15s ease;">
+            <input type="radio" name="resumeSourceChoice" id="radioResumePreExisting" value="pre_existing" checked style="width: auto; margin-top: 2px;" />
+            <div>
+              <div style="font-size: 11px; font-weight: 700; color: #1e40af;">Proceed with resume already on LinkedIn</div>
+              <div style="font-size: 9.5px; color: #475569; margin-top: 1px;">Selects your saved resume card on LinkedIn by filename</div>
+            </div>
+          </label>
+
+          <!-- Choice 2: Upload new resume file -->
+          <label id="choiceLabelUpload" style="display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; cursor: pointer; transition: all 0.15s ease;">
+            <input type="radio" name="resumeSourceChoice" id="radioResumeUpload" value="upload" style="width: auto; margin-top: 2px;" />
+            <div>
+              <div style="font-size: 11px; font-weight: 700; color: #334155;">Upload new resume file</div>
+              <div style="font-size: 9.5px; color: #64748b; margin-top: 1px;">Extracts experience & contact details locally (0 API tokens)</div>
+            </div>
+          </label>
+        </div>
+
+        <div id="preExistingBox">
+          <label style="font-size: 9.5px; font-weight: 700; color: #475569; text-transform: uppercase;">Saved Resume Filename on LinkedIn:</label>
+          <input id="resumeNameInput" type="text" placeholder="e.g. Candidate_Resume.pdf" title="Exact filename of resume already saved in LinkedIn" style="margin-top: 2px;" />
+        </div>
+
+        <div id="uploadResumeBox" style="display: none;">
+          <label style="font-size: 9.5px; font-weight: 700; color: #475569; text-transform: uppercase;">Choose File (.pdf, .docx):</label>
+          <input id="resumeFileInput" type="file" accept=".pdf,.docx,.txt" style="font-size: 10px; padding: 5px; margin-top: 2px;" />
+          <div id="uploadExtractNotice" style="font-size: 9.5px; color: #059669; margin-top: 4px; font-weight: 700; display: none;">✓ Extracted locally with zero API token cost</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Resume Strategy</label>
+        <select id="strategySelect">
+          <option value="single_master">Category 1: Single Master Resume</option>
+          <option value="tailored_per_job">Category 2: AI Dynamic Tailored Resume</option>
+        </select>
+      </div>
+
+      <button id="startBtn" class="btn btn-primary" style="background: linear-gradient(135deg, #4f46e5, #7c3aed); margin-top: 6px;">
+        <span>🚀 Start Auto-Apply Now</span>
+      </button>
+    </div>
+
     <!-- Controls -->
-    <button id="openDashboardBtn" class="btn btn-primary">
+    <button id="stopBtn" class="btn btn-danger" style="display: none;">
+      <span>⏹ Stop Automation</span>
+    </button>
+    
+    <button id="openDashboardBtn" class="btn" style="background: #f1f5f9; color: #475569; margin-top: 8px;">
       <span>Open JobMerge Dashboard</span>
       <span>→</span>
     </button>
-    <button id="stopBtn" class="btn btn-danger" style="display: none;">
-      <span>Stop Automation</span>
-    </button>
 
     <div class="info-footer">
-      Configure search terms, filters, and resume targets directly in your dashboard. The extension executes applications automatically in the background.
+      JobMerge autonomously navigates, fills verified details, tailors resumes, and applies in your active browser session.
     </div>
   </div>
 

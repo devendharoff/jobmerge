@@ -57,40 +57,12 @@ chrome.storage.local.get(['isApplying', 'appLimit', 'searchKeyword', 'apiToken',
 });
 
 function showNotification(text, type = 'info') {
-  let banner = document.getElementById('jobmerge-banner');
-  if (!banner) {
-    banner = document.createElement('div');
-    banner.id = 'jobmerge-banner';
-    banner.style.position = 'fixed';
-    banner.style.top = '20px';
-    banner.style.right = '20px';
-    banner.style.zIndex = '99999';
-    banner.style.padding = '12px 20px';
-    banner.style.borderRadius = '12px';
-    banner.style.fontFamily = 'system-ui, sans-serif';
-    banner.style.fontSize = '13px';
-    banner.style.fontWeight = 'bold';
-    banner.style.boxShadow = '0 10px 25px -5px rgba(0, 0, 0, 0.1)';
-    banner.style.transition = 'all 0.3s ease';
-    document.body.appendChild(banner);
+  console.log(`[JobMerge ZipRecruiter] [${type.toUpperCase()}] (${appliedCount}/${targetLimit}): ${text}`);
+  const existingBanner = document.getElementById('jobmerge-banner');
+  if (existingBanner) existingBanner.remove();
+  if (window.JobMergeHUD && typeof window.JobMergeHUD.updateState === 'function') {
+    window.JobMergeHUD.updateState('processing', { log: text, applied: appliedCount, limit: targetLimit });
   }
-  
-  if (type === 'success') {
-    banner.style.background = '#ecfdf5';
-    banner.style.color = '#047857';
-    banner.style.border = '1px solid #a7f3d0';
-  } else if (type === 'warn') {
-    banner.style.background = '#fffbeb';
-    banner.style.color = '#b45309';
-    banner.style.border = '1px solid #fde68a';
-  } else {
-    banner.style.background = '#eff6ff';
-    banner.style.color = '#1d4ed8';
-    banner.style.border = '1px solid #bfdbfe';
-  }
-  
-  banner.textContent = `🚀 JobMerge (ZipRecruiter): ${text}`;
-  banner.style.display = 'block';
 }
 
 function delay(ms) {
@@ -136,25 +108,55 @@ async function startCrawler() {
       if (quickApplyBtn) {
         showNotification(`Quick Applying to "${title} | ${company}"...`, 'success');
         quickApplyBtn.click();
-        
-        chrome.runtime.sendMessage({ action: 'JOB_APPLIED', title, company });
-        
+
+        const appRecord = {
+          id: `ziprecruiter-${Date.now()}`,
+          jobId: `ziprecruiter-${Date.now()}`,
+          title,
+          company,
+          location: 'Remote',
+          platform: 'ZipRecruiter',
+          appliedOn: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          status: 'Applied',
+          resumeUsed: personalInfo.targetResumeName || 'Resume.pdf',
+          jobLink: window.location.href || '#'
+        };
+
+        chrome.storage.local.get(['appliedJobsHistory'], (res) => {
+          const history = Array.isArray(res.appliedJobsHistory) ? res.appliedJobsHistory : [];
+          if (!history.some(h => h.id === appRecord.id || (h.title === appRecord.title && h.company === appRecord.company))) {
+            history.unshift(appRecord);
+            chrome.storage.local.set({ appliedJobsHistory: history });
+          }
+        });
+
+        chrome.runtime.sendMessage({ action: 'JOB_APPLIED', title, company, record: appRecord });
+
+        const syncPayload = {
+          appliedCount: jobIndex + 1,
+          status: 'Applying',
+          log: `✅ Successfully Quick Applied on ZipRecruiter: "${title} | ${company}"`,
+          jobTitle: title,
+          company: company,
+          platform: 'ZipRecruiter',
+          userEmail: userEmail
+        };
+
         fetch(`${hostUrl}/api/auto-apply/sync`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             ...(apiToken ? { 'Authorization': `Bearer ${apiToken}` } : {})
           },
-          body: JSON.stringify({
-            appliedCount: jobIndex + 1,
-            status: 'Applying',
-            log: `✅ Successfully Quick Applied on ZipRecruiter: "${title} | ${company}"`,
-            jobTitle: title,
-            company: company,
-            platform: 'ziprecruiter',
-            userEmail: userEmail
-          })
-        }).catch(() => {});
+          body: JSON.stringify(syncPayload)
+        }).catch(() => {
+          const fallback = hostUrl.includes('3000') ? 'http://localhost:3001' : 'http://localhost:3000';
+          fetch(`${fallback}/api/auto-apply/sync`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(syncPayload)
+          }).catch(() => {});
+        });
 
         await delay(3000);
       } else {

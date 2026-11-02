@@ -53,7 +53,7 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
           onClick={() => onNavigate('Landing')}
           className="flex items-center gap-2.5 cursor-pointer text-white self-start focus:outline-none group"
         >
-          <img src="/jobmerge-icon.png" alt="JobMerge Logo" className="h-9 w-auto object-contain group-hover:scale-105 transition-transform" />
+          <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-9 w-auto object-contain group-hover:scale-105 transition-transform" />
           <span className="font-extrabold text-2xl font-display tracking-tight text-white font-black">JobMerge</span>
         </button>
 
@@ -111,7 +111,7 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
             onClick={() => onNavigate('Landing')}
             className="flex items-center gap-2 cursor-pointer focus:outline-none group mb-2"
           >
-            <img src="/jobmerge-logo.png" alt="JobMerge" className="h-9 w-auto object-contain group-hover:scale-105 transition-transform" />
+            <img src="/jobmerge-logo.svg" alt="JobMerge" className="h-9 w-auto object-contain group-hover:scale-105 transition-transform" />
           </button>
           
           <div className="flex flex-col items-end gap-1.5">

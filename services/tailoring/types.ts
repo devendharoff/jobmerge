@@ -61,6 +61,9 @@ export interface TailoringResponse {
   requirements: TailoringRequirement[];
   suggestions: TailoringSuggestion[];
   insights: TailoringInsights;
+  tailoredSkills?: string[];
+  matchScoreBefore?: number;
+  matchScoreAfter?: number;
 }
 
 export interface CandidateClarificationInput {

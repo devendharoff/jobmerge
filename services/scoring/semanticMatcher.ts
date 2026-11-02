@@ -1,4 +1,4 @@
-import { SemanticFitPassage } from "./types.js";
+import { SemanticFitPassage } from "./types";
 import { GoogleGenAI } from "@google/genai";
 
 // Stopwords for local semantic matcher

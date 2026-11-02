@@ -1,7 +1,8 @@
 import React from 'react';
 import { 
   Mail, Phone, MapPin, Globe, Linkedin, Github, Calendar, CheckCircle2, 
-  Award, Briefcase, GraduationCap, Code, Languages as LangIcon, ExternalLink
+  Award, Briefcase, GraduationCap, Code, Languages as LangIcon, ExternalLink,
+  Sparkles, Check
 } from 'lucide-react';
 import { GoResumeTemplate } from '../../data/goresumeTemplates';
 
@@ -62,6 +63,60 @@ export interface GoResumeTemplateRendererProps {
   scale?: number;
 }
 
+export type TemplateArchetype = 
+  | 'table-grid'          // Caddisfly, Stonefly, Mayfly
+  | 'sidebar-dark'        // Puffin, Bear, Finch, Lemur, Coral, Draco, Whale, Rhino, etc.
+  | 'sidebar-light'       // Auckland, Stockholm, Stork, Mantis, Prawn, Colt, Egret, Ibis
+  | 'sidebar-academic'    // Cambridge, Dublin, Chicken
+  | 'academic-formal'     // Harvard, Oxford
+  | 'ats-accent-bar'      // Shark, Wolf, Falcon, Canary, Gecko, Panther, Wren, Slug, Frog
+  | 'ats-boxed-header'    // Eagle, Avocet, Weevil, Grebe, Genet, Hyrex, Hornet, Haddock, Lapwing, Lion, Tiger
+  | 'ats-minimal'         // Anchovy, Marlin, Stickbug, Halibut, Pelican, Coyote, Sloth, Dove, Swan, Crane, Monkey
+  | 'modern-banner';      // Chafer, Osprey, Kestrel, Budgie, Alpaca, Walrus, Badger, Zorilla, Dolphin, Rabbit
+
+/**
+ * Maps every one of the 99 GoResume templates to its signature visual design archetype
+ */
+export function getTemplateArchetype(template: GoResumeTemplate): TemplateArchetype {
+  const id = template.id?.toLowerCase() || '';
+
+  // 1. Signature GoResume Table-format designs
+  if (['caddisfly', 'stonefly', 'mayfly'].includes(id)) {
+    return 'table-grid';
+  }
+
+  // 2. Academic / Ivy League formal layouts
+  if (['harvard', 'oxford'].includes(id) || template.layout === 'academic-formal') {
+    return 'academic-formal';
+  }
+
+  // 3. Two-Column Sidebar Layouts
+  if (template.layout === 'two-column-sidebar') {
+    if (['auckland', 'stockholm', 'stork', 'mantis', 'prawn', 'colt', 'egret', 'ibis'].includes(id)) {
+      return 'sidebar-light';
+    }
+    if (['cambridge', 'dublin', 'chicken'].includes(id)) {
+      return 'sidebar-academic';
+    }
+    return 'sidebar-dark';
+  }
+
+  // 4. Modern Header Banner Layouts
+  if (template.layout === 'modern-header') {
+    return 'modern-banner';
+  }
+
+  // 5. Single-Column ATS Layouts
+  if (['shark', 'wolf', 'falcon', 'canary', 'gecko', 'panther', 'wren', 'slug', 'frog'].includes(id)) {
+    return 'ats-accent-bar';
+  }
+  if (['eagle', 'avocet', 'weevil', 'grebe', 'genet', 'hyrex', 'hornet', 'haddock', 'lapwing', 'lion', 'tiger'].includes(id)) {
+    return 'ats-boxed-header';
+  }
+
+  return 'ats-minimal';
+}
+
 export default function GoResumeTemplateRenderer({
   template,
   data,
@@ -82,8 +137,19 @@ export default function GoResumeTemplateRenderer({
     languages = []
   } = data;
 
+  const archetype = React.useMemo(() => getTemplateArchetype(template), [template]);
+
+  // Clean bullet point parser for experience description
+  const parseBullets = (desc: string): string[] => {
+    if (!desc) return [];
+    return desc
+      .split('\n')
+      .map(line => line.trim().replace(/^[-•*]\s*/, ''))
+      .filter(Boolean);
+  };
+
   // Normalize and sanitize skills into clean array without sentence fragments or bloat
-  const skillsList: string[] = React.useMemo(() => {
+  const rawSkillsList: string[] = React.useMemo(() => {
     if (!skills) return [];
     let list: string[] = [];
     if (Array.isArray(skills)) {
@@ -102,7 +168,6 @@ export default function GoResumeTemplateRenderer({
       list = all.length > 0 ? all : (Array.isArray((skills as any).all) ? (skills as any).all : []);
     }
 
-    // Filter out filler words, generic verbs, and sentence fragments
     const JUNK_WORDS = new Set([
       'and', 'or', 'the', 'of', 'in', 'for', 'with', 'to', 'from', 'by',
       'and tools', 'understanding', 'responsible for', 'project-based learning', 
@@ -116,17 +181,78 @@ export default function GoResumeTemplateRenderer({
     });
   }, [skills]);
 
-  // Clean bullet point parser for experience description
-  const parseBullets = (desc: string): string[] => {
-    if (!desc) return [];
-    return desc
-      .split('\n')
-      .map(line => line.trim().replace(/^[-•*]\s*/, ''))
-      .filter(Boolean);
-  };
+  // Fallback guided sample data for empty new resumes so the design is ALWAYS visible
+  const hasUserData = Boolean(
+    personal.name || personal.title || personal.email || summary || 
+    experience.length > 0 || education.length > 0 || rawSkillsList.length > 0
+  );
 
-  // Font family inline style mapping for exact GoResume typography
+  const displayName = personal.name || 'Your Full Name';
+  const displayTitle = personal.title || 'Professional Title';
+  const displayEmail = personal.email || 'your.email@example.com';
+  const displayPhone = personal.phone || '+91 98765 43210';
+  const displayLocation = personal.location || 'Bengaluru, Karnataka';
+  const displaySummary = summary || (!hasUserData ? 'Dedicated and results-driven professional with a proven track record of delivering high-impact solutions, collaborating across cross-functional teams, and driving measurable organizational growth.' : '');
+
+  const displayExperience = experience.length > 0 ? experience : (!hasUserData ? [
+    {
+      company: 'Premier Tech Solutions',
+      role: 'Senior Professional / Team Lead',
+      dates: '2022 - Present',
+      location: 'Bengaluru, Karnataka',
+      description: '• Spearheaded end-to-end delivery of core enterprise initiatives, improving performance by 35%.\n• Collaborated across multi-disciplinary teams to architect scalable, high-availability systems.\n• Mentored junior team members and implemented automated testing workflows.',
+      technologies: 'React, TypeScript, Node.js, Cloud Architecture'
+    },
+    {
+      company: 'Digital Innovation Labs',
+      role: 'Associate Specialist',
+      dates: '2020 - 2022',
+      location: 'Hyderabad, Telangana',
+      description: '• Designed and implemented customer-facing modules, reducing onboarding time by 25%.\n• Optimized database query pipelines and authored comprehensive technical documentation.',
+      technologies: 'JavaScript, Python, PostgreSQL, REST APIs'
+    }
+  ] : []);
+
+  const displayEducation = education.length > 0 ? education : (!hasUserData ? [
+    {
+      school: 'Indian Institute of Technology (IIT) Delhi',
+      degree: 'B.Tech in Computer Science & Engineering',
+      year: '2018 - 2022',
+      gpa: '8.9 / 10 CGPA',
+      coursework: 'Data Structures, Software Architecture, Distributed Systems'
+    }
+  ] : []);
+
+  const displaySkills: string[] = rawSkillsList.length > 0 ? rawSkillsList : (!hasUserData ? [
+    'JavaScript', 'TypeScript', 'React.js', 'Next.js', 'Node.js', 
+    'Python', 'PostgreSQL', 'System Architecture', 'Git & CI/CD', 'Docker',
+    'Agile Leadership', 'Product Strategy'
+  ] : []);
+
+  const displayProjects = projects.length > 0 ? projects : (!hasUserData ? [
+    {
+      title: 'CloudScale Infrastructure Platform',
+      technologies: 'React, Go, Docker, AWS',
+      description: 'Engineered a high-performance orchestration tool that reduced operational deployment cycles from 45 minutes to under 5 minutes.',
+      url: 'https://github.com/example/cloudscale'
+    }
+  ] : []);
+
+  const displayCertifications = (certifications && certifications.length > 0) ? certifications : (!hasUserData ? [
+    'AWS Certified Solutions Architect',
+    'Certified Scrum Master (CSM)'
+  ] : []);
+
+  const displayLanguages = (languages && languages.length > 0) ? languages : (!hasUserData ? [
+    'English (Native/Fluent)',
+    'Spanish (Professional Working)'
+  ] : []);
+
+  // Typography selection
   const fontStyle = React.useMemo(() => {
+    if (archetype === 'academic-formal') {
+      return { fontFamily: "'Merriweather', Georgia, serif" };
+    }
     switch (fontFamily) {
       case 'dmsans':
         return { fontFamily: "'DM Sans', sans-serif" };
@@ -143,10 +269,11 @@ export default function GoResumeTemplateRenderer({
       default:
         return { fontFamily: "'Inter', sans-serif" };
     }
-  }, [fontFamily]);
+  }, [fontFamily, archetype]);
 
-  // Luminance calculation to ensure high-contrast text on light sidebar templates (e.g. Auckland #E9E9E9)
+  // Luminance calculation for light sidebar contrast
   const isLightSidebar = React.useMemo(() => {
+    if (archetype === 'sidebar-light') return true;
     if (!accentColor || !accentColor.startsWith('#')) return false;
     const hex = accentColor.replace('#', '');
     let r = 0, g = 0, b = 0;
@@ -160,7 +287,7 @@ export default function GoResumeTemplateRenderer({
       b = parseInt(hex.slice(4, 6), 16);
     }
     return (r * 299 + g * 587 + b * 114) / 1000 > 170;
-  }, [accentColor]);
+  }, [accentColor, archetype]);
 
   const sbText = isLightSidebar ? 'text-slate-900' : 'text-white';
   const sbSubtext = isLightSidebar ? 'text-slate-700' : 'text-white/90';
@@ -168,7 +295,7 @@ export default function GoResumeTemplateRenderer({
   const sbBorder = isLightSidebar ? 'border-slate-300' : 'border-white/20';
   const sbChipBg = isLightSidebar ? 'bg-slate-200/80 text-slate-800 border-slate-300' : 'bg-white/15 text-white border-white/15';
 
-  // Base A4 container styles
+  // Base A4 container styles (794px width x 1123px min-height at 96 DPI)
   const baseContainerStyle: React.CSSProperties = {
     width: '794px',
     minHeight: '1123px',
@@ -178,9 +305,162 @@ export default function GoResumeTemplateRenderer({
   };
 
   // =========================================================================
-  // 1. TWO-COLUMN SIDEBAR LAYOUT (Puffin, Auckland, Cambridge, Dublin, Bear)
+  // ARCHETYPE 1: TABLE-GRID (Caddisfly, Stonefly, Mayfly)
+  // Structured 2-column table grid with bordered cells and tabular headers
   // =========================================================================
-  if (template.layout === 'two-column-sidebar') {
+  if (archetype === 'table-grid') {
+    return (
+      <div 
+        id="resume-document"
+        className={`bg-white text-slate-900 p-8 shadow-xl text-left ${className}`}
+        style={{ ...baseContainerStyle, display: 'block' }}
+      >
+        {/* Table Top Header */}
+        <div className="pb-4 border-b-2 border-slate-900 flex justify-between items-end gap-6">
+          <div className="space-y-1">
+            <h1 className="text-3xl font-black uppercase tracking-tight text-slate-900">
+              {displayName}
+            </h1>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: accentColor }}>
+              {displayTitle}
+            </p>
+          </div>
+
+          <div className="text-right text-[10.5px] font-semibold text-slate-700 space-y-0.5">
+            {displayEmail && <p>{displayEmail}</p>}
+            {displayPhone && <p>{displayPhone}</p>}
+            {displayLocation && <p>{displayLocation}</p>}
+            {personal.linkedin && <p className="text-slate-500">{personal.linkedin}</p>}
+          </div>
+        </div>
+
+        {/* Structured Table Body */}
+        <div className="mt-5 border border-slate-300 rounded-sm divide-y divide-slate-300">
+          
+          {/* Row 1: Executive Profile */}
+          {displaySummary && (
+            <div className="flex divide-x divide-slate-300">
+              <div className="w-[190px] shrink-0 bg-slate-50 p-3.5 text-xs font-black uppercase tracking-wider text-slate-900 flex items-start">
+                Profile
+              </div>
+              <div className="flex-1 p-3.5 text-[11px] leading-relaxed text-slate-700">
+                {displaySummary}
+              </div>
+            </div>
+          )}
+
+          {/* Row 2: Experience */}
+          {displayExperience.length > 0 && (
+            <div className="flex divide-x divide-slate-300">
+              <div className="w-[190px] shrink-0 bg-slate-50 p-3.5 text-xs font-black uppercase tracking-wider text-slate-900 flex items-start">
+                Experience
+              </div>
+              <div className="flex-1 p-3.5 space-y-4">
+                {displayExperience.map((exp, idx) => (
+                  <div key={idx} className="space-y-1">
+                    <div className="flex justify-between items-baseline">
+                      <span className="text-xs font-black text-slate-900">{exp.role}</span>
+                      <span className="text-[10px] font-bold text-slate-500">{exp.dates}</span>
+                    </div>
+                    <div className="flex justify-between items-baseline text-[11px] font-bold text-slate-700">
+                      <span style={{ color: accentColor }}>{exp.company}</span>
+                      {exp.location && <span className="text-slate-400 font-normal">{exp.location}</span>}
+                    </div>
+                    <div className="space-y-0.5 text-slate-700 text-[10.5px] leading-relaxed mt-1">
+                      {parseBullets(exp.description).map((bullet, bIdx) => (
+                        <p key={bIdx}>• {bullet}</p>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Row 3: Education */}
+          {displayEducation.length > 0 && (
+            <div className="flex divide-x divide-slate-300">
+              <div className="w-[190px] shrink-0 bg-slate-50 p-3.5 text-xs font-black uppercase tracking-wider text-slate-900 flex items-start">
+                Education
+              </div>
+              <div className="flex-1 p-3.5 space-y-2">
+                {displayEducation.map((edu, idx) => (
+                  <div key={idx} className="flex justify-between items-start text-[11px]">
+                    <div>
+                      <p className="font-bold text-slate-900">{edu.degree}</p>
+                      <p className="text-slate-600">{edu.school}</p>
+                    </div>
+                    <div className="text-right">
+                      <span className="font-semibold text-slate-500">{edu.year}</span>
+                      {edu.gpa && <p className="text-[10px] text-slate-600 font-bold">GPA: {edu.gpa}</p>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Row 4: Skills */}
+          {displaySkills.length > 0 && (
+            <div className="flex divide-x divide-slate-300">
+              <div className="w-[190px] shrink-0 bg-slate-50 p-3.5 text-xs font-black uppercase tracking-wider text-slate-900 flex items-start">
+                Expertise
+              </div>
+              <div className="flex-1 p-3.5">
+                <div className="flex flex-wrap gap-1.5">
+                  {(displaySkills.length > 24 ? displaySkills.slice(0, 24) : displaySkills).map((skill, sIdx) => (
+                    <span 
+                      key={sIdx}
+                      className="px-2 py-0.5 bg-slate-100 text-slate-800 text-[10px] font-bold rounded border border-slate-300"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                  {displaySkills.length > 24 && (
+                    <span className="px-2 py-0.5 bg-slate-200 text-slate-700 text-[10px] font-bold rounded">
+                      +{displaySkills.length - 24} more
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Row 5: Projects */}
+          {displayProjects.length > 0 && (
+            <div className="flex divide-x divide-slate-300">
+              <div className="w-[190px] shrink-0 bg-slate-50 p-3.5 text-xs font-black uppercase tracking-wider text-slate-900 flex items-start">
+                Projects
+              </div>
+              <div className="flex-1 p-3.5 space-y-2.5">
+                {displayProjects.map((proj, pIdx) => (
+                  <div key={pIdx} className="space-y-0.5">
+                    <div className="flex justify-between items-baseline">
+                      <span className="text-xs font-bold text-slate-900">{proj.title}</span>
+                      {proj.url && <span className="text-[10px] text-purple-600 underline">{proj.url}</span>}
+                    </div>
+                    {proj.technologies && <p className="text-[10px] font-semibold text-slate-500">Tech: {proj.technologies}</p>}
+                    <p className="text-[10.5px] leading-relaxed text-slate-600">{proj.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // ARCHETYPE 2, 3, 4: TWO-COLUMN SIDEBAR (Puffin, Auckland, Stockholm, Cambridge)
+  // Distinctive colored or light sidebar with high-contrast credentials
+  // =========================================================================
+  if (archetype === 'sidebar-dark' || archetype === 'sidebar-light' || archetype === 'sidebar-academic') {
+    const isLight = archetype === 'sidebar-light';
+    const sidebarBg = isLight ? '#F1F5F9' : accentColor;
+    const isAcademic = archetype === 'sidebar-academic';
+
     return (
       <div 
         id="resume-document"
@@ -190,19 +470,21 @@ export default function GoResumeTemplateRenderer({
         {/* Left Column / Sidebar */}
         <div 
           className={`w-[260px] p-7 flex flex-col justify-between shrink-0 ${sbText}`}
-          style={{ backgroundColor: accentColor, minHeight: '100%' }}
+          style={{ backgroundColor: sidebarBg, minHeight: '100%' }}
         >
           <div className="space-y-6">
             
-            {/* Photo / Initials Avatar */}
-            {personal.photoUrl ? (
-              <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-white/60 mx-auto shadow-md">
-                <img src={personal.photoUrl} alt={personal.name} className="w-full h-full object-cover" />
-              </div>
-            ) : (
-              <div className={`w-20 h-20 rounded-2xl flex items-center justify-center text-2xl font-black mx-auto shadow-xs ${isLightSidebar ? 'bg-black/10 border border-slate-300 text-slate-800' : 'bg-white/15 border border-white/20 text-white'}`}>
-                {personal.name ? personal.name.slice(0, 2).toUpperCase() : 'ME'}
-              </div>
+            {/* Photo / Avatar (Only if template supportsPhoto) */}
+            {template.supportsPhoto && (
+              personal.photoUrl ? (
+                <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-white/60 mx-auto shadow-md">
+                  <img src={personal.photoUrl} alt={displayName} className="w-full h-full object-cover" />
+                </div>
+              ) : (
+                <div className={`w-20 h-20 rounded-2xl flex items-center justify-center text-2xl font-black mx-auto shadow-xs ${isLight ? 'bg-black/10 border border-slate-300 text-slate-800' : 'bg-white/15 border border-white/20 text-white'}`}>
+                  {displayName ? displayName.slice(0, 2).toUpperCase() : 'ME'}
+                </div>
+              )
             )}
 
             {/* Contact Details */}
@@ -211,22 +493,22 @@ export default function GoResumeTemplateRenderer({
                 Contact
               </h3>
               <div className={`space-y-2 text-[11px] font-medium ${sbSubtext}`}>
-                {personal.email && (
+                {displayEmail && (
                   <div className="flex items-center gap-2 truncate">
                     <Mail className={`w-3.5 h-3.5 shrink-0 ${sbMuted}`} />
-                    <span className="truncate">{personal.email}</span>
+                    <span className="truncate">{displayEmail}</span>
                   </div>
                 )}
-                {personal.phone && (
+                {displayPhone && (
                   <div className="flex items-center gap-2">
                     <Phone className={`w-3.5 h-3.5 shrink-0 ${sbMuted}`} />
-                    <span>{personal.phone}</span>
+                    <span>{displayPhone}</span>
                   </div>
                 )}
-                {personal.location && (
+                {displayLocation && (
                   <div className="flex items-center gap-2">
                     <MapPin className={`w-3.5 h-3.5 shrink-0 ${sbMuted}`} />
-                    <span>{personal.location}</span>
+                    <span>{displayLocation}</span>
                   </div>
                 )}
                 {personal.portfolio && (
@@ -241,23 +523,17 @@ export default function GoResumeTemplateRenderer({
                     <span className="truncate">{personal.linkedin}</span>
                   </div>
                 )}
-                {personal.github && (
-                  <div className="flex items-center gap-2 truncate">
-                    <Github className={`w-3.5 h-3.5 shrink-0 ${sbMuted}`} />
-                    <span className="truncate">{personal.github}</span>
-                  </div>
-                )}
               </div>
             </div>
 
-            {/* Skills */}
-            {skillsList.length > 0 && (
+            {/* Skills in Sidebar */}
+            {displaySkills.length > 0 && (
               <div className="space-y-3">
                 <h3 className={`text-[11px] font-black uppercase tracking-widest border-b pb-1 ${sbMuted} ${sbBorder}`}>
-                  Core Skills
+                  Skills & Expertise
                 </h3>
                 <div className="flex flex-wrap gap-1.5">
-                  {(skillsList.length > 20 ? skillsList.slice(0, 20) : skillsList).map((skill, i) => (
+                  {(displaySkills.length > 20 ? displaySkills.slice(0, 20) : displaySkills).map((skill, i) => (
                     <span 
                       key={i}
                       className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${sbChipBg}`}
@@ -265,9 +541,9 @@ export default function GoResumeTemplateRenderer({
                       {skill}
                     </span>
                   ))}
-                  {skillsList.length > 20 && (
+                  {displaySkills.length > 20 && (
                     <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border opacity-80 ${sbChipBg}`}>
-                      +{skillsList.length - 20} more
+                      +{displaySkills.length - 20} more
                     </span>
                   )}
                 </div>
@@ -275,13 +551,13 @@ export default function GoResumeTemplateRenderer({
             )}
 
             {/* Education in Sidebar */}
-            {education.length > 0 && (
+            {displayEducation.length > 0 && (
               <div className="space-y-3">
                 <h3 className={`text-[11px] font-black uppercase tracking-widest border-b pb-1 ${sbMuted} ${sbBorder}`}>
                   Education
                 </h3>
                 <div className="space-y-2.5 text-left">
-                  {education.map((edu, idx) => (
+                  {displayEducation.map((edu, idx) => (
                     <div key={idx} className="space-y-0.5">
                       <p className={`text-[11px] font-bold leading-snug ${sbText}`}>{edu.degree}</p>
                       <p className={`text-[10px] ${sbSubtext}`}>{edu.school}</p>
@@ -295,14 +571,14 @@ export default function GoResumeTemplateRenderer({
               </div>
             )}
 
-            {/* Certifications */}
-            {certifications && certifications.length > 0 && (
+            {/* Certifications in Sidebar */}
+            {displayCertifications.length > 0 && (
               <div className="space-y-2">
                 <h3 className={`text-[11px] font-black uppercase tracking-widest border-b pb-1 ${sbMuted} ${sbBorder}`}>
                   Certifications
                 </h3>
                 <div className={`space-y-1.5 text-[10px] ${sbSubtext}`}>
-                  {certifications.map((cert, i) => (
+                  {displayCertifications.map((cert, i) => (
                     <div key={i} className="flex items-start gap-1.5">
                       <CheckCircle2 className={`w-3 h-3 shrink-0 mt-0.5 ${sbMuted}`} />
                       <span>{cert}</span>
@@ -312,27 +588,12 @@ export default function GoResumeTemplateRenderer({
               </div>
             )}
 
-            {/* Languages */}
-            {languages && languages.length > 0 && (
-              <div className="space-y-2">
-                <h3 className={`text-[11px] font-black uppercase tracking-widest border-b pb-1 ${sbMuted} ${sbBorder}`}>
-                  Languages
-                </h3>
-                <div className={`space-y-1 text-[10px] ${sbSubtext}`}>
-                  {languages.map((lang, lIdx) => (
-                    <div key={lIdx} className="flex items-center gap-1.5">
-                      <LangIcon className={`w-3 h-3 shrink-0 ${sbMuted}`} />
-                      <span>{lang}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
           </div>
 
           <div className="pt-4 text-center">
-            <span className={`text-[9px] tracking-wider uppercase font-bold ${sbMuted}`}>GoResume • {template.name}</span>
+            <span className={`text-[9px] tracking-wider uppercase font-bold ${sbMuted}`}>
+              GoResume • {template.name}
+            </span>
           </div>
         </div>
 
@@ -342,35 +603,35 @@ export default function GoResumeTemplateRenderer({
           {/* Header Title */}
           <div className="space-y-1 border-b border-gray-150 pb-4">
             <h1 className="text-3xl font-black text-slate-900 tracking-tight">
-              {personal.name || 'Your Full Name'}
+              {displayName}
             </h1>
             <p className="text-sm font-bold tracking-wide uppercase" style={{ color: accentColor }}>
-              {personal.title || 'Professional Title'}
+              {displayTitle}
             </p>
           </div>
 
           {/* Professional Summary */}
-          {summary && (
+          {displaySummary && (
             <div className="space-y-1.5">
               <h2 className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full" style={{ backgroundColor: accentColor }} />
                 Professional Summary
               </h2>
               <p className="text-[11px] leading-relaxed text-slate-600 font-normal">
-                {summary}
+                {displaySummary}
               </p>
             </div>
           )}
 
           {/* Work Experience */}
-          {experience.length > 0 && (
+          {displayExperience.length > 0 && (
             <div className="space-y-3">
               <h2 className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full" style={{ backgroundColor: accentColor }} />
                 Work Experience
               </h2>
               <div className="space-y-4">
-                {experience.map((exp, idx) => (
+                {displayExperience.map((exp, idx) => (
                   <div key={idx} className="space-y-1">
                     <div className="flex justify-between items-baseline">
                       <h3 className="text-xs font-bold text-slate-900">{exp.role}</h3>
@@ -396,15 +657,15 @@ export default function GoResumeTemplateRenderer({
             </div>
           )}
 
-          {/* Projects */}
-          {projects.length > 0 && (
+          {/* Key Projects */}
+          {displayProjects.length > 0 && (
             <div className="space-y-3">
               <h2 className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full" style={{ backgroundColor: accentColor }} />
                 Key Projects
               </h2>
               <div className="space-y-3">
-                {projects.map((proj, pIdx) => (
+                {displayProjects.map((proj, pIdx) => (
                   <div key={pIdx} className="space-y-0.5">
                     <div className="flex justify-between items-baseline">
                       <h3 className="text-xs font-bold text-slate-900">{proj.title}</h3>
@@ -426,228 +687,10 @@ export default function GoResumeTemplateRenderer({
   }
 
   // =========================================================================
-  // 2. MODERN HEADER LAYOUT (Caddisfly, Stonefly, Mayfly, Chafer)
+  // ARCHETYPE 5: ACADEMIC & FORMAL (Harvard, Oxford)
+  // Classical serif typography with double rule lines and centered credentials
   // =========================================================================
-  if (template.layout === 'modern-header') {
-    return (
-      <div 
-        id="resume-document"
-        className={`bg-white text-slate-900 shadow-xl flex flex-col text-left ${className}`}
-        style={{ ...baseContainerStyle, display: 'flex', flexDirection: 'column' }}
-      >
-        {/* Full-bleed Top Modern Banner */}
-        <div 
-          className="p-8 text-white relative flex flex-row items-center justify-between gap-6"
-          style={{ backgroundColor: accentColor }}
-        >
-          <div className="space-y-1.5 flex-1 text-left">
-            <h1 className="text-3xl font-black tracking-tight">{personal.name || 'Your Full Name'}</h1>
-            <p className="text-sm font-bold uppercase tracking-widest opacity-90">{personal.title || 'Professional Title'}</p>
-            {summary && (
-              <p className="text-[11px] leading-relaxed opacity-85 pt-1 max-w-xl font-normal">
-                {summary}
-              </p>
-            )}
-          </div>
-
-          {personal.photoUrl ? (
-            <div className="w-24 h-24 rounded-2xl overflow-hidden border-2 border-white/80 shadow-lg shrink-0">
-              <img src={personal.photoUrl} alt="" className="w-full h-full object-cover" />
-            </div>
-          ) : (
-            <div className="w-20 h-20 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center text-white text-2xl font-black shrink-0">
-              {personal.name ? personal.name.slice(0, 2).toUpperCase() : 'ME'}
-            </div>
-          )}
-        </div>
-
-        {/* Contact Strip */}
-        <div className="bg-slate-50 border-b border-slate-200 px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 text-[10.5px] font-semibold text-slate-600">
-          {personal.email && (
-            <span className="flex items-center gap-1.5"><Mail className="w-3.5 h-3.5 text-slate-400" /> {personal.email}</span>
-          )}
-          {personal.phone && (
-            <span className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5 text-slate-400" /> {personal.phone}</span>
-          )}
-          {personal.location && (
-            <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-slate-400" /> {personal.location}</span>
-          )}
-          {personal.linkedin && (
-            <span className="flex items-center gap-1.5"><Linkedin className="w-3.5 h-3.5 text-slate-400" /> {personal.linkedin}</span>
-          )}
-          {personal.portfolio && (
-            <span className="flex items-center gap-1.5"><Globe className="w-3.5 h-3.5 text-slate-400" /> {personal.portfolio}</span>
-          )}
-        </div>
-
-        {/* Body 2-Column Split */}
-        <div className="p-8 flex flex-row gap-8 flex-1">
-          
-          {/* Main Left: Experience & Projects (65% width) */}
-          <div className="w-[65%] space-y-6">
-            
-            {/* Work Experience */}
-            {experience.length > 0 && (
-              <div className="space-y-3">
-                <h2 
-                  className="text-xs font-black uppercase tracking-wider pb-1 border-b-2"
-                  style={{ borderColor: accentColor, color: accentColor }}
-                >
-                  Work Experience
-                </h2>
-                <div className="space-y-4">
-                  {experience.map((exp, idx) => (
-                    <div key={idx} className="space-y-1">
-                      <div className="flex justify-between items-baseline">
-                        <h3 className="text-xs font-bold text-slate-900">{exp.role}</h3>
-                        <span className="text-[10px] font-semibold text-slate-400">{exp.dates}</span>
-                      </div>
-                      <div className="flex justify-between items-baseline text-[11px] font-semibold text-slate-600">
-                        <span>{exp.company}</span>
-                        {exp.location && <span className="text-slate-400">{exp.location}</span>}
-                      </div>
-                      <div className="text-[10.5px] leading-relaxed text-slate-600 pl-3 border-l-2 border-slate-200 space-y-0.5 mt-1">
-                        {parseBullets(exp.description).map((b, bIdx) => (
-                          <p key={bIdx}>• {b}</p>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Projects */}
-            {projects.length > 0 && (
-              <div className="space-y-3">
-                <h2 
-                  className="text-xs font-black uppercase tracking-wider pb-1 border-b-2"
-                  style={{ borderColor: accentColor, color: accentColor }}
-                >
-                  Key Projects
-                </h2>
-                <div className="space-y-3">
-                  {projects.map((proj, pIdx) => (
-                    <div key={pIdx} className="space-y-0.5">
-                      <div className="flex justify-between items-baseline">
-                        <h3 className="text-xs font-bold text-slate-900">{proj.title}</h3>
-                        {proj.url && <span className="text-[10px] text-purple-600 underline">{proj.url}</span>}
-                      </div>
-                      {proj.technologies && <p className="text-[10px] font-semibold text-slate-500">Tech: {proj.technologies}</p>}
-                      <p className="text-[10.5px] leading-relaxed text-slate-600">{proj.description}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-          </div>
-
-          {/* Right Sidebar: Skills, Education, Certifications, Languages (35% width) */}
-          <div className="w-[35%] space-y-6">
-            
-            {/* Skills */}
-            {skillsList.length > 0 && (
-              <div className="space-y-2">
-                <h2 
-                  className="text-xs font-black uppercase tracking-wider pb-1 border-b-2"
-                  style={{ borderColor: accentColor, color: accentColor }}
-                >
-                  Expertise
-                </h2>
-                <div className="flex flex-wrap gap-1.5">
-                  {(skillsList.length > 20 ? skillsList.slice(0, 20) : skillsList).map((skill, sIdx) => (
-                    <span 
-                      key={sIdx}
-                      className="px-2 py-0.5 bg-slate-100 text-slate-800 text-[10px] font-bold rounded border border-slate-200"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                  {skillsList.length > 20 && (
-                    <span className="px-2 py-0.5 bg-purple-50 text-purple-700 text-[10px] font-bold rounded border border-purple-200">
-                      +{skillsList.length - 20} more
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Education */}
-            {education.length > 0 && (
-              <div className="space-y-2">
-                <h2 
-                  className="text-xs font-black uppercase tracking-wider pb-1 border-b-2"
-                  style={{ borderColor: accentColor, color: accentColor }}
-                >
-                  Education
-                </h2>
-                <div className="space-y-2">
-                  {education.map((edu, idx) => (
-                    <div key={idx} className="space-y-0.5">
-                      <p className="text-[11px] font-bold text-slate-900 leading-snug">{edu.degree}</p>
-                      <p className="text-[10px] text-slate-600">{edu.school}</p>
-                      <div className="flex justify-between text-[9px] text-slate-400 font-medium">
-                        <span>{edu.year}</span>
-                        {edu.gpa && <span>GPA: {edu.gpa}</span>}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Certifications */}
-            {certifications && certifications.length > 0 && (
-              <div className="space-y-2">
-                <h2 
-                  className="text-xs font-black uppercase tracking-wider pb-1 border-b-2"
-                  style={{ borderColor: accentColor, color: accentColor }}
-                >
-                  Certifications
-                </h2>
-                <div className="space-y-1.5 text-[10px] text-slate-700">
-                  {certifications.map((cert, cIdx) => (
-                    <div key={cIdx} className="flex items-start gap-1.5">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0 mt-0.5" />
-                      <span>{cert}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Languages */}
-            {languages && languages.length > 0 && (
-              <div className="space-y-2">
-                <h2 
-                  className="text-xs font-black uppercase tracking-wider pb-1 border-b-2"
-                  style={{ borderColor: accentColor, color: accentColor }}
-                >
-                  Languages
-                </h2>
-                <div className="space-y-1 text-[10px] text-slate-700">
-                  {languages.map((l, lIdx) => (
-                    <div key={lIdx} className="flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
-                      <span>{l}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-          </div>
-
-        </div>
-      </div>
-    );
-  }
-
-  // =========================================================================
-  // 3. ACADEMIC & FORMAL LAYOUT (Harvard, Stockholm, Oxford)
-  // =========================================================================
-  if (template.layout === 'academic-formal') {
+  if (archetype === 'academic-formal') {
     return (
       <div 
         id="resume-document"
@@ -655,42 +698,53 @@ export default function GoResumeTemplateRenderer({
         style={{ ...baseContainerStyle, display: 'block' }}
       >
         {/* Centered Academic Header */}
-        <div className="text-center space-y-1.5 pb-4 border-b-2 border-slate-900">
-          <h1 className="text-2xl font-bold tracking-wide uppercase text-slate-900">
-            {personal.name || 'Your Full Name'}
+        <div className="text-center space-y-2 pb-4 border-b-2 border-slate-900">
+          {template.supportsPhoto && (
+            personal.photoUrl ? (
+              <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-slate-800 mx-auto shadow-sm">
+                <img src={personal.photoUrl} alt={displayName} className="w-full h-full object-cover" />
+              </div>
+            ) : (
+              <div className="w-16 h-16 rounded-full bg-slate-100 border border-slate-400 flex items-center justify-center text-slate-800 font-bold mx-auto text-base">
+                {displayName ? displayName.slice(0, 2).toUpperCase() : 'ME'}
+              </div>
+            )
+          )}
+          <h1 className="text-2xl font-bold tracking-widest uppercase text-slate-900">
+            {displayName}
           </h1>
           <p className="text-xs font-bold italic text-slate-700 tracking-wider">
-            {personal.title || 'Professional Title'}
+            {displayTitle}
           </p>
-          <div className="flex flex-wrap justify-center items-center gap-3 text-[10.5px] text-slate-600 pt-1">
-            {personal.location && <span>{personal.location}</span>}
-            {personal.phone && <span>• {personal.phone}</span>}
-            {personal.email && <span>• {personal.email}</span>}
+          <div className="flex flex-wrap justify-center items-center gap-3 text-[10.5px] text-slate-600 pt-1 font-serif">
+            {displayLocation && <span>{displayLocation}</span>}
+            {displayPhone && <span>• {displayPhone}</span>}
+            {displayEmail && <span>• {displayEmail}</span>}
             {personal.linkedin && <span>• {personal.linkedin}</span>}
             {personal.portfolio && <span>• {personal.portfolio}</span>}
           </div>
         </div>
 
-        <div className="space-y-5 pt-4 text-left">
+        <div className="space-y-5 pt-4 text-left font-serif">
           
-          {/* Summary */}
-          {summary && (
+          {/* Executive Profile */}
+          {displaySummary && (
             <div className="space-y-1">
               <h2 className="text-xs font-bold uppercase tracking-widest text-slate-900 border-b border-slate-300 pb-0.5">
                 Executive Profile
               </h2>
-              <p className="text-[11px] leading-relaxed text-slate-700">{summary}</p>
+              <p className="text-[11px] leading-relaxed text-slate-700">{displaySummary}</p>
             </div>
           )}
 
           {/* Education - Prominent in Academic */}
-          {education.length > 0 && (
+          {displayEducation.length > 0 && (
             <div className="space-y-2">
               <h2 className="text-xs font-bold uppercase tracking-widest text-slate-900 border-b border-slate-300 pb-0.5">
                 Education
               </h2>
               <div className="space-y-2">
-                {education.map((edu, idx) => (
+                {displayEducation.map((edu, idx) => (
                   <div key={idx} className="flex justify-between items-start text-[11px]">
                     <div>
                       <p className="font-bold text-slate-900">{edu.school}</p>
@@ -708,13 +762,13 @@ export default function GoResumeTemplateRenderer({
           )}
 
           {/* Experience */}
-          {experience.length > 0 && (
+          {displayExperience.length > 0 && (
             <div className="space-y-2">
               <h2 className="text-xs font-bold uppercase tracking-widest text-slate-900 border-b border-slate-300 pb-0.5">
                 Professional Experience
               </h2>
               <div className="space-y-3.5">
-                {experience.map((exp, idx) => (
+                {displayExperience.map((exp, idx) => (
                   <div key={idx} className="space-y-1 text-[11px]">
                     <div className="flex justify-between items-baseline font-bold text-slate-900">
                       <span>{exp.company}</span>
@@ -736,26 +790,26 @@ export default function GoResumeTemplateRenderer({
           )}
 
           {/* Skills */}
-          {skillsList.length > 0 && (
+          {displaySkills.length > 0 && (
             <div className="space-y-1">
               <h2 className="text-xs font-bold uppercase tracking-widest text-slate-900 border-b border-slate-300 pb-0.5">
                 Areas of Expertise & Skills
               </h2>
               <p className="text-[11px] leading-relaxed text-slate-700">
-                {(skillsList.length > 24 ? skillsList.slice(0, 24) : skillsList).join(' • ')}
-                {skillsList.length > 24 && ` • +${skillsList.length - 24} more`}
+                {(displaySkills.length > 24 ? displaySkills.slice(0, 24) : displaySkills).join(' • ')}
+                {displaySkills.length > 24 && ` • +${displaySkills.length - 24} more`}
               </p>
             </div>
           )}
 
           {/* Projects */}
-          {projects.length > 0 && (
+          {displayProjects.length > 0 && (
             <div className="space-y-2">
               <h2 className="text-xs font-bold uppercase tracking-widest text-slate-900 border-b border-slate-300 pb-0.5">
                 Key Initiatives & Projects
               </h2>
               <div className="space-y-2 text-[11px]">
-                {projects.map((proj, pIdx) => (
+                {displayProjects.map((proj, pIdx) => (
                   <div key={pIdx}>
                     <span className="font-bold text-slate-900">{proj.title}</span>
                     {proj.technologies && <span className="italic text-slate-600"> ({proj.technologies})</span>}
@@ -766,33 +820,173 @@ export default function GoResumeTemplateRenderer({
             </div>
           )}
 
-          {/* Certifications & Languages */}
-          {((certifications && certifications.length > 0) || (languages && languages.length > 0)) && (
-            <div className="grid grid-cols-2 gap-4 pt-1">
-              {certifications && certifications.length > 0 && (
-                <div className="space-y-1">
-                  <h2 className="text-xs font-bold uppercase tracking-widest text-slate-900 border-b border-slate-300 pb-0.5">
-                    Certifications
-                  </h2>
-                  <div className="space-y-0.5 text-[10.5px] text-slate-700">
-                    {certifications.map((c, i) => (
-                      <p key={i}>• {c}</p>
-                    ))}
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // ARCHETYPE 6: ATS ACCENT-BAR (Shark, Wolf, Falcon, Canary, Gecko, Panther)
+  // Left colored vertical stripe on section headers with tech tag badges
+  // =========================================================================
+  if (archetype === 'ats-accent-bar') {
+    return (
+      <div 
+        id="resume-document"
+        className={`bg-white text-slate-900 p-9 shadow-xl text-left ${className}`}
+        style={{ ...baseContainerStyle, display: 'block' }}
+      >
+        {/* Tech Header */}
+        <div className="pb-3 border-b-2" style={{ borderColor: accentColor }}>
+          <div className="flex justify-between items-start gap-4">
+            <div className="flex-1 min-w-0">
+              <h1 className="text-3xl font-black text-slate-900 tracking-tight leading-tight">
+                {displayName}
+              </h1>
+              <p className="text-xs font-bold uppercase tracking-widest mt-0.5 font-mono" style={{ color: accentColor }}>
+                {displayTitle}
+              </p>
+            </div>
+
+            <div className="text-right text-[10.5px] font-medium text-slate-600 shrink-0 space-y-0.5 font-mono">
+              {displayEmail && <p>{displayEmail}</p>}
+              {displayPhone && <p>{displayPhone}</p>}
+              {displayLocation && <p>{displayLocation}</p>}
+            </div>
+          </div>
+
+          {/* Links row */}
+          <div className="flex flex-wrap items-center gap-4 text-[10px] text-slate-500 pt-2 font-medium">
+            {personal.linkedin && <span className="flex items-center gap-1"><Linkedin className="w-3 h-3" /> {personal.linkedin}</span>}
+            {personal.github && <span className="flex items-center gap-1"><Github className="w-3 h-3" /> {personal.github}</span>}
+            {personal.portfolio && <span className="flex items-center gap-1"><Globe className="w-3 h-3" /> {personal.portfolio}</span>}
+          </div>
+        </div>
+
+        <div className="space-y-4 pt-4">
+          
+          {/* Summary */}
+          {displaySummary && (
+            <div className="space-y-1">
+              <h2 
+                className="text-xs font-black uppercase tracking-wider pl-3 border-l-4"
+                style={{ borderColor: accentColor, color: accentColor }}
+              >
+                Executive Profile
+              </h2>
+              <p className="text-[11px] leading-relaxed text-slate-700 pl-3">
+                {displaySummary}
+              </p>
+            </div>
+          )}
+
+          {/* Technical Competencies Matrix */}
+          {displaySkills.length > 0 && (
+            <div className="space-y-1.5">
+              <h2 
+                className="text-xs font-black uppercase tracking-wider pl-3 border-l-4"
+                style={{ borderColor: accentColor, color: accentColor }}
+              >
+                Technical & Core Competencies
+              </h2>
+              <div className="flex flex-wrap gap-1.5 pl-3">
+                {(displaySkills.length > 24 ? displaySkills.slice(0, 24) : displaySkills).map((skill, sIdx) => (
+                  <span 
+                    key={sIdx}
+                    className="px-2 py-0.5 bg-slate-100 text-slate-800 text-[10px] font-bold font-mono rounded border border-slate-300"
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Work Experience */}
+          {displayExperience.length > 0 && (
+            <div className="space-y-2">
+              <h2 
+                className="text-xs font-black uppercase tracking-wider pl-3 border-l-4"
+                style={{ borderColor: accentColor, color: accentColor }}
+              >
+                Work Experience
+              </h2>
+              <div className="space-y-3.5 pl-3">
+                {displayExperience.map((exp, idx) => (
+                  <div key={idx} className="space-y-1">
+                    <div className="flex justify-between items-baseline">
+                      <h3 className="text-xs font-black text-slate-900">{exp.role}</h3>
+                      <span className="text-[10px] font-bold text-slate-500 font-mono">{exp.dates}</span>
+                    </div>
+                    <div className="flex justify-between items-baseline text-[11px] font-bold text-slate-700">
+                      <span style={{ color: accentColor }}>{exp.company}</span>
+                      {exp.location && <span className="text-slate-400 font-normal">{exp.location}</span>}
+                    </div>
+                    <div className="pl-3 space-y-0.5 text-slate-700 text-[10.5px] leading-relaxed border-l-2 border-slate-200">
+                      {parseBullets(exp.description).map((bullet, bIdx) => (
+                        <p key={bIdx}>• {bullet}</p>
+                      ))}
+                    </div>
+                    {exp.technologies && (
+                      <p className="text-[10px] font-bold text-slate-500 pl-3 font-mono">
+                        Tech: {exp.technologies}
+                      </p>
+                    )}
                   </div>
-                </div>
-              )}
-              {languages && languages.length > 0 && (
-                <div className="space-y-1">
-                  <h2 className="text-xs font-bold uppercase tracking-widest text-slate-900 border-b border-slate-300 pb-0.5">
-                    Languages
-                  </h2>
-                  <div className="space-y-0.5 text-[10.5px] text-slate-700">
-                    {languages.map((l, i) => (
-                      <p key={i}>• {l}</p>
-                    ))}
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Education */}
+          {displayEducation.length > 0 && (
+            <div className="space-y-1.5">
+              <h2 
+                className="text-xs font-black uppercase tracking-wider pl-3 border-l-4"
+                style={{ borderColor: accentColor, color: accentColor }}
+              >
+                Education
+              </h2>
+              <div className="space-y-2 pl-3">
+                {displayEducation.map((edu, idx) => (
+                  <div key={idx} className="flex justify-between items-start text-[11px]">
+                    <div>
+                      <span className="font-bold text-slate-900">{edu.degree}</span>
+                      <span className="text-slate-600"> — {edu.school}</span>
+                    </div>
+                    <div className="text-right font-mono">
+                      <span className="font-semibold text-slate-500">{edu.year}</span>
+                      {edu.gpa && <p className="text-[10px] text-slate-600 font-bold">GPA: {edu.gpa}</p>}
+                    </div>
                   </div>
-                </div>
-              )}
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Key Projects */}
+          {displayProjects.length > 0 && (
+            <div className="space-y-1.5">
+              <h2 
+                className="text-xs font-black uppercase tracking-wider pl-3 border-l-4"
+                style={{ borderColor: accentColor, color: accentColor }}
+              >
+                Key Technical Projects
+              </h2>
+              <div className="space-y-2.5 pl-3">
+                {displayProjects.map((proj, idx) => (
+                  <div key={idx} className="space-y-0.5">
+                    <div className="flex justify-between items-baseline">
+                      <h3 className="text-xs font-bold text-slate-900">{proj.title}</h3>
+                      {proj.url && <span className="text-[10px] text-purple-600 underline font-mono">{proj.url}</span>}
+                    </div>
+                    {proj.technologies && (
+                      <p className="text-[10px] font-semibold text-slate-500 font-mono">Stack: {proj.technologies}</p>
+                    )}
+                    <p className="text-[10.5px] leading-relaxed text-slate-600">{proj.description}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
@@ -802,7 +996,359 @@ export default function GoResumeTemplateRenderer({
   }
 
   // =========================================================================
-  // 4. SINGLE-COLUMN ATS SAFE LAYOUT (Shark, Eagle, Anchovy, Marlin, Wolf)
+  // ARCHETYPE 7: ATS BOXED-HEADER (Eagle, Avocet, Weevil, Grebe, Genet, Hyrex)
+  // Subtle tinted section banner badges with right capsule date badges
+  // =========================================================================
+  if (archetype === 'ats-boxed-header') {
+    return (
+      <div 
+        id="resume-document"
+        className={`bg-white text-slate-900 p-9 shadow-xl text-left ${className}`}
+        style={{ ...baseContainerStyle, display: 'block' }}
+      >
+        {/* Corporate Header */}
+        <div className="pb-3 border-b border-slate-300">
+          <div className="flex justify-between items-start gap-4">
+            {template.supportsPhoto && (
+              <div className="w-16 h-16 rounded-xl overflow-hidden border border-slate-300 shrink-0 shadow-xs">
+                {personal.photoUrl ? (
+                  <img src={personal.photoUrl} alt="" className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full bg-slate-100 flex items-center justify-center text-slate-700 font-bold text-sm">
+                    {displayName ? displayName.slice(0, 2).toUpperCase() : 'ME'}
+                  </div>
+                )}
+              </div>
+            )}
+            <div className="flex-1 min-w-0">
+              <h1 className="text-2xl font-black text-slate-900 tracking-tight leading-tight">
+                {displayName}
+              </h1>
+              <p className="text-xs font-bold uppercase tracking-wider mt-0.5 text-slate-600">
+                {displayTitle}
+              </p>
+            </div>
+
+            <div className="text-right text-[10.5px] font-medium text-slate-600 shrink-0 space-y-0.5">
+              {displayEmail && <p>{displayEmail}</p>}
+              {displayPhone && <p>{displayPhone}</p>}
+              {displayLocation && <p>{displayLocation}</p>}
+            </div>
+          </div>
+
+          {/* Social Row */}
+          <div className="flex flex-wrap items-center gap-4 text-[10px] text-slate-500 pt-2 font-medium">
+            {personal.linkedin && <span className="flex items-center gap-1"><Linkedin className="w-3 h-3" /> {personal.linkedin}</span>}
+            {personal.github && <span className="flex items-center gap-1"><Github className="w-3 h-3" /> {personal.github}</span>}
+            {personal.portfolio && <span className="flex items-center gap-1"><Globe className="w-3 h-3" /> {personal.portfolio}</span>}
+          </div>
+        </div>
+
+        <div className="space-y-4 pt-4">
+          
+          {/* Summary */}
+          {displaySummary && (
+            <div className="space-y-1">
+              <div 
+                className="px-2.5 py-1 rounded bg-slate-100 text-slate-900 text-[11px] font-black uppercase tracking-wider inline-block"
+                style={{ borderLeft: `3px solid ${accentColor}` }}
+              >
+                Executive Profile
+              </div>
+              <p className="text-[11px] leading-relaxed text-slate-700 pt-0.5">
+                {displaySummary}
+              </p>
+            </div>
+          )}
+
+          {/* Skills */}
+          {displaySkills.length > 0 && (
+            <div className="space-y-1.5">
+              <div 
+                className="px-2.5 py-1 rounded bg-slate-100 text-slate-900 text-[11px] font-black uppercase tracking-wider inline-block"
+                style={{ borderLeft: `3px solid ${accentColor}` }}
+              >
+                Core Competencies
+              </div>
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {(displaySkills.length > 24 ? displaySkills.slice(0, 24) : displaySkills).map((skill, sIdx) => (
+                  <span 
+                    key={sIdx}
+                    className="px-2 py-0.5 bg-slate-50 text-slate-800 text-[10px] font-bold rounded border border-slate-200"
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Experience */}
+          {displayExperience.length > 0 && (
+            <div className="space-y-2">
+              <div 
+                className="px-2.5 py-1 rounded bg-slate-100 text-slate-900 text-[11px] font-black uppercase tracking-wider inline-block"
+                style={{ borderLeft: `3px solid ${accentColor}` }}
+              >
+                Professional Experience
+              </div>
+              <div className="space-y-3.5 pt-0.5">
+                {displayExperience.map((exp, idx) => (
+                  <div key={idx} className="space-y-1">
+                    <div className="flex justify-between items-baseline">
+                      <h3 className="text-xs font-black text-slate-900">{exp.role}</h3>
+                      <span className="px-2 py-0.5 bg-slate-100 rounded text-[9.5px] font-bold text-slate-600 border border-slate-200">
+                        {exp.dates}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-baseline text-[11px] font-bold text-slate-700">
+                      <span style={{ color: accentColor }}>{exp.company}</span>
+                      {exp.location && <span className="text-slate-400 font-normal">{exp.location}</span>}
+                    </div>
+                    <div className="pl-3 space-y-0.5 text-slate-700 text-[10.5px] leading-relaxed border-l-2 border-slate-200">
+                      {parseBullets(exp.description).map((bullet, bIdx) => (
+                        <p key={bIdx}>• {bullet}</p>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Education */}
+          {displayEducation.length > 0 && (
+            <div className="space-y-1.5">
+              <div 
+                className="px-2.5 py-1 rounded bg-slate-100 text-slate-900 text-[11px] font-black uppercase tracking-wider inline-block"
+                style={{ borderLeft: `3px solid ${accentColor}` }}
+              >
+                Education
+              </div>
+              <div className="space-y-2 pt-0.5">
+                {displayEducation.map((edu, idx) => (
+                  <div key={idx} className="flex justify-between items-start text-[11px]">
+                    <div>
+                      <span className="font-bold text-slate-900">{edu.degree}</span>
+                      <span className="text-slate-600"> — {edu.school}</span>
+                    </div>
+                    <div className="text-right">
+                      <span className="font-semibold text-slate-500">{edu.year}</span>
+                      {edu.gpa && <p className="text-[10px] text-slate-600 font-bold">GPA: {edu.gpa}</p>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // ARCHETYPE 9: MODERN-BANNER (Chafer, Osprey, Kestrel, Budgie, Alpaca, Walrus)
+  // Bold top colored banner with contact strip and 2-column asymmetric body
+  // =========================================================================
+  if (archetype === 'modern-banner') {
+    return (
+      <div 
+        id="resume-document"
+        className={`bg-white text-slate-900 shadow-xl flex flex-col text-left ${className}`}
+        style={{ ...baseContainerStyle, display: 'flex', flexDirection: 'column' }}
+      >
+        {/* Full-bleed Top Modern Banner */}
+        <div 
+          className="p-8 text-white relative flex flex-row items-center justify-between gap-6"
+          style={{ backgroundColor: accentColor }}
+        >
+          <div className="space-y-1.5 flex-1 text-left">
+            <h1 className="text-3xl font-black tracking-tight">{displayName}</h1>
+            <p className="text-sm font-bold uppercase tracking-widest opacity-90">{displayTitle}</p>
+            {displaySummary && (
+              <p className="text-[11px] leading-relaxed opacity-85 pt-1 max-w-xl font-normal">
+                {displaySummary}
+              </p>
+            )}
+          </div>
+
+          {template.supportsPhoto && (
+            personal.photoUrl ? (
+              <div className="w-24 h-24 rounded-2xl overflow-hidden border-2 border-white/80 shadow-lg shrink-0">
+                <img src={personal.photoUrl} alt="" className="w-full h-full object-cover" />
+              </div>
+            ) : (
+              <div className="w-20 h-20 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center text-white text-2xl font-black shrink-0">
+                {displayName ? displayName.slice(0, 2).toUpperCase() : 'ME'}
+              </div>
+            )
+          )}
+        </div>
+
+        {/* Contact Strip */}
+        <div className="bg-slate-50 border-b border-slate-200 px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 text-[10.5px] font-semibold text-slate-600">
+          {displayEmail && (
+            <span className="flex items-center gap-1.5"><Mail className="w-3.5 h-3.5 text-slate-400" /> {displayEmail}</span>
+          )}
+          {displayPhone && (
+            <span className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5 text-slate-400" /> {displayPhone}</span>
+          )}
+          {displayLocation && (
+            <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-slate-400" /> {displayLocation}</span>
+          )}
+          {personal.linkedin && (
+            <span className="flex items-center gap-1.5"><Linkedin className="w-3.5 h-3.5 text-slate-400" /> {personal.linkedin}</span>
+          )}
+          {personal.portfolio && (
+            <span className="flex items-center gap-1.5"><Globe className="w-3.5 h-3.5 text-slate-400" /> {personal.portfolio}</span>
+          )}
+        </div>
+
+        {/* Body 2-Column Split */}
+        <div className="p-8 flex flex-row gap-8 flex-1">
+          
+          {/* Main Left: Experience & Projects (65% width) */}
+          <div className="w-[65%] space-y-6">
+            
+            {/* Work Experience */}
+            {displayExperience.length > 0 && (
+              <div className="space-y-3">
+                <h2 
+                  className="text-xs font-black uppercase tracking-wider pb-1 border-b-2"
+                  style={{ borderColor: accentColor, color: accentColor }}
+                >
+                  Work Experience
+                </h2>
+                <div className="space-y-4">
+                  {displayExperience.map((exp, idx) => (
+                    <div key={idx} className="space-y-1">
+                      <div className="flex justify-between items-baseline">
+                        <h3 className="text-xs font-bold text-slate-900">{exp.role}</h3>
+                        <span className="text-[10px] font-semibold text-slate-400">{exp.dates}</span>
+                      </div>
+                      <div className="flex justify-between items-baseline text-[11px] font-semibold text-slate-600">
+                        <span>{exp.company}</span>
+                        {exp.location && <span className="text-slate-400">{exp.location}</span>}
+                      </div>
+                      <div className="text-[10.5px] leading-relaxed text-slate-600 pl-3 border-l-2 border-slate-200 space-y-0.5 mt-1">
+                        {parseBullets(exp.description).map((b, bIdx) => (
+                          <p key={bIdx}>• {b}</p>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Projects */}
+            {displayProjects.length > 0 && (
+              <div className="space-y-3">
+                <h2 
+                  className="text-xs font-black uppercase tracking-wider pb-1 border-b-2"
+                  style={{ borderColor: accentColor, color: accentColor }}
+                >
+                  Key Projects
+                </h2>
+                <div className="space-y-3">
+                  {displayProjects.map((proj, pIdx) => (
+                    <div key={pIdx} className="space-y-0.5">
+                      <div className="flex justify-between items-baseline">
+                        <h3 className="text-xs font-bold text-slate-900">{proj.title}</h3>
+                        {proj.url && <span className="text-[10px] text-purple-600 underline">{proj.url}</span>}
+                      </div>
+                      {proj.technologies && <p className="text-[10px] font-semibold text-slate-500">Tech: {proj.technologies}</p>}
+                      <p className="text-[10.5px] leading-relaxed text-slate-600">{proj.description}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+          </div>
+
+          {/* Right Sidebar: Skills, Education, Certifications, Languages (35% width) */}
+          <div className="w-[35%] space-y-6">
+            
+            {/* Skills */}
+            {displaySkills.length > 0 && (
+              <div className="space-y-2">
+                <h2 
+                  className="text-xs font-black uppercase tracking-wider pb-1 border-b-2"
+                  style={{ borderColor: accentColor, color: accentColor }}
+                >
+                  Expertise
+                </h2>
+                <div className="flex flex-wrap gap-1.5">
+                  {(displaySkills.length > 20 ? displaySkills.slice(0, 20) : displaySkills).map((skill, sIdx) => (
+                    <span 
+                      key={sIdx}
+                      className="px-2 py-0.5 bg-slate-100 text-slate-800 text-[10px] font-bold rounded border border-slate-200"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                  {displaySkills.length > 20 && (
+                    <span className="px-2 py-0.5 bg-purple-50 text-purple-700 text-[10px] font-bold rounded border border-purple-200">
+                      +{displaySkills.length - 20} more
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Education */}
+            {displayEducation.length > 0 && (
+              <div className="space-y-2">
+                <h2 
+                  className="text-xs font-black uppercase tracking-wider pb-1 border-b-2"
+                  style={{ borderColor: accentColor, color: accentColor }}
+                >
+                  Education
+                </h2>
+                <div className="space-y-2">
+                  {displayEducation.map((edu, idx) => (
+                    <div key={idx} className="text-[11px] space-y-0.5">
+                      <p className="font-bold text-slate-900">{edu.degree}</p>
+                      <p className="text-slate-600 text-[10px]">{edu.school}</p>
+                      <span className="text-[9.5px] text-slate-400 font-semibold">{edu.year}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Certifications */}
+            {displayCertifications.length > 0 && (
+              <div className="space-y-2">
+                <h2 
+                  className="text-xs font-black uppercase tracking-wider pb-1 border-b-2"
+                  style={{ borderColor: accentColor, color: accentColor }}
+                >
+                  Certifications
+                </h2>
+                <div className="space-y-1 text-[10px] text-slate-700">
+                  {displayCertifications.map((c, i) => (
+                    <div key={i} className="flex items-start gap-1">
+                      <span className="text-purple-600">•</span>
+                      <span>{c}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+          </div>
+
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // ARCHETYPE 8: ATS MINIMAL (Default single-column ATS: Anchovy, Marlin, Stickbug, etc.)
+  // Clean, high-legibility ATS layout with horizontal dividers
   // =========================================================================
   return (
     <div 
@@ -813,19 +1359,30 @@ export default function GoResumeTemplateRenderer({
       {/* Top Header */}
       <div className="pb-3 border-b-2" style={{ borderColor: accentColor }}>
         <div className="flex justify-between items-start gap-4">
+          {template.supportsPhoto && (
+            <div className="w-16 h-16 rounded-xl overflow-hidden border border-slate-300 shrink-0 shadow-xs">
+              {personal.photoUrl ? (
+                <img src={personal.photoUrl} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full bg-slate-100 flex items-center justify-center text-slate-700 font-bold text-sm">
+                  {displayName ? displayName.slice(0, 2).toUpperCase() : 'ME'}
+                </div>
+              )}
+            </div>
+          )}
           <div className="flex-1 min-w-0">
             <h1 className="text-2xl font-black text-slate-900 tracking-tight leading-tight">
-              {personal.name || 'Your Full Name'}
+              {displayName}
             </h1>
             <p className="text-xs font-bold uppercase tracking-wider mt-0.5" style={{ color: accentColor }}>
-              {personal.title || 'Professional Title'}
+              {displayTitle}
             </p>
           </div>
 
           <div className="text-right text-[10.5px] font-medium text-slate-600 shrink-0 space-y-0.5">
-            {personal.email && <p>{personal.email}</p>}
-            {personal.phone && <p>{personal.phone}</p>}
-            {personal.location && <p>{personal.location}</p>}
+            {displayEmail && <p>{displayEmail}</p>}
+            {displayPhone && <p>{displayPhone}</p>}
+            {displayLocation && <p>{displayLocation}</p>}
           </div>
         </div>
 
@@ -840,7 +1397,7 @@ export default function GoResumeTemplateRenderer({
       <div className="space-y-4 pt-4">
         
         {/* Professional Summary */}
-        {summary && (
+        {displaySummary && (
           <div className="space-y-1">
             <h2 
               className="text-xs font-black uppercase tracking-wider pb-1 border-b"
@@ -849,13 +1406,13 @@ export default function GoResumeTemplateRenderer({
               Professional Summary
             </h2>
             <p className="text-[11px] leading-relaxed text-slate-700">
-              {summary}
+              {displaySummary}
             </p>
           </div>
         )}
 
         {/* Core Skills */}
-        {skillsList.length > 0 && (
+        {displaySkills.length > 0 && (
           <div className="space-y-1.5">
             <h2 
               className="text-xs font-black uppercase tracking-wider pb-1 border-b"
@@ -864,7 +1421,7 @@ export default function GoResumeTemplateRenderer({
               Technical & Core Competencies
             </h2>
             <div className="flex flex-wrap gap-1.5">
-              {(skillsList.length > 24 ? skillsList.slice(0, 24) : skillsList).map((skill, sIdx) => (
+              {(displaySkills.length > 24 ? displaySkills.slice(0, 24) : displaySkills).map((skill, sIdx) => (
                 <span 
                   key={sIdx}
                   className="px-2 py-0.5 bg-slate-100 text-slate-800 text-[10px] font-bold rounded border border-slate-200"
@@ -872,9 +1429,9 @@ export default function GoResumeTemplateRenderer({
                   {skill}
                 </span>
               ))}
-              {skillsList.length > 24 && (
+              {displaySkills.length > 24 && (
                 <span className="px-2 py-0.5 bg-purple-50 text-purple-700 text-[10px] font-bold rounded border border-purple-200">
-                  +{skillsList.length - 24} more
+                  +{displaySkills.length - 24} more
                 </span>
               )}
             </div>
@@ -882,7 +1439,7 @@ export default function GoResumeTemplateRenderer({
         )}
 
         {/* Work Experience */}
-        {experience.length > 0 && (
+        {displayExperience.length > 0 && (
           <div className="space-y-2">
             <h2 
               className="text-xs font-black uppercase tracking-wider pb-1 border-b"
@@ -891,7 +1448,7 @@ export default function GoResumeTemplateRenderer({
               Professional Experience
             </h2>
             <div className="space-y-3.5">
-              {experience.map((exp, idx) => (
+              {displayExperience.map((exp, idx) => (
                 <div key={idx} className="space-y-1">
                   <div className="flex justify-between items-baseline">
                     <h3 className="text-xs font-black text-slate-900">{exp.role}</h3>
@@ -918,7 +1475,7 @@ export default function GoResumeTemplateRenderer({
         )}
 
         {/* Education */}
-        {education.length > 0 && (
+        {displayEducation.length > 0 && (
           <div className="space-y-1.5">
             <h2 
               className="text-xs font-black uppercase tracking-wider pb-1 border-b"
@@ -927,7 +1484,7 @@ export default function GoResumeTemplateRenderer({
               Education & Academic Credentials
             </h2>
             <div className="space-y-2">
-              {education.map((edu, idx) => (
+              {displayEducation.map((edu, idx) => (
                 <div key={idx} className="flex justify-between items-start text-[11px]">
                   <div>
                     <span className="font-bold text-slate-900">{edu.degree}</span>
@@ -945,7 +1502,7 @@ export default function GoResumeTemplateRenderer({
         )}
 
         {/* Key Projects */}
-        {projects.length > 0 && (
+        {displayProjects.length > 0 && (
           <div className="space-y-1.5">
             <h2 
               className="text-xs font-black uppercase tracking-wider pb-1 border-b"
@@ -954,7 +1511,7 @@ export default function GoResumeTemplateRenderer({
               Key Technical Projects
             </h2>
             <div className="space-y-2.5">
-              {projects.map((proj, idx) => (
+              {displayProjects.map((proj, idx) => (
                 <div key={idx} className="space-y-0.5">
                   <div className="flex justify-between items-baseline">
                     <h3 className="text-xs font-bold text-slate-900">{proj.title}</h3>
@@ -971,7 +1528,7 @@ export default function GoResumeTemplateRenderer({
         )}
 
         {/* Certifications */}
-        {certifications && certifications.length > 0 && (
+        {displayCertifications.length > 0 && (
           <div className="space-y-1">
             <h2 
               className="text-xs font-black uppercase tracking-wider pb-1 border-b"
@@ -980,7 +1537,7 @@ export default function GoResumeTemplateRenderer({
               Certifications & Accreditations
             </h2>
             <div className="flex flex-wrap gap-2 text-[10.5px] text-slate-700 pt-1">
-              {certifications.map((cert, cIdx) => (
+              {displayCertifications.map((cert, cIdx) => (
                 <span key={cIdx} className="flex items-center gap-1 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
                   <Award className="w-3 h-3 text-purple-600" /> {cert}
                 </span>
@@ -990,7 +1547,7 @@ export default function GoResumeTemplateRenderer({
         )}
 
         {/* Languages */}
-        {languages && languages.length > 0 && (
+        {displayLanguages.length > 0 && (
           <div className="space-y-1">
             <h2 
               className="text-xs font-black uppercase tracking-wider pb-1 border-b"
@@ -999,7 +1556,7 @@ export default function GoResumeTemplateRenderer({
               Languages
             </h2>
             <div className="flex flex-wrap gap-3 text-[10.5px] text-slate-700 pt-1 font-medium">
-              {languages.map((l, lIdx) => (
+              {displayLanguages.map((l, lIdx) => (
                 <span key={lIdx} className="flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-slate-400" /> {l}
                 </span>

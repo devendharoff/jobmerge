@@ -10,6 +10,8 @@
     "dev:server": "tsx server.ts --dev",
     "start:server": "tsx server.ts",
     "clean": "rm -rf .next dist",
+    "test:security": "tsx tests/securityRateLimiting.test.ts",
+    "test": "tsx tests/securityRateLimiting.test.ts",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

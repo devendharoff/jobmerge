@@ -168,7 +168,7 @@ const RAW_INITIAL_JOBS: Job[] = [
       'Top-tier salary matching Silicon Valley standards with massive early-stage equity grants.',
       'Unlimited Paid Time Off (PTO) with a mandatory 3-week minimum per year.',
       'Full health, dental, vision, and mental health benefits.',
-      'Annual $3,000 work-from-home setup and learning stipend.',
+      'Annual ₹2,50,000 work-from-home setup and learning stipend.',
       'Bi-annual company retreats to beautiful global destinations.'
     ],
     aiMatchPercent: 90,
@@ -218,7 +218,7 @@ const RAW_INITIAL_JOBS: Job[] = [
     postedTime: '10h ago',
     skills: ['SQL', 'Python', 'Tableau', 'Excel', 'Statistics', 'R'],
     description: 'We are searching for a Data Analyst to join our regional growth team. You will leverage data to uncover insights about travel behaviors, host engagement, and platform retention, crafting dashboards and conveying key trends to drive product strategy.',
-    companyAbout: 'Airbnb operates an online marketplace for lodging, primarily homestays for vacation rentals, and tourism activities. Based in San Francisco, California, the platform is accessible via website and mobile app.',
+    companyAbout: 'Airbnb operates a global accommodation marketplace with engineering and analytics hubs in Gurugram and Bengaluru, connecting travelers with millions of unique stays globally.',
     requirements: [
       '1+ years of experience conducting quantitative data analysis and extracting actionable insights.',
       'Advanced SQL skills to query, clean, and aggregate huge databases.',
@@ -228,7 +228,7 @@ const RAW_INITIAL_JOBS: Job[] = [
     ],
     benefits: [
       'Market-competitive salary and regular bonuses.',
-      'Annual travel credits ($2,000) to stay at any Airbnb globally.',
+      'Annual travel credits (₹1,50,000) to stay at any Airbnb globally.',
       'Health, travel, and personal accident insurance.',
       'Flexible home office options with high-quality device setups.',
       'Wellness reimbursement program for sports, yoga, or wellness products.'
@@ -754,8 +754,8 @@ export const DEFAULT_USER: UserProfile = {
   email: '',
   role: 'Software Engineer',
   avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces',
-  phone: '',
-  location: '',
+  phone: '+91 98765 43210',
+  location: 'Bengaluru, India',
   linkedin: '',
   github: '',
   portfolio: '',

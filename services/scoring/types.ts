@@ -149,6 +149,10 @@ export interface TraceableJobMatchScoreResult {
   suggestedImprovements: SuggestedImprovement[];
   traceabilityMatrix: TraceabilityEntry[];
   summary: string;
+  scoreFormulaExplanation?: string;
+  scoreDisclaimer?: string;
+  demonstratedSkillsCount?: number;
+  skillsOnlyCount?: number;
   metadata: {
     engineVersion: string;
     modelUsed: string;

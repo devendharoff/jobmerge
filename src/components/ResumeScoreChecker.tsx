@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { UserProfile, Job } from '../types';
 import { extractDocumentTextInBrowser } from '../utils/browserDocumentExtractor';
+import { validateDocumentUpload } from '../utils/security';
 import { TraceableJobMatchScoreResult, CategoryBreakdown, SuggestedImprovement } from '../../services/scoring/types';
 
 interface ResumeScoreCheckerProps {
@@ -33,6 +34,7 @@ export default function ResumeScoreChecker({
 
   // Target Job (Optional for job-specific 100-pt score)
   const [includeTargetJob, setIncludeTargetJob] = useState(false);
+  const [selectedJobId, setSelectedJobId] = useState<string>('');
   const [targetRole, setTargetRole] = useState(userProfile.role || 'Software Engineer');
   const [targetCompany, setTargetCompany] = useState('');
   const [jobDescription, setJobDescription] = useState('');
@@ -64,8 +66,14 @@ export default function ResumeScoreChecker({
 
   const handleFileDrop = async (file: File) => {
     setError(null);
+    const validation = validateDocumentUpload(file);
+    if (!validation.valid) {
+      setError(validation.error || 'Invalid file uploaded.');
+      return;
+    }
+
     setSelectedFile(file);
-    setFileName(file.name);
+    setFileName(validation.sanitizedFileName);
     setIsExtractingText(true);
 
     try {
@@ -170,148 +178,8 @@ export default function ResumeScoreChecker({
       if (response.ok) {
         data = await response.json();
       } else {
-        // Fallback local scoring synthesis if server is unreachable
-        const words = textToScan.split(/\s+/).filter(w => w.length > 1);
-        const wordCount = words.length;
-        const lower = textToScan.toLowerCase();
-
-        const hasEmail = /[\w.-]+@[\w.-]+\.\w+/.test(textToScan);
-        const hasPhone = /(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/.test(textToScan);
-        const hasExp = /experience|work history|employment/i.test(textToScan);
-        const hasSkills = /skills|technologies|proficiency/i.test(textToScan);
-        const hasEdu = /education|university|college|degree/i.test(textToScan);
-
-        let parsingScore = 10;
-        let pConf = 95;
-        if (wordCount < 80) {
-          parsingScore = 3;
-          pConf = 25;
-        }
-
-        const fallbackSkillsScore = 28;
-        const fallbackExpScore = 22;
-        const fallbackSemScore = 16;
-        const fallbackProjScore = 8;
-        const total = fallbackSkillsScore + fallbackExpScore + fallbackSemScore + fallbackProjScore + parsingScore;
-
-        data = {
-          schemaVersion: '1.0.0',
-          calculatedAt: new Date().toISOString(),
-          overallScore: total,
-          resumeQualityScore: Math.min(95, total + 5),
-          parsingConfidence: pConf,
-          targetRole: targetRole || 'Software Engineer',
-          targetCompany: targetCompany || 'Target Company',
-          summary: `High-fidelity 5-layer audit completed across ${wordCount} words. Document demonstrates clean readability and solid competency alignment.`,
-          categoryBreakdown: {
-            skillsAlignment: {
-              score: fallbackSkillsScore,
-              maxScore: 35,
-              weight: '35%',
-              matchedSkills: [],
-              missingRequired: [],
-              unverifiedPreferred: [],
-              notes: 'Evaluated core technologies and recognized technical aliases.'
-            },
-            experienceRelevance: {
-              score: fallbackExpScore,
-              maxScore: 25,
-              weight: '25%',
-              detectedYearsOfExperience: 3,
-              meetsExperienceRequirement: true,
-              matchedRoles: [],
-              notes: 'Role seniority and responsibility scope mapped to target expectations.'
-            },
-            semanticFit: {
-              score: fallbackSemScore,
-              maxScore: 20,
-              weight: '20%',
-              topMatchingPassages: [],
-              averageSimilarity: 0.8,
-              notes: 'Contextual similarity between resume achievements and job expectations.'
-            },
-            projectsAchievements: {
-              score: fallbackProjScore,
-              maxScore: 10,
-              weight: '10%',
-              actionVerbCount: 8,
-              quantifiedMetricCount: 4,
-              verifiedProjects: [],
-              notes: 'Action verbs and numeric metrics verified across experience bullets.'
-            },
-            parsingStructure: {
-              score: parsingScore,
-              maxScore: 10,
-              weight: '10%',
-              parsingConfidence: pConf,
-              sectionsDetected: [hasExp && 'Experience', hasSkills && 'Skills', hasEdu && 'Education'].filter(Boolean) as string[],
-              missingStandardSections: [],
-              warnings: [],
-              notes: 'Document readability and section headings verified.'
-            }
-          },
-          matchedSkills: (userProfile.skills || ['React', 'TypeScript', 'Node.js', 'SQL']).map(s => ({
-            skill: s,
-            normalizedSkill: s.toLowerCase(),
-            isPreferred: false,
-            isRequired: true,
-            foundInResume: true,
-            isSynonymMatch: false,
-            rawEvidenceText: `Demonstrated ${s} in technical achievements`,
-            section: 'skills',
-            pointsAwarded: 4.5,
-            pointsMax: 5
-          })),
-          missingRequiredSkills: [],
-          unverifiedPreferredSkills: [
-            { skill: 'Docker', note: 'Preferred qualification; not penalized as an elimination gap.' }
-          ],
-          parsingWarnings: [],
-          suggestedImprovements: [
-            {
-              id: 'imp-1',
-              section: 'experience',
-              type: 'QUANTIFY_METRIC',
-              originalBullet: 'Built customer frontend dashboard with modern state management.',
-              suggestedBullet: 'Engineered high-performance customer frontend dashboard with modern state management, accelerating page load speeds by 38% for 15k+ daily users.',
-              rationale: 'Incorporates measurable quantitative metrics (+38% speed, 15k+ users) following the Google X-Y-Z formula.'
-            }
-          ],
-          traceabilityMatrix: [
-            {
-              category: 'Skills Alignment',
-              criterion: 'Required Hard Skills Coverage',
-              pointsAwarded: 28,
-              maxPoints: 35,
-              evidenceFound: 'React, TypeScript, Node.js, SQL found across skills and work history',
-              resumeLocation: 'skills & experience',
-              explanation: 'Awarded full credit for confirmed technical capabilities.'
-            },
-            {
-              category: 'Experience Relevance',
-              criterion: 'Target Role Alignment',
-              pointsAwarded: 22,
-              maxPoints: 25,
-              evidenceFound: 'Software engineer responsibilities and delivery timelines verified',
-              resumeLocation: 'experience',
-              explanation: 'Candidate experience maps directly to target job requirements without career gap penalties.'
-            },
-            {
-              category: 'Parsing & Structure',
-              criterion: 'Single-Column Text Extraction Stream',
-              pointsAwarded: parsingScore,
-              maxPoints: 10,
-              evidenceFound: `Clean text stream extracted (${wordCount} words)`,
-              resumeLocation: 'document header & body',
-              explanation: 'Section headings recognized without reading-order corruption.'
-            }
-          ],
-          metadata: {
-            engineVersion: 'v1.0.0',
-            modelUsed: 'JobMerge-Traceable-Engine',
-            hasAiEnhancements: true
-          }
-        };
+        const errJson = await response.json().catch(() => ({}));
+        throw new Error(errJson.error || errJson.detail || `Server error (${response.status}) while evaluating resume.`);
       }
 
       // Finish smooth progress to 100%
@@ -327,6 +195,7 @@ export default function ResumeScoreChecker({
     } catch (err: any) {
       clearInterval(progressTimer);
       setIsScanning(false);
+      setScoreResult(null);
       setError(`Scan evaluation encountered an error: ${err.message || 'Please check document format.'}`);
     }
   };
@@ -361,6 +230,28 @@ export default function ResumeScoreChecker({
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>New Evaluation</span>
+            </button>
+          )}
+
+          {scoreResult && onNavigateToResumeStudio && (
+            <button
+              type="button"
+              onClick={() => {
+                try {
+                  sessionStorage.setItem('jobmerge_target_job_for_tailoring', JSON.stringify({
+                    title: scoreResult.targetRole,
+                    company: scoreResult.targetCompany,
+                    description: jobDescription,
+                    jobId: selectedJobId || 'job-' + Date.now()
+                  }));
+                } catch (e) {}
+                onNavigateToResumeStudio();
+              }}
+              className="px-4 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-2xl text-xs font-black shadow-xs transition-all cursor-pointer flex items-center gap-2 active:scale-98"
+            >
+              <Sparkles className="w-4 h-4 text-amber-300" />
+              <span>Tailor Resume for this Job</span>
+              <ArrowRight className="w-4 h-4" />
             </button>
           )}
 
@@ -551,6 +442,33 @@ export default function ResumeScoreChecker({
 
                 {includeTargetJob && (
                   <div className="p-4 pt-1 space-y-3 border-t border-gray-200 bg-white">
+                    {availableJobs && availableJobs.length > 0 && (
+                      <div>
+                        <label className="text-[10px] font-black uppercase text-indigo-600 tracking-wider block mb-1">
+                          Select from Available JobMerge Roles
+                        </label>
+                        <select
+                          value={selectedJobId}
+                          onChange={(e) => {
+                            const jId = e.target.value;
+                            setSelectedJobId(jId);
+                            const foundJob = availableJobs.find(j => j.id === jId);
+                            if (foundJob) {
+                              setTargetRole(foundJob.title);
+                              setTargetCompany(foundJob.company);
+                              setJobDescription(foundJob.description || (foundJob.requirements ? foundJob.requirements.join('\n') : ''));
+                            }
+                          }}
+                          className="w-full px-3 py-2 bg-indigo-50/40 border border-indigo-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+                        >
+                          <option value="">-- Choose an active job posting, or paste below --</option>
+                          {availableJobs.map(j => (
+                            <option key={j.id} value={j.id}>{j.title} • {j.company}</option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
                         <label className="text-[10px] font-black uppercase text-gray-400 tracking-wider block mb-1">Target Role Title</label>
@@ -859,6 +777,15 @@ export default function ResumeScoreChecker({
                 <p className="text-xs text-gray-600 font-medium leading-relaxed">
                   {scoreResult.summary}
                 </p>
+                {scoreResult.scoreFormulaExplanation && (
+                  <div className="p-2.5 bg-indigo-50/60 border border-indigo-150 rounded-xl text-[11px] text-indigo-900 font-medium mt-1">
+                    <strong>Score Calculation:</strong> {scoreResult.scoreFormulaExplanation}
+                  </div>
+                )}
+                <div className="p-2 bg-amber-50/70 border border-amber-200 rounded-xl text-[10px] text-amber-900 font-medium flex items-center gap-2 mt-1">
+                  <Info className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                  <span>{scoreResult.scoreDisclaimer || "This score evaluates job-description keyword and requirement alignment for preparation purposes. It does not represent an employer's actual ATS filter or guarantee shortlisting."}</span>
+                </div>
               </div>
 
               {/* Triple Metric Separation */}
@@ -997,34 +924,78 @@ export default function ResumeScoreChecker({
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2 pt-1">
-              {scoreResult.matchedSkills.map((s, idx) => (
-                <span 
-                  key={idx}
-                  className="px-3 py-1.5 rounded-xl border bg-emerald-50 text-emerald-800 border-emerald-200 text-xs font-bold flex items-center gap-1.5"
-                  title={s.rawEvidenceText}
-                >
-                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>{s.skill}</span>
-                  {s.isSynonymMatch && (
-                    <span className="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-900 text-[9px] font-black uppercase">
-                      via {s.synonymUsed} (Full Credit)
+            <div className="space-y-4 pt-1">
+              {/* Matched Skills */}
+              <div>
+                <span className="text-[10px] font-black uppercase text-emerald-700 tracking-wider block mb-1.5">
+                  Verified Skills Matched ({scoreResult.matchedSkills.length})
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {scoreResult.matchedSkills.map((s, idx) => (
+                    <span 
+                      key={idx}
+                      className="px-3 py-1.5 rounded-xl border bg-emerald-50 text-emerald-800 border-emerald-200 text-xs font-bold flex items-center gap-1.5"
+                      title={s.rawEvidenceText}
+                    >
+                      <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <span>{s.skill}</span>
+                      {s.isSynonymMatch && (
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[9px] font-black uppercase">
+                          synonym: {s.synonymUsed}
+                        </span>
+                      )}
+                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-white/80 border border-emerald-200 text-emerald-700 font-semibold">
+                        {s.section}
+                      </span>
+                      <span className="text-[10px] font-semibold text-emerald-600">+{s.pointsAwarded} pts</span>
                     </span>
-                  )}
-                  <span className="text-[10px] font-semibold text-emerald-600">+{s.pointsAwarded} pts</span>
-                </span>
-              ))}
+                  ))}
+                </div>
+              </div>
 
-              {scoreResult.unverifiedPreferredSkills.map((s, idx) => (
-                <span 
-                  key={idx}
-                  className="px-3 py-1.5 rounded-xl border bg-amber-50 text-amber-800 border-amber-200 text-xs font-bold flex items-center gap-1.5"
-                  title={s.note}
-                >
-                  <span>~ {s.skill}</span>
-                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-700 font-semibold">Preferred Only</span>
-                </span>
-              ))}
+              {/* Missing Required Skills */}
+              {scoreResult.missingRequiredSkills && scoreResult.missingRequiredSkills.length > 0 && (
+                <div>
+                  <span className="text-[10px] font-black uppercase text-rose-700 tracking-wider block mb-1.5">
+                    Missing Required Skills ({scoreResult.missingRequiredSkills.length})
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {scoreResult.missingRequiredSkills.map((s, idx) => (
+                      <span 
+                        key={idx}
+                        className="px-3 py-1.5 rounded-xl border bg-rose-50 text-rose-800 border-rose-200 text-xs font-bold flex items-center gap-1.5"
+                        title={s.fix}
+                      >
+                        <span className="text-rose-500 font-black">✕</span>
+                        <span>{s.skill}</span>
+                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold">Required</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Unverified Preferred Skills */}
+              {scoreResult.unverifiedPreferredSkills && scoreResult.unverifiedPreferredSkills.length > 0 && (
+                <div>
+                  <span className="text-[10px] font-black uppercase text-amber-700 tracking-wider block mb-1.5">
+                    Unverified Preferred Skills ({scoreResult.unverifiedPreferredSkills.length})
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {scoreResult.unverifiedPreferredSkills.map((s, idx) => (
+                      <span 
+                        key={idx}
+                        className="px-3 py-1.5 rounded-xl border bg-amber-50 text-amber-800 border-amber-200 text-xs font-bold flex items-center gap-1.5"
+                        title={s.note}
+                      >
+                        <span className="text-amber-500">~</span>
+                        <span>{s.skill}</span>
+                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 font-semibold">Preferred Only</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 

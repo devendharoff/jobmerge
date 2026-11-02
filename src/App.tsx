@@ -32,6 +32,7 @@ import ResumeScoreChecker from './components/ResumeScoreChecker';
 import { AdminPanel } from './components/AdminPanel';
 import BetaNoJobsNotice from './components/BetaNoJobsNotice';
 import UnifiedDashboardHub from './components/dashboard/UnifiedDashboardHub';
+import GlobalWorkspaceHeader, { WorkspaceIdentifier } from './components/GlobalWorkspaceHeader';
 
 function CircularProgress({ percentage, size = 48, strokeWidth = 4 }: { percentage: number; size?: number; strokeWidth?: number }) {
   const radius = (size - strokeWidth) / 2;
@@ -224,7 +225,18 @@ export default function App() {
   const { getToken, signOut } = useAuth();
   const [supabaseClient, setSupabaseClient] = useState(supabase);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userProfile, setUserProfile] = useState<UserProfile>(DEFAULT_USER);
+  const [userProfile, setUserProfile] = useState<UserProfile>(() => {
+    try {
+      const saved = typeof window !== 'undefined' ? localStorage.getItem('jobmerge_user_profile') : null;
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && (parsed.email || (parsed.name && parsed.name !== 'Candidate'))) {
+          return { ...DEFAULT_USER, ...parsed };
+        }
+      }
+    } catch (_) {}
+    return DEFAULT_USER;
+  });
 
   // Check if active user is authorized Super Admin (avasarama04@gmail.com)
   const isAdminUser = userProfile.email === 'avasarama04@gmail.com' || 
@@ -252,8 +264,27 @@ export default function App() {
   const [selectedJob, setSelectedJob] = useState<Job>(INITIAL_JOBS[0]);
   const [savedJobIds, setSavedJobIds] = useState<string[]>([]);
 
-  // Global Applications state
-  const [applications, setApplications] = useState<JobApplication[]>([]);
+  // Global Applications state (persisted across sessions and auto-apply extension events)
+  const [applications, setApplications] = useState<JobApplication[]>(() => {
+    try {
+      const saved = localStorage.getItem('jobmerge_auto_apply_history');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.map((a: any) => ({
+            id: a.id || a.Job_ID || `app-${Date.now()}`,
+            jobId: a.jobId || a.Job_ID || `auto-${Date.now()}`,
+            jobTitle: a.title || a.Title || a.job_title || 'Role',
+            company: a.company || a.Company || 'Employer',
+            logoUrl: a.logoUrl || a.logo_url || '',
+            appliedDate: a.appliedOn || a.applied_date || a.Date_Applied || 'Today',
+            status: a.status || a.Status || 'Applied'
+          }));
+        }
+      }
+    } catch (_) {}
+    return [];
+  });
 
   // Toast notices state
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -355,13 +386,29 @@ export default function App() {
     updateClient();
   }, [isSignedIn, getToken]);
 
-  // Sync Profile and user data when user signs in via Clerk
+  // Sync Profile and user data when user signs in via Clerk / Google
   useEffect(() => {
     if (!isLoaded) return;
     
     if (isSignedIn && user) {
       const email = user.primaryEmailAddress?.emailAddress || '';
-      const name = user.fullName || user.firstName || 'User';
+      
+      // Extract authentic Google account profile details
+      const googleAccount = (user.externalAccounts as any[])?.find(
+        (acc: any) => acc.provider?.toLowerCase().includes('google')
+      );
+      
+      const candidateGoogleName = (
+        user.fullName ||
+        [user.firstName, user.lastName].filter(Boolean).join(' ') ||
+        (googleAccount ? `${googleAccount.firstName || ''} ${googleAccount.lastName || ''}`.trim() : '') ||
+        user.username ||
+        (email ? email.split('@')[0] : '') ||
+        'Candidate'
+      ).trim();
+
+      const candidateGoogleAvatar = user.imageUrl || googleAccount?.avatarUrl || '';
+      const candidateGooglePhone = user.primaryPhoneNumber?.phoneNumber || '';
       
       const syncProfile = async () => {
         try {
@@ -383,81 +430,139 @@ export default function App() {
           const profile = profileResult.data;
             
           if (profile) {
-            setUserProfile({
-              name: profile.name,
-              email: profile.email,
-              role: profile.role || '',
-              avatarUrl: profile.avatar_url || user.imageUrl || 'https://lh3.googleusercontent.com/aida-public/AB6AXuDygoxBzgjRmZYQ4uIK-GWpjX_FRMByJYrQaV21iuO5-rVvqyFlrzVyxl_a1Vcm27q1W7sFuhkMlLVR0tTqYVJoQ_mPM9ClMRvetN0pCsTVbfoPUpak2f47mmUgJszUtvyU7xBedtbLVrFoIn914KkawqLINIJSkVz9Ued9DSm94XU2wea25YULzaNxYy7taAF-ScbG7PpLXXO0ds-Nvkdy27DQk0fsT8Ms7bQZIsO0Q25v5WbYfdSQB_bKWY4CWlCAwVzoiGXYg3RJ',
-              phone: profile.phone || '',
-              location: profile.location || '',
+            // Check if existing profile name is a placeholder
+            const isPlaceholderName = !profile.name || 
+              profile.name === 'Candidate' || 
+              profile.name === 'User' || 
+              profile.name === 'Test User' || 
+              profile.name.trim() === '';
+
+            const finalName = (isPlaceholderName && candidateGoogleName !== 'Candidate')
+              ? candidateGoogleName
+              : (profile.name || candidateGoogleName || 'Candidate');
+
+            // Check if avatar is generic/placeholder
+            const isPlaceholderAvatar = !profile.avatar_url || 
+              profile.avatar_url.includes('lh3.googleusercontent.com/aida-public') || 
+              profile.avatar_url.includes('images.unsplash.com/photo-1534528741775');
+
+            const finalAvatar = (candidateGoogleAvatar && (isPlaceholderAvatar || !profile.avatar_url))
+              ? candidateGoogleAvatar
+              : (profile.avatar_url || candidateGoogleAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces');
+
+            const finalPhone = profile.phone || candidateGooglePhone || '+91 98765 43210';
+            const finalLocation = (profile.location && !profile.location.includes('San Francisco') && !profile.location.includes('United States'))
+              ? profile.location
+              : 'Bengaluru, India';
+
+            // Sync enriched profile back to Supabase if any field was enriched
+            if (
+              finalName !== profile.name ||
+              finalAvatar !== profile.avatar_url ||
+              finalPhone !== profile.phone ||
+              finalLocation !== profile.location
+            ) {
+              try {
+                await supabaseClient.from('profiles').update({
+                  name: finalName,
+                  avatar_url: finalAvatar,
+                  phone: finalPhone,
+                  location: finalLocation
+                }).eq('email', email);
+              } catch (e) {
+                console.warn('Could not update profile in Supabase:', e);
+              }
+            }
+
+            const activeProfile: UserProfile = {
+              name: finalName,
+              email: profile.email || email,
+              role: profile.role || 'Software Engineer',
+              avatarUrl: finalAvatar,
+              phone: finalPhone,
+              location: finalLocation,
               linkedin: profile.linkedin || '',
               github: profile.github || '',
               portfolio: profile.portfolio || '',
-              skills: profile.skills || [],
-              experienceYears: profile.experience_years || 0,
-              desiredSalary: profile.desired_salary || '',
-              resumeText: profile.resume_text || '',
-              profileCompleteness: profile.profile_completeness || 0,
+              skills: profile.skills && profile.skills.length > 0 ? profile.skills : ['React', 'JavaScript', 'TypeScript', 'Node.js'],
+              experienceYears: profile.experience_years || 2,
+              desiredSalary: profile.desired_salary || '₹14L PA',
+              resumeText: profile.resume_text || `${finalName}\nSoftware Engineer | ${email}\nLocation: ${finalLocation}\n\nCore Skills: React, JavaScript, TypeScript, Node.js`,
+              profileCompleteness: Math.max(profile.profile_completeness || 0, 60),
               plan: profile.plan || (localStorage.getItem('jobmerge_user_plan') as any) || 'Free',
               status: profile.status || 'active',
               statusReason: profile.status_reason,
               usage: profile.usage || { resumesCreated: 1, atsScansUsed: 1, autoAppliesUsed: 0 }
-            });
+            };
+
+            setUserProfile(activeProfile);
+            try {
+              localStorage.setItem('jobmerge_user_profile', JSON.stringify(activeProfile));
+            } catch (_) {}
           } else {
-            // Create new profile if it doesn't exist
-            const newProfile = {
+            // Create new profile with verified Google metadata
+            const newProfileData = {
               email,
-              name,
+              name: candidateGoogleName,
               role: 'Software Engineer',
-              avatar_url: user.imageUrl || 'https://lh3.googleusercontent.com/aida-public/AB6AXuDygoxBzgjRmZYQ4uIK-GWpjX_FRMByJYrQaV21iuO5-rVvqyFlrzVyxl_a1Vcm27q1W7sFuhkMlLVR0tTqYVJoQ_mPM9ClMRvetN0pCsTVbfoPUpak2f47mmUgJszUtvyU7xBedtbLVrFoIn914KkawqLINIJSkVz9Ued9DSm94XU2wea25YULzaNxYy7taAF-ScbG7PpLXXO0ds-Nvkdy27DQk0fsT8Ms7bQZIsO0Q25v5WbYfdSQB_bKWY4CWlCAwVzoiGXYg3RJ',
-              phone: '',
-              location: 'Bangalore, India',
+              avatar_url: candidateGoogleAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces',
+              phone: candidateGooglePhone || '+91 98765 43210',
+              location: 'Bengaluru, India',
               linkedin: '',
               github: '',
               portfolio: '',
-              skills: ['React', 'JavaScript', 'HTML/CSS'],
-              experience_years: 1,
-              desired_salary: '₹10L PA',
-              resume_text: `${name}\nSoftware Engineer | ${email}\n\nSkills: React, JavaScript`,
-              profile_completeness: 40
+              skills: ['React', 'JavaScript', 'TypeScript', 'Node.js'],
+              experience_years: 2,
+              desired_salary: '₹14L PA',
+              resume_text: `${candidateGoogleName}\nSoftware Engineer | ${email}\nLocation: Bengaluru, India\n\nCore Skills: React, JavaScript, TypeScript, Node.js`,
+              profile_completeness: 60
             };
             
-            await supabaseClient.from('profiles').upsert({
-              email: newProfile.email,
-              name: newProfile.name,
-              role: newProfile.role,
-              avatar_url: newProfile.avatar_url,
-              phone: newProfile.phone,
-              location: newProfile.location,
-              linkedin: newProfile.linkedin,
-              github: newProfile.github,
-              portfolio: newProfile.portfolio,
-              skills: newProfile.skills,
-              experience_years: newProfile.experience_years,
-              desired_salary: newProfile.desired_salary,
-              resume_text: newProfile.resume_text,
-              profile_completeness: newProfile.profile_completeness
-            });
+            try {
+              await supabaseClient.from('profiles').upsert({
+                email: newProfileData.email,
+                name: newProfileData.name,
+                role: newProfileData.role,
+                avatar_url: newProfileData.avatar_url,
+                phone: newProfileData.phone,
+                location: newProfileData.location,
+                linkedin: newProfileData.linkedin,
+                github: newProfileData.github,
+                portfolio: newProfileData.portfolio,
+                skills: newProfileData.skills,
+                experience_years: newProfileData.experience_years,
+                desired_salary: newProfileData.desired_salary,
+                resume_text: newProfileData.resume_text,
+                profile_completeness: newProfileData.profile_completeness
+              });
+            } catch (e) {
+              console.warn('Could not upsert new profile to Supabase:', e);
+            }
             
-            setUserProfile({
-              name: newProfile.name,
-              email: newProfile.email,
-              role: newProfile.role,
-              avatarUrl: newProfile.avatar_url,
-              phone: newProfile.phone,
-              location: newProfile.location,
-              linkedin: newProfile.linkedin,
-              github: newProfile.github,
-              portfolio: newProfile.portfolio,
-              skills: newProfile.skills,
-              experienceYears: newProfile.experience_years,
-              desiredSalary: newProfile.desired_salary,
-              resumeText: newProfile.resume_text,
-              profileCompleteness: newProfile.profile_completeness,
+            const activeProfile: UserProfile = {
+              name: newProfileData.name,
+              email: newProfileData.email,
+              role: newProfileData.role,
+              avatarUrl: newProfileData.avatar_url,
+              phone: newProfileData.phone,
+              location: newProfileData.location,
+              linkedin: newProfileData.linkedin,
+              github: newProfileData.github,
+              portfolio: newProfileData.portfolio,
+              skills: newProfileData.skills,
+              experienceYears: newProfileData.experience_years,
+              desiredSalary: newProfileData.desired_salary,
+              resumeText: newProfileData.resume_text,
+              profileCompleteness: newProfileData.profile_completeness,
               plan: 'Free',
               status: 'active',
               usage: { resumesCreated: 1, atsScansUsed: 1, autoAppliesUsed: 0 }
-            });
+            };
+
+            setUserProfile(activeProfile);
+            try {
+              localStorage.setItem('jobmerge_user_profile', JSON.stringify(activeProfile));
+            } catch (_) {}
           }
 
           // Hydrate authoritative status & plan from server
@@ -486,22 +591,75 @@ export default function App() {
             setSavedJobIds(saved.map(s => s.job_id));
           }
           
-          // Fetch applications
+          // Fetch applications from Supabase
           const { data: apps } = await supabaseClient
             .from('applications')
             .select('*')
-            .eq('user_email', email);
-                if (apps) {
-            setApplications(apps.map(a => ({
-              id: a.id,
-              jobId: a.job_id,
-              jobTitle: a.job_title,
-              company: a.company,
-              logoUrl: a.logo_url || '',
-              appliedDate: a.applied_date,
-              status: a.status || 'Applied'
-            })));
+            .or(`user_email.eq.${email},user_email.is.null`)
+            .order('applied_date', { ascending: false });
+
+          // Also merge existing local applications from storage
+          let localApps: JobApplication[] = [];
+          try {
+            const saved = localStorage.getItem('jobmerge_auto_apply_history');
+            if (saved) {
+              const parsed = JSON.parse(saved);
+              if (Array.isArray(parsed)) {
+                localApps = parsed.map((a: any) => ({
+                  id: a.id || a.Job_ID || `app-${Date.now()}`,
+                  jobId: a.jobId || a.Job_ID || `auto-${Date.now()}`,
+                  jobTitle: a.title || a.Title || a.job_title || 'Role',
+                  company: a.company || a.Company || 'Employer',
+                  logoUrl: a.logoUrl || a.logo_url || '',
+                  appliedDate: a.appliedOn || a.applied_date || a.Date_Applied || 'Today',
+                  status: a.status || a.Status || 'Applied',
+                  notes: a.notes || `Applied on ${a.platform || a.Platform || 'Job Portal'}`,
+                  platform: a.platform || a.Platform || 'LinkedIn'
+                }));
+              }
+            }
+          } catch (_) {}
+
+          const map = new Map<string, JobApplication>();
+          if (apps && apps.length > 0) {
+            apps.forEach(a => {
+              const key = a.job_id || a.id;
+              map.set(key, {
+                id: a.id,
+                jobId: a.job_id || a.id,
+                jobTitle: a.job_title,
+                company: a.company,
+                logoUrl: a.logo_url || '',
+                appliedDate: a.applied_date || 'Today',
+                status: a.status || 'Applied',
+                notes: a.notes || '',
+                platform: a.notes?.includes('Indeed') ? 'Indeed' : a.notes?.includes('Naukri') ? 'Naukri' : a.notes?.includes('Unstop') ? 'Unstop' : 'LinkedIn'
+              });
+            });
           }
+
+          localApps.forEach(la => {
+            const key = la.jobId || la.id;
+            if (!map.has(key)) {
+              map.set(key, la);
+              // Background sync unsynced local app to Supabase
+              Promise.resolve(
+                supabaseClient.from('applications').insert({
+                  id: la.id,
+                  job_id: la.jobId,
+                  job_title: la.jobTitle,
+                  company: la.company,
+                  logo_url: la.logoUrl,
+                  applied_date: new Date().toISOString().split('T')[0],
+                  status: la.status,
+                  notes: la.notes || 'Auto-applied via JobMerge Chrome Extension',
+                  user_email: email
+                })
+              ).catch(() => {});
+            }
+          });
+
+          setApplications(Array.from(map.values()));
         } catch (err) {
           console.error("Error syncing user profile:", err);
         }
@@ -519,9 +677,103 @@ export default function App() {
       setIsLoggedIn(false);
       setUserProfile(DEFAULT_USER);
       setSavedJobIds([]);
-      setApplications([]);
+      try {
+        const saved = localStorage.getItem('jobmerge_auto_apply_history');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setApplications(parsed.map((a: any) => ({
+              id: a.id || a.Job_ID || `app-${Date.now()}`,
+              jobId: a.jobId || a.Job_ID || `auto-${Date.now()}`,
+              jobTitle: a.title || a.Title || a.job_title || 'Role',
+              company: a.company || a.Company || 'Employer',
+              logoUrl: a.logoUrl || a.logo_url || '',
+              appliedDate: a.appliedOn || a.applied_date || a.Date_Applied || 'Today',
+              status: a.status || a.Status || 'Applied'
+            })));
+          }
+        }
+      } catch (_) {}
     }
   }, [isSignedIn, user, isLoaded, supabaseClient]);
+
+  // Bidirectional Applications Sync with Chrome Extension & Local Applied History
+  useEffect(() => {
+    const syncApplicationsList = () => {
+      let localApps: JobApplication[] = [];
+      try {
+        const raw = localStorage.getItem('jobmerge_auto_apply_history');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            localApps = parsed.map((a: any) => ({
+              id: a.id || a.Job_ID || `app-${Date.now()}`,
+              jobId: a.jobId || a.Job_ID || `auto-${Date.now()}`,
+              jobTitle: a.title || a.Title || a.job_title || 'Role',
+              company: a.company || a.Company || 'Employer',
+              logoUrl: a.logoUrl || a.logo_url || '',
+              appliedDate: a.appliedOn || a.applied_date || a.Date_Applied || 'Today',
+              status: a.status || a.Status || 'Applied',
+              notes: a.notes || `Applied on ${a.platform || a.Platform || 'Job Portal'}`,
+              platform: a.platform || a.Platform || 'LinkedIn'
+            }));
+          }
+        }
+      } catch (_) {}
+
+      const emailParam = userProfile?.email ? `?email=${encodeURIComponent(userProfile.email)}` : '';
+      fetch('/api/applications' + emailParam)
+        .then(r => r.json())
+        .then(data => {
+          const serverApps = Array.isArray(data?.applications) ? data.applications : [];
+          setApplications(prev => {
+            const map = new Map<string, JobApplication>();
+            serverApps.forEach((sa: JobApplication) => map.set(sa.jobId || sa.id, sa));
+            localApps.forEach(la => {
+              const key = la.jobId || la.id;
+              if (!map.has(key)) {
+                map.set(key, la);
+                // Persist unsaved application to backend & Supabase
+                if (userProfile?.email) {
+                  fetch('/api/applications', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...la, userEmail: userProfile.email })
+                  }).catch(() => {});
+                }
+              }
+            });
+            prev.forEach(pa => {
+              const key = pa.jobId || pa.id;
+              if (!map.has(key)) map.set(key, pa);
+            });
+            return Array.from(map.values());
+          });
+        })
+        .catch(() => {
+          if (localApps.length > 0) {
+            setApplications(prev => {
+              const map = new Map<string, JobApplication>();
+              localApps.forEach(la => map.set(la.jobId || la.id, la));
+              prev.forEach(pa => { if (!map.has(pa.jobId || pa.id)) map.set(pa.jobId || pa.id, pa); });
+              return Array.from(map.values());
+            });
+          }
+        });
+    };
+
+    syncApplicationsList();
+
+    window.addEventListener('JOBMERGE_JOB_APPLIED', syncApplicationsList);
+    window.addEventListener('JOBMERGE_STATE_CHANGED', syncApplicationsList);
+    window.addEventListener('focus', syncApplicationsList);
+
+    return () => {
+      window.removeEventListener('JOBMERGE_JOB_APPLIED', syncApplicationsList);
+      window.removeEventListener('JOBMERGE_STATE_CHANGED', syncApplicationsList);
+      window.removeEventListener('focus', syncApplicationsList);
+    };
+  }, []);
 
   // Auto-navigate signed-in candidate straight to Dashboard (or AdminDashboard)
   useEffect(() => {
@@ -1418,6 +1670,61 @@ export default function App() {
     setActiveDashboardTab('FindJobs');
   };
 
+  const getWorkspaceKey = (tab: string): WorkspaceIdentifier => {
+    switch (tab) {
+      case 'Dashboard':
+        return 'home';
+      case 'JobStudio':
+        return 'resume-studio';
+      case 'AutoApply':
+        return 'auto-apply';
+      case 'CareerPaths':
+        return 'job-roadmaps';
+      case 'Profile':
+        return 'profile';
+      case 'Saved':
+        return 'saved';
+      case 'ResumeScoreChecker':
+        return 'score-checker';
+      default:
+        return 'home';
+    }
+  };
+
+  const getWorkspaceContextualAction = (tab: string) => {
+    switch (tab) {
+      case 'JobStudio':
+        return (
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-50 text-[#635ba9] border border-purple-200/60">
+            <Sparkles className="w-3.5 h-3.5 text-[#635ba9]" />
+            <span>99 Templates</span>
+          </span>
+        );
+      case 'AutoApply':
+        return (
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-[#4f46e5] border border-indigo-200/60">
+            <Bot className="w-3.5 h-3.5 text-[#4f46e5]" />
+            <span>Extension Ready</span>
+          </span>
+        );
+      case 'CareerPaths':
+        return (
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/60">
+            <Compass className="w-3.5 h-3.5 text-blue-600" />
+            <span>Learning Trees</span>
+          </span>
+        );
+      case 'Dashboard':
+      default:
+        return (
+          <span className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span>Career Command</span>
+          </span>
+        );
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#f8f9fa] text-gray-900 flex flex-col font-sans">
       
@@ -1499,7 +1806,7 @@ export default function App() {
                 onClick={() => setActiveScreen('Landing')}
                 className="flex items-center gap-2 cursor-pointer focus:outline-none group"
               >
-                <img src="/jobmerge-icon.png" alt="JobMerge Logo" className="h-8 w-auto object-contain group-hover:scale-105 transition-transform" />
+                <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-8 w-auto object-contain group-hover:scale-105 transition-transform" />
                 <span className="font-extrabold text-xl text-slate-900 tracking-tight font-display font-black">JobMerge</span>
               </button>
             </div>
@@ -1662,7 +1969,7 @@ export default function App() {
                 className="flex items-center gap-2 cursor-pointer focus:outline-none group"
                 title="Toggle Navigation Menu"
               >
-                <img src="/jobmerge-icon.png" alt="JobMerge Logo" className="h-7 w-auto object-contain" />
+                <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-7 w-auto object-contain" />
                 <span className="font-extrabold text-lg text-gray-900 tracking-tight font-display font-black">JobMerge</span>
               </button>
             </div>
@@ -1683,11 +1990,11 @@ export default function App() {
             </div>
           </header>
 
-          {/* Mobile App-Style Bottom Navigation Bar (Strictly 3 Primary Destinations) */}
-          <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-gray-200 z-40 px-4 py-2 flex justify-around items-center shadow-lg">
+          {/* Mobile App-Style Bottom Navigation Bar */}
+          <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-gray-200 z-40 px-3 py-2 flex justify-around items-center shadow-lg">
             <button
               onClick={() => { setActiveDashboardTab('Dashboard'); setIsMobileMenuOpen(false); }}
-              className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all cursor-pointer min-w-[64px] ${
+              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer min-w-[56px] ${
                 activeDashboardTab === 'Dashboard' ? 'text-[#4f46e5] font-extrabold' : 'text-gray-400 hover:text-gray-700'
               }`}
             >
@@ -1697,22 +2004,37 @@ export default function App() {
 
             <button
               onClick={() => { setActiveDashboardTab('JobStudio'); setIsMobileMenuOpen(false); }}
-              className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all cursor-pointer min-w-[64px] ${
+              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer min-w-[56px] ${
                 activeDashboardTab === 'JobStudio' ? 'text-[#4f46e5] font-extrabold' : 'text-gray-400 hover:text-gray-700'
               }`}
             >
               <Sparkles className="w-5 h-5 text-[#635ba9]" />
-              <span className="text-[10px] font-bold mt-0.5">Resume Studio</span>
+              <span className="text-[10px] font-bold mt-0.5">Resume</span>
             </button>
 
             <button
               onClick={() => { setActiveDashboardTab('AutoApply'); setIsMobileMenuOpen(false); }}
-              className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all cursor-pointer min-w-[64px] ${
+              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer min-w-[56px] ${
                 activeDashboardTab === 'AutoApply' ? 'text-[#4f46e5] font-extrabold' : 'text-gray-400 hover:text-gray-700'
               }`}
             >
               <Bot className="w-5 h-5 text-[#4f46e5]" />
               <span className="text-[10px] font-bold mt-0.5">Auto-Apply</span>
+            </button>
+
+            <button
+              onClick={() => { setActiveDashboardTab('Applications'); setIsMobileMenuOpen(false); }}
+              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer min-w-[56px] relative ${
+                activeDashboardTab === 'Applications' ? 'text-[#4f46e5] font-extrabold' : 'text-gray-400 hover:text-gray-700'
+              }`}
+            >
+              <Briefcase className="w-5 h-5" />
+              <span className="text-[10px] font-bold mt-0.5">Applications</span>
+              {applications.length > 0 && (
+                <span className="absolute top-0 right-2 w-3.5 h-3.5 bg-indigo-600 text-white rounded-full text-[8px] font-black flex items-center justify-center">
+                  {applications.length > 99 ? '99+' : applications.length}
+                </span>
+              )}
             </button>
           </nav>
 
@@ -1740,10 +2062,10 @@ export default function App() {
                     className="w-10 h-10 rounded-2xl flex items-center justify-center hover:scale-105 transition-transform cursor-pointer hover:bg-gray-100"
                     title="Expand Full Sidebar"
                   >
-                    <img src="/jobmerge-icon.png" alt="JobMerge Logo" className="h-8 w-auto object-contain" />
+                    <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-8 w-auto object-contain" />
                   </button>
 
-                  {/* Vertical Dock Nav Stack (3 Primary Items) */}
+                  {/* Vertical Dock Nav Stack */}
                   <nav className="space-y-3.5 flex flex-col items-center">
                     <button
                       onClick={() => setActiveDashboardTab('Dashboard')}
@@ -1776,9 +2098,26 @@ export default function App() {
                           ? 'bg-[#4f46e5]/10 text-[#4f46e5] shadow-xs'
                           : 'text-gray-400 hover:text-gray-800 hover:bg-gray-50'
                       }`}
-                      title="Auto Apply Applications"
+                      title="Auto Apply Engine"
                     >
                       <Bot className="w-5 h-5 text-[#4f46e5]" />
+                    </button>
+
+                    <button
+                      onClick={() => setActiveDashboardTab('Applications')}
+                      className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
+                        activeDashboardTab === 'Applications'
+                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] shadow-xs'
+                          : 'text-gray-400 hover:text-gray-800 hover:bg-gray-50'
+                      }`}
+                      title={`Applications Tracker (${applications.length} Applied)`}
+                    >
+                      <Briefcase className="w-5 h-5 text-[#4f46e5]" />
+                      {applications.length > 0 && (
+                        <span className="absolute -top-1 -right-1 w-4 h-4 bg-indigo-600 text-white rounded-full text-[9px] font-black flex items-center justify-center">
+                          {applications.length > 99 ? '99+' : applications.length}
+                        </span>
+                      )}
                     </button>
                   </nav>
                 </div>
@@ -1811,7 +2150,7 @@ export default function App() {
                       className="flex items-center gap-2 focus:outline-none cursor-pointer group"
                       title="Collapse Sidebar"
                     >
-                      <img src="/jobmerge-icon.png" alt="JobMerge Logo" className="h-8 w-auto object-contain group-hover:scale-105 transition-transform" />
+                      <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-8 w-auto object-contain group-hover:scale-105 transition-transform" />
                       <span className="font-extrabold text-xl text-gray-900 tracking-tight font-display font-black">JobMerge</span>
                     </button>
 
@@ -1824,7 +2163,7 @@ export default function App() {
                     </button>
                   </div>
 
-                  {/* Navigation Section (Strictly 3 Primary Destinations) */}
+                  {/* Navigation Section */}
                   <div className="space-y-1">
                     <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-3 mb-2">Navigation</p>
                     
@@ -1870,6 +2209,23 @@ export default function App() {
                         <span>Auto Apply</span>
                       </div>
                       <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[10px] font-black">Active</span>
+                    </button>
+
+                    <button
+                      onClick={() => setActiveDashboardTab('Applications')}
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                        activeDashboardTab === 'Applications'
+                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
+                          : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <Briefcase className="w-4 h-4 text-[#4f46e5]" />
+                        <span>Applications</span>
+                      </div>
+                      <span className="px-2 py-0.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full text-[10px] font-black">
+                        {applications.length}
+                      </span>
                     </button>
 
                     {/* VIP Unlimited Plan Widget Card */}
@@ -1934,60 +2290,29 @@ export default function App() {
             )}
           </aside>
 
-          {/* Main Workspace Area */}
-          <main className={`flex-1 p-4 sm:p-6 lg:p-8 w-full max-w-full flex flex-col space-y-6 transition-all duration-300 lg:overflow-y-auto pb-32 sm:pb-36 md:pb-10 lg:pb-8 ${
+          {/* Main Workspace Column with Engaging Editorial Header */}
+          <div className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ${
             isSidebarCollapsed ? 'lg:ml-16' : 'lg:ml-64'
           }`}>
-            
-            {/* Top Navigation Header Bar */}
-            <header className="hidden lg:flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-gray-200/80/60">
-              <div>
-                <h1 className="text-2xl font-black text-gray-900 tracking-tight font-display flex items-center gap-2">
-                  <span>Good Evening, {userProfile.name.split(' ')[0]}</span> 👋
-                </h1>
-                <p className="text-xs font-bold text-gray-400 mt-0.5">Let's find the right opportunity for your next big move.</p>
-              </div>
+            {/* Unified Engaging Global Workspace Header */}
+            <GlobalWorkspaceHeader
+              workspaceKey={getWorkspaceKey(activeDashboardTab)}
+              userProfile={userProfile}
+              onNavigateToProfile={() => setActiveDashboardTab('Profile')}
+              onOpenPricing={() => { setIsOnboardingPlanSelection(false); setShowPricingModal(true); }}
+              onLogout={handleLogout}
+              contextualAction={getWorkspaceContextualAction(activeDashboardTab)}
+            />
 
-              <div className="flex items-center gap-3 self-end md:self-auto w-full md:w-auto justify-between md:justify-end">
-                {/* Search Bar */}
-                <div className="relative w-full sm:w-64 md:w-80 flex items-center bg-white border border-gray-200 rounded-full px-4 py-2 shadow-xs focus-within:border-[#4f46e5] transition-all">
-                  <Search className="w-4 h-4 text-gray-400 shrink-0" />
-                  <input 
-                    type="text" 
-                    placeholder="Search jobs, skills, companies..." 
-                    className="w-full bg-transparent border-none text-xs font-semibold focus:outline-none px-2 text-gray-800 placeholder-gray-400"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
-                  <Sparkles className="w-4 h-4 text-[#4f46e5] shrink-0 cursor-pointer" />
-                </div>
-
-
-                {/* Notification Bell Button */}
-                <button className="relative p-2.5 bg-white border border-gray-200 hover:border-gray-300 rounded-full text-gray-600 shadow-xs cursor-pointer">
-                  <Bell className="w-4 h-4" />
-                  <span className="absolute top-0 right-0 w-4 h-4 bg-purple-600 text-white text-[9px] font-black rounded-full flex items-center justify-center border border-white">3</span>
-                </button>
-
-                {/* Profile Pill Dropdown */}
-                <button 
-                  onClick={() => setActiveDashboardTab('Profile')}
-                  className="flex items-center gap-2.5 bg-white border border-gray-200 hover:border-indigo-300 rounded-full p-1.5 pr-3 shadow-xs cursor-pointer transition-colors"
-                >
-                  <img alt={userProfile.name} className="w-7 h-7 rounded-full object-cover" src={userProfile.avatarUrl} />
-                  <div className="hidden sm:block text-left">
-                    <p className="text-[11px] font-black text-gray-900 leading-tight">{userProfile.name}</p>
-                    <p className="text-[9px] font-bold text-gray-400 leading-tight">{userProfile.role}</p>
-                  </div>
-                  <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
-                </button>
-              </div>
-            </header>
+            {/* Main Workspace Content Area */}
+            <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full max-w-full flex flex-col space-y-6 lg:overflow-y-auto pb-32 sm:pb-36 md:pb-10 lg:pb-8">
 
             {/* Full Dashboard View */}
             {activeDashboardTab === 'Dashboard' && (
               <UnifiedDashboardHub
                 userProfile={userProfile}
+                applications={applications}
+                onNavigateToApplications={() => setActiveDashboardTab('Applications')}
                 onNavigateToResumeStudio={() => setActiveDashboardTab('JobStudio')}
                 onNavigateToAutoApply={() => setActiveDashboardTab('AutoApply')}
                 onNavigateToRoadmap={() => setActiveDashboardTab('CareerPaths')}
@@ -2059,6 +2384,20 @@ export default function App() {
                   <ResumeStudio 
                     userProfile={userProfile} 
                     onOpenPricing={() => { setIsOnboardingPlanSelection(false); setShowPricingModal(true); }}
+                  />
+                </div>
+              )}
+
+              {/* Unified Applications Tracker View */}
+              {activeDashboardTab === 'Applications' && (
+                <div className="flex-1 flex flex-col min-h-0 lg:overflow-y-auto pb-6">
+                  <ApplicationTracker
+                    applications={applications}
+                    onUpdateStatus={handleUpdateAppStatus}
+                    onAddApplication={handleAddManualApp}
+                    onDeleteApplication={handleDeleteApp}
+                    onUpdateNotes={handleUpdateNotes}
+                    availableJobs={jobs}
                   />
                 </div>
               )}
@@ -2189,6 +2528,7 @@ export default function App() {
             )}
 
           </main>
+          </div>
         </div>
       )}
 
@@ -2873,6 +3213,25 @@ export default function App() {
         targetJob={selectedJobForCoverLetter}
         userProfile={userProfile}
         showToast={showToast}
+      />
+      {/* Global Extension Data Bridge Element (Always in DOM across all views) */}
+      <div 
+        id="jobmerge-sync-auth" 
+        style={{ display: 'none' }}
+        data-token="jobmerge_vip_token_2026"
+        data-api-url={typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000'}
+        data-user-email={userProfile?.email || ''}
+        data-gemini-key=""
+        data-first-name={userProfile?.name?.split(' ')[0] || 'Candidate'}
+        data-last-name={userProfile?.name?.split(' ').slice(1).join(' ') || 'Applicant'}
+        data-phone={userProfile?.phone || '9876543210'}
+        data-city={userProfile?.location || 'Bengaluru, India'}
+        data-experience={String(userProfile?.experienceYears || 3)}
+        data-salary={userProfile?.desiredSalary || '1200000'}
+        data-visa="No"
+        data-website={userProfile?.portfolio || ''}
+        data-linkedin={userProfile?.linkedin || ''}
+        data-resume-strategy="single_master"
       />
     </div>
   );

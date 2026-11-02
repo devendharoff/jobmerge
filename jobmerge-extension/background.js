@@ -1,4 +1,4 @@
-// background.js - Chrome Extension Service Worker with Lifecycle State Machine
+// background.js - Chrome Extension Service Worker with Lifecycle State Machine & MV3 Keepalive
 
 let isBotRunning = false;
 let isBotPaused = false;
@@ -8,6 +8,42 @@ let skippedCount = 0;
 let botLimit = 15;
 let currentExecutionState = 'idle';
 let currentJobInfo = null;
+
+// Long-lived Port connection for MV3 Service Worker Keepalive
+const activeKeepalivePorts = new Set();
+chrome.runtime.onConnect.addListener((port) => {
+  if (port.name === 'jobmerge-crawler-keepalive') {
+    activeKeepalivePorts.add(port);
+    port.onDisconnect.addListener(() => {
+      activeKeepalivePorts.delete(port);
+    });
+    port.onMessage.addListener((msg) => {
+      if (msg.action === 'HEARTBEAT_PING') {
+        port.postMessage({ action: 'HEARTBEAT_PONG', timestamp: Date.now() });
+      }
+    });
+  }
+});
+
+// Alarm heartbeat backup
+if (chrome.alarms) {
+  chrome.alarms.onAlarm.addListener((alarm) => {
+    if (alarm.name === 'jobmerge-worker-keepalive') {
+      chrome.storage.local.get(['isApplying'], (data) => {
+        if (!data.isApplying) {
+          chrome.alarms.clear('jobmerge-worker-keepalive');
+        } else {
+          // Keep active tabs awake
+          chrome.tabs.query({}, (tabs) => {
+            tabs.forEach(tab => {
+              if (tab.id) chrome.tabs.sendMessage(tab.id, { action: 'KEEPALIVE_TICK' }).catch(() => {});
+            });
+          });
+        }
+      });
+    }
+  });
+}
 
 // Valid states
 // idle -> initializing -> scanning -> evaluating -> preparing_application -> filling_form -> submitting -> verifying_result -> syncing -> completed
@@ -69,41 +105,54 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       appLimit: botLimit
     });
 
+    if (chrome.alarms) {
+      chrome.alarms.create('jobmerge-worker-keepalive', { periodInMinutes: 0.3 });
+    }
+
     broadcastState('initializing', { log: 'Extension initializing auto-apply session...' });
 
-    // Find active tab and direct to target search URL
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      const activeTab = tabs[0];
-      const keywordEncoded = encodeURIComponent(message.keyword || 'Software Engineer');
-      const locationEncoded = message.location ? encodeURIComponent(message.location) : 'United%20States';
-      let targetUrl = '';
+    const keywordEncoded = encodeURIComponent(message.keyword || 'Software Engineer');
+    const locationEncoded = message.location ? encodeURIComponent(message.location) : 'Bengaluru%2C%20India';
+    let targetUrl = '';
 
-      if (message.portal === 'Indeed') {
-        targetUrl = `https://www.indeed.com/jobs?q=${keywordEncoded}&l=${locationEncoded}`;
-      } else if (message.portal === 'ZipRecruiter') {
-        targetUrl = `https://www.ziprecruiter.com/jobs?search=${keywordEncoded}&location=${locationEncoded}`;
-      } else if (message.portal === 'Glassdoor') {
-        targetUrl = `https://www.glassdoor.com/Job/jobs.htm?sc.keyword=${keywordEncoded}&locT=C&locKeyword=${locationEncoded}`;
-      } else if (message.portal === 'Naukri') {
-        targetUrl = `https://www.naukri.com/${keywordEncoded.toLowerCase()}-jobs-in-${locationEncoded.toLowerCase()}`;
-      } else if (message.portal === 'Unstop') {
-        targetUrl = `https://unstop.com/jobs?searchTerm=${keywordEncoded}`;
-      } else if (message.portal === 'Lever' || message.portal === 'Greenhouse') {
-        targetUrl = activeTab?.url || 'https://www.google.com/search?q=' + keywordEncoded + '+careers';
-      } else {
-        // LinkedIn (Default with Easy Apply Filter f_AL=true)
-        targetUrl = `https://www.linkedin.com/jobs/search/?keywords=${keywordEncoded}&location=${locationEncoded}&f_AL=true`;
-      }
-      
-      const portalDomains = ['linkedin.com', 'indeed.com', 'ziprecruiter.com', 'glassdoor.com', 'naukri.com', 'unstop.com', 'lever.co', 'greenhouse.io'];
-      const matchesPortal = activeTab && activeTab.url && portalDomains.some(d => activeTab.url.includes(d));
+    if (message.portal === 'Indeed') {
+      targetUrl = `https://www.indeed.com/jobs?q=${keywordEncoded}&l=${locationEncoded}`;
+    } else if (message.portal === 'ZipRecruiter') {
+      targetUrl = `https://www.ziprecruiter.com/jobs?search=${keywordEncoded}&location=${locationEncoded}`;
+    } else if (message.portal === 'Glassdoor') {
+      targetUrl = `https://www.glassdoor.com/Job/jobs.htm?sc.keyword=${keywordEncoded}&locT=C&locKeyword=${locationEncoded}`;
+    } else if (message.portal === 'Naukri') {
+      targetUrl = `https://www.naukri.com/${keywordEncoded.toLowerCase()}-jobs-in-${locationEncoded.toLowerCase()}`;
+    } else if (message.portal === 'Unstop') {
+      targetUrl = `https://unstop.com/jobs?searchTerm=${keywordEncoded}`;
+    } else if (message.portal === 'Lever' || message.portal === 'Greenhouse') {
+      targetUrl = `https://www.google.com/search?q=${keywordEncoded}+careers`;
+    } else {
+      // LinkedIn (Default with Easy Apply Filter f_AL=true)
+      targetUrl = `https://www.linkedin.com/jobs/search/?keywords=${keywordEncoded}&location=${locationEncoded}&f_AL=true`;
+    }
 
-      if (matchesPortal) {
-        chrome.tabs.update(activeTab.id, { url: targetUrl });
+    console.log('[JobMerge Background] Launching target portal:', message.portal, '->', targetUrl);
+
+    // Direct tab creation/navigation
+    const domainPart = (message.portal || 'linkedin').toLowerCase();
+    chrome.tabs.query({}, (allTabs) => {
+      const existingPortalTab = allTabs.find(t => t.url && t.url.toLowerCase().includes(domainPart));
+      if (existingPortalTab && existingPortalTab.id) {
+        chrome.tabs.update(existingPortalTab.id, { url: targetUrl, active: true }, () => {
+          chrome.windows.update(existingPortalTab.windowId, { focused: true }).catch(() => {});
+        });
       } else {
-        chrome.tabs.create({ url: targetUrl });
+        chrome.tabs.create({ url: targetUrl, active: true }, (newTab) => {
+          console.log('[JobMerge Background] Created new tab:', newTab?.id);
+        });
       }
     });
+
+    if (typeof sendResponse === 'function') {
+      sendResponse({ success: true, targetUrl });
+    }
+    return true;
   }
 
   else if (message.action === 'PAUSE_BOT') {
@@ -132,6 +181,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   else if (message.action === 'STOP_BOT') {
     isBotRunning = false;
     isBotPaused = false;
+    if (chrome.alarms) {
+      chrome.alarms.clear('jobmerge-worker-keepalive');
+    }
     chrome.storage.local.set({ isApplying: false, isPaused: false, currentState: 'cancelled' }, () => {
       broadcastState('cancelled', { log: 'Auto-Applier session stopped by user' });
       chrome.tabs.query({}, (tabs) => {
@@ -147,20 +199,63 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   else if (message.action === 'STATE_TRANSITION') {
     broadcastState(message.state, {
       currentJob: message.currentJob,
-      log: message.log
+      log: message.log,
+      keywords: message.keywords,
+      matchScore: message.matchScore,
+      applied: appliedCount,
+      limit: botLimit,
+      failed: failedCount,
+      skipped: skippedCount
     });
   }
 
   else if (message.action === 'JOB_APPLIED') {
     appliedCount = message.appliedCount || (appliedCount + 1);
+    const appliedRecord = message.record || {
+      id: message.jobId || `job-${Date.now()}`,
+      jobId: message.jobId || `job-${Date.now()}`,
+      title: message.title || 'Software Engineer',
+      company: message.company || 'Employer',
+      platform: message.platform || 'LinkedIn',
+      appliedOn: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      status: 'Applied',
+      resumeUsed: message.resumeUsed || 'Resume.pdf'
+    };
+
+    chrome.storage.local.get(['appliedJobsHistory'], (store) => {
+      const history = Array.isArray(store.appliedJobsHistory) ? store.appliedJobsHistory : [];
+      if (!history.some(h => h.id === appliedRecord.id || (h.title === appliedRecord.title && h.company === appliedRecord.company))) {
+        history.unshift(appliedRecord);
+        chrome.storage.local.set({ appliedJobsHistory: history });
+      }
+    });
+
     broadcastState('syncing', {
       applied: appliedCount,
       currentJob: { title: message.title, company: message.company },
-      log: `✅ Successfully submitted application for ${message.title} at ${message.company}`
+      log: `✅ Successfully submitted application for ${message.title} at ${message.company}`,
+      appliedJob: appliedRecord
+    });
+
+    chrome.tabs.query({}, (tabs) => {
+      tabs.forEach(tab => {
+        if (tab.id) {
+          chrome.tabs.sendMessage(tab.id, {
+            action: 'JOB_APPLIED',
+            title: message.title,
+            company: message.company,
+            appliedCount: appliedCount,
+            record: appliedRecord
+          }).catch(() => {});
+        }
+      });
     });
 
     if (appliedCount >= botLimit) {
       isBotRunning = false;
+      if (chrome.alarms) {
+        chrome.alarms.clear('jobmerge-worker-keepalive');
+      }
       chrome.storage.local.set({ isApplying: false });
       broadcastState('completed', { log: `🎯 Goal achieved! Completed ${appliedCount}/${botLimit} applications.` });
       chrome.tabs.query({}, (tabs) => {

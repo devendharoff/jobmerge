@@ -285,7 +285,7 @@ export default function ResumeScratchStep({
                 <label className="text-xs font-bold text-slate-700 block mb-1">Phone Number</label>
                 <input
                   type="text"
-                  placeholder="e.g. +1 (555) 234-5678"
+                  placeholder="e.g. +91 98765 43210"
                   value={data.personal.phone}
                   onChange={(e) => updatePersonal('phone', e.target.value)}
                   className="w-full px-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#635ba9]"
@@ -296,7 +296,7 @@ export default function ResumeScratchStep({
                 <label className="text-xs font-bold text-slate-700 block mb-1">Location / City</label>
                 <input
                   type="text"
-                  placeholder="e.g. San Francisco, CA"
+                  placeholder="e.g. Bengaluru, Karnataka"
                   value={data.personal.location}
                   onChange={(e) => updatePersonal('location', e.target.value)}
                   className="w-full px-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#635ba9]"
@@ -410,7 +410,7 @@ export default function ResumeScratchStep({
                         <label className="text-[11px] font-bold text-slate-600 block mb-1">University / College</label>
                         <input
                           type="text"
-                          placeholder="e.g. University of California, Berkeley"
+                          placeholder="e.g. Indian Institute of Technology (IIT) Delhi"
                           value={edu.school}
                           onChange={(e) => updateEducation(idx, 'school', e.target.value)}
                           className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#635ba9]"
@@ -531,7 +531,7 @@ export default function ResumeScratchStep({
                         <label className="text-[11px] font-bold text-slate-600 block mb-1">Location (Optional)</label>
                         <input
                           type="text"
-                          placeholder="e.g. San Francisco, CA / Remote"
+                          placeholder="e.g. Bengaluru, Karnataka / Remote"
                           value={exp.location || ''}
                           onChange={(e) => updateExperience(idx, 'location', e.target.value)}
                           className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#635ba9]"

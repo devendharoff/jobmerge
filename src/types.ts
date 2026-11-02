@@ -94,6 +94,7 @@ export interface JobApplication {
   appliedDate: string;
   status: 'Applied' | 'Interviewing' | 'Offered' | 'Rejected';
   notes?: string;
+  platform?: string;
 }
 
 export interface SalaryInsight {

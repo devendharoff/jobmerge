@@ -6,6 +6,8 @@ import {
 import { UserProfile, Job, PLAN_LIMITS } from '../types';
 import JobDescriptionOptimizer from './JobDescriptionOptimizer';
 import { extractDocumentTextInBrowser } from '../utils/browserDocumentExtractor';
+import { validateDocumentUpload } from '../utils/security';
+import { jsPDF } from 'jspdf';
 
 interface AIResumeReviewProps {
   userProfile: UserProfile;
@@ -62,6 +64,14 @@ export default function AIResumeReview({
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
       setError('');
+
+      const validation = validateDocumentUpload(file);
+      if (!validation.valid) {
+        setError(validation.error || 'Invalid file uploaded.');
+        if (e.target) e.target.value = '';
+        return;
+      }
+
       setSelectedFile(file);
 
       try {
@@ -290,6 +300,77 @@ export default function AIResumeReview({
         }
       });
     }, 1200);
+  };
+
+  const handleDownloadCertificate = () => {
+    if (!result) return;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });
+    doc.setProperties({
+      title: `${userProfile?.name || 'Candidate'} - ATS Audit Certificate`,
+      author: 'JobMerge ATS Certification',
+      subject: 'Resume Audit Certificate'
+    });
+    const margin = 50;
+    const pageWidth = doc.internal.pageSize.getWidth();
+    let y = 60;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(20);
+    doc.text('JOBMERGE ATS AUDIT CERTIFICATE', pageWidth / 2, y, { align: 'center' });
+    y += 24;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(100, 100, 100);
+    doc.text(`Candidate: ${userProfile?.name || 'Candidate'}  •  Date: ${new Date().toLocaleDateString()}`, pageWidth / 2, y, { align: 'center' });
+    y += 24;
+
+    doc.setDrawColor(79, 70, 229);
+    doc.setLineWidth(1.5);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 35;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(36);
+    doc.setTextColor(79, 70, 229);
+    doc.text(`${result.overallScore}%`, pageWidth / 2, y, { align: 'center' });
+    y += 20;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.setTextColor(30, 30, 30);
+    doc.text('Overall ATS Readiness Score', pageWidth / 2, y, { align: 'center' });
+    y += 30;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.text('Executive Audit Summary:', margin, y);
+    y += 16;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(70, 70, 70);
+    const splitSummary = doc.splitTextToSize(result.summary || 'Resume audited successfully against tier-1 enterprise ATS engines.', pageWidth - (margin * 2));
+    doc.text(splitSummary, margin, y);
+    y += splitSummary.length * 14 + 20;
+
+    if (result.strengths && result.strengths.length > 0) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(20, 20, 20);
+      doc.text('Key Strengths:', margin, y);
+      y += 14;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(60, 60, 60);
+      result.strengths.slice(0, 4).forEach(s => {
+        doc.text(`• ${s}`, margin + 10, y);
+        y += 14;
+      });
+    }
+
+    doc.save(`${(userProfile?.name || 'Candidate').replace(/\s+/g, '_')}_ATS_Certificate.pdf`);
   };
 
   return (
@@ -546,7 +627,78 @@ export default function AIResumeReview({
                   const isCompleted = idx < loadingStep;
                   const isActive = idx === loadingStep;
                   
-                  return (
+                  const handleDownloadCertificate = () => {
+    if (!result) return;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });
+    doc.setProperties({
+      title: `${userProfile?.name || 'Candidate'} - ATS Audit Certificate`,
+      author: 'JobMerge ATS Certification',
+      subject: 'Resume Audit Certificate'
+    });
+    const margin = 50;
+    const pageWidth = doc.internal.pageSize.getWidth();
+    let y = 60;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(20);
+    doc.text('JOBMERGE ATS AUDIT CERTIFICATE', pageWidth / 2, y, { align: 'center' });
+    y += 24;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(100, 100, 100);
+    doc.text(`Candidate: ${userProfile?.name || 'Candidate'}  •  Date: ${new Date().toLocaleDateString()}`, pageWidth / 2, y, { align: 'center' });
+    y += 24;
+
+    doc.setDrawColor(79, 70, 229);
+    doc.setLineWidth(1.5);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 35;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(36);
+    doc.setTextColor(79, 70, 229);
+    doc.text(`${result.overallScore}%`, pageWidth / 2, y, { align: 'center' });
+    y += 20;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.setTextColor(30, 30, 30);
+    doc.text('Overall ATS Readiness Score', pageWidth / 2, y, { align: 'center' });
+    y += 30;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.text('Executive Audit Summary:', margin, y);
+    y += 16;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(70, 70, 70);
+    const splitSummary = doc.splitTextToSize(result.summary || 'Resume audited successfully against tier-1 enterprise ATS engines.', pageWidth - (margin * 2));
+    doc.text(splitSummary, margin, y);
+    y += splitSummary.length * 14 + 20;
+
+    if (result.strengths && result.strengths.length > 0) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(20, 20, 20);
+      doc.text('Key Strengths:', margin, y);
+      y += 14;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(60, 60, 60);
+      result.strengths.slice(0, 4).forEach(s => {
+        doc.text(`• ${s}`, margin + 10, y);
+        y += 14;
+      });
+    }
+
+    doc.save(`${(userProfile?.name || 'Candidate').replace(/\s+/g, '_')}_ATS_Certificate.pdf`);
+  };
+
+  return (
                     <div 
                       key={idx}
                       className={`p-3 rounded-xl border flex items-center justify-between text-left transition-all duration-300 ${
@@ -617,7 +769,7 @@ export default function AIResumeReview({
 
                     <button
                       type="button"
-                      onClick={() => window.print()}
+                      onClick={handleDownloadCertificate}
                       className="px-3 py-1 bg-white border border-gray-200 hover:border-[#4f46e5] text-gray-700 hover:text-[#4f46e5] rounded-xl text-[11px] font-bold shadow-2xs hover:shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5 text-[#4f46e5]" />

@@ -42,7 +42,7 @@ export default function SmartTailorEngine({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingText, setEditingText] = useState<string>('');
   const [clarificationAnswers, setClarificationAnswers] = useState<Record<string, string>>({});
-  const [activeTab, setActiveTab] = useState<'all' | 'experience' | 'summary' | 'projects'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'skills' | 'experience' | 'summary' | 'projects'>('all');
 
   const suggestions = tailoringData?.suggestions || [];
   const acceptedCount = suggestions.filter(s => s.status === 'accepted').length;
@@ -154,7 +154,7 @@ export default function SmartTailorEngine({
         {/* Section Filter Tabs & Batch Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <div className="flex items-center gap-1.5 bg-gray-200/60 p-1 rounded-xl text-xs font-bold text-gray-600">
-            {(['all', 'summary', 'experience', 'projects'] as const).map(tab => (
+            {(['all', 'summary', 'skills', 'experience', 'projects'] as const).map(tab => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}

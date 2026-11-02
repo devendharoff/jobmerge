@@ -67,21 +67,53 @@
       const submitted = await solveGlassdoorForm();
       if (submitted) {
         appliedCount++;
-        chrome.storage.local.set({ appliedCount });
-        chrome.runtime.sendMessage({ action: 'JOB_APPLIED', appliedCount, title, company });
+
+        const appRecord = {
+          id: `glassdoor-${Date.now()}`,
+          jobId: `glassdoor-${Date.now()}`,
+          title,
+          company,
+          location: 'Remote',
+          platform: 'Glassdoor',
+          appliedOn: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          status: 'Applied',
+          resumeUsed: personalInfo.targetResumeName || 'Resume.pdf',
+          jobLink: window.location.href || '#'
+        };
+
+        chrome.storage.local.get(['appliedJobsHistory'], (res) => {
+          const history = Array.isArray(res.appliedJobsHistory) ? res.appliedJobsHistory : [];
+          if (!history.some(h => h.id === appRecord.id || (h.title === appRecord.title && h.company === appRecord.company))) {
+            history.unshift(appRecord);
+            chrome.storage.local.set({ appliedCount, appliedJobsHistory: history });
+          } else {
+            chrome.storage.local.set({ appliedCount });
+          }
+        });
+
+        chrome.runtime.sendMessage({ action: 'JOB_APPLIED', appliedCount, title, company, record: appRecord });
+
+        const syncPayload = {
+          appliedCount,
+          log: `✅ Applied on Glassdoor: "${title} | ${company}"`,
+          jobTitle: title,
+          company: company,
+          platform: 'Glassdoor',
+          userEmail: userEmail
+        };
 
         fetch(`${hostUrl}/api/auto-apply/sync`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            appliedCount,
-            log: `✅ Applied on Glassdoor: "${title} | ${company}"`,
-            jobTitle: title,
-            company: company,
-            platform: 'glassdoor',
-            userEmail: userEmail
-          })
-        }).catch(() => {});
+          body: JSON.stringify(syncPayload)
+        }).catch(() => {
+          const fallback = hostUrl.includes('3000') ? 'http://localhost:3001' : 'http://localhost:3000';
+          fetch(`${fallback}/api/auto-apply/sync`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(syncPayload)
+          }).catch(() => {});
+        });
 
         showNotification(`Applied on Glassdoor! (${appliedCount}/${targetLimit})`, 'success');
         await delay(2000);
@@ -112,25 +144,12 @@
   }
 
   function showNotification(text, type = 'info') {
-    let banner = document.getElementById('jobmerge-banner');
-    if (!banner) {
-      banner = document.createElement('div');
-      banner.id = 'jobmerge-banner';
-      banner.style.position = 'fixed';
-      banner.style.top = '20px';
-      banner.style.right = '20px';
-      banner.style.zIndex = '999999';
-      banner.style.padding = '12px 20px';
-      banner.style.borderRadius = '14px';
-      banner.style.fontFamily = 'system-ui, sans-serif';
-      banner.style.fontSize = '13px';
-      banner.style.fontWeight = 'bold';
-      banner.style.background = type === 'success' ? '#ecfdf5' : '#eff6ff';
-      banner.style.color = type === 'success' ? '#047857' : '#1d4ed8';
-      banner.style.border = '1px solid ' + (type === 'success' ? '#a7f3d0' : '#bfdbfe');
-      document.body.appendChild(banner);
+    console.log(`[JobMerge Glassdoor] [${type.toUpperCase()}]: ${text}`);
+    const existingBanner = document.getElementById('jobmerge-banner');
+    if (existingBanner) existingBanner.remove();
+    if (window.JobMergeHUD && typeof window.JobMergeHUD.updateState === 'function') {
+      window.JobMergeHUD.updateState('processing', { log: text, applied: appliedCount, limit: targetLimit });
     }
-    banner.textContent = `🚀 JobMerge Glassdoor: ${text}`;
   }
 
   function delay(ms) { return new Promise(r => setTimeout(r, ms)); }

@@ -193,7 +193,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               id="navbar-logo"
             >
               <img 
-                src="/jobmerge-icon.png" 
+                src="/jobmerge-icon.svg" 
                 alt="JobMerge Logo" 
                 className="h-8 md:h-9 w-auto object-contain group-hover:scale-105 transition-transform" 
               />
@@ -1383,7 +1383,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 className="flex items-center gap-2 text-left cursor-pointer focus:outline-none group"
               >
                 <img 
-                  src="/jobmerge-icon.png" 
+                  src="/jobmerge-icon.svg" 
                   alt="JobMerge Logo" 
                   className="h-9 w-auto object-contain group-hover:scale-105 transition-transform" 
                 />

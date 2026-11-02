@@ -1,28 +1,28 @@
 {
   "manifest_version": 3,
   "name": "JobMerge AI Multi-Portal Auto-Applier",
-  "version": "2.2.0",
+  "version": "2.4.0",
   "description": "Automate LinkedIn, Indeed, Glassdoor, Naukri, Unstop, Lever & Greenhouse job applications natively with AI-powered form filling and real-time dashboard sync.",
   "permissions": [
     "tabs",
     "activeTab",
     "scripting",
     "storage",
-    "webNavigation"
+    "webNavigation",
+    "alarms"
   ],
   "host_permissions": [
+    "<all_urls>",
     "https://*.linkedin.com/*",
     "https://*.indeed.com/*",
-    "https://*.ziprecruiter.com/*",
-    "https://*.glassdoor.com/*",
     "https://*.naukri.com/*",
     "https://*.unstop.com/*",
-    "https://*.lever.co/*",
+    "https://*.glassdoor.com/*",
     "https://*.greenhouse.io/*",
-    "http://localhost:*/*",
-    "http://127.0.0.1:*/*",
-    "https://*.vercel.app/*",
-    "https://*.jobmerge.com/*"
+    "https://*.lever.co/*",
+    "https://*.ziprecruiter.com/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
   ],
   "action": {
     "default_popup": "popup.html"
@@ -33,27 +33,23 @@
   "content_scripts": [
     {
       "matches": [
-        "http://localhost:*/*",
-        "http://127.0.0.1:*/*",
-        "https://*.loca.lt/*",
-        "https://*.vercel.app/*",
-        "https://*.jobmerge.com/*"
+        "<all_urls>"
       ],
       "js": ["dashboard-sync.js"],
-      "run_at": "document_end"
+      "run_at": "document_start"
     },
     {
       "matches": [
         "https://*.linkedin.com/*"
       ],
-      "js": ["linkedin-crawler.js"],
+      "js": ["corner-hud.js", "linkedin-crawler.js"],
       "run_at": "document_end"
     },
     {
       "matches": [
         "https://*.indeed.com/*"
       ],
-      "js": ["indeed-crawler.js"],
+      "js": ["corner-hud.js", "indeed-crawler.js"],
       "run_at": "document_end",
       "all_frames": true
     },
@@ -61,42 +57,42 @@
       "matches": [
         "https://*.ziprecruiter.com/*"
       ],
-      "js": ["ziprecruiter-crawler.js"],
+      "js": ["corner-hud.js", "ziprecruiter-crawler.js"],
       "run_at": "document_end"
     },
     {
       "matches": [
         "https://*.glassdoor.com/*"
       ],
-      "js": ["glassdoor-crawler.js"],
+      "js": ["corner-hud.js", "glassdoor-crawler.js"],
       "run_at": "document_end"
     },
     {
       "matches": [
         "https://*.naukri.com/*"
       ],
-      "js": ["naukri-crawler.js"],
+      "js": ["corner-hud.js", "naukri-crawler.js"],
       "run_at": "document_end"
     },
     {
       "matches": [
         "https://*.unstop.com/*"
       ],
-      "js": ["unstop-crawler.js"],
+      "js": ["corner-hud.js", "unstop-crawler.js"],
       "run_at": "document_end"
     },
     {
       "matches": [
         "https://*.lever.co/*"
       ],
-      "js": ["lever-crawler.js"],
+      "js": ["corner-hud.js", "lever-crawler.js"],
       "run_at": "document_end"
     },
     {
       "matches": [
         "https://*.greenhouse.io/*"
       ],
-      "js": ["greenhouse-crawler.js"],
+      "js": ["corner-hud.js", "greenhouse-crawler.js"],
       "run_at": "document_end"
     }
   ]

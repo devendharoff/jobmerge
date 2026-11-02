@@ -141,7 +141,7 @@ export function computeAtsScore(data: ResumeData, template: GoResumeTemplate): A
     improvements.push({
       id: 'more_metrics',
       title: 'Include more quantifiable achievements',
-      description: 'Recruiters and ATS favor numbers (e.g. "boosted page speed by 42%", "managed $1.2M budget").',
+      description: 'Recruiters and ATS favor numbers (e.g. "boosted page speed by 42%", "managed ₹1.2 Cr budget / 50k+ daily users").',
       category: 'impact'
     });
   } else {

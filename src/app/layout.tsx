@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "JobMerge - Aggregating the world's best software engineering, design, and analytics opportunities from LinkedIn, Upstock, Indeed, Glassdoor and 50+ platforms with smart AI resume scanner matching.",
   keywords: "jobs, job aggregator, software engineer, product designer, data analyst, AI resume scanner, resume optimizer, salary trends",
   icons: {
-    icon: '/jobmerge-icon.png',
+    icon: '/jobmerge-icon.svg',
   },
 };
 

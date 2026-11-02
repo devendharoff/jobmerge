@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { 
   User, Mail, Phone, MapPin, Globe, Linkedin, Github, Briefcase, Award, 
-  Sparkles, Check, Save, Plus, Trash2, ShieldCheck, Zap, CreditCard, RefreshCw, ChevronRight, Lock
+  Sparkles, Check, Save, Plus, Trash2, ShieldCheck, Zap, CreditCard, RefreshCw, ChevronRight, Lock, Camera
 } from 'lucide-react';
 import { UserProfile, PLAN_LIMITS, UserPlanTier } from '../types';
+import { validateImageUpload } from '../utils/security';
 
 interface UserProfileManagerProps {
   userProfile: UserProfile;
@@ -95,6 +96,26 @@ export default function UserProfileManager({
     }, 450);
   };
 
+  const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      const validation = validateImageUpload(file);
+      if (!validation.valid) {
+        if (showToast) showToast(`⚠️ ${validation.error}`);
+        if (e.target) e.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const b64 = reader.result as string;
+        onUpdateUserProfile({ avatarUrl: b64 });
+        if (showToast) showToast('📸 Profile photo updated securely!');
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   return (
     <div className="space-y-6 animate-fade-in flex-1 flex flex-col pb-10">
       
@@ -110,7 +131,20 @@ export default function UserProfileManager({
                 alt={name} 
                 className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl object-cover border-2 border-indigo-400/40 shadow-2xl"
               />
-              <div className="absolute bottom-0 right-0 w-6 h-6 bg-emerald-500 rounded-full border-2 border-slate-900 flex items-center justify-center text-white text-[10px] font-black">
+              <label 
+                title="Upload Photo (Max 3MB, JPG/PNG/WebP)"
+                className="absolute inset-0 bg-slate-900/60 rounded-3xl opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center cursor-pointer transition-all duration-200 backdrop-blur-[2px] text-white text-[11px] font-medium"
+              >
+                <Camera className="w-5 h-5 mb-0.5 text-indigo-300" />
+                <span>Upload</span>
+                <input 
+                  type="file" 
+                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" 
+                  className="hidden" 
+                  onChange={handleAvatarFileChange} 
+                />
+              </label>
+              <div className="absolute bottom-0 right-0 w-6 h-6 bg-emerald-500 rounded-full border-2 border-slate-900 flex items-center justify-center text-white text-[10px] font-black pointer-events-none">
                 ✓
               </div>
             </div>

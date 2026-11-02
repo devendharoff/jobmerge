@@ -1,34 +1,64 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { 
   Sparkles, Zap, Compass, Briefcase, ArrowRight, CheckCircle2, 
   Lock, Bell, ShieldCheck, Users, Layers, TrendingUp, Check, 
-  ExternalLink, Bot, ChevronRight, FileText
+  ExternalLink, Bot, ChevronRight, FileText, Sliders, Palette, Eye
 } from 'lucide-react';
-import { UserProfile } from '../../types';
+import { UserProfile, JobApplication } from '../../types';
+import AutoApplyTemplateSelectorModal from './AutoApplyTemplateSelectorModal';
+import { 
+  ATS_CORE_SIX_TEMPLATES, 
+  getStoredAutoApplyPreference, 
+  AutoApplyStylePreference 
+} from '../../data/atsCoreTemplates';
 
 interface UnifiedDashboardHubProps {
   userProfile: UserProfile;
+  applications?: JobApplication[];
   onNavigateToResumeStudio: () => void;
   onNavigateToAutoApply: () => void;
   onNavigateToRoadmap: () => void;
   onNavigateToProfile?: () => void;
   onNavigateToSaved?: () => void;
   onNavigateToScoreChecker?: () => void;
+  onNavigateToApplications?: () => void;
 }
 
 export default function UnifiedDashboardHub({
   userProfile,
+  applications = [],
   onNavigateToResumeStudio,
   onNavigateToAutoApply,
   onNavigateToRoadmap,
   onNavigateToProfile,
   onNavigateToSaved,
-  onNavigateToScoreChecker
+  onNavigateToScoreChecker,
+  onNavigateToApplications
 }: UnifiedDashboardHubProps) {
   const [isNotified, setIsNotified] = useState(false);
+  const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
+  const [autoApplyPref, setAutoApplyPref] = useState<AutoApplyStylePreference>(getStoredAutoApplyPreference);
+
   const candidateGoalCurrent = 3420;
   const candidateGoalTarget = 5000;
   const progressPercent = Math.round((candidateGoalCurrent / candidateGoalTarget) * 100);
+
+  // Retrieve candidate's active master resume if available in local storage
+  const candidateMasterData = useMemo(() => {
+    try {
+      const raw = localStorage.getItem('jobmerge_goresume_resumes_v3');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const master = parsed.find((r: any) => r.isMaster) || parsed[0];
+          return master.data;
+        }
+      }
+    } catch (e) {}
+    return undefined;
+  }, []);
+
+  const activeAtsTemplate = ATS_CORE_SIX_TEMPLATES.find(t => t.id === autoApplyPref.templateId) || ATS_CORE_SIX_TEMPLATES[0];
 
   const handleNotifyMe = () => {
     setIsNotified(true);
@@ -80,6 +110,65 @@ export default function UnifiedDashboardHub({
           </div>
         </div>
 
+      </div>
+
+      {/* ===================================================================== */}
+      {/* AUTO-APPLY RESUME SIGNATURE (CORE 6 ATS PACK) */}
+      {/* ===================================================================== */}
+      <div className="bg-white rounded-3xl border-2 border-purple-200/90 shadow-md p-6 sm:p-7 relative overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#635ba9] via-indigo-600 to-purple-500" />
+
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="flex items-start sm:items-center gap-4">
+            {/* Template Thumbnail with Badge */}
+            <div className="relative w-16 h-20 sm:w-20 sm:h-24 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 shadow-xs">
+              <img 
+                src={activeAtsTemplate.thumbnail} 
+                alt={activeAtsTemplate.name}
+                className="w-full h-full object-cover object-top"
+              />
+              <span className="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full border border-white shadow-xs" style={{ backgroundColor: autoApplyPref.color }} />
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 flex items-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>100% ATS Guaranteed</span>
+                </span>
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-[#635ba9]">
+                  Auto-Apply Signature Style
+                </span>
+              </div>
+
+              <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
+                <span>Active Template: {activeAtsTemplate.name}</span>
+                <span className="text-xs font-bold text-slate-400 font-normal">({activeAtsTemplate.tagline})</span>
+              </h3>
+
+              <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
+                Every application submitted by JobMerge will automatically adopt this single-column ATS layout. The auto-apply engine dynamically tailors keywords, reorders verified skills, and sharpens bullet points for each specific job description without touching your master resume.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full lg:w-auto shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+            <button
+              onClick={() => setIsTemplateModalOpen(true)}
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 hover:border-[#635ba9] bg-slate-50 hover:bg-purple-50/50 text-slate-800 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-2xs"
+            >
+              <Palette className="w-4 h-4 text-[#635ba9]" />
+              <span>Change ATS Style (6 Core)</span>
+            </button>
+            <button
+              onClick={() => setIsTemplateModalOpen(true)}
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#635ba9] hover:bg-[#524a91] text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md active:scale-98"
+            >
+              <Eye className="w-4 h-4" />
+              <span>Preview Live</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* ===================================================================== */}
@@ -343,6 +432,102 @@ export default function UnifiedDashboardHub({
       </div>
 
       {/* ===================================================================== */}
+      {/* RECENT APPLIED APPLICATIONS (SYNCED FROM CHROME EXTENSION & SUPABASE) */}
+      {/* ===================================================================== */}
+      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
+              <Briefcase className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-base font-black text-slate-900 tracking-tight font-display">Applied Applications</h3>
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-indigo-100 text-indigo-700">
+                  {applications.length} Synced
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 font-medium">
+                Live applications submitted across LinkedIn, Indeed, Naukri & Unstop via JobMerge
+              </p>
+            </div>
+          </div>
+          {onNavigateToApplications && (
+            <button
+              onClick={onNavigateToApplications}
+              className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 self-start sm:self-auto cursor-pointer shadow-xs active:scale-98"
+            >
+              <span>View Full Tracker</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+
+        {applications.length === 0 ? (
+          <div className="py-8 text-center flex flex-col items-center justify-center space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400">
+              <Bot className="w-6 h-6" />
+            </div>
+            <div className="space-y-1 max-w-sm">
+              <p className="text-sm font-bold text-slate-800">No applications recorded yet</p>
+              <p className="text-xs text-slate-500">
+                Launch the Auto-Apply bot or use the JobMerge Chrome Extension on any supported job portal to automatically submit and track applications here.
+              </p>
+            </div>
+            <button
+              onClick={onNavigateToAutoApply}
+              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
+            >
+              <Zap className="w-3.5 h-3.5" />
+              <span>Launch Auto-Apply</span>
+            </button>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="text-[11px] font-black uppercase tracking-wider text-slate-400 border-b border-slate-100">
+                  <th className="pb-2.5 px-3">Role & Company</th>
+                  <th className="pb-2.5 px-3">Platform</th>
+                  <th className="pb-2.5 px-3">Date Applied</th>
+                  <th className="pb-2.5 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-50 text-xs">
+                {applications.slice(0, 5).map((app, idx) => (
+                  <tr key={app.id || idx} className="hover:bg-slate-50/70 transition-colors">
+                    <td className="py-3 px-3">
+                      <div className="font-bold text-slate-900">{app.jobTitle}</div>
+                      <div className="text-[11px] text-slate-500">{app.company}</div>
+                    </td>
+                    <td className="py-3 px-3">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700">
+                        {app.platform || (app.notes?.includes('Indeed') ? 'Indeed' : app.notes?.includes('Naukri') ? 'Naukri' : app.notes?.includes('Unstop') ? 'Unstop' : 'LinkedIn')}
+                      </span>
+                    </td>
+                    <td className="py-3 px-3 text-slate-500 font-medium">
+                      {app.appliedDate || 'Recently'}
+                    </td>
+                    <td className="py-3 px-3">
+                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black ${
+                        app.status === 'Interviewing' ? 'bg-amber-100 text-amber-800' :
+                        app.status === 'Offered' ? 'bg-emerald-100 text-emerald-800' :
+                        app.status === 'Rejected' ? 'bg-rose-100 text-rose-800' :
+                        'bg-blue-100 text-blue-800'
+                      }`}>
+                        <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
+                        {app.status || 'Applied'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* ===================================================================== */}
       {/* QUICK STATUS BAR / ACCELERATOR LINKS */}
       {/* ===================================================================== */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
@@ -385,9 +570,9 @@ export default function UnifiedDashboardHub({
           <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
         </div>
 
-        {/* Saved Jobs Link */}
+        {/* Applications Tracker Link */}
         <div 
-          onClick={onNavigateToSaved}
+          onClick={onNavigateToApplications || onNavigateToSaved}
           className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-emerald-600 transition-all cursor-pointer flex items-center justify-between shadow-2xs group"
         >
           <div className="flex items-center gap-3">
@@ -396,15 +581,23 @@ export default function UnifiedDashboardHub({
             </div>
             <div>
               <p className="text-xs font-bold text-slate-900 group-hover:text-emerald-600 transition-colors">
-                Saved Applications
+                Applications Tracker
               </p>
-              <p className="text-[10px] text-slate-500">Track and review submissions</p>
+              <p className="text-[10px] text-slate-500">{applications.length} submitted across portals</p>
             </div>
           </div>
           <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
         </div>
 
       </div>
+
+      {/* Auto-Apply 6 Core ATS Style Selector Modal */}
+      <AutoApplyTemplateSelectorModal
+        isOpen={isTemplateModalOpen}
+        onClose={() => setIsTemplateModalOpen(false)}
+        candidateResumeData={candidateMasterData}
+        onSavedPreference={(newPref) => setAutoApplyPref(newPref)}
+      />
 
     </div>
   );

@@ -266,7 +266,7 @@ export function computeGeneralResumeQuality(resume: {
 // ─────────────────────────────────────────────────────────────────────────────
 export async function calculateTraceableJobScore(params: {
   resume: {
-    rawText: string;
+    rawText?: string;
     canonical?: any;
     personal?: any;
     summary?: string;
@@ -275,6 +275,7 @@ export async function calculateTraceableJobScore(params: {
     education?: any[];
     projects?: any[];
     sectionsDetected?: string[];
+    [key: string]: any;
   };
   jobDescription: string;
   targetRoleTitle?: string;
@@ -282,9 +283,30 @@ export async function calculateTraceableJobScore(params: {
   aiClient?: GoogleGenAI | null;
 }): Promise<TraceableJobMatchScoreResult> {
   const { resume, jobDescription, targetRoleTitle, targetCompany, aiClient } = params;
-  const jdText = jobDescription.trim();
+  const jdText = (jobDescription || '').trim();
   const jdLower = jdText.toLowerCase();
-  const resumeText = resume.rawText || '';
+  let resumeText = resume.rawText || '';
+  if (!resumeText) {
+    const parts: string[] = [];
+    if (resume.summary) parts.push(resume.summary);
+    if (resume.skills) parts.push(Array.isArray(resume.skills) ? resume.skills.join(', ') : String(resume.skills));
+    if (resume.experience && Array.isArray(resume.experience)) {
+      resume.experience.forEach((e: any) => {
+        parts.push(`${e.role || ''} at ${e.company || ''}: ${e.description || ''}`);
+      });
+    }
+    if (resume.projects && Array.isArray(resume.projects)) {
+      resume.projects.forEach((p: any) => {
+        parts.push(`${p.title || ''}: ${p.description || ''}`);
+      });
+    }
+    if (resume.education && Array.isArray(resume.education)) {
+      resume.education.forEach((edu: any) => {
+        parts.push(`${edu.degree || ''} at ${edu.school || ''}`);
+      });
+    }
+    resumeText = parts.join('\n');
+  }
   const traceabilityMatrix: TraceabilityEntry[] = [];
 
   // 1. INGESTION & DOCUMENT AUDIT
@@ -310,6 +332,10 @@ export async function calculateTraceableJobScore(params: {
     'Git', 'GraphQL', 'REST APIs', 'Microservices', 'System Design', 'Tailwind CSS',
     'HTML', 'CSS', 'Jest', 'Cypress', 'Playwright', 'Linux', 'Terraform', 'Agile'
   ];
+
+  // Ingest candidate structured records
+  const candidateExperiences = resume.experience || [];
+  const candidateProjects = resume.projects || [];
 
   // Discover skills mentioned in JD
   const jdLines = jdText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -373,9 +399,32 @@ export async function calculateTraceableJobScore(params: {
       if (isRequired) earnedReq += maxPointsForThisSkill;
       else earnedPref += maxPointsForThisSkill;
 
-      const sectionFound = evidence.snippet?.toLowerCase().includes('project') ? 'Projects'
-        : (evidence.snippet?.toLowerCase().includes('experience') || evidence.snippet?.toLowerCase().includes('engineer')) ? 'Work Experience'
-        : 'Skills';
+      // Accurately check where skill is evidenced: Work Experience, Projects, or Skills-only
+      let sectionFound = 'Skills';
+      let demonstratedSnippet = evidence.snippet;
+
+      for (const exp of candidateExperiences) {
+        const expText = `${exp.role || ''} ${exp.company || ''} ${exp.description || ''}`;
+        const expEvidence = findSkillEvidenceInText(skillName, expText);
+        if (expEvidence.found) {
+          sectionFound = 'Work Experience';
+          demonstratedSnippet = expEvidence.snippet;
+          break;
+        }
+      }
+
+      if (sectionFound === 'Skills') {
+        const candidateProjects = resume.projects || [];
+        for (const proj of candidateProjects) {
+          const projText = `${proj.title || ''} ${proj.description || ''}`;
+          const projEvidence = findSkillEvidenceInText(skillName, projText);
+          if (projEvidence.found) {
+            sectionFound = 'Projects';
+            demonstratedSnippet = projEvidence.snippet;
+            break;
+          }
+        }
+      }
 
       matchedSkills.push({
         skill: skillName,
@@ -385,7 +434,7 @@ export async function calculateTraceableJobScore(params: {
         foundInResume: true,
         isSynonymMatch: evidence.isSynonym,
         synonymUsed: evidence.synonymUsed,
-        rawEvidenceText: evidence.snippet || `Found in resume: "${normName}"`,
+        rawEvidenceText: demonstratedSnippet || `Found in resume: "${normName}"`,
         section: sectionFound,
         pointsAwarded: awarded,
         pointsMax: maxPointsForThisSkill
@@ -441,7 +490,6 @@ export async function calculateTraceableJobScore(params: {
 
   // ── CATEGORY 2: EXPERIENCE RELEVANCE (25 POINTS) ──────────────────────────
   const targetTitle = targetRoleTitle || jdText.split(/\r?\n/)[0]?.replace(/^[^a-zA-Z0-9]+/, '').slice(0, 60) || 'Target Role';
-  const candidateExperiences = resume.experience || [];
   const matchedRoles: ExperienceRelevanceEvidence[] = [];
 
   let experiencePoints = 0;
@@ -543,7 +591,6 @@ export async function calculateTraceableJobScore(params: {
   const metricMatches = resumeText.match(/%|\$|\b\d+\s*(?:k|m|%|x)|\b\d{2,}\b/gi) || [];
   const quantifiedMetricCount = metricMatches.length;
 
-  const candidateProjects = resume.projects || [];
   const verifiedProjects: ProjectAchievementEvidence[] = candidateProjects.map(p => {
     const desc = p.description || '';
     const hasMetric = /%|\$|\b\d+\s*(?:k|m|%|x)|\b\d{2,}\b/i.test(desc);
@@ -717,6 +764,9 @@ export async function calculateTraceableJobScore(params: {
 
   const summary = `Overall Job Match Score of ${overallJobMatchScore}/100 calculated across 5 explainable categories. General resume readability is ${resumeQualityScore}/100 with ${parsingConfidence}% parser extraction confidence. ${matchedSkills.length} required skills matched directly with evidence.`;
 
+  const demonstratedSkillsCount = matchedSkills.filter(s => s.section === 'Work Experience' || s.section === 'Projects').length;
+  const skillsOnlyCount = matchedSkills.filter(s => s.section === 'Skills' || s.section === 'Summary').length;
+
   return {
     schemaVersion: '1.0.0',
     calculatedAt: new Date().toISOString(),
@@ -733,6 +783,10 @@ export async function calculateTraceableJobScore(params: {
     suggestedImprovements,
     traceabilityMatrix,
     summary,
+    scoreFormulaExplanation: 'Calculated via transparent 5-layer weighted formula: 35% Skills Alignment (Required vs Preferred) + 25% Experience Relevance (tenure, title match, duties) + 20% Semantic Job Fit + 10% Projects & Quantified Metrics + 10% Layout & Parsing Integrity.',
+    scoreDisclaimer: 'This score evaluates job-description keyword and requirement alignment for preparation purposes. It does not represent an employer\'s actual ATS filter or guarantee shortlisting.',
+    demonstratedSkillsCount,
+    skillsOnlyCount,
     metadata: {
       engineVersion: '1.0.0-traceable',
       modelUsed: aiClient ? 'Gemini 3.6 Flash + Deterministic Engine' : 'Deterministic 100-Point Mathematical ATS Engine',

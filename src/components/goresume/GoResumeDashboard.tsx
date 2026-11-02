@@ -16,6 +16,11 @@ export interface SavedResume {
   fontFamily: 'dmsans' | 'inter' | 'poppins' | 'serif' | 'mono';
   updatedAt: string;
   isMaster?: boolean;
+  targetJobId?: string;
+  targetJobTitle?: string;
+  targetCompany?: string;
+  masterResumeId?: string;
+  tailoredAt?: string;
   data: ResumeData;
 }
 

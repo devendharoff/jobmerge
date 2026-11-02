@@ -4,10 +4,10 @@ import {
   ArrowLeft, Sparkles, Save, Check, RefreshCw, Eye, ExternalLink, 
   Share2, Award, Info
 } from 'lucide-react';
-import { ResumeData } from '../GoResumeTemplateRenderer';
+import GoResumeTemplateRenderer, { ResumeData } from '../GoResumeTemplateRenderer';
 import { GoResumeTemplate } from '../../../data/goresumeTemplates';
 import { computeAtsScore } from '../GoResumeAtsChecker';
-import { downloadResumePdf, generateResumeDocxBlob } from '../../../utils/resumeExportEngine';
+import { downloadResumePdf, generatePureVectorPdf, generateResumeDocxBlob } from '../../../utils/resumeExportEngine';
 
 interface ResumeExportStepProps {
   data: ResumeData;
@@ -105,31 +105,30 @@ export default function ResumeExportStep({
     return warnings;
   }, [data]);
 
-  // Handle PDF Export
+  // Handle PDF Export (Direct file download with exact embedded metadata)
   const handleDownloadPdf = async () => {
     setIsExportingPdf(true);
     try {
       const element = document.getElementById('resume-document');
-      if (element) {
-        await downloadResumePdf(
-          element, 
-          data as any, 
-          {
-            paperSize: 'A4',
-            margins: { top: 0, right: 0, bottom: 0, left: 0 },
-            bodyFontSize: 10
-          }, 
-          { 
-            name: data.personal.name || 'Candidate', 
-            email: data.personal.email || '' 
-          }
-        );
-      } else {
-        window.print();
-      }
+      await downloadResumePdf(
+        element, 
+        data as any, 
+        {
+          paperSize: 'A4',
+          margins: { top: 0, right: 0, bottom: 0, left: 0 },
+          bodyFontSize: 10
+        }, 
+        { 
+          name: data.personal?.name || 'Candidate', 
+          email: data.personal?.email || '' 
+        }
+      );
     } catch (err) {
-      console.error('PDF export error:', err);
-      window.print();
+      console.warn('PDF export fallback to pure vector:', err);
+      generatePureVectorPdf(data as any, undefined, { 
+        name: data.personal?.name || 'Candidate', 
+        email: data.personal?.email || '' 
+      });
     } finally {
       setIsExportingPdf(false);
     }
@@ -404,6 +403,15 @@ export default function ResumeExportStep({
           <span>Modify Design / Template</span>
           <ArrowLeft className="w-3.5 h-3.5" />
         </button>
+      </div>
+
+      {/* Hidden Render Target for Vector Canvas PDF Generation */}
+      <div className="sr-only opacity-0 pointer-events-none fixed -left-[9999px]" aria-hidden="true">
+        <GoResumeTemplateRenderer
+          template={selectedTemplate}
+          data={data}
+          color={accentColor}
+        />
       </div>
 
     </div>

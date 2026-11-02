@@ -9,6 +9,7 @@ import {
 import { TAILORING_SYSTEM_INSTRUCTION } from './prompts';
 import { validateSuggestionIntegrity, extractMetricsFromText } from './validator';
 import { findSkillEvidenceInText, normalizeSkillName } from '../scoring/scoringEngine';
+import { extractKeywordsFromJD } from '../jdAnalyzer';
 
 interface TailorEngineOptions {
   resumeData: {
@@ -151,15 +152,16 @@ export function generateDeterministicTailoring(
   jobDescription: string,
   targetRole: string,
   targetCompany: string,
-  requirements: TailoringRequirement[],
+  requirements?: TailoringRequirement[],
   candidateClarifications: Record<string, string> = {}
 ): TailoringResponse {
   const stage = detectCareerStage(resumeData);
   const suggestions: TailoringSuggestion[] = [];
   const candidateFullText = buildCandidateContextString(resumeData);
+  const activeRequirements = requirements || extractClassifiedRequirements(jobDescription, candidateFullText);
 
   // 1. Summary Tailoring
-  const verifiedSkills = requirements
+  const verifiedSkills = activeRequirements
     .filter(r => r.matchStatus === 'verified_match')
     .map(r => r.name);
 
@@ -255,6 +257,56 @@ export function generateDeterministicTailoring(
     }
   });
 
+  // 4. Skills Ordering Tailoring (Never invent skills; strictly reorder candidate's actual skills)
+  let candidateSkillsList: string[] = [];
+  if (Array.isArray(resumeData.skills)) {
+    candidateSkillsList = [...resumeData.skills];
+  } else if (typeof resumeData.skills === 'object' && resumeData.skills !== null) {
+    Object.values(resumeData.skills).forEach((val: any) => {
+      if (typeof val === 'string') {
+        val.split(/[,•|\n/]+/).forEach((s: string) => {
+          const c = s.trim();
+          if (c && !candidateSkillsList.includes(c)) candidateSkillsList.push(c);
+        });
+      }
+    });
+  } else if (typeof resumeData.skills === 'string') {
+    candidateSkillsList = resumeData.skills.split(/[,•|\n/]+/).map((s: string) => s.trim()).filter(Boolean);
+  }
+
+  const matchingCandidateSkills: string[] = [];
+  const otherCandidateSkills: string[] = [];
+  candidateSkillsList.forEach(s => {
+    const isMatch = verifiedSkills.some(vs => 
+      vs.toLowerCase() === s.toLowerCase() || 
+      s.toLowerCase().includes(vs.toLowerCase()) || 
+      vs.toLowerCase().includes(s.toLowerCase())
+    );
+    if (isMatch) {
+      matchingCandidateSkills.push(s);
+    } else {
+      otherCandidateSkills.push(s);
+    }
+  });
+
+  const tailoredSkills = [...matchingCandidateSkills, ...otherCandidateSkills];
+
+  if (candidateSkillsList.length > 0 && matchingCandidateSkills.length > 0) {
+    suggestions.push({
+      id: 'sug-skills-order',
+      section: 'skills',
+      itemId: 'skills-order',
+      title: 'Skills Priority & Job Alignment',
+      originalText: candidateSkillsList.join(', '),
+      suggestedText: tailoredSkills.join(', '),
+      explanation: `Prioritizes verified skills required by the target role (${matchingCandidateSkills.slice(0, 4).join(', ')}) at the front of your skills section for immediate recruiter visibility, strictly without adding unverified skills.`,
+      matchedRequirements: matchingCandidateSkills.slice(0, 5),
+      evidenceReferences: ['Candidate skills section'],
+      verificationStatus: 'verified',
+      status: 'pending'
+    });
+  }
+
   // Validate all suggestions through the strict integrity layer
   const validatedSuggestions = suggestions.map(sug => {
     const check = validateSuggestionIntegrity(sug, candidateFullText, candidateClarifications);
@@ -267,8 +319,8 @@ export function generateDeterministicTailoring(
   });
 
   // Assemble Insights
-  const mustHaves = requirements.filter(r => r.category === 'must_have');
-  const preferred = requirements.filter(r => r.category === 'preferred');
+  const mustHaves = activeRequirements.filter(r => r.category === 'must_have');
+  const preferred = activeRequirements.filter(r => r.category === 'preferred');
 
   const insights: TailoringInsights = {
     jobAlignment: {
@@ -298,7 +350,8 @@ export function generateDeterministicTailoring(
     targetCompany: targetCompany || 'Target Employer',
     requirements,
     suggestions: validatedSuggestions,
-    insights
+    insights,
+    tailoredSkills: tailoredSkills.length > 0 ? tailoredSkills : candidateSkillsList
   };
 }
 
@@ -446,13 +499,61 @@ Return a valid JSON object matching the following structure:
       }
     };
 
+    // Ensure tailoredSkills is populated and skills suggestion included
+    let candidateSkillsList: string[] = [];
+    if (Array.isArray(resumeData.skills)) {
+      candidateSkillsList = [...resumeData.skills];
+    } else if (typeof resumeData.skills === 'object' && resumeData.skills !== null) {
+      Object.values(resumeData.skills).forEach((val: any) => {
+        if (typeof val === 'string') {
+          val.split(/[,•|\n/]+/).forEach((s: string) => {
+            const c = s.trim();
+            if (c && !candidateSkillsList.includes(c)) candidateSkillsList.push(c);
+          });
+        }
+      });
+    } else if (typeof resumeData.skills === 'string') {
+      candidateSkillsList = resumeData.skills.split(/[,•|\n/]+/).map((s: string) => s.trim()).filter(Boolean);
+    }
+    const verifiedSkills = requirements.filter(r => r.matchStatus === 'verified_match').map(r => r.name);
+    const matchingCandidateSkills: string[] = [];
+    const otherCandidateSkills: string[] = [];
+    candidateSkillsList.forEach(s => {
+      const isMatch = verifiedSkills.some(vs => 
+        vs.toLowerCase() === s.toLowerCase() || 
+        s.toLowerCase().includes(vs.toLowerCase()) || 
+        vs.toLowerCase().includes(s.toLowerCase())
+      );
+      if (isMatch) matchingCandidateSkills.push(s);
+      else otherCandidateSkills.push(s);
+    });
+    const tailoredSkills = [...matchingCandidateSkills, ...otherCandidateSkills];
+
+    if (!validatedSuggestions.some(s => s.section === 'skills') && candidateSkillsList.length > 0 && matchingCandidateSkills.length > 0) {
+      const skillsSug: TailoringSuggestion = {
+        id: 'sug-skills-order',
+        section: 'skills',
+        itemId: 'skills-order',
+        title: 'Skills Priority & Job Alignment',
+        originalText: candidateSkillsList.join(', '),
+        suggestedText: tailoredSkills.join(', '),
+        explanation: `Prioritizes verified skills required by the target role (${matchingCandidateSkills.slice(0, 4).join(', ')}) at the front of your skills section for immediate recruiter visibility, strictly without adding unverified skills.`,
+        matchedRequirements: matchingCandidateSkills.slice(0, 5),
+        evidenceReferences: ['Candidate skills section'],
+        verificationStatus: 'verified',
+        status: 'pending'
+      };
+      validatedSuggestions.unshift(skillsSug);
+    }
+
     return {
       careerStage: parsed.careerStage || detectCareerStage(resumeData),
       targetRole,
       targetCompany,
       requirements,
       suggestions: validatedSuggestions,
-      insights
+      insights,
+      tailoredSkills: tailoredSkills.length > 0 ? tailoredSkills : candidateSkillsList
     };
   } catch (err: any) {
     console.warn("AI generation error in Smart Tailoring, falling back to deterministic engine:", err.message);

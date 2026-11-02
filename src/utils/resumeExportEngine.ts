@@ -502,15 +502,191 @@ export async function generateResumeDocxBlob(
  * Guarantees crisp rendering without blank page artifacts by capturing
  * in-place with unscaled transform and waiting for web fonts to load.
  */
+/**
+ * Direct programmatic vector PDF generator using jsPDF.
+ * Guarantees a direct .pdf file download with exact embedded metadata,
+ * completely bypassing window.print().
+ */
+export function generatePureVectorPdf(
+  data: ResumeExportData,
+  customFileName?: string,
+  userProfile?: { name?: string; email?: string }
+): string {
+  const userName = (data.personal?.name || userProfile?.name || 'Candidate').trim();
+  const roleTitle = (data.personal?.title || data.targetRole || 'Professional').trim();
+  const fileName = customFileName || `${userName.replace(/[^a-zA-Z0-9_\-]/g, '_')}_Resume.pdf`;
+
+  const pdf = new jsPDF({
+    orientation: 'portrait',
+    unit: 'pt',
+    format: 'a4'
+  });
+
+  const skillsKeywords = typeof data.skills === 'object' && data.skills !== null
+    ? Object.values(data.skills).filter(v => typeof v === 'string').join(', ')
+    : Array.isArray(data.skills) ? data.skills.join(', ') : '';
+
+  pdf.setProperties({
+    title: `${userName} - Professional Resume`,
+    subject: `${roleTitle} Resume`,
+    author: userName,
+    keywords: ['Resume', roleTitle, userName, skillsKeywords].filter(Boolean).join(', '),
+    creator: 'JobMerge GoResume Pro - ATS Certified Builder'
+  });
+
+  const cleanText = (t: string) => (t || '')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/\*(.*?)\*/g, '$1')
+    .replace(/#{1,6}\s+/g, '')
+    .replace(/[`~_]/g, '')
+    .replace(/[^\x00-\x7F]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const margin = 40;
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  let y = 45;
+
+  // Header: Name
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(18);
+  pdf.text(cleanText(userName), pageWidth / 2, y, { align: 'center' });
+  y += 18;
+
+  // Role
+  if (roleTitle) {
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(11);
+    pdf.setTextColor(80, 80, 80);
+    pdf.text(cleanText(roleTitle).toUpperCase(), pageWidth / 2, y, { align: 'center' });
+    y += 14;
+  }
+
+  // Contact Info
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(9);
+  pdf.setTextColor(60, 60, 60);
+  const contacts = [
+    data.personal?.email || userProfile?.email,
+    data.personal?.phone,
+    data.personal?.location,
+    data.personal?.linkedin,
+    data.personal?.portfolio || data.personal?.github
+  ].filter(Boolean).map(c => cleanText(c!));
+  pdf.text(contacts.join('  •  '), pageWidth / 2, y, { align: 'center' });
+  y += 18;
+
+  pdf.setDrawColor(210, 215, 225);
+  pdf.setLineWidth(0.75);
+  pdf.line(margin, y - 4, pageWidth - margin, y - 4);
+  y += 10;
+
+  // Summary
+  if (data.summary) {
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(11);
+    pdf.setTextColor(20, 20, 20);
+    pdf.text('PROFESSIONAL SUMMARY', margin, y);
+    y += 12;
+
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(9.5);
+    pdf.setTextColor(50, 50, 50);
+    const splitSummary = pdf.splitTextToSize(cleanText(data.summary), pageWidth - (margin * 2));
+    pdf.text(splitSummary, margin, y);
+    y += splitSummary.length * 12 + 10;
+  }
+
+  // Skills
+  if (skillsKeywords) {
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(11);
+    pdf.setTextColor(20, 20, 20);
+    pdf.text('CORE COMPETENCIES & TECHNICAL SKILLS', margin, y);
+    y += 12;
+
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(9.5);
+    pdf.setTextColor(50, 50, 50);
+    const splitSkills = pdf.splitTextToSize(cleanText(skillsKeywords), pageWidth - (margin * 2));
+    pdf.text(splitSkills, margin, y);
+    y += splitSkills.length * 12 + 10;
+  }
+
+  // Experience
+  if (Array.isArray(data.experience) && data.experience.length > 0) {
+    if (y > 720) { pdf.addPage(); y = 45; }
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(11);
+    pdf.setTextColor(20, 20, 20);
+    pdf.text('WORK EXPERIENCE', margin, y);
+    y += 12;
+
+    for (const exp of data.experience) {
+      if (y > 720) { pdf.addPage(); y = 45; }
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(10);
+      pdf.setTextColor(30, 30, 30);
+      pdf.text(`${cleanText(exp.role || 'Role')}  —  ${cleanText(exp.company || 'Company')}`, margin, y);
+      if (exp.dates) {
+        pdf.setFont('helvetica', 'normal');
+        pdf.setTextColor(90, 90, 90);
+        pdf.text(cleanText(exp.dates), pageWidth - margin, y, { align: 'right' });
+      }
+      y += 12;
+
+      if (exp.description) {
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(9);
+        pdf.setTextColor(60, 60, 60);
+        const splitDesc = pdf.splitTextToSize(cleanText(exp.description), pageWidth - (margin * 2) - 10);
+        pdf.text(splitDesc, margin + 6, y);
+        y += splitDesc.length * 11 + 8;
+      }
+    }
+  }
+
+  // Education
+  if (Array.isArray(data.education) && data.education.length > 0) {
+    if (y > 720) { pdf.addPage(); y = 45; }
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(11);
+    pdf.setTextColor(20, 20, 20);
+    pdf.text('EDUCATION', margin, y);
+    y += 12;
+
+    for (const edu of data.education) {
+      if (y > 720) { pdf.addPage(); y = 45; }
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(9.5);
+      pdf.setTextColor(30, 30, 30);
+      pdf.text(`${cleanText(edu.degree || 'Degree')}  —  ${cleanText(edu.school || 'University')}`, margin, y);
+      if (edu.year) {
+        pdf.setFont('helvetica', 'normal');
+        pdf.setTextColor(90, 90, 90);
+        pdf.text(cleanText(edu.year), pageWidth - margin, y, { align: 'right' });
+      }
+      y += 14;
+    }
+  }
+
+  pdf.save(fileName);
+  return fileName;
+}
+
 export async function downloadResumePdf(
-  element: HTMLElement,
+  element: HTMLElement | null,
   data: ResumeExportData,
   settings: ResumeExportSettings,
   userProfile?: { name?: string; email?: string }
 ): Promise<string> {
-  const userName = (data.personal.name || userProfile?.name || 'Resume').trim();
-  const roleTitle = (data.personal.title || data.targetRole || 'Professional').trim();
+  const userName = (data.personal?.name || userProfile?.name || 'Resume').trim();
+  const roleTitle = (data.personal?.title || data.targetRole || 'Professional').trim();
   const fileName = `${userName.replace(/[^a-zA-Z0-9_\-]/g, '_')}_Resume.pdf`;
+
+  if (!element) {
+    return generatePureVectorPdf(data, fileName, userProfile);
+  }
 
   const isLetter = settings.paperSize === 'LETTER';
   // Standard PDF dimensions in points (pt)
@@ -656,6 +832,9 @@ export async function downloadResumePdf(
 
     pdf.save(fileName);
     return fileName;
+  } catch (canvasErr) {
+    console.warn('html2canvas render encountered an error, falling back to pure vector PDF export:', canvasErr);
+    return generatePureVectorPdf(data, fileName, userProfile);
   } finally {
     // Restore original zoom and wrapper styles immediately
     if (printWrapper) {

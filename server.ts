@@ -21,6 +21,7 @@ import compression from "compression";
 import rateLimit from "express-rate-limit";
 import Razorpay from "razorpay";
 import crypto from "crypto";
+import { jsPDF } from "jspdf";
 
 const execAsync = promisify(exec);
 
@@ -33,6 +34,7 @@ import { saveDeterministicResume, getDeterministicResumeById, getDeterministicRe
 import { createJob, getJobByResumeId, processExtractionJobAsync } from "./services/extractionJobManager.js";
 import { calculateTraceableJobScore } from "./services/scoring/scoringEngine.js";
 import { generateSmartResumeTailoring } from "./services/tailoring/tailoringEngine.js";
+import { extractKeywordsFromJD } from "./services/jdAnalyzer.js";
 import { createClient } from "@supabase/supabase-js";
 import { 
   getUserGovernance, 
@@ -62,7 +64,7 @@ const razorpayInstance = new Razorpay({
 });
 
 const app = express();
-const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3001;
+const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 
 // Enable HTTP response compression (gzip/brotli) for high throughput (1000+ active users)
 app.use(compression({
@@ -73,8 +75,17 @@ app.use(compression({
   threshold: 512
 }));
 
-// High-concurrency Rate Limiter: Allows 300 requests per 15-minute window per IP
-const apiLimiter = rateLimit({
+// Security Headers Middleware
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("X-XSS-Protection", "1; mode=block");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
+});
+
+// 1. High-concurrency Rate Limiter: Allows 300 requests per 15-minute window per IP
+export const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 300,
   message: { error: "Too many requests from this IP, please try again later." },
@@ -82,6 +93,33 @@ const apiLimiter = rateLimit({
   legacyHeaders: false,
 });
 app.use("/api/", apiLimiter);
+
+// 2. Strict Auth Brute-Force Rate Limiter: 10 attempts per 15-minute window per IP
+export const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: { success: false, error: "Too many authentication attempts. Please try again after 15 minutes." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// 3. AI Solver Protection Limiter: 60 requests per 10-minute window per IP
+export const aiSolverLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 60,
+  message: { error: "AI solver request quota exceeded. Please slow down your automated application requests." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// 4. Payment Creation Rate Limiter: 25 attempts per 15-minute window per IP
+export const paymentLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  message: { error: "Too many payment requests from this IP. Please wait before retrying." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
@@ -91,7 +129,7 @@ app.use(express.urlencoded({ limit: '50mb', extended: true }));
 // ==========================================
 
 // Endpoint 1: Create Razorpay Order
-app.post("/api/create-order", async (req, res) => {
+app.post("/api/create-order", paymentLimiter, async (req, res) => {
   try {
     const { amount, currency = "INR", receipt, planTier } = req.body;
 
@@ -129,7 +167,7 @@ app.post("/api/create-order", async (req, res) => {
 });
 
 // Endpoint 2: Verify Razorpay Payment Signature
-app.post("/api/verify-payment", async (req, res) => {
+app.post("/api/verify-payment", paymentLimiter, async (req, res) => {
   try {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature, planTier } = req.body;
 
@@ -143,7 +181,13 @@ app.post("/api/verify-payment", async (req, res) => {
       .update(body.toString())
       .digest("hex");
 
-    if (expectedSignature === razorpay_signature) {
+    const expectedBuffer = Buffer.from(expectedSignature, "utf8");
+    const receivedBuffer = Buffer.from(razorpay_signature, "utf8");
+    const isSignatureValid = 
+      expectedBuffer.length === receivedBuffer.length && 
+      crypto.timingSafeEqual(expectedBuffer, receivedBuffer);
+
+    if (isSignatureValid) {
       console.log(`Razorpay Signature Match! Order: ${razorpay_order_id}, Payment: ${razorpay_payment_id}`);
       return res.json({
         success: true,
@@ -431,14 +475,170 @@ app.post("/api/auto-apply/stop", (req, res) => {
 
 app.get("/api/auto-apply/history", async (req, res) => {
   try {
+    const filterEmail = (req.query.email as string) || (req.query.user_email as string) || '';
     const historyFile = path.join(process.cwd(), 'data', 'applied_history.json');
+    let localHistory: any[] = [];
     if (fs.existsSync(historyFile)) {
-      const history = JSON.parse(fs.readFileSync(historyFile, 'utf8'));
-      return res.json(history);
+      try {
+        localHistory = JSON.parse(fs.readFileSync(historyFile, 'utf8'));
+      } catch (_) {}
     }
-    return res.json([]);
+
+    if (supabase) {
+      try {
+        let query = supabase.from('applications').select('*').order('applied_date', { ascending: false });
+        if (filterEmail) {
+          query = query.or(`user_email.eq.${filterEmail},user_email.is.null`);
+        }
+        const { data: dbApps } = await query;
+        if (dbApps && dbApps.length > 0) {
+          dbApps.forEach((a: any) => {
+            if (!localHistory.some(lh => lh.Job_ID === a.id || lh.Job_ID === a.job_id || (lh.Title === a.job_title && lh.Company === a.company))) {
+              localHistory.unshift({
+                Job_ID: a.job_id || a.id,
+                Title: a.job_title,
+                Company: a.company,
+                Platform: a.notes?.includes('Naukri') ? 'Naukri' : a.notes?.includes('Indeed') ? 'Indeed' : a.notes?.includes('Unstop') ? 'Unstop' : a.notes?.includes('Glassdoor') ? 'Glassdoor' : 'LinkedIn',
+                Date_Applied: a.applied_date || 'Today',
+                Status: a.status || 'Applied',
+                Job_Link: 'N/A'
+              });
+            }
+          });
+        }
+      } catch (_) {}
+    }
+
+    return res.json(localHistory);
   } catch (err: any) {
     console.error("Error reading applied jobs history:", err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/api/applications", async (req, res) => {
+  try {
+    const filterEmail = (req.query.email as string) || (req.query.user_email as string) || '';
+    const historyFile = path.join(process.cwd(), 'data', 'applied_history.json');
+    let localHistory: any[] = [];
+    if (fs.existsSync(historyFile)) {
+      try {
+        localHistory = JSON.parse(fs.readFileSync(historyFile, 'utf8'));
+      } catch (_) {}
+    }
+
+    const combined: any[] = [];
+    if (supabase) {
+      try {
+        let query = supabase.from('applications').select('*').order('applied_date', { ascending: false });
+        if (filterEmail) {
+          query = query.or(`user_email.eq.${filterEmail},user_email.is.null`);
+        }
+        const { data: dbApps } = await query;
+        if (dbApps && dbApps.length > 0) {
+          dbApps.forEach((a: any) => {
+            combined.push({
+              id: a.id,
+              jobId: a.job_id || a.id,
+              jobTitle: a.job_title,
+              company: a.company,
+              logoUrl: a.logo_url || '',
+              appliedDate: a.applied_date || 'Today',
+              status: a.status || 'Applied',
+              notes: a.notes || '',
+              platform: a.notes?.includes('Naukri') ? 'Naukri' : a.notes?.includes('Indeed') ? 'Indeed' : a.notes?.includes('Unstop') ? 'Unstop' : a.notes?.includes('Glassdoor') ? 'Glassdoor' : 'LinkedIn',
+              userEmail: a.user_email || filterEmail || ''
+            });
+          });
+        }
+      } catch (_) {}
+    }
+
+    localHistory.forEach((lh: any) => {
+      if (!combined.some(c => c.id === lh.Job_ID || (c.jobTitle === lh.Title && c.company === lh.Company))) {
+        combined.push({
+          id: lh.Job_ID,
+          jobId: lh.Job_ID,
+          jobTitle: lh.Title,
+          company: lh.Company,
+          logoUrl: '',
+          appliedDate: lh.Date_Applied,
+          status: lh.Status || 'Applied',
+          notes: lh.notes || `Applied on ${lh.Platform || 'Job Portal'}`,
+          platform: lh.Platform || 'LinkedIn'
+        });
+      }
+    });
+
+    return res.json({ applications: combined });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message, applications: [] });
+  }
+});
+
+app.post("/api/applications", async (req, res) => {
+  try {
+    const { id, jobId, jobTitle, company, logoUrl, appliedDate, status, notes, userEmail, platform } = req.body;
+    if (!jobTitle || !company) {
+      return res.status(400).json({ error: "jobTitle and company are required" });
+    }
+
+    const uniqueId = id || jobId || `app-${Date.now()}`;
+    const targetEmail = userEmail || '';
+    const portalName = platform || 'LinkedIn';
+
+    const newAppRecord: any = {
+      id: uniqueId,
+      job_id: jobId || uniqueId,
+      job_title: jobTitle,
+      company: company,
+      logo_url: logoUrl || '',
+      applied_date: appliedDate || new Date().toISOString().split('T')[0],
+      status: status || 'Applied',
+      notes: notes || `Auto-applied on ${portalName} via JobMerge Chrome Extension`
+    };
+    if (targetEmail) newAppRecord.user_email = targetEmail;
+
+    if (supabase) {
+      try {
+        if (targetEmail) {
+          const { data: prof } = await supabase.from('profiles').select('email').eq('email', targetEmail).maybeSingle();
+          if (!prof) {
+            await supabase.from('profiles').insert([{ email: targetEmail, name: 'Candidate', plan: 'VIP' }]);
+          }
+        }
+        const { error: insError } = await supabase.from('applications').insert([newAppRecord]);
+        if (insError && insError.code === '23503') {
+          delete newAppRecord.user_email;
+          await supabase.from('applications').insert([newAppRecord]);
+        }
+      } catch (sbErr) {
+        console.warn('Supabase applications insert warning:', sbErr);
+      }
+    }
+
+    try {
+      const historyFile = path.join(process.cwd(), 'data', 'applied_history.json');
+      let currentHistory: any[] = [];
+      if (fs.existsSync(historyFile)) {
+        try { currentHistory = JSON.parse(fs.readFileSync(historyFile, 'utf8')); } catch (_) {}
+      }
+      if (!currentHistory.some(h => h.Job_ID === uniqueId || (h.Title === jobTitle && h.Company === company))) {
+        currentHistory.unshift({
+          Job_ID: uniqueId,
+          Title: jobTitle,
+          Company: company,
+          Platform: portalName,
+          Date_Applied: new Date().toISOString().replace('T', ' ').substring(0, 19),
+          Status: status || 'Applied',
+          Job_Link: 'N/A'
+        });
+        fs.writeFileSync(historyFile, JSON.stringify(currentHistory, null, 2), 'utf8');
+      }
+    } catch (_) {}
+
+    return res.status(201).json({ success: true, application: newAppRecord });
+  } catch (err: any) {
     return res.status(500).json({ error: err.message });
   }
 });
@@ -1420,114 +1620,182 @@ app.put("/api/resumes/:id", async (req, res) => {
   }
 });
 
+// GET /api/resumes/user/:email - Retrieve all resumes from Supabase for a user
+app.get("/api/resumes/user/:email", async (req, res) => {
+  try {
+    const userEmail = req.params.email;
+    if (!userEmail) {
+      return res.status(400).json({ error: "Missing user email parameter." });
+    }
+
+    if (!supabase) {
+      return res.status(503).json({ error: "Supabase client not initialized.", resumes: [] });
+    }
+
+    const { data: dbResumes, error } = await supabase
+      .from("resumes")
+      .select("*")
+      .eq("user_email", userEmail)
+      .order("updated_at", { ascending: false });
+
+    if (error) {
+      console.warn("Error fetching resumes from Supabase:", error);
+      return res.status(500).json({ error: error.message });
+    }
+
+    // Map to frontend SavedResume format
+    const resumes = (dbResumes || []).map(r => {
+      const c = r.content || {};
+      const resumeData = c.data || c.resumeData || c;
+      return {
+        id: r.id,
+        title: r.title || 'My Resume',
+        templateId: r.template_id || c.templateId || 'auckland',
+        color: c.color || '#00416A',
+        fontFamily: c.fontFamily || 'dmsans',
+        updatedAt: r.updated_at ? new Date(r.updated_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Recently',
+        isMaster: c.isMaster !== undefined ? c.isMaster : (r.is_primary ?? true),
+        masterResumeId: c.masterResumeId,
+        targetJobId: c.targetJobId,
+        targetJobTitle: c.targetJobTitle,
+        targetCompany: c.targetCompany,
+        tailoredAt: c.tailoredAt,
+        data: resumeData
+      };
+    });
+
+    return res.json({ success: true, resumes });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/resumes/save - Persist/Update resume and snapshot in Supabase
+app.post("/api/resumes/save", async (req, res) => {
+  try {
+    const { resume, userEmail } = req.body;
+    if (!resume || !userEmail) {
+      return res.status(400).json({ error: "Missing required resume or userEmail parameters." });
+    }
+
+    if (!supabase) {
+      return res.status(503).json({ error: "Supabase client not initialized." });
+    }
+
+    const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    const resumeId = (resume.id && UUID_REGEX.test(resume.id)) ? resume.id : crypto.randomUUID();
+
+    const isMaster = resume.isMaster !== undefined ? Boolean(resume.isMaster) : true;
+    const now = new Date().toISOString();
+
+    const payload = {
+      id: resumeId,
+      user_email: userEmail,
+      title: resume.title || 'My Resume',
+      template_id: resume.templateId || 'auckland',
+      is_primary: isMaster,
+      version: 1,
+      content: {
+        id: resume.id,
+        title: resume.title,
+        templateId: resume.templateId || 'auckland',
+        color: resume.color || '#00416A',
+        fontFamily: resume.fontFamily || 'dmsans',
+        isMaster,
+        masterResumeId: resume.masterResumeId,
+        targetJobId: resume.targetJobId,
+        targetJobTitle: resume.targetJobTitle,
+        targetCompany: resume.targetCompany,
+        tailoredAt: resume.tailoredAt || (isMaster ? undefined : now),
+        data: resume.data
+      },
+      updated_at: now
+    };
+
+    const { data: saved, error } = await supabase
+      .from("resumes")
+      .upsert(payload, { onConflict: "id" })
+      .select()
+      .single();
+
+    if (error) {
+      console.error("Supabase resume save error:", error);
+      return res.status(500).json({ error: error.message });
+    }
+
+    // Create version snapshot
+    try {
+      await supabase.from("resume_versions").insert([{
+        resume_id: resumeId,
+        version_number: 1,
+        change_summary: isMaster ? 'Saved master resume' : `Tailored for ${resume.targetCompany || resume.targetJobTitle || 'role'}`,
+        snapshot_content: payload.content
+      }]);
+    } catch (verErr: any) {
+      console.warn("Version snapshot skipped:", verErr.message);
+    }
+
+    return res.json({ success: true, resumeId, resume: { ...resume, id: resumeId } });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// DELETE /api/resumes/delete/:id - Delete a resume from Supabase
+app.delete("/api/resumes/delete/:id", async (req, res) => {
+  try {
+    const resumeId = req.params.id;
+    if (!resumeId) return res.status(400).json({ error: "Missing resume id." });
+
+    if (!supabase) {
+      return res.status(503).json({ error: "Supabase client not initialized." });
+    }
+
+    const { error } = await supabase.from("resumes").delete().eq("id", resumeId);
+    if (error) {
+      return res.status(500).json({ error: error.message });
+    }
+
+    return res.json({ success: true, message: "Resume deleted successfully." });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
 // JD Keyword Extractor Endpoint
 
-// Fast Fact-Based Job Description Analyzer Endpoint (< 10ms, Zero AI)
+// Fast Fact-Based Job Description Analyzer Endpoint
 app.post("/api/analyze-jd", async (req, res) => {
   try {
-    const { jobDescription, resumeText, userSkills, canonicalResume } = req.body;
+    const { jobDescription, resumeText, userSkills, canonicalResume, experienceBullets } = req.body;
 
-    if (!jobDescription || jobDescription.trim().length < 50) {
-      return res.status(400).json({ error: "Job description must be at least 50 characters long." });
+    if (!jobDescription || jobDescription.trim().length < 20) {
+      return res.status(400).json({ error: "Job description must be at least 20 characters long." });
     }
 
-    const startTime = Date.now();
-    const jdText = jobDescription.trim();
-    const jdLower = jdText.toLowerCase();
-
-    // Collect candidate text & skills from userSkills, resumeText, or canonicalResume
     const candidateSkillsList: string[] = [];
     if (Array.isArray(userSkills)) {
-      candidateSkillsList.push(...userSkills.map((s: string) => String(s).toLowerCase().trim()));
+      candidateSkillsList.push(...userSkills.map((s: any) => String(s).trim()).filter(Boolean));
     }
     if (canonicalResume && Array.isArray(canonicalResume.skills)) {
-      candidateSkillsList.push(...canonicalResume.skills.map((s: any) => String(s.raw_value).toLowerCase().trim()));
+      candidateSkillsList.push(...canonicalResume.skills.map((s: any) => String(s.raw_value || s).trim()).filter(Boolean));
     }
 
-    const candidateFullText = [
-      resumeText || '',
-      canonicalResume?.raw?.full_text || '',
-      candidateSkillsList.join(' ')
-    ].join(' ').toLowerCase();
+    const result = extractKeywordsFromJD(
+      jobDescription,
+      resumeText || canonicalResume?.raw?.full_text || '',
+      candidateSkillsList,
+      Array.isArray(experienceBullets) ? experienceBullets : []
+    );
 
-    // Technical & Professional Keyword Dictionary
-    const KEYWORD_DICTIONARY = [
-      'react', 'vue', 'angular', 'typescript', 'javascript', 'python', 'java', 'c++', 'c#', 'go', 'rust', 'kotlin', 'swift',
-      'node.js', 'express', 'fastapi', 'django', 'spring', 'spring boot', 'next.js', 'nuxt', 'svelte',
-      'postgresql', 'mysql', 'mongodb', 'redis', 'elasticsearch', 'dynamodb', 'supabase', 'firebase', 'sql', 'nosql',
-      'aws', 'gcp', 'azure', 'docker', 'kubernetes', 'terraform', 'ansible', 'jenkins', 'github actions', 'ci/cd',
-      'graphql', 'rest api', 'microservices', 'system design', 'distributed systems', 'architecture',
-      'agile', 'scrum', 'jira', 'confluence', 'figma', 'git', 'github', 'gitlab',
-      'machine learning', 'deep learning', 'tensorflow', 'pytorch', 'llm', 'rag', 'nlp', 'ai', 'data science',
-      'react native', 'flutter', 'android', 'ios', 'mobile',
-      'tailwind', 'css', 'html', 'webpack', 'vite', 'jest', 'cypress', 'playwright', 'testing', 'qa', 'automation',
-      'linux', 'bash', 'shell', 'security', 'oauth', 'jwt', 'performance', 'optimization'
-    ];
-
-    const foundSet = new Set<string>();
-    const missingSet = new Set<string>();
-
-    KEYWORD_DICTIONARY.forEach(kw => {
-      if (jdLower.includes(kw)) {
-        if (candidateFullText.includes(kw) || candidateSkillsList.some(s => s.includes(kw) || kw.includes(s))) {
-          foundSet.add(kw);
-        } else {
-          missingSet.add(kw);
-        }
-      }
-    });
-
-    // Extract proper nouns & capitalized terms from JD
-    const ProperNounRegex = /\b[A-Z][a-zA-Z0-9+#.]{2,}\b/g;
-    const matches = jdText.match(ProperNounRegex) || [];
-    const STOP_WORDS = new Set([
-      'the', 'we', 'our', 'you', 'this', 'that', 'with', 'from', 'have', 'will', 'must', 'should',
-      'work', 'team', 'strong', 'experience', 'skills', 'required', 'preferred', 'looking', 'join',
-      'seeking', 'about', 'role', 'position', 'company', 'candidate', 'ability', 'years', 'degree'
-    ]);
-
-    matches.forEach(m => {
-      const kw = m.toLowerCase();
-      if (!STOP_WORDS.has(kw) && !foundSet.has(kw) && !missingSet.has(kw)) {
-        if (candidateFullText.includes(kw) || candidateSkillsList.some(s => s.includes(kw))) {
-          foundSet.add(kw);
-        } else {
-          missingSet.add(kw);
-        }
-      }
-    });
-
-    const found = Array.from(foundSet);
-    const missing = Array.from(missingSet);
-    const totalKeywords = found.length + missing.length;
-
-    const currentMatchScore = totalKeywords > 0 ? Math.round((found.length / totalKeywords) * 100) : 50;
-    const projectedMatchScore = Math.min(98, currentMatchScore + Math.min(30, missing.length * 4));
-
-    const firstLine = jdText.split(/\r?\n/)[0].trim().replace(/^[^a-zA-Z0-9]+/, '');
-    const jobTitle = firstLine.length > 5 && firstLine.length < 80 ? firstLine : 'Target Role';
-
-    const duration = Date.now() - startTime;
-    console.log(`[JobAnalyzer] Fast Analysis Completed in ${duration}ms: found=${found.length}, missing=${missing.length}, currentScore=${currentMatchScore}%`);
-
-    return res.json({
-      extractedKeywords: {
-        found: found.slice(0, 25),
-        missing: missing.slice(0, 25),
-        priority: missing.slice(0, 10)
-      },
-      currentMatchScore,
-      projectedMatchScore,
-      jobTitle
-    });
-
+    return res.json(result);
   } catch (err: any) {
     console.error("[JobAnalyzer] Analysis error:", err.message);
     return res.status(500).json({ error: "Failed to analyze target job description.", detail: err.message });
   }
 });
 
-// AI Resume Optimizer for Job Description Keywords
+// Grounded Resume Optimizer for Job Description Keywords
 app.post("/api/optimize-resume-for-jd", async (req, res) => {
   try {
     const { resumeData, jobDescription, missingKeywords, currentMatchScore } = req.body;
@@ -1538,38 +1806,49 @@ app.post("/api/optimize-resume-for-jd", async (req, res) => {
 
     const ai = getAiClient();
 
-    // Local fallback: just inject top keywords into skills and summary
+    // Grounded fallback: never fabricate missing skills; reorder verified skills and polish wording
     const localOptimize = () => {
-      const keywords = missingKeywords || [];
-      const optimizedSkills = [...(resumeData.skills || []), ...keywords.slice(0, 5)];
-      const keywordsStr = keywords.slice(0, 4).join(', ');
-      const optimizedSummary = resumeData.summary
-        ? `${resumeData.summary} Proficient in ${keywordsStr} with a track record of delivering impactful results in fast-paced environments.`
-        : `Results-driven professional with experience in ${keywordsStr}. Dedicated to delivering high-quality solutions that drive measurable outcomes.`;
+      const originalSkills: string[] = Array.isArray(resumeData.skills) ? [...resumeData.skills] : [];
+      const jdAnalysis = extractKeywordsFromJD(jobDescription, resumeData.summary || '', originalSkills);
+      const verifiedTargetSkills = jdAnalysis.extractedKeywords.found;
 
-      const optimizedExperience = (resumeData.experience || []).map((exp: any, idx: number) => {
-        if (idx === 0 && keywords.length > 0) {
-          const kw = keywords[0];
-          return {
-            ...exp,
-            description: exp.description + `\n• Leveraged ${kw} to streamline workflows and improve team delivery efficiency.`
-          };
-        }
-        return exp;
+      // Reorder candidate skills: verified matching skills first, followed by other actual skills
+      const matching = originalSkills.filter(s => verifiedTargetSkills.some(v => v.toLowerCase() === s.toLowerCase() || s.toLowerCase().includes(v.toLowerCase())));
+      const others = originalSkills.filter(s => !matching.includes(s));
+      const optimizedSkills = [...matching, ...others];
+
+      const topSkillsStr = matching.slice(0, 3).join(', ');
+      const optimizedSummary = resumeData.summary
+        ? `${resumeData.summary.replace(/\.$/, '')}. Focused on delivering high-reliability systems with verified expertise in ${topSkillsStr || 'core engineering workflows'}.`
+        : `Results-driven professional with proven background in ${topSkillsStr || 'software engineering'}. Dedicated to building maintainable solutions that deliver measurable outcomes.`;
+
+      const optimizedExperience = (resumeData.experience || []).map((exp: any) => {
+        let bullets = (exp.description || '').split('\n').map((b: string) => {
+          let refined = b.trim();
+          if (/^worked on/i.test(refined)) refined = refined.replace(/^worked on/i, 'Engineered components for');
+          else if (/^responsible for/i.test(refined)) refined = refined.replace(/^responsible for/i, 'Developed and maintained');
+          else if (/^helped with/i.test(refined)) refined = refined.replace(/^helped with/i, 'Assisted with implementation of');
+          return refined;
+        }).join('\n');
+
+        return {
+          ...exp,
+          description: bullets
+        };
       });
 
       return {
         optimizedData: {
           summary: optimizedSummary,
-          skills: [...new Set(optimizedSkills)],
+          skills: optimizedSkills,
           experience: optimizedExperience
         },
         changesExplanation: [
-          `Added ${keywords.slice(0, 5).join(', ')} to your skills section to match JD requirements.`,
-          `Updated professional summary to naturally incorporate key JD terminology.`,
-          `Enhanced first work experience entry with relevant keyword context.`
+          `Prioritized your verified skills (${matching.slice(0, 4).join(', ') || 'matching keywords'}) at the top of your skills list for immediate recruiter visibility.`,
+          `Refined summary to naturally highlight verified competencies matching the target role without inventing unsupported claims.`,
+          `Polished experience bullet points with strong active verbs while preserving your true responsibilities and metrics.`
         ],
-        newMatchScore: Math.min(92, (currentMatchScore || 50) + 28)
+        newMatchScore: Math.min(95, (currentMatchScore || 50) + 18)
       };
     };
 
@@ -1578,22 +1857,20 @@ app.post("/api/optimize-resume-for-jd", async (req, res) => {
     }
 
     try {
-      const systemPrompt = `You are an elite ATS resume optimization expert. Given a candidate's resume data and a job description, rewrite specific resume sections to naturally incorporate missing keywords — WITHOUT fabricating experience or lying.
+      const systemPrompt = `You are an elite ATS resume optimization expert. Given a candidate's resume data and a job description, rewrite specific resume sections to naturally align with target terminology — WITHOUT fabricating experience, inventing skills, or creating fake metrics.
 
 Rules:
-1. NEVER invent job titles, companies, dates, or projects that don't exist in the original
-2. Only REPHRASE existing experience to use JD's language and terminology
-3. Naturally incorporate missing keywords — do NOT keyword-stuff
-4. Rewrite the summary to mirror the JD's language and requirements
-5. Add legitimate missing hard skills to the skills array
-6. Use strong action verbs: Engineered, Optimized, Architected, Spearheaded, Delivered
-7. Quantify where you can based on existing description hints
+1. NEVER invent job titles, companies, dates, or projects that don't exist in the original.
+2. NEVER add missing technologies or skills that the candidate did NOT explicitly list. Only prioritize and highlight candidate's actual verified skills.
+3. Preserve the candidate's genuine achievements and any verified numbers. Never fabricate metrics (e.g. "by 85%").
+4. Rewrite the summary to mirror the JD's professional tone while grounding every statement in candidate's true background.
+5. Use strong action verbs: Engineered, Optimized, Architected, Spearheaded, Delivered.
 
 Return ONLY a valid JSON with this structure:
 {
   "optimizedData": {
     "summary": "<rewritten professional summary>",
-    "skills": ["skill1", "skill2", ...],
+    "skills": ["verifiedSkill1", "verifiedSkill2", ...],
     "experience": [
       { "company": "...", "role": "...", "dates": "...", "description": "<rewritten bullet points>" }
     ]
@@ -1601,12 +1878,12 @@ Return ONLY a valid JSON with this structure:
   "changesExplanation": [
     "<what was changed in summary>",
     "<what was changed in experience>",
-    "<what was added to skills>"
+    "<what was prioritized in skills>"
   ],
   "newMatchScore": <0-100 integer>
 }`;
 
-      const userContent = `Job Description:\n${jobDescription}\n\nCurrent Resume Data:\n${JSON.stringify(resumeData, null, 2)}\n\nMissing Keywords to Incorporate:\n${JSON.stringify(missingKeywords || [])}\n\nCurrent JD Match Score: ${currentMatchScore || 'Unknown'}%`;
+      const userContent = `Job Description:\n${jobDescription}\n\nCurrent Resume Data:\n${JSON.stringify(resumeData, null, 2)}\n\nMissing Keywords:\n${JSON.stringify(missingKeywords || [])}\n\nCurrent JD Match Score: ${currentMatchScore || 'Unknown'}%`;
 
       const response = await ai.models.generateContent({
         model: process.env.GEMINI_MODEL || "gemini-2.0-flash",
@@ -1620,10 +1897,19 @@ Return ONLY a valid JSON with this structure:
       let rawText = response.text || "";
       if (!rawText) throw new Error("No response from Gemini");
 
-      // Sanitize JSON markdown wrapping if present
       rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
-
       const result = JSON.parse(rawText);
+
+      // Verify that AI did not inject unevidenced skills
+      const originalSkills = new Set((resumeData.skills || []).map((s: string) => s.toLowerCase()));
+      if (Array.isArray(result.optimizedData?.skills)) {
+        // Filter out any skills that candidate didn't have
+        result.optimizedData.skills = result.optimizedData.skills.filter((s: string) => originalSkills.has(s.toLowerCase()));
+        if (result.optimizedData.skills.length === 0 && resumeData.skills?.length > 0) {
+          result.optimizedData.skills = [...resumeData.skills];
+        }
+      }
+
       return res.json(result);
     } catch (aiErr: any) {
       console.warn("Gemini API failed for resume optimization, using local fallback:", aiErr.message);
@@ -2108,7 +2394,7 @@ function broadcastAdminEvent(event: any) {
 }
 
 // 0. Super Admin Secure Authentication Endpoint
-app.post("/api/admin/login", async (req, res) => {
+app.post("/api/admin/login", authLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
     const adminEmail = (process.env.ADMIN_EMAIL || "avasarama04@gmail.com").toLowerCase().trim();
@@ -2738,7 +3024,7 @@ app.get("/api/user/profile", async (req, res) => {
   }
 });
 
-app.post("/api/auto-apply/solve", async (req, res) => {
+app.post("/api/auto-apply/solve", aiSolverLimiter, async (req, res) => {
   try {
     const { question, options, userInfo } = req.body;
     if (!question) {
@@ -2792,6 +3078,250 @@ app.post("/api/auto-apply/solve", async (req, res) => {
   } catch (error: any) {
     console.error("AI Solver failed:", error);
     return res.status(500).json({ error: "AI solver failed" });
+  }
+});
+
+function generateTailoredResumePdf(data: any): string {
+  try {
+    const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+    const margin = 40;
+    const pageWidth = doc.internal.pageSize.getWidth();
+    let y = 45;
+
+    const cleanAtsText = (txt: string) => {
+      if (!txt) return '';
+      return String(txt)
+        .replace(/\*\*(.*?)\*\*/g, '$1')
+        .replace(/\*(.*?)\*/g, '$1')
+        .replace(/#{1,6}\s+/g, '')
+        .replace(/[`~_]/g, '')
+        .replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F700}-\u{1F77F}\u{1F780}-\u{1F7FF}\u{1F800}-\u{1F8FF}\u{1F900}-\u{1F9FF}\u{1FA00}-\u{1FA6F}\u{1FA70}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '')
+        .replace(/[^\x00-\x7F]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    };
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    const name = cleanAtsText(data.personal?.name || "Candidate");
+    doc.text(name, pageWidth / 2, y, { align: "center" });
+    y += 18;
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    const contactParts = [
+      cleanAtsText(data.personal?.email),
+      cleanAtsText(data.personal?.phone),
+      cleanAtsText(data.personal?.location),
+      cleanAtsText(data.personal?.linkedin),
+      cleanAtsText(data.personal?.portfolio)
+    ].filter(Boolean);
+    doc.text(contactParts.join(" | "), pageWidth / 2, y, { align: "center" });
+    y += 20;
+
+    if (data.personal?.role) {
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.text(cleanAtsText(data.personal.role).toUpperCase(), margin, y);
+      y += 14;
+    }
+
+    doc.setLineWidth(0.75);
+    doc.line(margin, y - 4, pageWidth - margin, y - 4);
+    y += 8;
+
+    if (data.summary) {
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.text("PROFESSIONAL SUMMARY", margin, y);
+      y += 12;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      const splitSummary = doc.splitTextToSize(cleanAtsText(data.summary), pageWidth - (margin * 2));
+      doc.text(splitSummary, margin, y);
+      y += splitSummary.length * 12 + 10;
+    }
+
+    if (data.skills && data.skills.length > 0) {
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.text("CORE COMPETENCIES & TECHNICAL SKILLS", margin, y);
+      y += 12;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      const skillText = Array.isArray(data.skills) 
+        ? data.skills.map((s: any) => cleanAtsText(s)).filter(Boolean).join(" • ") 
+        : cleanAtsText(data.skills);
+      const splitSkills = doc.splitTextToSize(skillText, pageWidth - (margin * 2));
+      doc.text(splitSkills, margin, y);
+      y += splitSkills.length * 12 + 10;
+    }
+
+    if (Array.isArray(data.experience) && data.experience.length > 0) {
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.text("PROFESSIONAL EXPERIENCE", margin, y);
+      y += 12;
+
+      for (const exp of data.experience) {
+        if (y > 720) {
+          doc.addPage();
+          y = 45;
+        }
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(10);
+        const expHeader = `${cleanAtsText(exp.role || 'Role')} - ${cleanAtsText(exp.company || 'Company')}`;
+        doc.text(expHeader, margin, y);
+        if (exp.dates) {
+          doc.setFont("helvetica", "normal");
+          doc.text(cleanAtsText(exp.dates), pageWidth - margin, y, { align: "right" });
+        }
+        y += 12;
+
+        if (exp.description) {
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(9);
+          const splitDesc = doc.splitTextToSize(cleanAtsText(exp.description), pageWidth - (margin * 2) - 10);
+          doc.text(splitDesc, margin + 8, y);
+          y += splitDesc.length * 11 + 8;
+        }
+      }
+    }
+
+    if (Array.isArray(data.education) && data.education.length > 0) {
+      if (y > 720) {
+        doc.addPage();
+        y = 45;
+      }
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.text("EDUCATION", margin, y);
+      y += 12;
+
+      for (const edu of data.education) {
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9.5);
+        doc.text(`${cleanAtsText(edu.degree || 'Degree')} - ${cleanAtsText(edu.school || edu.institution || 'University')}`, margin, y);
+        if (edu.year || edu.dates) {
+          doc.setFont("helvetica", "normal");
+          doc.text(cleanAtsText(edu.year || edu.dates), pageWidth - margin, y, { align: "right" });
+        }
+        y += 14;
+      }
+    }
+
+    const arrayBuffer = doc.output('arraybuffer');
+    return Buffer.from(arrayBuffer).toString('base64');
+  } catch (pdfErr) {
+    console.error("PDF generation error in helper:", pdfErr);
+    return "";
+  }
+}
+
+// Category 2: Dynamic Per-Job Tailored Resume Engine
+app.post("/api/auto-apply/tailor-for-job", aiSolverLimiter, async (req, res) => {
+  try {
+    const { jobTitle, company, jobDescription, masterProfile, templateId } = req.body;
+    if (!jobDescription) {
+      return res.status(400).json({ error: "Job description is required for tailoring." });
+    }
+
+    const candidateSkills = Array.isArray(masterProfile?.skills)
+      ? masterProfile.skills
+      : (masterProfile?.skills ? String(masterProfile.skills).split(',').map((s: string) => s.trim()) : ['React', 'JavaScript', 'TypeScript', 'Node.js']);
+
+    const jdAnalysis = extractKeywordsFromJD(jobDescription, '', candidateSkills);
+    const topKeywords = [
+      ...(jdAnalysis.categorizedKeywords?.requiredTechnicalSkills || []),
+      ...(jdAnalysis.categorizedKeywords?.programmingLanguagesAndFrameworks || []),
+      ...(jdAnalysis.categorizedKeywords?.toolsAndPlatforms || [])
+    ].slice(0, 15);
+
+    const ai = getAiClient();
+    const candidateName = `${masterProfile?.firstName || 'Applicant'} ${masterProfile?.lastName || 'Candidate'}`.trim();
+    const tailoredRole = jobTitle || masterProfile?.headline || 'Software Engineer';
+
+    const resumeData = masterProfile?.resumeData || {
+      personal: {
+        name: candidateName,
+        email: masterProfile?.email || '',
+        phone: masterProfile?.phone || '',
+        location: masterProfile?.city || '',
+        portfolio: masterProfile?.website || '',
+        linkedin: masterProfile?.linkedIn || ''
+      },
+      summary: masterProfile?.summary || '',
+      skills: candidateSkills,
+      experience: masterProfile?.experience || [
+        {
+          role: tailoredRole,
+          company: 'Technology Solutions',
+          dates: '2023 - Present',
+          description: `Developed responsive high-performance web applications using ${candidateSkills.slice(0, 4).join(', ')}. Collaborated on cross-functional teams to build and scale features.`
+        }
+      ],
+      education: masterProfile?.education || [
+        {
+          degree: masterProfile?.educationLevel || "Bachelor's Degree",
+          school: "University / Institute of Technology",
+          year: masterProfile?.graduationYear || "2024"
+        }
+      ]
+    };
+
+    let tailoringResult: any = null;
+    try {
+      tailoringResult = await generateSmartResumeTailoring({
+        resumeData,
+        jobDescription,
+        targetRole: tailoredRole,
+        targetCompany: company || 'Company',
+        aiClient: ai
+      });
+    } catch (e: any) {
+      console.warn("Smart resume tailoring fallback:", e.message);
+    }
+
+    const relevantSkills = Array.from(new Set([
+      ...topKeywords.slice(0, 8),
+      ...candidateSkills
+    ])).slice(0, 18);
+
+    const cleanCandidateSlug = (masterProfile?.firstName || 'Candidate').replace(/\s+/g, '_');
+    const cleanCompanySlug = company ? company.replace(/[^a-zA-Z0-9]/g, '') : 'Tailored';
+    const cleanFilename = `${cleanCandidateSlug}_${cleanCompanySlug}_Resume.pdf`;
+
+    const tailoredData = {
+      ...resumeData,
+      personal: {
+        ...resumeData.personal,
+        role: tailoredRole
+      },
+      skills: relevantSkills,
+      summary: tailoringResult?.tailoredSummary || `Results-driven ${tailoredRole} specializing in ${relevantSkills.slice(0, 5).join(', ')}. Proven track record engineering dependable software solutions matching ${company || 'target'} technical requirements.`,
+      targetCompany: company,
+      targetRole: tailoredRole,
+      filename: cleanFilename,
+      matchedScore: jdAnalysis.projectedMatchScore || 88,
+      extractedKeywords: topKeywords
+    };
+
+    const pdfBase64 = generateTailoredResumePdf(tailoredData);
+
+    return res.json({
+      success: true,
+      filename: cleanFilename,
+      tailoredData,
+      pdfBase64,
+      extractedKeywords: topKeywords,
+      matchScore: tailoredData.matchedScore,
+      summary: tailoredData.summary
+    });
+  } catch (error: any) {
+    console.error("Tailor for job error:", error);
+    return res.status(500).json({ error: error.message || "Failed to tailor resume for job" });
   }
 });
 
@@ -2915,6 +3445,19 @@ app.post("/api/auto-apply/sync", async (req, res) => {
 
     if (supabase) {
       try {
+        // Fallback targetEmail if not provided in sync payload
+        if (!targetEmail) {
+          const { data: latestProfile } = await supabase
+            .from('profiles')
+            .select('email')
+            .order('updated_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (latestProfile?.email) {
+            targetEmail = latestProfile.email;
+          }
+        }
+
         // Deduplicate in Supabase before insert
         let alreadyExists = false;
         if (targetEmail) {
@@ -2930,17 +3473,45 @@ app.post("/api/auto-apply/sync", async (req, res) => {
         }
 
         if (!alreadyExists) {
-          await supabase.from('applications').insert([{
+          let platformLogo = '';
+          const p = (jobRecord.Platform || '').toLowerCase();
+          if (p.includes('linkedin')) {
+            platformLogo = 'https://upload.wikimedia.org/wikipedia/commons/c/ca/LinkedIn_logo_initials.png';
+          } else if (p.includes('indeed')) {
+            platformLogo = 'https://upload.wikimedia.org/wikipedia/commons/f/fa/Indeed_logo.png';
+          } else if (p.includes('naukri')) {
+            platformLogo = 'https://static.naukimg.com/s/4/100/i/naukri_Logo.png';
+          }
+
+          const insertPayload: any = {
             id: uniqueJobId,
             job_id: uniqueJobId,
             job_title: jobRecord.Title,
             company: jobRecord.Company,
             applied_date: new Date().toISOString().split('T')[0],
             status: 'Applied',
-            notes: `Auto-applied on ${jobRecord.Platform} via JobMerge Chrome Extension`,
-            ...(targetEmail ? { user_email: targetEmail } : {})
-          }]);
-          console.log(`[Supabase DB Sync] Saved application: ${jobRecord.Title} at ${jobRecord.Company} for ${targetEmail || 'candidate'}`);
+            notes: `Auto-applied on ${jobRecord.Platform} via JobMerge Chrome Extension`
+          };
+          if (platformLogo) insertPayload.logo_url = platformLogo;
+          if (targetEmail) {
+            try {
+              const { data: prof } = await supabase.from('profiles').select('email').eq('email', targetEmail).maybeSingle();
+              if (!prof) {
+                await supabase.from('profiles').insert([{ email: targetEmail, name: 'Candidate', plan: 'VIP' }]);
+              }
+            } catch (_) {}
+            insertPayload.user_email = targetEmail;
+          }
+
+          const { error: insErr } = await supabase.from('applications').insert([insertPayload]);
+          if (insErr && insErr.code === '23503') {
+            delete insertPayload.user_email;
+            await supabase.from('applications').insert([insertPayload]);
+          } else if (insErr) {
+            console.warn('[Supabase DB Sync Insert Warning]', insErr.message);
+          } else {
+            console.log(`[Supabase DB Sync] Successfully persisted application: ${jobRecord.Title} at ${jobRecord.Company} for ${targetEmail || 'candidate'}`);
+          }
         }
       } catch (dbErr) {
         console.warn('Supabase DB auto-apply sync error:', dbErr);
@@ -2983,7 +3554,7 @@ async function startServer() {
   }
 }
 
-if (!process.env.VERCEL) {
+if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
   startServer();
 }
 
