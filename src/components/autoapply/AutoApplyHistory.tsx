@@ -238,14 +238,14 @@ export default function AutoApplyHistory({
                           : app.status === 'In Review'
                           ? 'bg-amber-50 text-amber-700 border border-amber-200'
                           : app.status === 'Interview'
-                          ? 'bg-purple-50 text-purple-700 border border-purple-200'
+                          ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
                           : 'bg-rose-50 text-rose-700 border border-rose-200'
                       }`}>
                         <span className={`w-1.5 h-1.5 rounded-full ${
                           app.status === 'Applied' ? 'bg-emerald-500' :
                           app.status === 'Processing' ? 'bg-indigo-500 animate-pulse' :
                           app.status === 'In Review' ? 'bg-amber-500' :
-                          app.status === 'Interview' ? 'bg-purple-500' : 'bg-rose-500'
+                          app.status === 'Interview' ? 'bg-indigo-500' : 'bg-rose-500'
                         }`} />
                         <span>{app.status}</span>
                       </span>

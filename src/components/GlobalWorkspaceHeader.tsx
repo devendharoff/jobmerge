@@ -127,30 +127,30 @@ export default function GlobalWorkspaceHeader({
   }, []);
 
   return (
-    <header className={`bg-white border-b border-slate-200/80 px-6 sm:px-8 py-5 sm:py-6 shrink-0 transition-colors ${className}`}>
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
+    <header className={`w-full max-w-full overflow-x-hidden bg-white border-b border-slate-200/80 px-4 py-3.5 sm:px-6 sm:py-5 lg:px-8 lg:py-6 shrink-0 transition-colors ${className}`}>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-6">
         
         {/* Left Column: Contextual Workspace Indicator + Editorial Headline + Description */}
         <div className="min-w-0 flex-1">
           {/* Subtle Workspace Indicator (12–13px, medium) */}
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200/60 text-[#4f46e5] text-xs font-semibold tracking-wide mb-2">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200/60 text-[#4f46e5] text-[11px] sm:text-xs font-semibold tracking-wide mb-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[#4f46e5]" />
             <span>Workspace • {displayWorkspace}</span>
           </div>
 
-          {/* Main Headline (28–32px, font weight 600 or 650) */}
-          <h1 className="text-2xl sm:text-[28px] lg:text-[30px] font-semibold text-slate-900 tracking-tight leading-[1.2]">
+          {/* Main Headline */}
+          <h1 className="text-xl sm:text-2xl lg:text-[28px] font-semibold text-slate-900 tracking-tight leading-tight">
             {displayHeadline}
           </h1>
 
-          {/* Supporting Description (14–15px, regular) */}
-          <p className="text-sm sm:text-[14.5px] font-normal text-slate-500 leading-relaxed mt-1.5 max-w-2xl">
+          {/* Supporting Description */}
+          <p className="text-xs sm:text-[14px] font-normal text-slate-500 leading-relaxed mt-1 max-w-2xl line-clamp-2 sm:line-clamp-none">
             {displayDescription}
           </p>
         </div>
 
         {/* Right Column: Contextual Action + Active Notifications + User Profile Controls */}
-        <div className="flex items-center gap-3 shrink-0 self-start md:self-center">
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 self-start md:self-center">
           
           {/* Contextual Action (if provided) */}
           {contextualAction && (
@@ -163,15 +163,15 @@ export default function GlobalWorkspaceHeader({
           {hasActiveNotifications && onOpenNotifications && (
             <button
               onClick={onOpenNotifications}
-              className="p-2.5 rounded-xl border border-slate-200 hover:border-slate-300 text-slate-600 hover:text-slate-900 bg-white transition-colors cursor-pointer"
+              className="p-2 sm:p-2.5 rounded-xl border border-slate-200 hover:border-slate-300 text-slate-600 hover:text-slate-900 bg-white transition-colors cursor-pointer"
               title="Notifications"
             >
               <Bell className="w-4 h-4" />
             </button>
           )}
 
-          {/* User Profile Pill & Dropdown (14px, medium) */}
-          <div className="relative" ref={dropdownRef}>
+          {/* User Profile Pill & Dropdown (Desktop only - mobile uses top bar profile) */}
+          <div className="relative hidden lg:block" ref={dropdownRef}>
             <button
               onClick={() => setIsDropdownOpen(prev => !prev)}
               className="group flex items-center gap-2.5 p-1.5 pr-3 bg-white border border-slate-200 hover:border-indigo-300 rounded-xl transition-all shadow-2xs hover:shadow-xs cursor-pointer text-left"

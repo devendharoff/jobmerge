@@ -28,9 +28,9 @@ export default function ApplicationDetailDrawer({
       >
         
         {/* Top Header */}
-        <div className="p-6 border-b border-slate-100 flex items-start justify-between bg-slate-50/50">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 p-2 flex items-center justify-center shadow-2xs shrink-0">
+        <div className="p-4 sm:p-6 border-b border-slate-100 flex items-start justify-between bg-slate-50/50 shrink-0">
+          <div className="flex items-center gap-3 min-w-0 pr-2">
+            <div className="w-10 sm:w-12 h-10 sm:h-12 rounded-2xl bg-white border border-slate-200 p-2 flex items-center justify-center shadow-2xs shrink-0">
               <img 
                 src={portalConfig.logo} 
                 alt={application.company}
@@ -38,14 +38,14 @@ export default function ApplicationDetailDrawer({
                 onError={(e) => { (e.target as HTMLImageElement).src = portalConfig.fallbackLogo; }}
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">
                 Application Detail
               </span>
-              <h3 className="text-lg font-black text-slate-900 font-display leading-tight">
+              <h3 className="text-base sm:text-lg font-black text-slate-900 font-display leading-tight truncate">
                 {application.title}
               </h3>
-              <p className="text-xs font-bold text-slate-500">
+              <p className="text-xs font-bold text-slate-500 truncate">
                 {application.company} • {application.location || 'Remote'}
               </p>
             </div>
@@ -53,14 +53,14 @@ export default function ApplicationDetailDrawer({
 
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition-colors"
+            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Body Content */}
-        <div className="p-6 space-y-6 flex-1 text-xs">
+        <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 flex-1 text-xs">
           
           {/* Status Badge & Timestamp Banner */}
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
@@ -71,7 +71,7 @@ export default function ApplicationDetailDrawer({
                   application.status === 'Applied' ? 'bg-emerald-500' :
                   application.status === 'Processing' ? 'bg-indigo-500 animate-pulse' :
                   application.status === 'In Review' ? 'bg-amber-500' :
-                  application.status === 'Interview' ? 'bg-purple-500' : 'bg-rose-500'
+                  application.status === 'Interview' ? 'bg-indigo-500' : 'bg-rose-500'
                 }`} />
                 <span>{application.status}</span>
               </p>
@@ -170,21 +170,21 @@ export default function ApplicationDetailDrawer({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-6 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between gap-3">
+        <div className="p-4 sm:p-6 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between gap-3 shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {application.jobLink && application.jobLink !== '#' ? (
             <a
               href={application.jobLink}
               target="_blank"
               rel="noreferrer"
-              className="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors"
+              className="flex-1 h-11 sm:h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors"
             >
-              <span>View Job Posting on {application.platform}</span>
-              <ExternalLink className="w-3.5 h-3.5" />
+              <span className="truncate">View Job on {application.platform}</span>
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
             </a>
           ) : (
             <button
               onClick={onClose}
-              className="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-black text-white font-black text-xs transition-colors"
+              className="flex-1 h-11 sm:h-10 px-4 rounded-xl bg-slate-900 hover:bg-black text-white font-black text-xs transition-colors"
             >
               Done Inspecting
             </button>
@@ -192,7 +192,7 @@ export default function ApplicationDetailDrawer({
 
           <button
             onClick={onClose}
-            className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-100 transition-colors"
+            className="h-11 sm:h-10 px-4 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-100 transition-colors shrink-0"
           >
             Close
           </button>

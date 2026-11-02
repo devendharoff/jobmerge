@@ -725,15 +725,15 @@ export default function AutoApplyConfiguration({
               onClick={() => onUpdatePersona({ resumeStrategy: 'tailored_per_job' })}
               className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer ${
                 persona.resumeStrategy === 'tailored_per_job'
-                  ? 'border-purple-600 bg-purple-50/50 ring-2 ring-purple-600/10 shadow-xs'
+                  ? 'border-indigo-600 bg-indigo-50/50 ring-2 ring-indigo-600/10 shadow-xs'
                   : 'border-slate-200 bg-white hover:bg-slate-50'
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full flex items-center gap-1 font-bold">
-                  <Sparkles className="w-3 h-3 text-purple-600" /> Category 2: Smart ATS
+                <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full flex items-center gap-1 font-bold">
+                  <Sparkles className="w-3 h-3 text-indigo-600" /> Category 2: Smart ATS
                 </span>
-                {persona.resumeStrategy === 'tailored_per_job' && <span className="text-purple-600 font-bold text-xs">✓ Selected</span>}
+                {persona.resumeStrategy === 'tailored_per_job' && <span className="text-indigo-600 font-bold text-xs">✓ Selected</span>}
               </div>
               <h4 className="font-black text-slate-900 text-xs">Tailor Resume Per Job Description</h4>
               <p className="text-[10px] text-slate-500 mt-0.5 leading-relaxed">

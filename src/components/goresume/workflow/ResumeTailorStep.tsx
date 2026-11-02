@@ -135,7 +135,7 @@ export default function ResumeTailorStep({
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
               Smart Resume Tailoring
             </h1>
-            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-[#635ba9]">
+            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-[#4f46e5]">
               Optional
             </span>
           </div>
@@ -164,7 +164,7 @@ export default function ResumeTailorStep({
               placeholder="e.g. Senior Full-Stack Engineer"
               value={targetRole}
               onChange={(e) => setTargetRole(e.target.value)}
-              className="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+              className="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
             />
           </div>
 
@@ -177,7 +177,7 @@ export default function ResumeTailorStep({
               placeholder="e.g. Stripe, Airbnb, Scale AI"
               value={targetCompany}
               onChange={(e) => setTargetCompany(e.target.value)}
-              className="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+              className="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
             />
           </div>
         </div>
@@ -194,7 +194,7 @@ export default function ResumeTailorStep({
             placeholder="Paste job posting text here to extract exact technical requirements, competencies, and role priorities..."
             value={jobDescription}
             onChange={(e) => setJobDescription(e.target.value)}
-            className="w-full p-3 text-xs bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#635ba9] leading-relaxed"
+            className="w-full p-3 text-xs bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#4f46e5] leading-relaxed"
           />
         </div>
 
@@ -207,7 +207,7 @@ export default function ResumeTailorStep({
           <button
             onClick={handleGenerate}
             disabled={isGenerating}
-            className="px-5 py-2.5 rounded-xl bg-[#635ba9] hover:bg-[#524a91] text-white font-bold text-xs flex items-center gap-2 shadow-md transition disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold text-xs flex items-center gap-2 shadow-md transition disabled:opacity-50"
           >
             <Sparkles className="w-4 h-4" />
             <span>{isGenerating ? 'Analyzing Requirements...' : 'Generate Tailoring Suggestions'}</span>
@@ -220,7 +220,7 @@ export default function ResumeTailorStep({
         <div className="space-y-6 mb-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#635ba9]" />
+              <Sparkles className="w-4 h-4 text-[#4f46e5]" />
               <h2 className="text-base font-black text-slate-900">
                 Tailoring Recommendations ({suggestions.length})
               </h2>
@@ -241,13 +241,13 @@ export default function ResumeTailorStep({
                   key={sug.id}
                   className={`bg-white rounded-2xl border-2 p-5 transition-all shadow-xs ${
                     status === 'accepted' 
-                      ? 'border-purple-200 ring-1 ring-[#635ba9]/20' 
+                      ? 'border-indigo-200 ring-1 ring-[#4f46e5]/20' 
                       : 'border-slate-200 opacity-60'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-purple-100 text-[#635ba9]">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-indigo-100 text-[#4f46e5]">
                         {sug.section}
                       </span>
                       {sug.title && (
@@ -291,7 +291,7 @@ export default function ResumeTailorStep({
                           onClick={() => {
                             setSuggestionStatus(prev => ({ ...prev, [sug.id]: 'accepted' }));
                           }}
-                          className="px-2.5 py-1 text-xs font-bold text-[#635ba9] bg-purple-50 hover:bg-purple-100 rounded-lg flex items-center gap-1"
+                          className="px-2.5 py-1 text-xs font-bold text-[#4f46e5] bg-indigo-50 hover:bg-indigo-100 rounded-lg flex items-center gap-1"
                         >
                           <Check className="w-3.5 h-3.5" />
                           <span>Accept</span>
@@ -313,8 +313,8 @@ export default function ResumeTailorStep({
                     </div>
 
                     {/* Suggested */}
-                    <div className="bg-purple-50/60 p-3 rounded-xl border border-purple-200">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#635ba9] block mb-1 flex items-center gap-1">
+                    <div className="bg-indigo-50/60 p-3 rounded-xl border border-indigo-200">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#4f46e5] block mb-1 flex items-center gap-1">
                         <Sparkles className="w-3 h-3" /> Tailored Recommendation
                       </span>
                       {isEditing ? (
@@ -324,7 +324,7 @@ export default function ResumeTailorStep({
                           onChange={(e) => {
                             setEditedSuggestions(prev => ({ ...prev, [sug.id]: e.target.value }));
                           }}
-                          className="w-full p-2 bg-white rounded-lg border border-[#635ba9] text-xs leading-relaxed"
+                          className="w-full p-2 bg-white rounded-lg border border-[#4f46e5] text-xs leading-relaxed"
                         />
                       ) : (
                         <p className="text-slate-900 font-medium leading-relaxed whitespace-pre-wrap">
@@ -354,7 +354,7 @@ export default function ResumeTailorStep({
 
             <button
               onClick={handleApplyChanges}
-              className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#635ba9] hover:bg-[#524a91] text-white text-xs font-black shadow-md flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-black shadow-md flex items-center justify-center gap-2"
             >
               <span>Apply & Go to Design</span>
               <ArrowRight className="w-4 h-4" />

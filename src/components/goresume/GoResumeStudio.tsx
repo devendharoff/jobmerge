@@ -958,7 +958,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
   const availableColors = useMemo(() => {
     const list = selectedTemplate.colors && selectedTemplate.colors.length > 0
       ? [...selectedTemplate.colors]
-      : ['#00416A', '#635ba9', '#1e293b', '#0f766e', '#854d0e', '#991b1b', '#000000'];
+      : ['#00416A', '#4f46e5', '#1e293b', '#0f766e', '#854d0e', '#991b1b', '#000000'];
     if (!list.includes(activeResume.color)) {
       list.push(activeResume.color);
     }
@@ -1015,10 +1015,10 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
             <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl border border-slate-200 text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
               <div className="relative w-16 h-16 mx-auto">
-                <div className="w-16 h-16 rounded-2xl bg-purple-100 flex items-center justify-center text-[#635ba9]">
+                <div className="w-16 h-16 rounded-2xl bg-indigo-100 flex items-center justify-center text-[#4f46e5]">
                   <Sparkles className="w-8 h-8 animate-pulse" />
                 </div>
-                <div className="absolute -inset-1 rounded-2xl border-2 border-purple-500 border-t-transparent animate-spin" />
+                <div className="absolute -inset-1 rounded-2xl border-2 border-indigo-500 border-t-transparent animate-spin" />
               </div>
 
               <div className="space-y-2">
@@ -1029,7 +1029,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
               </div>
 
               <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                <div className="bg-[#635ba9] h-full rounded-full w-3/4 animate-pulse" />
+                <div className="bg-[#4f46e5] h-full rounded-full w-3/4 animate-pulse" />
               </div>
 
               <p className="text-[11px] text-slate-400">
@@ -1135,16 +1135,16 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 onBlur={() => setIsEditingTitle(false)}
                 onKeyDown={(e) => e.key === 'Enter' && setIsEditingTitle(false)}
                 onChange={(e) => handleRenameTitle(e.target.value)}
-                className="px-2.5 py-1 text-xs font-bold text-slate-900 bg-white rounded-xl border border-[#635ba9] ring-2 ring-[#635ba9]/15 outline-none max-w-[180px] sm:max-w-[240px]"
+                className="px-2.5 py-1 text-xs font-bold text-slate-900 bg-white rounded-xl border border-[#4f46e5] ring-2 ring-[#4f46e5]/15 outline-none max-w-[180px] sm:max-w-[240px]"
               />
             ) : (
               <button 
                 onClick={() => setIsEditingTitle(true)}
-                className="group flex items-center gap-1.5 text-left text-xs sm:text-sm font-bold text-slate-800 hover:text-[#635ba9] transition-colors truncate max-w-[130px] sm:max-w-[190px] lg:max-w-[240px]"
+                className="group flex items-center gap-1.5 text-left text-xs sm:text-sm font-bold text-slate-800 hover:text-[#4f46e5] transition-colors truncate max-w-[130px] sm:max-w-[190px] lg:max-w-[240px]"
                 title="Click to rename resume"
               >
                 <span className="truncate">{activeResume.title}</span>
-                <Edit3 className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#635ba9] shrink-0" />
+                <Edit3 className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#4f46e5] shrink-0" />
               </button>
             )}
 
@@ -1159,7 +1159,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           {/* Template Selector Button */}
           <button
             onClick={() => setIsGalleryOpen(true)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-purple-50/60 hover:border-[#635ba9]/40 transition-all text-xs font-bold text-slate-800 shadow-2xs shrink-0"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50/60 hover:border-[#4f46e5]/40 transition-all text-xs font-bold text-slate-800 shadow-2xs shrink-0"
             title="Switch Resume Template"
           >
             <div className="w-5 h-6 rounded bg-slate-200 overflow-hidden shrink-0 border border-slate-300">
@@ -1229,7 +1229,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
             <button
               onClick={handleDownloadDocx}
               disabled={isExporting}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:text-[#635ba9] transition-all shadow-2xs"
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:text-[#4f46e5] transition-all shadow-2xs"
               title="Export to Microsoft Word (.docx)"
             >
               <FileText className="w-3.5 h-3.5 text-slate-500" />
@@ -1256,7 +1256,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                     setIsMoreMenuOpen(false);
                     fileInputRef.current?.click();
                   }}
-                  className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-700 hover:bg-purple-50 hover:text-[#635ba9] flex items-center gap-2.5 transition-colors cursor-pointer"
+                  className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#4f46e5] flex items-center gap-2.5 transition-colors cursor-pointer"
                 >
                   <UploadCloud className="w-4 h-4 text-slate-500" />
                   <span>Import Resume</span>
@@ -1266,7 +1266,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                     setIsMoreMenuOpen(false);
                     handlePrintResume();
                   }}
-                  className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-700 hover:bg-purple-50 hover:text-[#635ba9] flex items-center gap-2.5 transition-colors cursor-pointer"
+                  className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#4f46e5] flex items-center gap-2.5 transition-colors cursor-pointer"
                 >
                   <Printer className="w-4 h-4 text-slate-500" />
                   <span>Print Resume</span>
@@ -1277,7 +1277,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                     handleDownloadDocx();
                   }}
                   disabled={isExporting}
-                  className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-700 hover:bg-purple-50 hover:text-[#635ba9] flex items-center gap-2.5 transition-colors border-t border-slate-100 mt-1 pt-1.5 cursor-pointer"
+                  className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#4f46e5] flex items-center gap-2.5 transition-colors border-t border-slate-100 mt-1 pt-1.5 cursor-pointer"
                 >
                   <FileText className="w-4 h-4 text-slate-500" />
                   <span>Export Word (.docx)</span>
@@ -1290,7 +1290,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           <button
             onClick={() => handleDownloadPdf()}
             disabled={isExporting}
-            className="flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs font-bold bg-[#635ba9] hover:bg-[#524a91] text-white rounded-xl shadow-xs hover:shadow-md transition-all active:scale-95 shrink-0"
+            className="flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs font-bold bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl shadow-xs hover:shadow-md transition-all active:scale-95 shrink-0"
             title="Download Clean ATS-Compliant PDF"
           >
             <Download className="w-4 h-4 shrink-0" />
@@ -1301,45 +1301,109 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
       </header>
 
       {/* ===================================================================== */}
-      {/* MOBILE SEGMENTED 3-PILL TOP BAR (< md) - Exact 1:1 match with user screenshot */}
+      {/* MOBILE TOP APP BAR (< md) - GoResume 1:1 Clean Header */}
       {/* ===================================================================== */}
-      <div className="no-print md:hidden bg-white border-b border-gray-200 px-3 py-2.5 flex items-center justify-between gap-2 shrink-0 z-30 shadow-2xs">
+      <div className="no-print md:hidden bg-white border-b border-slate-200 px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0 z-30 shadow-2xs">
+        {/* Left: Back to Dashboard */}
+        <button
+          onClick={() => setViewMode('dashboard')}
+          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition-all shadow-2xs shrink-0 cursor-pointer"
+          title="Return to Resumes Dashboard"
+        >
+          <ArrowLeft className="w-4 h-4 text-slate-600" />
+          <span className="text-xs">Resumes</span>
+        </button>
+
+        {/* Center: Title + Saved Badge */}
+        <div className="flex items-center gap-1.5 min-w-0 max-w-[170px] sm:max-w-[220px]">
+          {isEditingTitle ? (
+            <input
+              type="text"
+              value={activeResume.title}
+              autoFocus
+              onBlur={() => setIsEditingTitle(false)}
+              onKeyDown={(e) => e.key === 'Enter' && setIsEditingTitle(false)}
+              onChange={(e) => handleRenameTitle(e.target.value)}
+              className="px-2 py-0.5 text-xs font-bold text-slate-900 bg-white rounded-lg border border-[#4f46e5] ring-2 ring-[#4f46e5]/15 outline-none w-full"
+            />
+          ) : (
+            <button
+              onClick={() => setIsEditingTitle(true)}
+              className="group flex items-center gap-1 text-left text-xs font-bold text-slate-800 hover:text-[#4f46e5] transition-colors truncate"
+              title="Click to rename resume"
+            >
+              <span className="truncate">{activeResume.title}</span>
+              <Edit3 className="w-3 h-3 text-slate-400 group-hover:text-[#4f46e5] shrink-0" />
+            </button>
+          )}
+          <span className="inline-flex items-center text-[10px] text-emerald-700 font-bold bg-emerald-50 border border-emerald-200/60 px-1.5 py-0.2 rounded-full shrink-0">
+            <Check className="w-2.5 h-2.5 text-emerald-600 mr-0.5" />
+            Saved
+          </span>
+        </div>
+
+        {/* Right Actions: ATS & Download */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            onClick={() => setIsAtsDrawerOpen(true)}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl font-bold text-xs bg-emerald-50 text-emerald-800 border border-emerald-200/90 shadow-2xs cursor-pointer"
+            title="ATS Score Check"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+            <span>{atsScore.overallScore || 84}%</span>
+          </button>
+
+          <button
+            onClick={() => handleDownloadPdf()}
+            disabled={isExporting}
+            className="p-1.5 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white shadow-xs transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+            title="Download PDF"
+          >
+            <Download className="w-4 h-4 text-white" />
+          </button>
+        </div>
+      </div>
+
+      {/* ===================================================================== */}
+      {/* MOBILE SEGMENTED 3-PILL TOP BAR (< md) - GoResume Tab Switcher */}
+      {/* ===================================================================== */}
+      <div className="no-print md:hidden bg-slate-50/90 border-b border-slate-200/90 px-3 py-2 flex items-center justify-between gap-2 shrink-0 z-30 shadow-2xs">
         {/* Tab 1: Editor */}
         <button
           onClick={() => setActiveMobileTab('edit')}
-          className={`flex-1 py-2 px-3 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+          className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             activeMobileTab === 'edit'
-              ? 'bg-[#5B4DFB] text-white shadow-xs'
-              : 'bg-white border border-gray-200 text-slate-700 hover:bg-slate-50'
+              ? 'bg-[#4f46e5] text-white shadow-xs'
+              : 'bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-100'
           }`}
         >
-          <Edit3 className="w-4 h-4" />
+          <Edit3 className="w-3.5 h-3.5" />
           <span>Editor</span>
         </button>
 
-        {/* Tab 2: Preview (Active in user screenshot) */}
+        {/* Tab 2: Preview */}
         <button
           onClick={() => setActiveMobileTab('preview')}
-          className={`flex-1 py-2 px-3 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+          className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             activeMobileTab === 'preview'
-              ? 'bg-[#5B4DFB] text-white shadow-xs'
-              : 'bg-white border border-gray-200 text-slate-700 hover:bg-slate-50'
+              ? 'bg-[#4f46e5] text-white shadow-xs'
+              : 'bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-100'
           }`}
         >
-          <Eye className="w-4 h-4" />
+          <Eye className="w-3.5 h-3.5" />
           <span>Preview</span>
         </button>
 
         {/* Tab 3: Tailor */}
         <button
           onClick={() => setActiveMobileTab('tailor')}
-          className={`flex-1 py-2 px-3 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+          className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             activeMobileTab === 'tailor'
-              ? 'bg-[#5B4DFB] text-white shadow-xs'
-              : 'bg-white border border-gray-200 text-slate-700 hover:bg-slate-50'
+              ? 'bg-[#4f46e5] text-white shadow-xs'
+              : 'bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-100'
           }`}
         >
-          <Sparkles className="w-4 h-4" />
+          <Sparkles className="w-3.5 h-3.5" />
           <span>Tailor</span>
         </button>
       </div>
@@ -1369,24 +1433,14 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
       <div className="md:hidden flex-1 flex flex-col overflow-hidden relative">
         {activeMobileTab === 'edit' && (
           <div className="flex-1 overflow-y-auto flex flex-col">
-            {/* Mobile Resume Strength Bar */}
-            <div className="no-print bg-white border-b border-gray-100 px-5 py-3 flex items-center justify-between shrink-0">
-              <div>
-                <div className="font-bold text-sm text-slate-900">Resume strength</div>
-                <div className="text-xs text-slate-500 mt-0.5">Complete details to score more</div>
-              </div>
-              <div className="px-2 py-0.5 rounded-md bg-[#0E7A4A] text-white font-bold text-xs">
-                {atsScore.overallScore || 8}%
-              </div>
-            </div>
-
             <GoResumeMobileWizard
               data={activeResume.data}
               onChange={handleResumeDataChange}
               selectedTemplate={selectedTemplate}
               onOpenTemplateGallery={() => setIsGalleryOpen(true)}
               onOpenPreview={() => setActiveMobileTab('preview')}
-              score={atsScore.overallScore || 8}
+              score={atsScore.overallScore || 84}
+              onDownloadPdf={handleDownloadPdf}
             />
           </div>
         )}
@@ -1430,13 +1484,13 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
             </div>
 
             {/* Sticky Bottom Actions Bar (Image: [ 🎨 Templates ] and [ 📥 Download PDF ]) */}
-            <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-3 z-30 flex items-center justify-between gap-3 shadow-lg">
+            <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-4 py-3 z-30 flex items-center justify-between gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
               {/* Left: Templates Button */}
               <button
                 onClick={() => setIsGalleryOpen(true)}
-                className="flex-1 h-12 rounded-2xl border-2 border-[#5B4DFB]/30 hover:border-[#5B4DFB] text-[#5B4DFB] bg-white font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98 shadow-2xs"
+                className="flex-1 h-12 rounded-2xl border-2 border-[#4f46e5]/30 hover:border-[#4f46e5] text-[#4f46e5] bg-white font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98 shadow-2xs"
               >
-                <Palette className="w-4 h-4 text-[#5B4DFB]" />
+                <Palette className="w-4 h-4 text-[#4f46e5]" />
                 <span>Templates</span>
               </button>
 
@@ -1444,7 +1498,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
               <button
                 onClick={() => handleDownloadPdf()}
                 disabled={isExporting}
-                className="flex-1 h-12 rounded-2xl bg-[#5B4DFB] hover:bg-[#4939E3] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition-all active:scale-98 disabled:opacity-50 cursor-pointer"
+                className="flex-1 h-12 rounded-2xl bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition-all active:scale-98 disabled:opacity-50 cursor-pointer"
               >
                 <Download className="w-4 h-4 text-white" />
                 <span>{isExporting ? 'Generating...' : 'Download PDF'}</span>
@@ -1459,12 +1513,12 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
             <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#5B4DFB]" />
+                  <Sparkles className="w-4 h-4 text-[#4f46e5]" />
                   <h3 className="font-bold text-sm text-slate-900">Smart Resume Tailoring</h3>
                 </div>
                 <button
                   onClick={() => setActiveMobileTab('preview')}
-                  className="text-xs text-[#5B4DFB] font-bold hover:underline"
+                  className="text-xs text-[#4f46e5] font-bold hover:underline"
                 >
                   View Preview →
                 </button>
@@ -1533,11 +1587,11 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 onClick={() => setActiveDesktopTab('tailor')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
                   activeDesktopTab === 'tailor' 
-                    ? 'bg-white text-purple-700 shadow-xs border border-purple-200/60' 
-                    : 'text-slate-600 hover:text-purple-700 hover:bg-white/40'
+                    ? 'bg-white text-indigo-700 shadow-xs border border-indigo-200/60' 
+                    : 'text-slate-600 hover:text-indigo-700 hover:bg-white/40'
                 }`}
               >
-                <Sparkles className="w-3.5 h-3.5 text-purple-600" />
+                <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
                 <span className="hidden sm:inline">Smart Tailor</span>
                 <span className="sm:hidden">Tailor</span>
               </button>
@@ -1545,11 +1599,11 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 onClick={() => setActiveDesktopTab('ats')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
                   activeDesktopTab === 'ats' 
-                    ? 'bg-white text-[#635ba9] shadow-xs border border-purple-200/60' 
-                    : 'text-slate-600 hover:text-[#635ba9] hover:bg-white/40'
+                    ? 'bg-white text-[#4f46e5] shadow-xs border border-indigo-200/60' 
+                    : 'text-slate-600 hover:text-[#4f46e5] hover:bg-white/40'
                 }`}
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-[#635ba9]" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#4f46e5]" />
                 <span className="hidden sm:inline">ATS Review</span>
                 <span className="sm:hidden">ATS</span>
               </button>
@@ -1557,12 +1611,12 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
 
             <button
               onClick={() => setIsGalleryOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-purple-50 hover:border-[#635ba9]/30 text-xs font-bold text-slate-700 hover:text-[#635ba9] transition-all shadow-2xs shrink-0"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 hover:border-[#4f46e5]/30 text-xs font-bold text-slate-700 hover:text-[#4f46e5] transition-all shadow-2xs shrink-0"
               title="Switch Template"
             >
-              <LayoutGrid className="w-3.5 h-3.5 text-[#635ba9]" />
+              <LayoutGrid className="w-3.5 h-3.5 text-[#4f46e5]" />
               <span className="hidden lg:inline">Templates</span>
-              <span className="px-1.5 py-0.2 rounded-md bg-purple-100 text-[#635ba9] text-[10px] font-black">
+              <span className="px-1.5 py-0.2 rounded-md bg-indigo-100 text-[#4f46e5] text-[10px] font-black">
                 {GORESUME_TEMPLATES_CATALOG.length}
               </span>
             </button>
@@ -1573,9 +1627,9 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
             {activeDesktopTab === 'editor' && (
               <div className="space-y-4">
                 {/* Active Template Quick Banner */}
-                <div className="flex items-center justify-between p-3 rounded-xl bg-purple-50/70 border border-purple-200/60 shadow-2xs">
+                <div className="flex items-center justify-between p-3 rounded-xl bg-indigo-50/70 border border-indigo-200/60 shadow-2xs">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-9 rounded-lg bg-white border border-purple-200/80 overflow-hidden shrink-0 shadow-2xs">
+                    <div className="w-8 h-9 rounded-lg bg-white border border-indigo-200/80 overflow-hidden shrink-0 shadow-2xs">
                       <img src={selectedTemplate.thumbnail} alt="" className="w-full h-full object-cover object-top" />
                     </div>
                     <div className="min-w-0">
@@ -1584,7 +1638,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                         <span className="text-xs font-black text-slate-900 truncate">{selectedTemplate.name}</span>
                       </div>
                       <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-purple-100 text-[#635ba9]">
+                        <span className="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-indigo-100 text-[#4f46e5]">
                           {selectedTemplate.category}
                         </span>
                         <span className="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-emerald-100 text-emerald-800">
@@ -1595,7 +1649,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                   </div>
                   <button
                     onClick={() => setIsGalleryOpen(true)}
-                    className="flex items-center gap-1 px-3 py-1.5 bg-white border border-purple-200 hover:border-[#635ba9] text-[#635ba9] rounded-lg text-xs font-bold transition-all shadow-2xs hover:shadow-xs cursor-pointer shrink-0"
+                    className="flex items-center gap-1 px-3 py-1.5 bg-white border border-indigo-200 hover:border-[#4f46e5] text-[#4f46e5] rounded-lg text-xs font-bold transition-all shadow-2xs hover:shadow-xs cursor-pointer shrink-0"
                   >
                     <span>Change</span>
                     <ChevronDown className="w-3.5 h-3.5" />
@@ -1621,7 +1675,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                     </div>
                     <button
                       onClick={() => setIsGalleryOpen(true)}
-                      className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-[#635ba9] hover:bg-purple-50 transition-all shadow-2xs"
+                      className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-[#4f46e5] hover:bg-indigo-50 transition-all shadow-2xs"
                     >
                       Browse All 99
                     </button>
@@ -1630,7 +1684,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                   <p className="text-xs text-slate-600 leading-relaxed">{selectedTemplate.description}</p>
                   
                   <div className="flex items-center gap-2 pt-1">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-[#635ba9]">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-[#4f46e5]">
                       Layout: {selectedTemplate.layout}
                     </span>
                     <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
@@ -1651,7 +1705,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                         onClick={() => handleSelectColor(color)}
                         className={`h-9 rounded-xl border flex items-center justify-center transition-all ${
                           activeResume.color === color 
-                            ? 'ring-2 ring-[#635ba9] scale-105 shadow-sm' 
+                            ? 'ring-2 ring-[#4f46e5] scale-105 shadow-sm' 
                             : 'hover:scale-102 border-slate-200'
                         }`}
                         style={{ backgroundColor: color }}
@@ -1682,7 +1736,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                         onClick={() => handleSelectFont(f.id as any)}
                         className={`p-3 text-left rounded-xl border transition-all ${
                           activeResume.fontFamily === f.id
-                            ? 'border-[#635ba9] bg-purple-50/50 ring-1 ring-[#635ba9]'
+                            ? 'border-[#4f46e5] bg-indigo-50/50 ring-1 ring-[#4f46e5]'
                             : 'border-slate-200 hover:border-slate-300 bg-white'
                         }`}
                       >
@@ -1706,7 +1760,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                     step="0.05"
                     value={zoomScale}
                     onChange={(e) => setZoomScale(parseFloat(e.target.value))}
-                    className="w-full accent-[#635ba9]"
+                    className="w-full accent-[#4f46e5]"
                   />
                 </div>
 
@@ -1738,18 +1792,18 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 )}
 
                 {existingJobTailoredResume && (
-                  <div className="p-4 bg-purple-50 border border-purple-200 rounded-xl space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-bold text-purple-900">
-                      <Sparkles className="w-4 h-4 text-purple-600" />
+                  <div className="p-4 bg-indigo-50 border border-indigo-200 rounded-xl space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-bold text-indigo-900">
+                      <Sparkles className="w-4 h-4 text-indigo-600" />
                       <span>Existing Tailored Resume Found</span>
                     </div>
-                    <p className="text-xs text-purple-700">
+                    <p className="text-xs text-indigo-700">
                       You already have a tailored version saved for {existingJobTailoredResume.targetCompany || existingJobTailoredResume.targetJobTitle || 'this role'}.
                     </p>
                     <div className="flex items-center gap-2 pt-1">
                       <button
                         onClick={() => handleLoadExistingTailoredResume(existingJobTailoredResume.id)}
-                        className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-lg transition-colors"
+                        className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition-colors"
                       >
                         Load Saved Version
                       </button>
@@ -1761,7 +1815,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                   <div className="space-y-4">
                     <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/80 space-y-1">
                       <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-purple-600" />
+                        <Sparkles className="w-4 h-4 text-indigo-600" />
                         AI-Powered Resume Tailoring
                       </h3>
                       <p className="text-xs text-slate-600 leading-relaxed">
@@ -1777,7 +1831,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                           value={tailoringTargetRole}
                           onChange={(e) => setTailoringTargetRole(e.target.value)}
                           placeholder="e.g. Senior Full-Stack Engineer"
-                          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-purple-600 focus:ring-1 focus:ring-purple-600 outline-none"
+                          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 outline-none"
                         />
                       </div>
 
@@ -1788,7 +1842,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                           value={tailoringTargetCompany}
                           onChange={(e) => setTailoringTargetCompany(e.target.value)}
                           placeholder="e.g. Stripe, Linear, JobMerge"
-                          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-purple-600 focus:ring-1 focus:ring-purple-600 outline-none"
+                          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 outline-none"
                         />
                       </div>
 
@@ -1801,7 +1855,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                           value={tailoringJobDescription}
                           onChange={(e) => setTailoringJobDescription(e.target.value)}
                           placeholder="Paste the target job description here..."
-                          className="w-full p-3 text-xs rounded-xl border border-slate-200 focus:border-purple-600 focus:ring-1 focus:ring-purple-600 outline-none resize-y"
+                          className="w-full p-3 text-xs rounded-xl border border-slate-200 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 outline-none resize-y"
                         />
                       </div>
 
@@ -1815,7 +1869,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                       <button
                         onClick={handleGenerateTailoring}
                         disabled={isTailoringLoading}
-                        className="w-full py-2.5 px-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-bold rounded-xl shadow-md flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+                        className="w-full py-2.5 px-4 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white text-xs font-bold rounded-xl shadow-md flex items-center justify-center gap-2 transition-all disabled:opacity-50"
                       >
                         {isTailoringLoading ? (
                           <>
@@ -1844,7 +1898,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                       </div>
                       <button
                         onClick={() => setTailoringResponse(null)}
-                        className="text-xs text-purple-600 hover:text-purple-800 font-bold"
+                        className="text-xs text-indigo-600 hover:text-indigo-800 font-bold"
                       >
                         Edit Job Info
                       </button>
@@ -1900,10 +1954,10 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
             <div className="w-px h-4 bg-slate-200" />
             <button
               onClick={handleFitWidth}
-              className="px-2.5 py-1 text-xs font-bold text-slate-700 hover:text-[#635ba9] hover:bg-purple-50 rounded-lg transition-all flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1 text-xs font-bold text-slate-700 hover:text-[#4f46e5] hover:bg-indigo-50 rounded-lg transition-all flex items-center gap-1 cursor-pointer"
               title="Fit to available preview width"
             >
-              <Maximize2 className="w-3 h-3 text-[#635ba9]" />
+              <Maximize2 className="w-3 h-3 text-[#4f46e5]" />
               <span>Fit</span>
             </button>
             <button
@@ -2015,10 +2069,10 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl border border-slate-200 text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
             <div className="relative w-16 h-16 mx-auto">
-              <div className="w-16 h-16 rounded-2xl bg-purple-100 flex items-center justify-center text-[#635ba9]">
+              <div className="w-16 h-16 rounded-2xl bg-indigo-100 flex items-center justify-center text-[#4f46e5]">
                 <Sparkles className="w-8 h-8 animate-pulse" />
               </div>
-              <div className="absolute -inset-1 rounded-2xl border-2 border-purple-500 border-t-transparent animate-spin" />
+              <div className="absolute -inset-1 rounded-2xl border-2 border-indigo-500 border-t-transparent animate-spin" />
             </div>
 
             <div className="space-y-2">
@@ -2029,7 +2083,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
             </div>
 
             <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-              <div className="bg-[#635ba9] h-full rounded-full w-3/4 animate-pulse" />
+              <div className="bg-[#4f46e5] h-full rounded-full w-3/4 animate-pulse" />
             </div>
 
             <p className="text-[11px] text-slate-400">

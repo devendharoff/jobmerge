@@ -76,8 +76,8 @@ export const PORTAL_CONFIGS: Record<TargetPortal, PortalConfig> = {
   Unstop: { 
     name: 'Unstop', 
     badge: 'Campus Drive', 
-    color: 'text-purple-600 border-purple-200', 
-    bg: 'bg-purple-50', 
+    color: 'text-indigo-600 border-indigo-200', 
+    bg: 'bg-indigo-50', 
     logo: 'https://www.google.com/s2/favicons?sz=128&domain=unstop.com', 
     fallbackLogo: 'https://unstop.com/favicon.ico',
     domain: 'unstop.com',
@@ -197,10 +197,20 @@ export interface AutoApplyPersona {
   phoneCountryCode: string;
   currentCity: string;
   postalCode: string;
+  streetAddress?: string;
+  country?: string;
+  jobTitle?: string;
+  summary?: string;
+  fluentLanguages?: string[];
+  eligibleCountries?: string[];
+  visaRequired?: 'yes' | 'no' | string;
   experienceYears: string;
   desiredSalary: string;
+  desiredSalaryCurrency?: string;
   currentCtc: string;
+  currentSalaryCurrency?: string;
   noticePeriod: string;
+  workModelPreference?: 'remote' | 'hybrid' | 'onsite' | 'any';
   legallyAuthorized: string;
   requireVisa: string;
   comfortableCommute: string;
@@ -213,6 +223,14 @@ export interface AutoApplyPersona {
   resumeFilename: string;
   popupDismissAction: 'discard' | 'save';
   resumeStrategy: 'single_master' | 'tailored_per_job';
+  birthday?: string;
+  gender?: 'male' | 'female' | 'non_binary' | 'prefer_not_to_say' | string;
+  ethnicity?: string;
+  disability?: 'yes' | 'no' | 'no-comment' | string;
+  drivingLicense?: string;
+  isVeteran?: 'yes' | 'no' | string;
+  securityClearance?: string;
+  screeningCompleted?: boolean;
 }
 
 export type AutoApplyState = 

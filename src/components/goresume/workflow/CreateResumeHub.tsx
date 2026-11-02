@@ -61,7 +61,7 @@ export default function CreateResumeHub({
 
       {/* Hero Header */}
       <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-[#635ba9] text-xs font-black uppercase tracking-wider mb-3">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-[#4f46e5] text-xs font-black uppercase tracking-wider mb-3">
           <Sparkles className="w-3.5 h-3.5" />
           Unified Resume Studio
         </div>
@@ -77,9 +77,9 @@ export default function CreateResumeHub({
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
         
         {/* Option 1: Upload Existing */}
-        <div className="bg-white rounded-2xl border-2 border-slate-200/90 hover:border-[#635ba9] hover:shadow-xl transition-all duration-200 p-6 sm:p-7 flex flex-col justify-between group">
+        <div className="bg-white rounded-2xl border-2 border-slate-200/90 hover:border-[#4f46e5] hover:shadow-xl transition-all duration-200 p-6 sm:p-7 flex flex-col justify-between group">
           <div>
-            <div className="w-14 h-14 rounded-2xl bg-purple-50 text-[#635ba9] flex items-center justify-center mb-5 group-hover:scale-105 group-hover:bg-[#635ba9] group-hover:text-white transition-all shadow-xs">
+            <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-[#4f46e5] flex items-center justify-center mb-5 group-hover:scale-105 group-hover:bg-[#4f46e5] group-hover:text-white transition-all shadow-xs">
               <UploadCloud className="w-7 h-7" />
             </div>
             <div className="flex items-center gap-2 mb-2">
@@ -92,7 +92,7 @@ export default function CreateResumeHub({
               Upload your current PDF or Word resume. Our parser accurately extracts all sections into editable fields with zero mock fallback.
             </p>
             <div className="flex items-center gap-2 text-[11px] font-bold text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-              <FileUp className="w-4 h-4 text-[#635ba9]" />
+              <FileUp className="w-4 h-4 text-[#4f46e5]" />
               <span>Supports PDF, DOCX, and DOC</span>
             </div>
           </div>
@@ -100,7 +100,7 @@ export default function CreateResumeHub({
           <div className="pt-6 mt-6 border-t border-slate-100 flex flex-col gap-2">
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="w-full py-3 px-4 rounded-xl bg-[#635ba9] hover:bg-[#524a91] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all active:scale-98"
+              className="w-full py-3 px-4 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all active:scale-98"
             >
               <UploadCloud className="w-4 h-4" />
               <span>Select File to Upload</span>
@@ -115,14 +115,14 @@ export default function CreateResumeHub({
         </div>
 
         {/* Option 2: Start from Scratch */}
-        <div className="bg-white rounded-2xl border-2 border-slate-200/90 hover:border-[#635ba9] hover:shadow-xl transition-all duration-200 p-6 sm:p-7 flex flex-col justify-between group">
+        <div className="bg-white rounded-2xl border-2 border-slate-200/90 hover:border-[#4f46e5] hover:shadow-xl transition-all duration-200 p-6 sm:p-7 flex flex-col justify-between group">
           <div>
             <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-5 group-hover:scale-105 group-hover:bg-indigo-600 group-hover:text-white transition-all shadow-xs">
               <FilePlus2 className="w-7 h-7" />
             </div>
             <div className="flex items-center gap-2 mb-2">
               <h2 className="text-xl font-black text-slate-900 tracking-tight">Start from Scratch</h2>
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-[#635ba9]">
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-[#4f46e5]">
                 99 Templates
               </span>
             </div>
@@ -147,7 +147,7 @@ export default function CreateResumeHub({
         </div>
 
         {/* Option 3: Continue Saved Resumes */}
-        <div className="bg-white rounded-2xl border-2 border-slate-200/90 hover:border-[#635ba9] hover:shadow-xl transition-all duration-200 p-6 sm:p-7 flex flex-col justify-between group">
+        <div className="bg-white rounded-2xl border-2 border-slate-200/90 hover:border-[#4f46e5] hover:shadow-xl transition-all duration-200 p-6 sm:p-7 flex flex-col justify-between group">
           <div>
             <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-5 group-hover:scale-105 group-hover:bg-emerald-600 group-hover:text-white transition-all shadow-xs">
               <Clock className="w-7 h-7" />
@@ -196,7 +196,7 @@ export default function CreateResumeHub({
         <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-xs">
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-2.5">
-              <Layers className="w-5 h-5 text-[#635ba9]" />
+              <Layers className="w-5 h-5 text-[#4f46e5]" />
               <h3 className="text-lg font-black text-slate-900 tracking-tight">Your Saved Resumes</h3>
               <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
                 {savedResumes.length}
@@ -209,11 +209,11 @@ export default function CreateResumeHub({
             {savedResumes.map((item) => (
               <div 
                 key={item.id}
-                className="p-4 rounded-xl border border-slate-200 hover:border-[#635ba9] bg-slate-50/50 hover:bg-white transition-all duration-150 flex flex-col justify-between group"
+                className="p-4 rounded-xl border border-slate-200 hover:border-[#4f46e5] bg-slate-50/50 hover:bg-white transition-all duration-150 flex flex-col justify-between group"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2">
-                    <h4 className="font-bold text-sm text-slate-900 truncate group-hover:text-[#635ba9] transition-colors">
+                    <h4 className="font-bold text-sm text-slate-900 truncate group-hover:text-[#4f46e5] transition-colors">
                       {item.title || 'Untitled Resume'}
                     </h4>
                     <button
@@ -235,7 +235,7 @@ export default function CreateResumeHub({
                   </p>
 
                   <div className="flex items-center gap-2 text-[10px] text-slate-500">
-                    <span className="px-2 py-0.5 rounded bg-purple-50 text-[#635ba9] font-bold">
+                    <span className="px-2 py-0.5 rounded bg-indigo-50 text-[#4f46e5] font-bold">
                       {getTemplateName(item.templateId)}
                     </span>
                     <span>•</span>
@@ -249,7 +249,7 @@ export default function CreateResumeHub({
                   </span>
                   <button
                     onClick={() => onSelectSaved(item)}
-                    className="text-xs font-bold text-[#635ba9] hover:underline flex items-center gap-1"
+                    className="text-xs font-bold text-[#4f46e5] hover:underline flex items-center gap-1"
                   >
                     <span>Edit</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -276,7 +276,7 @@ export default function CreateResumeHub({
           <p className="text-xs text-slate-500 font-medium mt-0.5">Fabricated Data</p>
         </div>
         <div className="p-4 rounded-xl bg-white border border-slate-100 shadow-2xs">
-          <p className="text-2xl font-black text-[#635ba9]">A4</p>
+          <p className="text-2xl font-black text-[#4f46e5]">A4</p>
           <p className="text-xs text-slate-500 font-medium mt-0.5">Vector PDF & DOCX</p>
         </div>
       </div>

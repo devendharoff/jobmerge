@@ -104,7 +104,7 @@ export default function UnifiedDashboardHub({
               Multi-Portal Auto Apply
             </span>
             <span className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/5 border border-white/10">
-              <span className="w-2 h-2 rounded-full bg-purple-400" />
+              <span className="w-2 h-2 rounded-full bg-indigo-400" />
               20+ Tech Roadmaps
             </span>
           </div>
@@ -115,8 +115,8 @@ export default function UnifiedDashboardHub({
       {/* ===================================================================== */}
       {/* AUTO-APPLY RESUME SIGNATURE (CORE 6 ATS PACK) */}
       {/* ===================================================================== */}
-      <div className="bg-white rounded-3xl border-2 border-purple-200/90 shadow-md p-6 sm:p-7 relative overflow-hidden">
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#635ba9] via-indigo-600 to-purple-500" />
+      <div className="bg-white rounded-3xl border-2 border-indigo-200/90 shadow-md p-6 sm:p-7 relative overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-800" />
 
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="flex items-start sm:items-center gap-4">
@@ -136,7 +136,7 @@ export default function UnifiedDashboardHub({
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>100% ATS Guaranteed</span>
                 </span>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-[#635ba9]">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700">
                   Auto-Apply Signature Style
                 </span>
               </div>
@@ -155,14 +155,14 @@ export default function UnifiedDashboardHub({
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full lg:w-auto shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
             <button
               onClick={() => setIsTemplateModalOpen(true)}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 hover:border-[#635ba9] bg-slate-50 hover:bg-purple-50/50 text-slate-800 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-2xs"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 hover:border-indigo-600 bg-slate-50 hover:bg-indigo-50/50 text-slate-800 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-2xs"
             >
-              <Palette className="w-4 h-4 text-[#635ba9]" />
+              <Palette className="w-4 h-4 text-indigo-600" />
               <span>Change ATS Style (6 Core)</span>
             </button>
             <button
               onClick={() => setIsTemplateModalOpen(true)}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#635ba9] hover:bg-[#524a91] text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md active:scale-98"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md active:scale-98"
             >
               <Eye className="w-4 h-4" />
               <span>Preview Live</span>
@@ -177,7 +177,7 @@ export default function UnifiedDashboardHub({
       <div>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <Layers className="w-5 h-5 text-[#635ba9]" />
+            <Layers className="w-5 h-5 text-indigo-600" />
             <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
               Core Capabilities
             </h2>
@@ -190,22 +190,22 @@ export default function UnifiedDashboardHub({
           {/* CARD 1: CREATE YOUR RESUME */}
           <div 
             onClick={onNavigateToResumeStudio}
-            className="group bg-white rounded-3xl border-2 border-slate-200/90 hover:border-[#635ba9] p-6 sm:p-7 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between cursor-pointer relative overflow-hidden transform hover:-translate-y-1"
+            className="group bg-white rounded-3xl border-2 border-slate-200/90 hover:border-indigo-600 p-6 sm:p-7 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between cursor-pointer relative overflow-hidden transform hover:-translate-y-1"
           >
             {/* Top Accent Gradient Bar */}
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#635ba9] via-[#8b5cf6] to-[#a855f7]" />
+            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-800" />
 
             <div>
               <div className="flex items-center justify-between mb-5">
-                <div className="w-14 h-14 rounded-2xl bg-purple-50 text-[#635ba9] flex items-center justify-center group-hover:scale-110 group-hover:bg-[#635ba9] group-hover:text-white transition-all duration-300 shadow-xs">
+                <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300 shadow-xs">
                   <Sparkles className="w-7 h-7" />
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-100 text-[#635ba9]">
+                <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-100 text-indigo-800">
                   99 Templates
                 </span>
               </div>
 
-              <h3 className="text-xl font-black text-slate-900 tracking-tight group-hover:text-[#635ba9] transition-colors">
+              <h3 className="text-xl font-black text-slate-900 tracking-tight group-hover:text-indigo-600 transition-colors">
                 Create Your Resume
               </h3>
               <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -235,7 +235,7 @@ export default function UnifiedDashboardHub({
                   e.stopPropagation();
                   onNavigateToResumeStudio();
                 }}
-                className="w-full py-3 px-4 rounded-xl bg-[#635ba9] hover:bg-[#524a91] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md group-hover:shadow-lg transition-all active:scale-98"
+                className="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md group-hover:shadow-lg transition-all active:scale-98"
               >
                 <span>Open Resume Studio</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -389,17 +389,17 @@ export default function UnifiedDashboardHub({
             <div className="pt-2 max-w-md space-y-1.5">
               <div className="flex justify-between items-center text-xs font-bold text-slate-700">
                 <span className="flex items-center gap-1">
-                  <Users className="w-3.5 h-3.5 text-[#635ba9]" />
+                  <Users className="w-3.5 h-3.5 text-indigo-600" />
                   <span>Candidate Milestone Goal</span>
                 </span>
-                <span className="text-[#635ba9] font-black">
+                <span className="text-indigo-600 font-black">
                   {candidateGoalCurrent.toLocaleString()} / {candidateGoalTarget.toLocaleString()} ({progressPercent}%)
                 </span>
               </div>
               
               <div className="w-full bg-slate-200/80 rounded-full h-2.5 overflow-hidden">
                 <div 
-                  className="bg-gradient-to-r from-[#635ba9] to-[#8b5cf6] h-full rounded-full transition-all duration-500"
+                  className="bg-indigo-600 h-full rounded-full transition-all duration-500"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -535,14 +535,14 @@ export default function UnifiedDashboardHub({
         {/* Score Checker Link */}
         <div 
           onClick={onNavigateToScoreChecker}
-          className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-[#635ba9] transition-all cursor-pointer flex items-center justify-between shadow-2xs group"
+          className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-indigo-600 transition-all cursor-pointer flex items-center justify-between shadow-2xs group"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-50 text-[#635ba9] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-900 group-hover:text-[#635ba9] transition-colors">
+              <p className="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
                 Resume ATS Checker
               </p>
               <p className="text-[10px] text-slate-500">Test against 100-pt ATS filter</p>

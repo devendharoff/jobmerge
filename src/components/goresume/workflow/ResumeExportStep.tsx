@@ -196,7 +196,7 @@ export default function ResumeExportStep({
           Review, Validate & Download
         </h1>
         <p className="mt-2 text-xs sm:text-sm text-slate-600">
-          Your resume is formatted with the <span className="font-bold text-[#635ba9]">{selectedTemplate.name}</span> template. Check the ATS score and export in high-resolution vector PDF or Word.
+          Your resume is formatted with the <span className="font-bold text-[#4f46e5]">{selectedTemplate.name}</span> template. Check the ATS score and export in high-resolution vector PDF or Word.
         </p>
       </div>
 
@@ -238,7 +238,7 @@ export default function ResumeExportStep({
           <button
             onClick={handleDownloadPdf}
             disabled={isExportingPdf}
-            className="p-5 rounded-2xl bg-[#635ba9] hover:bg-[#524a91] text-white flex flex-col items-center justify-center text-center shadow-md hover:shadow-lg transition-all active:scale-98 group"
+            className="p-5 rounded-2xl bg-[#4f46e5] hover:bg-[#4338ca] text-white flex flex-col items-center justify-center text-center shadow-md hover:shadow-lg transition-all active:scale-98 group"
           >
             <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
               <Download className="w-6 h-6 text-white" />
@@ -253,7 +253,7 @@ export default function ResumeExportStep({
           <button
             onClick={handleDownloadDocx}
             disabled={isExportingDocx}
-            className="p-5 rounded-2xl bg-white border-2 border-slate-200 hover:border-[#635ba9] text-slate-900 flex flex-col items-center justify-center text-center shadow-xs hover:shadow-md transition-all active:scale-98 group"
+            className="p-5 rounded-2xl bg-white border-2 border-slate-200 hover:border-[#4f46e5] text-slate-900 flex flex-col items-center justify-center text-center shadow-xs hover:shadow-md transition-all active:scale-98 group"
           >
             <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
               <FileText className="w-6 h-6" />
@@ -340,7 +340,7 @@ export default function ResumeExportStep({
 
           <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-xs">
             <span className="text-slate-500">Selected template compatibility:</span>
-            <span className="font-bold text-[#635ba9]">{selectedTemplate.name} ({selectedTemplate.isAts ? '100% ATS Safe' : 'Visual Layout'})</span>
+            <span className="font-bold text-[#4f46e5]">{selectedTemplate.name} ({selectedTemplate.isAts ? '100% ATS Safe' : 'Visual Layout'})</span>
           </div>
         </div>
 
@@ -377,7 +377,7 @@ export default function ResumeExportStep({
 
                 <button
                   onClick={() => onNavigateToStep(w.step)}
-                  className="px-2.5 py-1 text-[11px] font-bold text-[#635ba9] hover:bg-purple-50 rounded-lg shrink-0 transition"
+                  className="px-2.5 py-1 text-[11px] font-bold text-[#4f46e5] hover:bg-indigo-50 rounded-lg shrink-0 transition"
                 >
                   Edit Field
                 </button>

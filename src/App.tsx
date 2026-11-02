@@ -1681,8 +1681,8 @@ export default function App() {
     switch (tab) {
       case 'JobStudio':
         return (
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-50 text-[#635ba9] border border-purple-200/60">
-            <Sparkles className="w-3.5 h-3.5 text-[#635ba9]" />
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-[#4f46e5] border border-indigo-200/60">
+            <Sparkles className="w-3.5 h-3.5 text-[#4f46e5]" />
             <span>99 Templates</span>
           </span>
         );
@@ -1976,51 +1976,60 @@ export default function App() {
             </div>
           </header>
 
-          {/* Mobile App-Style Bottom Navigation Bar */}
-          <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-gray-200 z-40 px-3 py-2 flex justify-around items-center shadow-lg">
+          {/* Mobile App-Style Bottom Navigation Bar (Resume.io Native Architecture) */}
+          <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-slate-200/90 z-40 px-2 h-16 pb-[env(safe-area-inset-bottom,0px)] flex justify-around items-center shadow-lg select-none">
             <button
               onClick={() => { setActiveDashboardTab('Dashboard'); setIsMobileMenuOpen(false); }}
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer min-w-[56px] ${
-                activeDashboardTab === 'Dashboard' ? 'text-[#4f46e5] font-extrabold' : 'text-gray-400 hover:text-gray-700'
+              className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
+                activeDashboardTab === 'Dashboard' ? 'text-[#4f46e5] font-black' : 'text-slate-400 hover:text-slate-700 font-medium'
               }`}
             >
-              <LayoutDashboard className="w-5 h-5" />
-              <span className="text-[10px] font-bold mt-0.5">Dashboard</span>
+              <LayoutDashboard className="w-5 h-5 shrink-0" />
+              <span className="text-[10px] tracking-tight mt-0.5">Dashboard</span>
+              {activeDashboardTab === 'Dashboard' && <span className="w-1 h-1 rounded-full bg-[#4f46e5] mt-0.5" />}
             </button>
 
             <button
               onClick={() => { setActiveDashboardTab('JobStudio'); setIsMobileMenuOpen(false); }}
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer min-w-[56px] ${
-                activeDashboardTab === 'JobStudio' ? 'text-[#4f46e5] font-extrabold' : 'text-gray-400 hover:text-gray-700'
+              className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
+                activeDashboardTab === 'JobStudio' ? 'text-[#4f46e5] font-black' : 'text-slate-400 hover:text-slate-700 font-medium'
               }`}
             >
-              <Sparkles className="w-5 h-5 text-[#635ba9]" />
-              <span className="text-[10px] font-bold mt-0.5">Resume</span>
+              <Sparkles className="w-5 h-5 shrink-0" />
+              <span className="text-[10px] tracking-tight mt-0.5">Resume</span>
+              {activeDashboardTab === 'JobStudio' && <span className="w-1 h-1 rounded-full bg-[#4f46e5] mt-0.5" />}
             </button>
 
             <button
               onClick={() => { setActiveDashboardTab('AutoApply'); setIsMobileMenuOpen(false); }}
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer min-w-[56px] ${
-                activeDashboardTab === 'AutoApply' ? 'text-[#4f46e5] font-extrabold' : 'text-gray-400 hover:text-gray-700'
+              className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
+                activeDashboardTab === 'AutoApply' ? 'text-[#4f46e5] font-black' : 'text-slate-400 hover:text-slate-700 font-medium'
               }`}
             >
-              <Bot className="w-5 h-5 text-[#4f46e5]" />
-              <span className="text-[10px] font-bold mt-0.5">Auto-Apply</span>
+              <div className="relative">
+                <Bot className={`w-5 h-5 shrink-0 ${activeDashboardTab === 'AutoApply' ? 'text-[#4f46e5]' : ''}`} />
+                <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              </div>
+              <span className="text-[10px] tracking-tight mt-0.5">Auto-Apply</span>
+              {activeDashboardTab === 'AutoApply' && <span className="w-1 h-1 rounded-full bg-[#4f46e5] mt-0.5" />}
             </button>
 
             <button
               onClick={() => { setActiveDashboardTab('Applications'); setIsMobileMenuOpen(false); }}
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer min-w-[56px] relative ${
-                activeDashboardTab === 'Applications' ? 'text-[#4f46e5] font-extrabold' : 'text-gray-400 hover:text-gray-700'
+              className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] relative ${
+                activeDashboardTab === 'Applications' ? 'text-[#4f46e5] font-black' : 'text-slate-400 hover:text-slate-700 font-medium'
               }`}
             >
-              <Briefcase className="w-5 h-5" />
-              <span className="text-[10px] font-bold mt-0.5">Applications</span>
-              {applications.length > 0 && (
-                <span className="absolute top-0 right-2 w-3.5 h-3.5 bg-indigo-600 text-white rounded-full text-[8px] font-black flex items-center justify-center">
-                  {applications.length > 99 ? '99+' : applications.length}
-                </span>
-              )}
+              <div className="relative">
+                <Briefcase className="w-5 h-5 shrink-0" />
+                {applications.length > 0 && (
+                  <span className="absolute -top-1 -right-2 px-1 min-w-[14px] h-3.5 bg-indigo-600 text-white rounded-full text-[8px] font-black flex items-center justify-center">
+                    {applications.length > 99 ? '99+' : applications.length}
+                  </span>
+                )}
+              </div>
+              <span className="text-[10px] tracking-tight mt-0.5">Applications</span>
+              {activeDashboardTab === 'Applications' && <span className="w-1 h-1 rounded-full bg-[#4f46e5] mt-0.5" />}
             </button>
           </nav>
 
@@ -2215,7 +2224,7 @@ export default function App() {
                     </button>
 
                     {/* VIP Unlimited Plan Widget Card */}
-                    <div className="my-3 p-3.5 bg-gradient-to-br from-indigo-50/90 via-purple-50/70 to-indigo-100/50 border border-indigo-150 rounded-2xl space-y-2.5 shadow-xs">
+                    <div className="my-3 p-3.5 bg-gradient-to-br from-indigo-50/90 via-indigo-50/50 to-indigo-100/60 border border-indigo-100 rounded-2xl space-y-2.5 shadow-xs">
                       <div className="flex items-center justify-between">
                         <span className="text-[9px] font-black uppercase text-indigo-700 tracking-wider">VIP Accelerator Plan</span>
                         <span className="px-2 py-0.5 bg-emerald-100 border border-emerald-300 text-emerald-800 text-[9px] font-black rounded-full">100% Free</span>

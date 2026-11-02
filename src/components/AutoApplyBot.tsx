@@ -19,6 +19,8 @@ import AutoApplySimpleDashboard from './autoapply/AutoApplySimpleDashboard';
 import AutoApplySetupModal from './autoapply/AutoApplySetupModal';
 import ApplicationDetailDrawer from './autoapply/ApplicationDetailDrawer';
 import ExtensionHelpModal from './autoapply/ExtensionHelpModal';
+import ResumeIoScreeningWizardModal from './autoapply/ResumeIoScreeningWizardModal';
+import AutoApplyPreflightDrawer from './autoapply/AutoApplyPreflightDrawer';
 
 export type { TargetPortal } from './autoapply/types';
 
@@ -111,6 +113,8 @@ export default function AutoApplyBot({
 
   // Centered Setup Modal State
   const [isSetupModalOpen, setIsSetupModalOpen] = useState<boolean>(false);
+  const [isScreeningModalOpen, setIsScreeningModalOpen] = useState<boolean>(false);
+  const [isPreflightDrawerOpen, setIsPreflightDrawerOpen] = useState<boolean>(false);
   const [showDisconnectHelp, setShowDisconnectHelp] = useState<boolean>(false);
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState<boolean>(false);
   const [selectedApplication, setSelectedApplication] = useState<ApplicationRecord | null>(null);
@@ -540,6 +544,20 @@ export default function AutoApplyBot({
 
   // Direct Start from Modal (Zero extra confirm popups!)
   const handleLaunchAutomation = async () => {
+    const isMobile = typeof window !== 'undefined' && (
+      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+      window.innerWidth < 768
+    );
+
+    if (isMobile) {
+      localStorage.setItem('jobmerge_target_portal', targetPortal);
+      try {
+        localStorage.setItem('jobmerge_auto_apply_persona', JSON.stringify(persona));
+      } catch (_) {}
+      showToast('💻 Chrome Auto-Apply is available on desktop only. Your screening answers and preferences are saved!');
+      return;
+    }
+
     const isDetected = isExtensionConnected || 
       (typeof document !== 'undefined' && (
         document.documentElement.getAttribute('data-jobmerge-extension') === 'true' ||
@@ -641,44 +659,55 @@ export default function AutoApplyBot({
     fetch('/api/auto-apply/stop', { method: 'POST' }).catch(() => null);
   };
 
+  const handleInitiateStartFlow = () => {
+    const isCompleted = persona.screeningCompleted || 
+      (typeof window !== 'undefined' && localStorage.getItem('jobmerge_screening_completed') === 'true');
+    
+    if (!isCompleted) {
+      setIsScreeningModalOpen(true);
+    } else {
+      setIsPreflightDrawerOpen(true);
+    }
+  };
+
   return (
-    <div className="space-y-6 text-left font-sans bg-[#f8fafc] min-h-screen pb-20">
+    <div className="space-y-4 sm:space-y-6 text-left font-sans bg-[#f8fafc] min-h-screen pb-28 sm:pb-24 lg:pb-20">
       
       {/* Toast Notice */}
       {toastNotice && (
-        <div className="fixed top-6 right-6 z-50 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border border-slate-700 animate-slide-in">
-          <Sparkles className="w-4 h-4 text-emerald-400" />
-          <span className="text-xs font-black">{toastNotice}</span>
+        <div className="fixed top-16 left-3 right-3 sm:top-6 sm:left-auto sm:right-6 z-50 bg-slate-900/95 backdrop-blur-md text-white px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border border-slate-700 animate-slide-in">
+          <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span className="text-xs font-black truncate">{toastNotice}</span>
         </div>
       )}
 
-      {/* Floating Active Automation Command Pill (Bottom-Right) */}
+      {/* Floating Active Automation Command Pill (Bottom-Right on desktop, centered above bottom nav on mobile) */}
       {isBotRunning && (
         <aside 
           aria-label="Active Automation Status"
-          className="fixed bottom-6 right-6 z-50 bg-slate-900/95 backdrop-blur-md text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-4 animate-slide-in"
+          className="fixed bottom-20 left-3 right-3 sm:bottom-6 sm:left-auto sm:right-6 z-40 bg-slate-900/95 backdrop-blur-md text-white p-3 sm:px-5 sm:py-3.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center justify-between sm:justify-start gap-3 sm:gap-4 animate-slide-in"
         >
-          <div className="flex items-center gap-3">
-            <span className="relative flex h-3 w-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="relative flex h-3 w-3 shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
             </span>
-            <div>
-              <div className="text-xs font-black flex items-center gap-2">
-                <span>{targetPortal} Automation Active</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                  {stats.applied} / {totalApplicationsLimit} applied
+            <div className="min-w-0">
+              <div className="text-xs font-black flex items-center gap-1.5 sm:gap-2">
+                <span className="truncate">{targetPortal} Active</span>
+                <span className="text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">
+                  {stats.applied}/{totalApplicationsLimit}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 font-medium truncate max-w-[220px]">
-                {currentJobProcessing?.title ? `${currentJobProcessing.title} at ${currentJobProcessing.company}` : rawLogs[0] || 'Executing in browser...'}
+              <p className="text-[11px] text-slate-400 font-medium truncate max-w-[170px] sm:max-w-[220px]">
+                {currentJobProcessing?.title ? `${currentJobProcessing.title} • ${currentJobProcessing.company}` : rawLogs[0] || 'Executing in browser...'}
               </p>
             </div>
           </div>
 
           <button
             onClick={handleStopBot}
-            className="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-black rounded-xl shadow-md flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
+            className="px-3 sm:px-3.5 py-1.5 sm:py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-black rounded-xl shadow-md flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
           >
             <Square className="w-3.5 h-3.5 fill-white" />
             <span>Stop</span>
@@ -703,11 +732,12 @@ export default function AutoApplyBot({
         isExtensionConnected={isExtensionConnected}
         extensionVersion={extensionVersion}
         botStartTime={botStartTime}
-        onStart={handleLaunchAutomation}
+        onStart={handleInitiateStartFlow}
         onPause={handlePauseBot}
         onResume={handleResumeBot}
         onStop={handleStopBot}
         onOpenConfigDrawer={() => setIsSetupModalOpen(true)}
+        onOpenScreeningModal={() => setIsScreeningModalOpen(true)}
         onOpenExtensionHelp={() => setShowDisconnectHelp(true)}
         onSelectApplication={setSelectedApplication}
         onUpdatePersona={updatePersona}
@@ -741,7 +771,10 @@ export default function AutoApplyBot({
         onUpdatePersona={updatePersona}
         onOpenTemplateModal={() => setIsTemplateModalOpen(true)}
         activeTemplate={activeAtsTemplate}
-        onCompleteAndStart={handleLaunchAutomation}
+        onCompleteAndStart={() => {
+          setIsSetupModalOpen(false);
+          setIsPreflightDrawerOpen(true);
+        }}
       />
 
       {/* Application Detail Inspection Drawer */}
@@ -768,6 +801,43 @@ export default function AutoApplyBot({
         onClose={() => setIsTemplateModalOpen(false)}
         candidateResumeData={candidateMasterData}
         onSavedPreference={(newPref) => setAutoApplyPref(newPref)}
+      />
+
+      {/* Resume.io Exact Architecture Screening Wizard Modal */}
+      <ResumeIoScreeningWizardModal
+        isOpen={isScreeningModalOpen}
+        onClose={() => setIsScreeningModalOpen(false)}
+        persona={persona}
+        onUpdatePersona={updatePersona}
+        onProceedToPreflight={() => {
+          setIsScreeningModalOpen(false);
+          setIsPreflightDrawerOpen(true);
+        }}
+      />
+
+      {/* Auto-Apply Review & Launch Pre-flight Drawer */}
+      <AutoApplyPreflightDrawer
+        isOpen={isPreflightDrawerOpen}
+        onClose={() => setIsPreflightDrawerOpen(false)}
+        targetPortal={targetPortal}
+        targetJobTitles={targetJobTitles}
+        targetLocations={targetLocations}
+        persona={persona}
+        totalLimit={totalApplicationsLimit}
+        easyApplyOnly={easyApplyOnly}
+        datePosted={datePosted}
+        activeTemplate={activeAtsTemplate}
+        isExtensionConnected={isExtensionConnected}
+        extensionVersion={extensionVersion}
+        onEditScreening={() => {
+          setIsPreflightDrawerOpen(false);
+          setIsScreeningModalOpen(true);
+        }}
+        onEditPreferences={() => {
+          setIsPreflightDrawerOpen(false);
+          setIsSetupModalOpen(true);
+        }}
+        onStartAutomation={handleLaunchAutomation}
       />
 
       {/* Chrome Extension Auth Bridge Container (NON-NEGOTIABLE DOM ELEMENT) */}

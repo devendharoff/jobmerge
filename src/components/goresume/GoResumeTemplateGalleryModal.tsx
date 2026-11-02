@@ -109,10 +109,10 @@ export default function GoResumeTemplateGalleryModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/60 backdrop-blur-xs flex flex-col items-center justify-end md:justify-center p-0 md:p-6 transition-all duration-200 select-none">
+    <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/60 backdrop-blur-xs flex flex-col items-center justify-end md:justify-center p-0 md:p-6 transition-all duration-200 select-none w-full max-w-full">
       
       {/* Modal Container: Fullscreen on mobile, rounded card on desktop */}
-      <div className="w-full h-full md:h-auto md:max-h-[92vh] md:max-w-7xl bg-white md:rounded-2xl shadow-2xl flex flex-col overflow-hidden border-0 md:border md:border-slate-200 animate-in fade-in duration-150">
+      <div className="w-full h-full md:h-auto md:max-h-[92vh] md:max-w-7xl bg-white md:rounded-2xl shadow-2xl flex flex-col overflow-hidden border-0 md:border md:border-slate-200 animate-in fade-in duration-150 max-w-full">
         
         {/* ===================================================================== */}
         {/* TOP HEADER: Mobile (< md) vs Desktop (>= md) */}
@@ -140,7 +140,7 @@ export default function GoResumeTemplateGalleryModal({
               <button 
                 onClick={() => setIsSearchOpenMobile(!isSearchOpenMobile)}
                 className={`p-2 rounded-full transition-all cursor-pointer ${
-                  isSearchOpenMobile ? 'bg-purple-50 text-[#5B4DFB]' : 'text-slate-700 hover:bg-slate-100'
+                  isSearchOpenMobile ? 'bg-indigo-50 text-[#4f46e5]' : 'text-slate-700 hover:bg-slate-100'
                 }`}
                 title="Search templates"
                 aria-label="Search templates"
@@ -159,7 +159,7 @@ export default function GoResumeTemplateGalleryModal({
                 placeholder="Search templates (e.g. Auckland, Genet)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#5B4DFB] focus:border-transparent transition-all"
+                className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#4f46e5] focus:border-transparent transition-all"
               />
               {searchQuery && (
                 <button 
@@ -192,7 +192,7 @@ export default function GoResumeTemplateGalleryModal({
                 placeholder="Search template name..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#5B4DFB]"
+                className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#4f46e5]"
               />
               {searchQuery && (
                 <button 
@@ -209,17 +209,17 @@ export default function GoResumeTemplateGalleryModal({
         {/* ===================================================================== */}
         {/* FILTER CHIPS ROW + ATS ONLY TOGGLE (Matching Image 3) */}
         {/* ===================================================================== */}
-        <div className="px-4 py-2.5 sm:px-6 bg-white border-b border-gray-100 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar shrink-0">
+        <div className="px-3.5 py-2 sm:px-6 bg-white border-b border-gray-100 flex items-center justify-between gap-2.5 w-full max-w-full shrink-0 overflow-hidden">
           
           {/* Scrollable Filter Chips */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+          <div className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
             {categories.map((cat) => {
               const isActive = activeCategory === cat;
               return (
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border cursor-pointer ${
+                  className={`px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border shrink-0 cursor-pointer ${
                     isActive
                       ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
                       : 'bg-white text-slate-700 border-slate-300 hover:border-slate-400'
@@ -236,22 +236,22 @@ export default function GoResumeTemplateGalleryModal({
             <button
               type="button"
               onClick={() => setAtsOnly(!atsOnly)}
-              className={`flex items-center gap-2.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+              className={`flex items-center gap-2 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border shrink-0 ${
                 atsOnly 
                   ? 'bg-[#FCE8DE] text-slate-900 border-[#F8CBB8] shadow-xs' 
                   : 'bg-[#FDF2EC] text-slate-800 border-transparent hover:border-[#F8CBB8]'
               }`}
             >
-              <span>ATS only</span>
+              <span className="whitespace-nowrap text-[11px] sm:text-xs">ATS only</span>
               {/* Toggle switch capsule */}
               <div 
-                className={`w-9 h-5 rounded-full p-0.5 transition-colors duration-200 ease-in-out flex items-center ${
+                className={`w-7 h-4 sm:w-8 sm:h-4.5 rounded-full p-0.5 transition-colors duration-200 ease-in-out flex items-center ${
                   atsOnly ? 'bg-slate-800' : 'bg-slate-300'
                 }`}
               >
                 <div 
-                  className={`bg-white w-4 h-4 rounded-full shadow-xs transform transition-transform duration-200 ease-in-out ${
-                    atsOnly ? 'translate-x-4' : 'translate-x-0'
+                  className={`bg-white w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full shadow-xs transform transition-transform duration-200 ease-in-out ${
+                    atsOnly ? 'translate-x-3 sm:translate-x-3.5' : 'translate-x-0'
                   }`}
                 />
               </div>
@@ -262,7 +262,7 @@ export default function GoResumeTemplateGalleryModal({
         {/* ===================================================================== */}
         {/* TEMPLATE GRID: 2 Columns on Mobile, 4 Columns on Desktop */}
         {/* ===================================================================== */}
-        <div className="flex-1 overflow-y-auto px-3.5 py-3 sm:p-6 bg-slate-50/50">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-3 sm:p-6 bg-slate-50/50 w-full max-w-full">
           {filteredTemplates.length === 0 ? (
             <div className="py-20 text-center space-y-3">
               <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
@@ -274,13 +274,13 @@ export default function GoResumeTemplateGalleryModal({
               </p>
               <button
                 onClick={() => { setSearchQuery(''); setAtsOnly(false); setActiveCategory('All'); }}
-                className="px-4 py-2 bg-white border border-slate-200 text-xs font-bold text-[#5B4DFB] rounded-xl hover:bg-slate-50 shadow-xs cursor-pointer"
+                className="px-4 py-2 bg-white border border-slate-200 text-xs font-bold text-[#4f46e5] rounded-xl hover:bg-slate-50 shadow-xs cursor-pointer"
               >
                 Reset Filters
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6 pb-20 md:pb-6">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-6 pb-24 md:pb-6 w-full max-w-full">
               {filteredTemplates.map((tpl) => {
                 const isSelected = tpl.id === stagedTemplateId;
                 const activeColor = selectedColorMap[tpl.id] || tpl.defaultColor || (tpl.colors && tpl.colors[0]);
@@ -292,9 +292,9 @@ export default function GoResumeTemplateGalleryModal({
                     key={tpl.id}
                     onClick={() => setStagedTemplateId(tpl.id)}
                     onDoubleClick={() => handleApply(tpl)}
-                    className={`group bg-white rounded-2xl border transition-all duration-150 overflow-hidden flex flex-col cursor-pointer p-2 ${
+                    className={`group bg-white rounded-xl sm:rounded-2xl border transition-all duration-150 overflow-hidden flex flex-col cursor-pointer p-2 w-full min-w-0 max-w-full ${
                       isSelected 
-                        ? 'border-[#5B4DFB] ring-2 ring-[#5B4DFB]/40 shadow-md' 
+                        ? 'border-[#4f46e5] ring-2 ring-[#4f46e5]/25 shadow-md' 
                         : 'border-slate-200/90 hover:border-slate-300 shadow-2xs hover:shadow-xs'
                     }`}
                   >
@@ -319,7 +319,7 @@ export default function GoResumeTemplateGalleryModal({
                                 <div class="h-1 w-3/4 bg-slate-300 rounded-xs"></div>
                                 <div class="h-1 w-full bg-slate-200 rounded-xs"></div>
                                 <div class="my-1 border-t border-slate-200"></div>
-                                <div class="h-1.5 w-1/3 bg-[#5B4DFB] rounded-xs"></div>
+                                <div class="h-1.5 w-1/3 bg-[#4f46e5] rounded-xs"></div>
                                 <div class="h-1 w-full bg-slate-200 rounded-xs"></div>
                                 <div class="h-1 w-5/6 bg-slate-200 rounded-xs"></div>
                                 <div class="h-1 w-4/5 bg-slate-200 rounded-xs"></div>
@@ -333,7 +333,7 @@ export default function GoResumeTemplateGalleryModal({
 
                       {/* Photo indicator badge */}
                       {tpl.supportsPhoto && (
-                        <div className="absolute top-2 left-2 bg-purple-900/80 backdrop-blur-xs text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md shadow-xs pointer-events-none">
+                        <div className="absolute top-2 left-2 bg-slate-900/80 backdrop-blur-xs text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md shadow-xs pointer-events-none">
                           Photo
                         </div>
                       )}
@@ -352,7 +352,7 @@ export default function GoResumeTemplateGalleryModal({
                         <div 
                           className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
                             isSelected 
-                              ? 'border-[#5B4DFB] bg-[#5B4DFB]' 
+                              ? 'border-[#4f46e5] bg-[#4f46e5]' 
                               : 'border-slate-300 bg-white group-hover:border-slate-400'
                           }`}
                         >
@@ -378,11 +378,11 @@ export default function GoResumeTemplateGalleryModal({
         {/* ===================================================================== */}
         {/* STICKY BOTTOM BAR: 99 Templates & [ Confirm & Proceed ] (Image 3) */}
         {/* ===================================================================== */}
-        <div className="fixed bottom-0 left-0 right-0 md:static bg-white border-t border-gray-200 px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between shrink-0 shadow-lg md:shadow-none z-20">
+        <div className="w-full fixed bottom-0 inset-x-0 md:static bg-white border-t border-gray-200 px-4 py-3 sm:px-6 sm:py-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-between shrink-0 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] md:shadow-none z-20">
           
           {/* Total Count */}
           <div className="flex items-center gap-2">
-            <span className="text-base sm:text-lg font-bold text-slate-900">
+            <span className="text-sm sm:text-lg font-bold text-slate-900">
               {filteredTemplates.length} Templates
             </span>
           </div>
@@ -390,7 +390,7 @@ export default function GoResumeTemplateGalleryModal({
           {/* Confirm & Proceed Button */}
           <button
             onClick={handleConfirm}
-            className="px-6 py-3 bg-[#5B4DFB] hover:bg-[#4939E3] active:scale-95 text-white font-semibold text-sm sm:text-base rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer"
+            className="px-4 py-2.5 sm:px-6 sm:py-3 bg-[#4f46e5] hover:bg-[#4338ca] active:scale-95 text-white font-semibold text-xs sm:text-base rounded-xl shadow-md transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer"
           >
             <span>Confirm & Proceed</span>
             <ArrowRight className="w-4 h-4 stroke-[2.5]" />

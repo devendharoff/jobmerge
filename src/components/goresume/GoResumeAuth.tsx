@@ -72,7 +72,7 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
     <div className="min-h-screen w-full flex bg-[#f8fafc] text-slate-800 font-sans">
       
       {/* LEFT COLUMN: Testimonials & Branding Banner (hidden on mobile, flex on lg) */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#4b438b] via-[#635ba9] to-[#7c3aed] text-white p-12 flex-col justify-between relative overflow-hidden select-none">
+      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#3730a3] via-[#4f46e5] to-[#7c3aed] text-white p-12 flex-col justify-between relative overflow-hidden select-none">
         
         {/* Subtle decorative background circles */}
         <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-white/10 blur-3xl pointer-events-none" />
@@ -183,7 +183,7 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
         {/* Mobile Brand Bar */}
         <div className="flex lg:hidden items-center justify-between pb-6 border-b border-slate-200">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-[#635ba9] flex items-center justify-center text-white font-black">
+            <div className="w-8 h-8 rounded-lg bg-[#4f46e5] flex items-center justify-center text-white font-black">
               <Sparkles className="w-4 h-4" />
             </div>
             <span className="text-base font-black text-slate-900">GoResume</span>
@@ -250,7 +250,7 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
                     placeholder="e.g. Alexander Wright"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#635ba9] transition-all"
+                    className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#4f46e5] transition-all"
                   />
                 </div>
               </div>
@@ -266,7 +266,7 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
                   placeholder="name@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#635ba9] transition-all"
+                  className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#4f46e5] transition-all"
                 />
               </div>
             </div>
@@ -275,7 +275,7 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-slate-700">Password</label>
                 {!isRegister && (
-                  <button type="button" className="text-[11px] font-bold text-[#635ba9] hover:underline">
+                  <button type="button" className="text-[11px] font-bold text-[#4f46e5] hover:underline">
                     Forgot password?
                   </button>
                 )}
@@ -288,7 +288,7 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-10 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#635ba9] transition-all"
+                  className="w-full pl-10 pr-10 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#4f46e5] transition-all"
                 />
                 <button
                   type="button"
@@ -306,7 +306,7 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded text-[#635ba9] focus:ring-[#635ba9] border-slate-300"
+                  className="w-4 h-4 rounded text-[#4f46e5] focus:ring-[#4f46e5] border-slate-300"
                 />
                 <span className="text-xs font-medium text-slate-600">Remember this device</span>
               </label>
@@ -316,7 +316,7 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 bg-[#635ba9] hover:bg-[#524a91] text-white font-bold text-xs rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
+              className="w-full py-3 bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold text-xs rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
             >
               {isLoading ? (
                 <span>Signing in...</span>
@@ -332,7 +332,7 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
             <button
               type="button"
               onClick={handleDemoLogin}
-              className="w-full py-2 bg-purple-50 hover:bg-purple-100 text-[#635ba9] font-bold text-xs rounded-xl border border-purple-200 transition-all flex items-center justify-center gap-1.5"
+              className="w-full py-2 bg-indigo-50 hover:bg-indigo-100 text-[#4f46e5] font-bold text-xs rounded-xl border border-indigo-200 transition-all flex items-center justify-center gap-1.5"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Instant Guest Login (1-Click)</span>
@@ -348,7 +348,7 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
                 <button
                   type="button"
                   onClick={() => setIsRegister(false)}
-                  className="font-bold text-[#635ba9] hover:underline"
+                  className="font-bold text-[#4f46e5] hover:underline"
                 >
                   Log in here
                 </button>
@@ -359,7 +359,7 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
                 <button
                   type="button"
                   onClick={() => setIsRegister(true)}
-                  className="font-bold text-[#635ba9] hover:underline"
+                  className="font-bold text-[#4f46e5] hover:underline"
                 >
                   Sign up for free
                 </button>

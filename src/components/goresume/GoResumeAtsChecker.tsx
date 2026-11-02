@@ -232,7 +232,7 @@ export default function GoResumeAtsChecker({
 
   const getScoreBadge = (score: number) => {
     if (score >= 85) return { text: 'ATS Optimized (Excellent)', color: 'text-emerald-700 bg-emerald-50 border-emerald-200' };
-    if (score >= 70) return { text: 'Good ATS Match', color: 'text-purple-700 bg-purple-50 border-purple-200' };
+    if (score >= 70) return { text: 'Good ATS Match', color: 'text-indigo-700 bg-indigo-50 border-indigo-200' };
     if (score >= 50) return { text: 'Moderate Match - Needs Improvement', color: 'text-amber-700 bg-amber-50 border-amber-200' };
     return { text: 'Poor ATS Readiness - High Rejection Risk', color: 'text-rose-700 bg-rose-50 border-rose-200' };
   };
@@ -245,7 +245,7 @@ export default function GoResumeAtsChecker({
       {/* Header */}
       <div className="flex items-center justify-between pb-4 border-b border-gray-150">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center shadow-xs">
+          <div className="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center shadow-xs">
             <ShieldCheck className="w-5 h-5 stroke-[2.5]" />
           </div>
           <div>
@@ -288,7 +288,7 @@ export default function GoResumeAtsChecker({
                 cx="50"
                 cy="50"
                 r="42"
-                className="text-purple-600 stroke-current transition-all duration-1000 ease-out"
+                className="text-indigo-600 stroke-current transition-all duration-1000 ease-out"
                 strokeWidth="10"
                 strokeDasharray={264}
                 strokeDashoffset={264 - (264 * overallScore) / 100}
@@ -312,7 +312,7 @@ export default function GoResumeAtsChecker({
           <div className="space-y-1">
             <div className="flex justify-between text-xs font-bold text-slate-700">
               <span>Section Completeness</span>
-              <span className="text-purple-700">{completenessScore}%</span>
+              <span className="text-indigo-700">{completenessScore}%</span>
             </div>
             <div className="w-full h-2 bg-gray-150 rounded-full overflow-hidden">
               <div className="h-full bg-purple-600 rounded-full transition-all duration-700" style={{ width: `${completenessScore}%` }} />
@@ -322,7 +322,7 @@ export default function GoResumeAtsChecker({
           <div className="space-y-1">
             <div className="flex justify-between text-xs font-bold text-slate-700">
               <span>ATS Parsability & Format</span>
-              <span className="text-purple-700">{parsabilityScore}%</span>
+              <span className="text-indigo-700">{parsabilityScore}%</span>
             </div>
             <div className="w-full h-2 bg-gray-150 rounded-full overflow-hidden">
               <div className="h-full bg-purple-600 rounded-full transition-all duration-700" style={{ width: `${parsabilityScore}%` }} />
@@ -332,7 +332,7 @@ export default function GoResumeAtsChecker({
           <div className="space-y-1">
             <div className="flex justify-between text-xs font-bold text-slate-700">
               <span>Measurable Impact & Metrics</span>
-              <span className="text-purple-700">{impactScore}%</span>
+              <span className="text-indigo-700">{impactScore}%</span>
             </div>
             <div className="w-full h-2 bg-gray-150 rounded-full overflow-hidden">
               <div className="h-full bg-purple-600 rounded-full transition-all duration-700" style={{ width: `${impactScore}%` }} />
@@ -342,7 +342,7 @@ export default function GoResumeAtsChecker({
           <div className="space-y-1">
             <div className="flex justify-between text-xs font-bold text-slate-700">
               <span>Keywords & Competencies</span>
-              <span className="text-purple-700">{skillsScore}%</span>
+              <span className="text-indigo-700">{skillsScore}%</span>
             </div>
             <div className="w-full h-2 bg-gray-150 rounded-full overflow-hidden">
               <div className="h-full bg-purple-600 rounded-full transition-all duration-700" style={{ width: `${skillsScore}%` }} />
@@ -355,7 +355,7 @@ export default function GoResumeAtsChecker({
       {/* Suggested Fixes */}
       <div className="space-y-3">
         <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
-          <Zap className="w-4 h-4 text-purple-600" />
+          <Zap className="w-4 h-4 text-indigo-600" />
           Recommended Optimizations ({improvements.length})
         </h3>
         

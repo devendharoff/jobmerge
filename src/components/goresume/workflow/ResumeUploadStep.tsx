@@ -198,7 +198,7 @@ export default function ResumeUploadStep({
 
       {/* Header */}
       <div className="text-center max-w-xl mx-auto mb-8">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-[#635ba9] text-xs font-black uppercase tracking-wider mb-2">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-[#4f46e5] text-xs font-black uppercase tracking-wider mb-2">
           <UploadCloud className="w-3.5 h-3.5" />
           Real Document Ingestion
         </div>
@@ -220,7 +220,7 @@ export default function ResumeUploadStep({
             <p className="text-[10px] uppercase font-bold tracking-wider text-slate-400">Target Template</p>
             <p className="text-sm font-black text-slate-900 flex items-center gap-2">
               <span>{selectedTemplate.name}</span>
-              <span className="text-[10px] px-2 py-0.5 rounded font-bold bg-purple-50 text-[#635ba9]">
+              <span className="text-[10px] px-2 py-0.5 rounded font-bold bg-indigo-50 text-[#4f46e5]">
                 {selectedTemplate.isAts ? 'ATS Safe' : 'Visual'}
               </span>
             </p>
@@ -229,7 +229,7 @@ export default function ResumeUploadStep({
 
         <button
           onClick={onSelectTemplateRequested}
-          className="px-3.5 py-1.5 rounded-xl border border-slate-200 hover:border-[#635ba9] text-xs font-bold text-slate-700 hover:text-[#635ba9] transition-all bg-slate-50 hover:bg-purple-50/50"
+          className="px-3.5 py-1.5 rounded-xl border border-slate-200 hover:border-[#4f46e5] text-xs font-bold text-slate-700 hover:text-[#4f46e5] transition-all bg-slate-50 hover:bg-indigo-50/50"
         >
           Change Template (99)
         </button>
@@ -244,8 +244,8 @@ export default function ResumeUploadStep({
           onClick={() => fileInputRef.current?.click()}
           className={`bg-white rounded-2xl border-2 border-dashed p-8 sm:p-12 text-center transition-all cursor-pointer flex flex-col items-center justify-center ${
             isDragOver 
-              ? 'border-[#635ba9] bg-purple-50/40 shadow-lg scale-101' 
-              : 'border-slate-300 hover:border-[#635ba9] hover:bg-slate-50/60 shadow-xs'
+              ? 'border-[#4f46e5] bg-indigo-50/40 shadow-lg scale-101' 
+              : 'border-slate-300 hover:border-[#4f46e5] hover:bg-slate-50/60 shadow-xs'
           }`}
         >
           <input 
@@ -259,7 +259,7 @@ export default function ResumeUploadStep({
             className="hidden" 
           />
 
-          <div className="w-16 h-16 rounded-2xl bg-purple-50 text-[#635ba9] flex items-center justify-center mb-4 shadow-xs">
+          <div className="w-16 h-16 rounded-2xl bg-indigo-50 text-[#4f46e5] flex items-center justify-center mb-4 shadow-xs">
             <UploadCloud className="w-8 h-8" />
           </div>
 
@@ -284,7 +284,7 @@ export default function ResumeUploadStep({
       {/* In-Progress Stages */}
       {['reading', 'extracting', 'classifying', 'mapping'].includes(stage) && (
         <div className="bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 shadow-sm text-center">
-          <div className="w-14 h-14 rounded-2xl bg-purple-50 text-[#635ba9] flex items-center justify-center mx-auto mb-4 animate-spin">
+          <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-[#4f46e5] flex items-center justify-center mx-auto mb-4 animate-spin">
             <RefreshCw className="w-7 h-7" />
           </div>
 
@@ -302,19 +302,19 @@ export default function ResumeUploadStep({
           {/* Progress bar */}
           <div className="w-full max-w-md mx-auto bg-slate-100 rounded-full h-2.5 overflow-hidden mb-4">
             <div 
-              className="bg-[#635ba9] h-full transition-all duration-300 rounded-full"
+              className="bg-[#4f46e5] h-full transition-all duration-300 rounded-full"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
 
           <div className="flex items-center justify-center gap-4 text-xs font-semibold text-slate-500">
-            <span className={stage === 'reading' ? 'text-[#635ba9] font-bold' : ''}>1. Read</span>
+            <span className={stage === 'reading' ? 'text-[#4f46e5] font-bold' : ''}>1. Read</span>
             <span>•</span>
-            <span className={stage === 'extracting' ? 'text-[#635ba9] font-bold' : ''}>2. Extract</span>
+            <span className={stage === 'extracting' ? 'text-[#4f46e5] font-bold' : ''}>2. Extract</span>
             <span>•</span>
-            <span className={stage === 'classifying' ? 'text-[#635ba9] font-bold' : ''}>3. Classify</span>
+            <span className={stage === 'classifying' ? 'text-[#4f46e5] font-bold' : ''}>3. Classify</span>
             <span>•</span>
-            <span className={stage === 'mapping' ? 'text-[#635ba9] font-bold' : ''}>4. Map</span>
+            <span className={stage === 'mapping' ? 'text-[#4f46e5] font-bold' : ''}>4. Map</span>
           </div>
         </div>
       )}
@@ -358,7 +358,7 @@ export default function ResumeUploadStep({
             </div>
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
               <span className="text-[10px] uppercase font-bold text-slate-400 block">Skills Extracted</span>
-              <span className="text-sm font-bold text-purple-700 block">
+              <span className="text-sm font-bold text-indigo-700 block">
                 {extractedSummary.skillsCount} skills
               </span>
             </div>
@@ -379,7 +379,7 @@ export default function ResumeUploadStep({
               onClick={() => {
                 onExtractionComplete(extractedResult.resumeData, extractedResult.classified);
               }}
-              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#635ba9] hover:bg-[#524a91] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition active:scale-98"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition active:scale-98"
             >
               <span>Review Extracted Data</span>
               <ArrowRight className="w-4 h-4" />
@@ -425,7 +425,7 @@ export default function ResumeUploadStep({
 
             <button
               onClick={onSwitchToScratch}
-              className="py-2.5 px-4 rounded-xl bg-[#635ba9] hover:bg-[#524a91] text-white text-xs font-bold transition flex items-center justify-center gap-1.5"
+              className="py-2.5 px-4 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold transition flex items-center justify-center gap-1.5"
             >
               <Sparkles className="w-4 h-4" />
               <span>Start from Scratch Instead</span>

@@ -195,7 +195,7 @@ export default function ResumeScratchStep({
             Guided Resume Builder
           </h1>
           <p className="text-xs text-slate-500">
-            Building with <span className="font-bold text-[#635ba9]">{selectedTemplate.name}</span> template. You can skip any optional section.
+            Building with <span className="font-bold text-[#4f46e5]">{selectedTemplate.name}</span> template. You can skip any optional section.
           </p>
         </div>
 
@@ -220,9 +220,9 @@ export default function ResumeScratchStep({
               onClick={() => setCurrentSection(sec.id)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
                 isActive
-                  ? 'bg-[#635ba9] text-white shadow-xs'
+                  ? 'bg-[#4f46e5] text-white shadow-xs'
                   : isDone
-                    ? 'bg-purple-50 text-[#635ba9] hover:bg-purple-100'
+                    ? 'bg-indigo-50 text-[#4f46e5] hover:bg-indigo-100'
                     : 'bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800'
               }`}
             >
@@ -243,7 +243,7 @@ export default function ResumeScratchStep({
         {currentSection === 'personal' && (
           <div className="space-y-4">
             <div className="flex items-center gap-2 mb-2 pb-2 border-b border-slate-100">
-              <User className="w-5 h-5 text-[#635ba9]" />
+              <User className="w-5 h-5 text-[#4f46e5]" />
               <h2 className="text-lg font-black text-slate-900">Personal & Contact Details</h2>
             </div>
 
@@ -255,7 +255,7 @@ export default function ResumeScratchStep({
                   placeholder="e.g. Alexander Wright"
                   value={data.personal.name}
                   onChange={(e) => updatePersonal('name', e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                  className="w-full px-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                 />
               </div>
 
@@ -266,7 +266,7 @@ export default function ResumeScratchStep({
                   placeholder="e.g. Senior Full-Stack Engineer"
                   value={data.personal.title}
                   onChange={(e) => updatePersonal('title', e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                  className="w-full px-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                 />
               </div>
 
@@ -277,7 +277,7 @@ export default function ResumeScratchStep({
                   placeholder="e.g. alex.wright@example.com"
                   value={data.personal.email}
                   onChange={(e) => updatePersonal('email', e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                  className="w-full px-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                 />
               </div>
 
@@ -288,7 +288,7 @@ export default function ResumeScratchStep({
                   placeholder="e.g. +91 98765 43210"
                   value={data.personal.phone}
                   onChange={(e) => updatePersonal('phone', e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                  className="w-full px-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                 />
               </div>
 
@@ -299,7 +299,7 @@ export default function ResumeScratchStep({
                   placeholder="e.g. Bengaluru, Karnataka"
                   value={data.personal.location}
                   onChange={(e) => updatePersonal('location', e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                  className="w-full px-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                 />
               </div>
 
@@ -310,7 +310,7 @@ export default function ResumeScratchStep({
                   placeholder="e.g. linkedin.com/in/alexanderwright"
                   value={data.personal.linkedin || ''}
                   onChange={(e) => updatePersonal('linkedin', e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                  className="w-full px-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                 />
               </div>
 
@@ -321,7 +321,7 @@ export default function ResumeScratchStep({
                   placeholder="e.g. github.com/alexwright"
                   value={data.personal.github || ''}
                   onChange={(e) => updatePersonal('github', e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                  className="w-full px-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                 />
               </div>
 
@@ -332,7 +332,7 @@ export default function ResumeScratchStep({
                   placeholder="e.g. alexwright.dev"
                   value={data.personal.portfolio || ''}
                   onChange={(e) => updatePersonal('portfolio', e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                  className="w-full px-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                 />
               </div>
             </div>
@@ -344,7 +344,7 @@ export default function ResumeScratchStep({
           <div className="space-y-4">
             <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[#635ba9]" />
+                <Sparkles className="w-5 h-5 text-[#4f46e5]" />
                 <h2 className="text-lg font-black text-slate-900">Professional Summary</h2>
               </div>
               <span className="text-xs text-slate-400">Optional</span>
@@ -359,7 +359,7 @@ export default function ResumeScratchStep({
               placeholder="e.g. Results-driven Software Engineer with 5+ years of experience building high-scale distributed systems, cloud microservices, and modern web applications..."
               value={data.summary}
               onChange={(e) => setData(prev => ({ ...prev, summary: e.target.value }))}
-              className="w-full p-3.5 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#635ba9] leading-relaxed"
+              className="w-full p-3.5 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#4f46e5] leading-relaxed"
             />
           </div>
         )}
@@ -369,12 +369,12 @@ export default function ResumeScratchStep({
           <div className="space-y-4">
             <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <GraduationCap className="w-5 h-5 text-[#635ba9]" />
+                <GraduationCap className="w-5 h-5 text-[#4f46e5]" />
                 <h2 className="text-lg font-black text-slate-900">Education</h2>
               </div>
               <button
                 onClick={addEducation}
-                className="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#635ba9] font-bold text-xs flex items-center gap-1 transition"
+                className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#4f46e5] font-bold text-xs flex items-center gap-1 transition"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Degree / School
               </button>
@@ -386,7 +386,7 @@ export default function ResumeScratchStep({
                 <p className="text-xs font-semibold text-slate-600">No education entries added yet.</p>
                 <button
                   onClick={addEducation}
-                  className="mt-3 px-3 py-1.5 bg-[#635ba9] text-white text-xs font-bold rounded-lg"
+                  className="mt-3 px-3 py-1.5 bg-[#4f46e5] text-white text-xs font-bold rounded-lg"
                 >
                   Add Education Entry
                 </button>
@@ -413,7 +413,7 @@ export default function ResumeScratchStep({
                           placeholder="e.g. Indian Institute of Technology (IIT) Delhi"
                           value={edu.school}
                           onChange={(e) => updateEducation(idx, 'school', e.target.value)}
-                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                         />
                       </div>
                       <div>
@@ -423,7 +423,7 @@ export default function ResumeScratchStep({
                           placeholder="e.g. B.S. in Computer Science"
                           value={edu.degree}
                           onChange={(e) => updateEducation(idx, 'degree', e.target.value)}
-                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                         />
                       </div>
                       <div>
@@ -433,7 +433,7 @@ export default function ResumeScratchStep({
                           placeholder="e.g. 2018 - 2022"
                           value={edu.year}
                           onChange={(e) => updateEducation(idx, 'year', e.target.value)}
-                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                         />
                       </div>
                       <div>
@@ -443,7 +443,7 @@ export default function ResumeScratchStep({
                           placeholder="e.g. 3.8 / 4.0"
                           value={edu.gpa || ''}
                           onChange={(e) => updateEducation(idx, 'gpa', e.target.value)}
-                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                         />
                       </div>
                     </div>
@@ -459,12 +459,12 @@ export default function ResumeScratchStep({
           <div className="space-y-4">
             <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <Briefcase className="w-5 h-5 text-[#635ba9]" />
+                <Briefcase className="w-5 h-5 text-[#4f46e5]" />
                 <h2 className="text-lg font-black text-slate-900">Work Experience & Internships</h2>
               </div>
               <button
                 onClick={addExperience}
-                className="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#635ba9] font-bold text-xs flex items-center gap-1 transition"
+                className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#4f46e5] font-bold text-xs flex items-center gap-1 transition"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Experience
               </button>
@@ -477,7 +477,7 @@ export default function ResumeScratchStep({
                 <p className="text-[11px] text-slate-400 mt-0.5">Students and freshers can skip this and focus on Projects & Education.</p>
                 <button
                   onClick={addExperience}
-                  className="mt-3 px-3 py-1.5 bg-[#635ba9] text-white text-xs font-bold rounded-lg"
+                  className="mt-3 px-3 py-1.5 bg-[#4f46e5] text-white text-xs font-bold rounded-lg"
                 >
                   Add Work Experience
                 </button>
@@ -504,7 +504,7 @@ export default function ResumeScratchStep({
                           placeholder="e.g. Stripe, Google, Acme Corp"
                           value={exp.company}
                           onChange={(e) => updateExperience(idx, 'company', e.target.value)}
-                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                         />
                       </div>
                       <div>
@@ -514,7 +514,7 @@ export default function ResumeScratchStep({
                           placeholder="e.g. Senior Software Engineer"
                           value={exp.role}
                           onChange={(e) => updateExperience(idx, 'role', e.target.value)}
-                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                         />
                       </div>
                       <div>
@@ -524,7 +524,7 @@ export default function ResumeScratchStep({
                           placeholder="e.g. 2022 - Present"
                           value={exp.dates}
                           onChange={(e) => updateExperience(idx, 'dates', e.target.value)}
-                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                         />
                       </div>
                       <div>
@@ -534,7 +534,7 @@ export default function ResumeScratchStep({
                           placeholder="e.g. Bengaluru, Karnataka / Remote"
                           value={exp.location || ''}
                           onChange={(e) => updateExperience(idx, 'location', e.target.value)}
-                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                         />
                       </div>
                     </div>
@@ -548,7 +548,7 @@ export default function ResumeScratchStep({
                         placeholder="• Architected microservices pipeline reducing latency by 35%...&#10;• Led team of 6 engineers migrating databases..."
                         value={exp.description}
                         onChange={(e) => updateExperience(idx, 'description', e.target.value)}
-                        className="w-full p-2.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#635ba9] leading-relaxed"
+                        className="w-full p-2.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#4f46e5] leading-relaxed"
                       />
                     </div>
                   </div>
@@ -563,12 +563,12 @@ export default function ResumeScratchStep({
           <div className="space-y-4">
             <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <FolderGit2 className="w-5 h-5 text-[#635ba9]" />
+                <FolderGit2 className="w-5 h-5 text-[#4f46e5]" />
                 <h2 className="text-lg font-black text-slate-900">Projects & Initiatives</h2>
               </div>
               <button
                 onClick={addProject}
-                className="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#635ba9] font-bold text-xs flex items-center gap-1 transition"
+                className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#4f46e5] font-bold text-xs flex items-center gap-1 transition"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Project
               </button>
@@ -580,7 +580,7 @@ export default function ResumeScratchStep({
                 <p className="text-xs font-semibold text-slate-600">No projects added yet.</p>
                 <button
                   onClick={addProject}
-                  className="mt-3 px-3 py-1.5 bg-[#635ba9] text-white text-xs font-bold rounded-lg"
+                  className="mt-3 px-3 py-1.5 bg-[#4f46e5] text-white text-xs font-bold rounded-lg"
                 >
                   Add Project Entry
                 </button>
@@ -607,7 +607,7 @@ export default function ResumeScratchStep({
                           placeholder="e.g. HyperQueue - Distributed Message Broker"
                           value={proj.title}
                           onChange={(e) => updateProject(idx, 'title', e.target.value)}
-                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                         />
                       </div>
                       <div>
@@ -617,7 +617,7 @@ export default function ResumeScratchStep({
                           placeholder="e.g. Next.js, TypeScript, PostgreSQL"
                           value={proj.technologies || ''}
                           onChange={(e) => updateProject(idx, 'technologies', e.target.value)}
-                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                          className="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                         />
                       </div>
                     </div>
@@ -629,7 +629,7 @@ export default function ResumeScratchStep({
                         placeholder="Built scalable event-driven pipeline serving 50k requests/sec..."
                         value={proj.description}
                         onChange={(e) => updateProject(idx, 'description', e.target.value)}
-                        className="w-full p-2.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                        className="w-full p-2.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                       />
                     </div>
                   </div>
@@ -644,7 +644,7 @@ export default function ResumeScratchStep({
           <div className="space-y-4">
             <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <Code className="w-5 h-5 text-[#635ba9]" />
+                <Code className="w-5 h-5 text-[#4f46e5]" />
                 <h2 className="text-lg font-black text-slate-900">Skills & Competencies</h2>
               </div>
               <span className="text-xs text-slate-500">{currentSkillsList.length} skills listed</span>
@@ -663,11 +663,11 @@ export default function ResumeScratchStep({
                     addSkill(newSkillInput);
                   }
                 }}
-                className="flex-1 px-3 py-2 text-xs sm:text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                className="flex-1 px-3 py-2 text-xs sm:text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
               />
               <button
                 onClick={() => addSkill(newSkillInput)}
-                className="px-4 py-2 bg-[#635ba9] text-white text-xs font-bold rounded-xl hover:bg-[#524a91] transition"
+                className="px-4 py-2 bg-[#4f46e5] text-white text-xs font-bold rounded-xl hover:bg-[#4338ca] transition"
               >
                 Add Skill
               </button>
@@ -678,7 +678,7 @@ export default function ResumeScratchStep({
               {currentSkillsList.map((skill, idx) => (
                 <span
                   key={idx}
-                  className="px-3 py-1 rounded-full text-xs font-semibold bg-purple-50 text-[#635ba9] border border-purple-200 flex items-center gap-1.5"
+                  className="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-[#4f46e5] border border-indigo-200 flex items-center gap-1.5"
                 >
                   <span>{skill}</span>
                   <button
@@ -698,7 +698,7 @@ export default function ResumeScratchStep({
           <div className="space-y-4">
             <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <Award className="w-5 h-5 text-[#635ba9]" />
+                <Award className="w-5 h-5 text-[#4f46e5]" />
                 <h2 className="text-lg font-black text-slate-900">Certifications & Accreditations</h2>
               </div>
               <span className="text-xs text-slate-400">Optional</span>
@@ -719,7 +719,7 @@ export default function ResumeScratchStep({
                       updated[idx] = e.target.value;
                       setData(prev => ({ ...prev, certifications: updated }));
                     }}
-                    className="flex-1 px-3 py-2 text-xs bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#635ba9]"
+                    className="flex-1 px-3 py-2 text-xs bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#4f46e5]"
                   />
                   <button
                     onClick={() => {
@@ -740,7 +740,7 @@ export default function ResumeScratchStep({
                     certifications: [...(prev.certifications || []), '']
                   }));
                 }}
-                className="px-3.5 py-1.5 bg-purple-50 text-[#635ba9] font-bold text-xs rounded-xl flex items-center gap-1"
+                className="px-3.5 py-1.5 bg-indigo-50 text-[#4f46e5] font-bold text-xs rounded-xl flex items-center gap-1"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Certification
               </button>
@@ -771,7 +771,7 @@ export default function ResumeScratchStep({
 
           <button
             onClick={goNext}
-            className="px-5 py-2.5 rounded-xl bg-[#635ba9] hover:bg-[#524a91] text-white font-bold text-xs flex items-center gap-1.5 shadow-md transition active:scale-98"
+            className="px-5 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold text-xs flex items-center gap-1.5 shadow-md transition active:scale-98"
           >
             <span>{currentIndex === sections.length - 1 ? 'Proceed to Review' : 'Next Section'}</span>
             <ArrowRight className="w-3.5 h-3.5" />

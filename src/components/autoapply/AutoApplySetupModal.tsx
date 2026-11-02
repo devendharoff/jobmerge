@@ -111,23 +111,23 @@ export default function AutoApplySetupModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-fade-in text-left">
+    <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6 animate-fade-in text-left">
       <div 
-        className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh] animate-slide-in relative"
+        className="w-full max-w-2xl bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[90vh] animate-slide-in relative"
         onClick={(e) => e.stopPropagation()}
       >
         
         {/* Top Header */}
-        <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-slate-50 via-indigo-50/20 to-purple-50/20">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/20 shrink-0">
-              <Sparkles className="w-5 h-5" />
+        <div className="px-4 py-3.5 sm:px-6 sm:py-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-slate-50 via-indigo-50/20 to-purple-50/20 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 pr-2">
+            <div className="w-9 sm:w-10 h-9 sm:h-10 rounded-xl sm:rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/20 shrink-0">
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <h2 className="text-lg font-black text-slate-900 font-display tracking-tight">
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-lg font-black text-slate-900 font-display tracking-tight truncate">
                 Setup Your Auto Apply
               </h2>
-              <p className="text-xs text-slate-500 font-medium">
+              <p className="text-[11px] sm:text-xs text-slate-500 font-medium">
                 Step {currentStep} of 3 • Takes less than 30 seconds
               </p>
             </div>
@@ -135,60 +135,60 @@ export default function AutoApplySetupModal({
 
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition-colors cursor-pointer"
+            className="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Horizontal Visual Stepper */}
-        <div className="grid grid-cols-3 border-b border-slate-100 bg-slate-50/60 text-xs">
+        <div className="grid grid-cols-3 border-b border-slate-100 bg-slate-50/60 text-[11px] sm:text-xs shrink-0 select-none">
           <button
             onClick={() => setCurrentStep(1)}
-            className={`py-3 px-3 text-center transition-all cursor-pointer flex items-center justify-center gap-2 border-b-2 -mb-px ${
+            className={`py-2.5 sm:py-3 px-1.5 sm:px-3 text-center transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 border-b-2 -mb-px ${
               currentStep === 1
                 ? 'border-indigo-600 text-indigo-600 bg-white font-black'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <span className={`w-5 h-5 rounded-full text-[10px] flex items-center justify-center font-bold ${
+            <span className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full text-[9px] sm:text-[10px] flex items-center justify-center font-bold shrink-0 ${
               currentStep === 1 ? 'bg-indigo-600 text-white' : currentStep > 1 ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'
             }`}>
               {currentStep > 1 ? '✓' : '1'}
             </span>
-            <span className="truncate">Roles & Platform</span>
+            <span className="truncate">Roles</span>
           </button>
 
           <button
             onClick={() => setCurrentStep(2)}
-            className={`py-3 px-3 text-center transition-all cursor-pointer flex items-center justify-center gap-2 border-b-2 -mb-px ${
+            className={`py-2.5 sm:py-3 px-1.5 sm:px-3 text-center transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 border-b-2 -mb-px ${
               currentStep === 2
                 ? 'border-indigo-600 text-indigo-600 bg-white font-black'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <span className={`w-5 h-5 rounded-full text-[10px] flex items-center justify-center font-bold ${
+            <span className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full text-[9px] sm:text-[10px] flex items-center justify-center font-bold shrink-0 ${
               currentStep === 2 ? 'bg-indigo-600 text-white' : currentStep > 2 ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'
             }`}>
               {currentStep > 2 ? '✓' : '2'}
             </span>
-            <span className="truncate">ATS Resume</span>
+            <span className="truncate">Resume</span>
           </button>
 
           <button
             onClick={() => setCurrentStep(3)}
-            className={`py-3 px-3 text-center transition-all cursor-pointer flex items-center justify-center gap-2 border-b-2 -mb-px ${
+            className={`py-2.5 sm:py-3 px-1.5 sm:px-3 text-center transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 border-b-2 -mb-px ${
               currentStep === 3
                 ? 'border-indigo-600 text-indigo-600 bg-white font-black'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <span className={`w-5 h-5 rounded-full text-[10px] flex items-center justify-center font-bold ${
+            <span className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full text-[9px] sm:text-[10px] flex items-center justify-center font-bold shrink-0 ${
               currentStep === 3 ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'
             }`}>
               3
             </span>
-            <span className="truncate">Candidate Info</span>
+            <span className="truncate">Candidate</span>
           </button>
         </div>
 
@@ -412,20 +412,20 @@ export default function AutoApplySetupModal({
                     onClick={() => onUpdatePersona({ resumeStrategy: 'tailored_per_job' })}
                     className={`p-4 rounded-2xl border-2 transition-all cursor-pointer relative ${
                       persona.resumeStrategy === 'tailored_per_job'
-                        ? 'border-purple-600 bg-purple-50/50 shadow-md ring-2 ring-purple-600/10'
+                        ? 'border-indigo-600 bg-indigo-50/50 shadow-md ring-2 ring-indigo-600/10'
                         : 'border-slate-200 bg-white hover:border-slate-300'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 flex items-center gap-1 font-bold">
-                        <Sparkles className="w-3 h-3 text-purple-600" /> Category 2 (AI Powered)
+                      <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 flex items-center gap-1 font-bold">
+                        <Sparkles className="w-3 h-3 text-indigo-600" /> Category 2 (AI Powered)
                       </span>
                       {persona.resumeStrategy === 'tailored_per_job' && (
-                        <CheckCircle2 className="w-5 h-5 text-purple-600" />
+                        <CheckCircle2 className="w-5 h-5 text-indigo-600" />
                       )}
                     </div>
                     <div className="flex items-center gap-2 mb-1">
-                      <Sparkles className="w-4 h-4 text-purple-600 shrink-0" />
+                      <Sparkles className="w-4 h-4 text-indigo-600 shrink-0" />
                       <h4 className="font-black text-slate-900 text-sm">Tailored Resume Per Job</h4>
                     </div>
                     <p className="text-xs text-slate-500 leading-relaxed">
@@ -653,11 +653,11 @@ export default function AutoApplySetupModal({
         </div>
 
         {/* Modal Footer Controls */}
-        <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-3 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {currentStep > 1 ? (
             <button
               onClick={() => setCurrentStep((s) => Math.max(1, s - 1) as any)}
-              className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs hover:bg-slate-100 transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="h-11 px-4 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs hover:bg-slate-100 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
               <span>Back</span>
@@ -665,7 +665,7 @@ export default function AutoApplySetupModal({
           ) : (
             <button
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs hover:bg-slate-100 transition-colors"
+              className="h-11 px-4 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs hover:bg-slate-100 transition-colors"
             >
               Cancel
             </button>
@@ -675,7 +675,7 @@ export default function AutoApplySetupModal({
             {currentStep < 3 ? (
               <button
                 onClick={() => setCurrentStep((s) => Math.min(3, s + 1) as any)}
-                className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white font-black text-xs flex items-center gap-2 transition-colors cursor-pointer shadow-xs"
+                className="h-11 px-5 sm:px-6 rounded-xl bg-slate-900 hover:bg-black text-white font-black text-xs flex items-center gap-2 transition-colors cursor-pointer shadow-xs"
               >
                 <span>Continue</span>
                 <ChevronRight className="w-4 h-4" />
@@ -683,10 +683,10 @@ export default function AutoApplySetupModal({
             ) : (
               <button
                 onClick={handleFinalStart}
-                className="px-7 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs flex items-center gap-2 shadow-md shadow-indigo-600/30 active:scale-95 transition-all cursor-pointer"
+                className="h-11 px-5 sm:px-7 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs sm:text-sm flex items-center gap-2 shadow-md shadow-indigo-600/30 active:scale-95 transition-all cursor-pointer"
               >
-                <Play className="w-3.5 h-3.5 fill-white" />
-                <span>Start Auto Apply Now 🚀</span>
+                <Play className="w-3.5 h-3.5 fill-white shrink-0" />
+                <span className="truncate">Confirm & Launch</span>
               </button>
             )}
           </div>

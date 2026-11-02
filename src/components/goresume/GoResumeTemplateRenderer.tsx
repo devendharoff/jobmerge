@@ -125,7 +125,7 @@ export default function GoResumeTemplateRenderer({
   className = '',
   scale
 }: GoResumeTemplateRendererProps) {
-  const accentColor = color || template.defaultColor || '#635ba9';
+  const accentColor = color || template.defaultColor || '#4f46e5';
   const { 
     personal = { name: '', title: '', email: '', phone: '', location: '' }, 
     summary = '', 
@@ -437,7 +437,7 @@ export default function GoResumeTemplateRenderer({
                   <div key={pIdx} className="space-y-0.5">
                     <div className="flex justify-between items-baseline">
                       <span className="text-xs font-bold text-slate-900">{proj.title}</span>
-                      {proj.url && <span className="text-[10px] text-purple-600 underline">{proj.url}</span>}
+                      {proj.url && <span className="text-[10px] text-indigo-600 underline">{proj.url}</span>}
                     </div>
                     {proj.technologies && <p className="text-[10px] font-semibold text-slate-500">Tech: {proj.technologies}</p>}
                     <p className="text-[10.5px] leading-relaxed text-slate-600">{proj.description}</p>
@@ -669,7 +669,7 @@ export default function GoResumeTemplateRenderer({
                   <div key={pIdx} className="space-y-0.5">
                     <div className="flex justify-between items-baseline">
                       <h3 className="text-xs font-bold text-slate-900">{proj.title}</h3>
-                      {proj.url && <span className="text-[10px] text-purple-600 underline truncate max-w-[140px]">{proj.url}</span>}
+                      {proj.url && <span className="text-[10px] text-indigo-600 underline truncate max-w-[140px]">{proj.url}</span>}
                     </div>
                     {proj.technologies && (
                       <p className="text-[10px] font-bold text-slate-500">Tech: {proj.technologies}</p>
@@ -978,7 +978,7 @@ export default function GoResumeTemplateRenderer({
                   <div key={idx} className="space-y-0.5">
                     <div className="flex justify-between items-baseline">
                       <h3 className="text-xs font-bold text-slate-900">{proj.title}</h3>
-                      {proj.url && <span className="text-[10px] text-purple-600 underline font-mono">{proj.url}</span>}
+                      {proj.url && <span className="text-[10px] text-indigo-600 underline font-mono">{proj.url}</span>}
                     </div>
                     {proj.technologies && (
                       <p className="text-[10px] font-semibold text-slate-500 font-mono">Stack: {proj.technologies}</p>
@@ -1256,7 +1256,7 @@ export default function GoResumeTemplateRenderer({
                     <div key={pIdx} className="space-y-0.5">
                       <div className="flex justify-between items-baseline">
                         <h3 className="text-xs font-bold text-slate-900">{proj.title}</h3>
-                        {proj.url && <span className="text-[10px] text-purple-600 underline">{proj.url}</span>}
+                        {proj.url && <span className="text-[10px] text-indigo-600 underline">{proj.url}</span>}
                       </div>
                       {proj.technologies && <p className="text-[10px] font-semibold text-slate-500">Tech: {proj.technologies}</p>}
                       <p className="text-[10.5px] leading-relaxed text-slate-600">{proj.description}</p>
@@ -1290,7 +1290,7 @@ export default function GoResumeTemplateRenderer({
                     </span>
                   ))}
                   {displaySkills.length > 20 && (
-                    <span className="px-2 py-0.5 bg-purple-50 text-purple-700 text-[10px] font-bold rounded border border-purple-200">
+                    <span className="px-2 py-0.5 bg-indigo-50 text-indigo-700 text-[10px] font-bold rounded border border-indigo-200">
                       +{displaySkills.length - 20} more
                     </span>
                   )}
@@ -1331,7 +1331,7 @@ export default function GoResumeTemplateRenderer({
                 <div className="space-y-1 text-[10px] text-slate-700">
                   {displayCertifications.map((c, i) => (
                     <div key={i} className="flex items-start gap-1">
-                      <span className="text-purple-600">•</span>
+                      <span className="text-indigo-600">•</span>
                       <span>{c}</span>
                     </div>
                   ))}
@@ -1430,7 +1430,7 @@ export default function GoResumeTemplateRenderer({
                 </span>
               ))}
               {displaySkills.length > 24 && (
-                <span className="px-2 py-0.5 bg-purple-50 text-purple-700 text-[10px] font-bold rounded border border-purple-200">
+                <span className="px-2 py-0.5 bg-indigo-50 text-indigo-700 text-[10px] font-bold rounded border border-indigo-200">
                   +{displaySkills.length - 24} more
                 </span>
               )}
@@ -1515,7 +1515,7 @@ export default function GoResumeTemplateRenderer({
                 <div key={idx} className="space-y-0.5">
                   <div className="flex justify-between items-baseline">
                     <h3 className="text-xs font-bold text-slate-900">{proj.title}</h3>
-                    {proj.url && <span className="text-[10px] text-purple-600 underline">{proj.url}</span>}
+                    {proj.url && <span className="text-[10px] text-indigo-600 underline">{proj.url}</span>}
                   </div>
                   {proj.technologies && (
                     <p className="text-[10px] font-semibold text-slate-500">Tech Stack: {proj.technologies}</p>
@@ -1539,7 +1539,7 @@ export default function GoResumeTemplateRenderer({
             <div className="flex flex-wrap gap-2 text-[10.5px] text-slate-700 pt-1">
               {displayCertifications.map((cert, cIdx) => (
                 <span key={cIdx} className="flex items-center gap-1 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
-                  <Award className="w-3 h-3 text-purple-600" /> {cert}
+                  <Award className="w-3 h-3 text-indigo-600" /> {cert}
                 </span>
               ))}
             </div>

@@ -86,7 +86,7 @@ export default function AutoApplyTemplateSelectorModal({
               <h2 className="text-lg font-black text-slate-900 tracking-tight">
                 Select Auto-Apply ATS Resume Style
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-100 text-[#635ba9]">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-100 text-indigo-700">
                 Core 6 ATS Pack
               </span>
             </div>
@@ -125,7 +125,7 @@ export default function AutoApplyTemplateSelectorModal({
                   onClick={() => setSelectedTemplateId(tmpl.id)}
                   className={`group relative rounded-2xl border-2 p-4 transition-all cursor-pointer flex flex-col justify-between ${
                     isSelected
-                      ? 'border-[#635ba9] bg-purple-50/40 ring-2 ring-[#635ba9]/30 shadow-md'
+                      ? 'border-[#4f46e5] bg-indigo-50/40 ring-2 ring-[#4f46e5]/20 shadow-md'
                       : 'border-slate-200 hover:border-slate-300 bg-white hover:shadow-md'
                   }`}
                 >
@@ -139,7 +139,7 @@ export default function AutoApplyTemplateSelectorModal({
                         <ShieldCheck className="w-3 h-3" /> 100% ATS
                       </span>
                       <div className={`w-5 h-5 rounded-full flex items-center justify-center border transition-all ${
-                        isSelected ? 'bg-[#635ba9] border-[#635ba9] text-white' : 'border-slate-300 bg-white'
+                        isSelected ? 'bg-[#4f46e5] border-[#4f46e5] text-white' : 'border-slate-300 bg-white'
                       }`}>
                         {isSelected && <Check className="w-3 h-3" />}
                       </div>
@@ -173,7 +173,7 @@ export default function AutoApplyTemplateSelectorModal({
                       <h3 className="text-sm font-black text-slate-900">{tmpl.name}</h3>
                       <span className="text-[10px] font-semibold text-slate-400">Single Column</span>
                     </div>
-                    <p className="text-xs font-bold text-[#635ba9]">{tmpl.tagline}</p>
+                    <p className="text-xs font-bold text-[#4f46e5]">{tmpl.tagline}</p>
                     <p className="text-[11px] text-slate-500 leading-snug line-clamp-2 mt-1">{tmpl.description}</p>
                   </div>
 
@@ -198,7 +198,7 @@ export default function AutoApplyTemplateSelectorModal({
           {/* Accent Color & Typography Selection */}
           <div className="p-5 rounded-2xl border border-slate-200 bg-slate-50/80 space-y-4">
             <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-2">
-              <Palette className="w-4 h-4 text-[#635ba9]" />
+              <Palette className="w-4 h-4 text-indigo-600" />
               <span>Accent Color & Typography</span>
             </h4>
 
@@ -213,7 +213,7 @@ export default function AutoApplyTemplateSelectorModal({
                       onClick={() => setSelectedColor(col)}
                       style={{ backgroundColor: col }}
                       className={`w-7 h-7 rounded-full transition-transform border border-slate-300 flex items-center justify-center ${
-                        selectedColor === col ? 'ring-2 ring-[#635ba9] scale-110 shadow-xs' : 'hover:scale-105'
+                        selectedColor === col ? 'ring-2 ring-indigo-600 scale-110 shadow-xs' : 'hover:scale-105'
                       }`}
                     >
                       {selectedColor === col && <Check className="w-3.5 h-3.5 text-white" />}
@@ -244,7 +244,7 @@ export default function AutoApplyTemplateSelectorModal({
                       onClick={() => setSelectedFont(f.id as any)}
                       className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all ${
                         selectedFont === f.id
-                          ? 'bg-[#635ba9] text-white border-[#635ba9]'
+                          ? 'bg-[#4f46e5] text-white border-[#4f46e5]'
                           : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
                       }`}
                     >
@@ -273,7 +273,7 @@ export default function AutoApplyTemplateSelectorModal({
             </button>
             <button
               onClick={handleSave}
-              className="px-5 py-2.5 rounded-xl bg-[#635ba9] hover:bg-[#524a91] text-white text-xs font-black shadow-md hover:shadow-lg transition-all flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-md hover:shadow-lg transition-all flex items-center gap-2"
             >
               {showSavedToast ? (
                 <>
@@ -357,7 +357,7 @@ export default function AutoApplyTemplateSelectorModal({
                   setSelectedTemplateId(previewTemplate.id);
                   setPreviewTemplate(null);
                 }}
-                className="px-4 py-2 bg-[#635ba9] text-white text-xs font-bold rounded-xl"
+                className="px-4 py-2 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-xl transition-all"
               >
                 Select {previewTemplate.name}
               </button>

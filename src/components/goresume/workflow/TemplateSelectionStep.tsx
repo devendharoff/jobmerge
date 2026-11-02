@@ -82,7 +82,7 @@ export default function TemplateSelectionStep({
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
               Select Your Resume Template
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-[#635ba9]">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-[#4f46e5]">
               {GORESUME_TEMPLATES_CATALOG.length} Templates
             </span>
           </div>
@@ -103,7 +103,7 @@ export default function TemplateSelectionStep({
           <div>
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-black text-slate-900">{selectedTemplate.name}</span>
-              <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-purple-50 text-[#635ba9]">
+              <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-indigo-50 text-[#4f46e5]">
                 {selectedTemplate.isAts ? 'ATS' : 'Visual'}
               </span>
             </div>
@@ -113,7 +113,7 @@ export default function TemplateSelectionStep({
           </div>
           <button
             onClick={onConfirmAndProceed}
-            className="py-2 px-4 rounded-xl bg-[#635ba9] hover:bg-[#524a91] text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition active:scale-98"
+            className="py-2 px-4 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition active:scale-98"
           >
             <span>Use Template</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -133,7 +133,7 @@ export default function TemplateSelectionStep({
               placeholder="Search by name, layout, or role (e.g., Harvard, Modern, Minimalist)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#635ba9] transition-all"
+              className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-[#4f46e5] transition-all"
             />
             {searchQuery && (
               <button 
@@ -177,7 +177,7 @@ export default function TemplateSelectionStep({
                 onClick={() => setActiveCategory(cat)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   activeCategory === cat
-                    ? 'bg-[#635ba9] text-white shadow-xs'
+                    ? 'bg-[#4f46e5] text-white shadow-xs'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
                 }`}
               >
@@ -204,13 +204,13 @@ export default function TemplateSelectionStep({
               onClick={() => onSelectTemplate(template)}
               className={`group bg-white rounded-2xl border-2 transition-all duration-150 flex flex-col overflow-hidden cursor-pointer relative hover:shadow-lg ${
                 isSelected
-                  ? 'border-[#635ba9] ring-2 ring-[#635ba9]/30 shadow-md scale-102'
+                  ? 'border-[#4f46e5] ring-2 ring-[#4f46e5]/30 shadow-md scale-102'
                   : 'border-slate-200 hover:border-purple-300'
               }`}
             >
               {/* Selected Badge */}
               {isSelected && (
-                <div className="absolute top-2.5 right-2.5 z-10 w-6 h-6 rounded-full bg-[#635ba9] text-white flex items-center justify-center shadow-md">
+                <div className="absolute top-2.5 right-2.5 z-10 w-6 h-6 rounded-full bg-[#4f46e5] text-white flex items-center justify-center shadow-md">
                   <Check className="w-3.5 h-3.5 stroke-3" />
                 </div>
               )}
@@ -259,7 +259,7 @@ export default function TemplateSelectionStep({
                       onSelectTemplate(template);
                       onConfirmAndProceed();
                     }}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#635ba9] text-white text-xs font-bold hover:bg-[#524a91] flex items-center gap-1 shadow-md"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#4f46e5] text-white text-xs font-bold hover:bg-[#4338ca] flex items-center gap-1 shadow-md"
                   >
                     Use
                   </button>
@@ -310,7 +310,7 @@ export default function TemplateSelectionStep({
               setActiveCategory('All');
               setAtsOnly(false);
             }}
-            className="mt-4 px-4 py-2 rounded-xl text-xs font-bold bg-[#635ba9] text-white"
+            className="mt-4 px-4 py-2 rounded-xl text-xs font-bold bg-[#4f46e5] text-white"
           >
             Reset Filters
           </button>
@@ -343,7 +343,7 @@ export default function TemplateSelectionStep({
           </button>
           <button
             onClick={onConfirmAndProceed}
-            className="px-5 py-2.5 rounded-xl bg-[#635ba9] hover:bg-[#524a91] text-xs font-black text-white flex items-center gap-2 shadow-md transition active:scale-98"
+            className="px-5 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-xs font-black text-white flex items-center gap-2 shadow-md transition active:scale-98"
           >
             <span>Confirm & Continue</span>
             <ArrowRight className="w-4 h-4" />
@@ -358,7 +358,7 @@ export default function TemplateSelectionStep({
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <div className="flex items-center gap-2">
                 <h3 className="font-black text-base text-slate-900">{previewModalTemplate.name}</h3>
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-[#635ba9]">
+                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-[#4f46e5]">
                   {previewModalTemplate.category}
                 </span>
               </div>
@@ -395,7 +395,7 @@ export default function TemplateSelectionStep({
                   setPreviewModalTemplate(null);
                   onConfirmAndProceed();
                 }}
-                className="px-4 py-2 bg-[#635ba9] hover:bg-[#524a91] text-white text-xs font-bold rounded-xl shadow-sm"
+                className="px-4 py-2 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-xl shadow-sm"
               >
                 Use This Template
               </button>
