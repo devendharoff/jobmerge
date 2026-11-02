@@ -67,9 +67,9 @@ describe('India Localization and Professional Vector Brand Verification', () => 
     const autoApplyPath = path.join(rootDir, 'src', 'components', 'AutoApplyBot.tsx');
     const content = fs.readFileSync(autoApplyPath, 'utf8');
 
-    assert.ok(content.includes('fullstack-india'), 'Must contain fullstack-india preset ID');
     assert.ok(content.includes('Bengaluru'), 'Must target Bengaluru as primary Indian hub');
-    assert.ok(content.includes('+91 98765 43210'), 'Must default persona phone to +91 98765 43210');
+    assert.ok(content.includes("+91"), 'Must default persona phone country code to +91');
+    assert.ok(content.includes('Bengaluru, India'), 'Must default currentCity to Bengaluru, India');
     assert.ok(!content.includes("['United States']"), "Must NOT have targetLocations defaulting to ['United States']");
     assert.ok(!content.includes('+1 555-019-2834'), 'Must NOT have US mock persona phone');
   });

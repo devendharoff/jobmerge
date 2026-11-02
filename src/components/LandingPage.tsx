@@ -288,10 +288,10 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             </button>
             <div className="pt-2 border-t border-gray-100 flex flex-col gap-2">
               <button 
-                onClick={() => { onNavigate('SignIn'); setIsMobileNavOpen(false); }}
+                onClick={() => { onNavigate(isSignedIn ? 'Dashboard' : 'SignIn'); setIsMobileNavOpen(false); }}
                 className="w-full py-2.5 text-center text-sm font-bold text-gray-700 hover:text-[#4f46e5] border border-gray-200 rounded-xl"
               >
-                Sign in
+                {isSignedIn ? 'Dashboard' : 'Sign in'}
               </button>
             </div>
           </div>

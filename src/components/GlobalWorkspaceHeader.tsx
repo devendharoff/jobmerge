@@ -133,8 +133,8 @@ export default function GlobalWorkspaceHeader({
         {/* Left Column: Contextual Workspace Indicator + Editorial Headline + Description */}
         <div className="min-w-0 flex-1">
           {/* Subtle Workspace Indicator (12–13px, medium) */}
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-50/80 border border-purple-200/50 text-[#635ba9] text-xs font-medium tracking-wide mb-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#635ba9]" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200/60 text-[#4f46e5] text-xs font-semibold tracking-wide mb-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#4f46e5]" />
             <span>Workspace • {displayWorkspace}</span>
           </div>
 
@@ -174,7 +174,7 @@ export default function GlobalWorkspaceHeader({
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setIsDropdownOpen(prev => !prev)}
-              className="group flex items-center gap-2.5 p-1.5 pr-3 bg-white border border-slate-200 hover:border-purple-200 rounded-xl transition-all shadow-2xs hover:shadow-xs cursor-pointer text-left"
+              className="group flex items-center gap-2.5 p-1.5 pr-3 bg-white border border-slate-200 hover:border-indigo-300 rounded-xl transition-all shadow-2xs hover:shadow-xs cursor-pointer text-left"
               title="Account Settings & Profile"
             >
               {userProfile.avatarUrl && !avatarError ? (
@@ -185,7 +185,7 @@ export default function GlobalWorkspaceHeader({
                   className="w-8 h-8 rounded-lg object-cover border border-slate-200/80 shrink-0"
                 />
               ) : (
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs">
+                <div className="w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs">
                   {userInitials}
                 </div>
               )}
@@ -214,8 +214,8 @@ export default function GlobalWorkspaceHeader({
                     <p className="text-xs text-slate-400 truncate mt-0.5">{userProfile.email}</p>
                   )}
                   <div className="mt-2 flex items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-purple-50 text-[#635ba9] border border-purple-200/50">
-                      <Sparkles className="w-3 h-3" />
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+                      <Sparkles className="w-3 h-3 text-indigo-500" />
                       <span>{userProfile.plan || 'Free'} Plan</span>
                     </span>
                   </div>
@@ -244,7 +244,7 @@ export default function GlobalWorkspaceHeader({
                       }}
                       className="w-full px-4 py-2 text-left text-sm text-slate-700 hover:text-slate-900 hover:bg-slate-50 flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
-                      <Sparkles className="w-4 h-4 text-purple-500" />
+                      <Sparkles className="w-4 h-4 text-indigo-500" />
                       <span>Plan & Billing</span>
                     </button>
                   )}

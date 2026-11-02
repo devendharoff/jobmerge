@@ -11,8 +11,8 @@ import GoResumeTemplateRenderer, { ResumeData } from './GoResumeTemplateRenderer
 import GoResumeEditor from './GoResumeEditor';
 import GoResumeAtsChecker, { computeAtsScore } from './GoResumeAtsChecker';
 import GoResumeTemplateGalleryModal from './GoResumeTemplateGalleryModal';
+import GoResumeMobileWizard from './GoResumeMobileWizard';
 import GoResumeDashboard, { SavedResume } from './GoResumeDashboard';
-import GoResumeAuth from './GoResumeAuth';
 import { generateResumeDocxBlob, downloadResumePdf, generatePureVectorPdf, printResumeDocument } from '../../utils/resumeExportEngine';
 import { extractDocumentTextInBrowser } from '../../utils/browserDocumentExtractor';
 import { classifyResumeText } from '../../utils/resumeClassifier';
@@ -179,8 +179,8 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
     };
   });
 
-  // 2. View Mode: 'dashboard' | 'editor' | 'auth'
-  const [viewMode, setViewMode] = useState<'dashboard' | 'editor' | 'auth'>('dashboard');
+  // 2. View Mode: 'dashboard' | 'editor'
+  const [viewMode, setViewMode] = useState<'dashboard' | 'editor'>('dashboard');
 
   // 3. Saved Resumes List (Strictly user-data driven, zero demo data)
   const [resumes, setResumes] = useState<SavedResume[]>(() => {
@@ -280,6 +280,24 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
     degrees: number;
     skills: number;
   } | null>(null);
+
+  // Mobile preview responsive scale factor matching A4 canvas
+  const [mobilePreviewScale, setMobilePreviewScale] = useState(0.46);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (typeof window !== 'undefined') {
+        const w = window.innerWidth;
+        if (w < 768) {
+          const targetW = Math.min(w - 32, 420);
+          setMobilePreviewScale(Number((targetW / 794).toFixed(3)));
+        }
+      }
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Hidden file input for uploading resume
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -876,28 +894,30 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
   };
 
   // Export PDF Handler (Guarantees direct file download with user metadata embedded)
-  const handleDownloadPdf = async () => {
+  const handleDownloadPdf = async (targetResume?: SavedResume) => {
+    const resumeToExport = targetResume || activeResume;
     setIsExporting(true);
     try {
-      const element = document.getElementById('resume-document');
+      const isExportingActiveElement = !targetResume || targetResume.id === activeResume.id;
+      const element = isExportingActiveElement ? document.getElementById('resume-document') : null;
       await downloadResumePdf(
         element, 
-        activeResume.data as any, 
+        resumeToExport.data as any, 
         {
           paperSize: 'A4',
           margins: { top: 0, right: 0, bottom: 0, left: 0 },
           bodyFontSize: 10
         }, 
         { 
-          name: activeResume.data.personal.name || currentUser.name, 
-          email: activeResume.data.personal.email || currentUser.email 
+          name: resumeToExport.data.personal.name || currentUser.name, 
+          email: resumeToExport.data.personal.email || currentUser.email 
         }
       );
     } catch (err) {
       console.warn('PDF export fallback to pure vector:', err);
-      generatePureVectorPdf(activeResume.data as any, undefined, { 
-        name: activeResume.data.personal.name || currentUser.name, 
-        email: activeResume.data.personal.email || currentUser.email 
+      generatePureVectorPdf(resumeToExport.data as any, undefined, { 
+        name: resumeToExport.data.personal.name || currentUser.name, 
+        email: resumeToExport.data.personal.email || currentUser.email 
       });
     } finally {
       setIsExporting(false);
@@ -946,22 +966,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
   }, [selectedTemplate, activeResume.color]);
 
   // =========================================================================
-  // VIEW 1: AUTHENTICATION PAGE
-  // =========================================================================
-  if (viewMode === 'auth') {
-    return (
-      <GoResumeAuth
-        onSuccess={(user) => {
-          setCurrentUser(user);
-          setViewMode('dashboard');
-        }}
-        onCancel={() => setViewMode('dashboard')}
-      />
-    );
-  }
-
-  // =========================================================================
-  // VIEW 2: DASHBOARD VIEW ("Your Resumes")
+  // VIEW: DASHBOARD VIEW ("Your Resumes")
   // =========================================================================
   if (viewMode === 'dashboard') {
     return (
@@ -982,6 +987,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
             setActiveResumeId(id);
             setViewMode('editor');
           }}
+          onDownloadResume={handleDownloadPdf}
           onCreateNew={() => setIsGalleryOpen(true)}
           onTriggerUpload={() => fileInputRef.current?.click()}
           onDuplicateResume={handleDuplicateResume}
@@ -992,8 +998,6 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
             setViewMode('editor');
             setActiveDesktopTab('ats');
           }}
-          onSignOut={() => setViewMode('auth')}
-          onOpenAuth={() => setViewMode('auth')}
         />
 
         {/* Global Template Gallery Modal */}
@@ -1105,7 +1109,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
       {/* ===================================================================== */}
       {/* TOP NAVBAR (Primary: Title, Saved, Template | Secondary: ATS, Exports) */}
       {/* ===================================================================== */}
-      <header className="no-print min-h-16 bg-white border-b border-slate-200 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 z-30 shrink-0 shadow-xs">
+      <header className="no-print hidden md:flex min-h-16 bg-white border-b border-slate-200 px-4 sm:px-6 py-2.5 flex-wrap items-center justify-between gap-3 z-30 shrink-0 shadow-xs">
         
         {/* Primary Group: Back + Editable Title + Saved + Template Selector */}
         <div className="flex items-center flex-wrap gap-2.5 sm:gap-3.5 min-w-0">
@@ -1284,7 +1288,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
 
           {/* PDF Download Button (Primary CTA) */}
           <button
-            onClick={handleDownloadPdf}
+            onClick={() => handleDownloadPdf()}
             disabled={isExporting}
             className="flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs font-bold bg-[#635ba9] hover:bg-[#524a91] text-white rounded-xl shadow-xs hover:shadow-md transition-all active:scale-95 shrink-0"
             title="Download Clean ATS-Compliant PDF"
@@ -1297,42 +1301,46 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
       </header>
 
       {/* ===================================================================== */}
-      {/* MOBILE SEGMENTED TABS (< md) */}
+      {/* MOBILE SEGMENTED 3-PILL TOP BAR (< md) - Exact 1:1 match with user screenshot */}
       {/* ===================================================================== */}
-      <div className="no-print md:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center justify-around shrink-0 z-20">
-        <button
-          onClick={() => setViewMode('dashboard')}
-          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back
-        </button>
+      <div className="no-print md:hidden bg-white border-b border-gray-200 px-3 py-2.5 flex items-center justify-between gap-2 shrink-0 z-30 shadow-2xs">
+        {/* Tab 1: Editor */}
         <button
           onClick={() => setActiveMobileTab('edit')}
-          className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-            activeMobileTab === 'edit' ? 'bg-[#635ba9] text-white' : 'text-slate-600'
+          className={`flex-1 py-2 px-3 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            activeMobileTab === 'edit'
+              ? 'bg-[#5B4DFB] text-white shadow-xs'
+              : 'bg-white border border-gray-200 text-slate-700 hover:bg-slate-50'
           }`}
         >
-          <Edit3 className="w-3.5 h-3.5" /> Edit
+          <Edit3 className="w-4 h-4" />
+          <span>Editor</span>
         </button>
+
+        {/* Tab 2: Preview (Active in user screenshot) */}
         <button
           onClick={() => setActiveMobileTab('preview')}
-          className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-            activeMobileTab === 'preview' ? 'bg-[#635ba9] text-white' : 'text-slate-600'
+          className={`flex-1 py-2 px-3 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            activeMobileTab === 'preview'
+              ? 'bg-[#5B4DFB] text-white shadow-xs'
+              : 'bg-white border border-gray-200 text-slate-700 hover:bg-slate-50'
           }`}
         >
-          <Eye className="w-3.5 h-3.5" /> Preview
+          <Eye className="w-4 h-4" />
+          <span>Preview</span>
         </button>
+
+        {/* Tab 3: Tailor */}
         <button
-          onClick={() => setIsGalleryOpen(true)}
-          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600"
+          onClick={() => setActiveMobileTab('tailor')}
+          className={`flex-1 py-2 px-3 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            activeMobileTab === 'tailor'
+              ? 'bg-[#5B4DFB] text-white shadow-xs'
+              : 'bg-white border border-gray-200 text-slate-700 hover:bg-slate-50'
+          }`}
         >
-          <LayoutGrid className="w-3.5 h-3.5 text-[#635ba9]" /> Templates
-        </button>
-        <button
-          onClick={() => setIsAtsDrawerOpen(true)}
-          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-emerald-700 bg-emerald-50"
-        >
-          <ShieldCheck className="w-3.5 h-3.5" /> {atsScore.overallScore}%
+          <Sparkles className="w-4 h-4" />
+          <span>Tailor</span>
         </button>
       </div>
 
@@ -1356,9 +1364,138 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
       )}
 
       {/* ===================================================================== */}
+      {/* MOBILE WORKSPACE CONTAINER (< md) */}
+      {/* ===================================================================== */}
+      <div className="md:hidden flex-1 flex flex-col overflow-hidden relative">
+        {activeMobileTab === 'edit' && (
+          <div className="flex-1 overflow-y-auto flex flex-col">
+            {/* Mobile Resume Strength Bar */}
+            <div className="no-print bg-white border-b border-gray-100 px-5 py-3 flex items-center justify-between shrink-0">
+              <div>
+                <div className="font-bold text-sm text-slate-900">Resume strength</div>
+                <div className="text-xs text-slate-500 mt-0.5">Complete details to score more</div>
+              </div>
+              <div className="px-2 py-0.5 rounded-md bg-[#0E7A4A] text-white font-bold text-xs">
+                {atsScore.overallScore || 8}%
+              </div>
+            </div>
+
+            <GoResumeMobileWizard
+              data={activeResume.data}
+              onChange={handleResumeDataChange}
+              selectedTemplate={selectedTemplate}
+              onOpenTemplateGallery={() => setIsGalleryOpen(true)}
+              onOpenPreview={() => setActiveMobileTab('preview')}
+              score={atsScore.overallScore || 8}
+            />
+          </div>
+        )}
+
+        {/* PREVIEW TAB: EXACT 1:1 REPLICATION OF USER SCREENSHOT */}
+        {activeMobileTab === 'preview' && (
+          <div className="flex-1 overflow-y-auto bg-[#f3f4f6] p-4 pb-28 flex flex-col items-center">
+            {/* Centered A4 Floating Sheet with Rounded Corners & Soft Shadow */}
+            <div 
+              className="bg-white rounded-2xl shadow-lg border border-slate-200/90 overflow-hidden shrink-0"
+              style={{
+                width: `${794 * mobilePreviewScale}px`,
+                height: `${1123 * mobilePreviewScale}px`,
+                position: 'relative'
+              }}
+            >
+              <div
+                id="resume-document"
+                style={{
+                  width: '794px',
+                  minHeight: '1123px',
+                  transform: `scale(${mobilePreviewScale})`,
+                  transformOrigin: 'top left',
+                  position: 'absolute',
+                  top: 0,
+                  left: 0
+                }}
+              >
+                <GoResumeTemplateRenderer
+                  data={activeResume.data}
+                  template={selectedTemplate}
+                  color={activeResume.color}
+                  fontFamily={activeResume.fontFamily}
+                />
+              </div>
+            </div>
+
+            {/* Page Counter Pill (Image: "Page 1 of 1") */}
+            <div className="mt-4 px-6 py-2 rounded-full bg-slate-100/95 border border-slate-300 text-slate-800 text-sm font-semibold shadow-2xs select-none">
+              Page 1 of 1
+            </div>
+
+            {/* Sticky Bottom Actions Bar (Image: [ 🎨 Templates ] and [ 📥 Download PDF ]) */}
+            <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-3 z-30 flex items-center justify-between gap-3 shadow-lg">
+              {/* Left: Templates Button */}
+              <button
+                onClick={() => setIsGalleryOpen(true)}
+                className="flex-1 h-12 rounded-2xl border-2 border-[#5B4DFB]/30 hover:border-[#5B4DFB] text-[#5B4DFB] bg-white font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98 shadow-2xs"
+              >
+                <Palette className="w-4 h-4 text-[#5B4DFB]" />
+                <span>Templates</span>
+              </button>
+
+              {/* Right: Download PDF Button */}
+              <button
+                onClick={() => handleDownloadPdf()}
+                disabled={isExporting}
+                className="flex-1 h-12 rounded-2xl bg-[#5B4DFB] hover:bg-[#4939E3] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition-all active:scale-98 disabled:opacity-50 cursor-pointer"
+              >
+                <Download className="w-4 h-4 text-white" />
+                <span>{isExporting ? 'Generating...' : 'Download PDF'}</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* TAILOR TAB: MOBILE AI SMART TAILOR */}
+        {activeMobileTab === 'tailor' && (
+          <div className="flex-1 overflow-y-auto bg-slate-50 p-4 pb-28">
+            <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#5B4DFB]" />
+                  <h3 className="font-bold text-sm text-slate-900">Smart Resume Tailoring</h3>
+                </div>
+                <button
+                  onClick={() => setActiveMobileTab('preview')}
+                  className="text-xs text-[#5B4DFB] font-bold hover:underline"
+                >
+                  View Preview →
+                </button>
+              </div>
+
+              <SmartTailorEngine
+                tailoringData={tailoringResponse}
+                isLoading={isTailoringLoading}
+                onGenerate={handleGenerateTailoring}
+                onAcceptSuggestion={handleAcceptTailoringSuggestion}
+                onRejectSuggestion={handleRejectTailoringSuggestion}
+                onRestoreOriginal={handleRestoreTailoringOriginal}
+                onAcceptAllVerified={handleAcceptAllVerifiedSuggestions}
+                onApplyChangesAndProceed={() => {
+                  handleSaveTailoredResume();
+                  setActiveMobileTab('preview');
+                }}
+                onProvideClarification={handleProvideClarification}
+                onReviewManually={() => setActiveMobileTab('edit')}
+                targetRole={tailoringTargetRole}
+                targetCompany={tailoringTargetCompany}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ===================================================================== */}
       {/* MAIN WORKSPACE BODY (Split Screen Desktop / Responsive Mobile) */}
       {/* ===================================================================== */}
-      <div className="flex-1 flex overflow-hidden relative">
+      <div className="hidden md:flex flex-1 overflow-hidden relative">
         
         {/* LEFT COLUMN: Form Editor & Controls */}
         <div 
@@ -1818,26 +1955,6 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Mobile floating toggle to switch between Edit and Live Preview */}
-        <div className="md:hidden fixed bottom-5 right-5 z-40 no-print">
-          <button
-            onClick={() => setActiveMobileTab(prev => prev === 'edit' ? 'preview' : 'edit')}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#635ba9] text-white font-bold text-xs shadow-xl active:scale-95 transition-all border-2 border-white/40 cursor-pointer"
-          >
-            {activeMobileTab === 'edit' ? (
-              <>
-                <Eye className="w-4 h-4" />
-                <span>View Design</span>
-              </>
-            ) : (
-              <>
-                <Edit3 className="w-4 h-4" />
-                <span>Edit Content</span>
-              </>
-            )}
-          </button>
         </div>
 
       </div>

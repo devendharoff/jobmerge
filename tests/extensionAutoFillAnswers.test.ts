@@ -75,13 +75,14 @@ describe('JobMerge Extension: Automated Question Filling & Persona Verification'
   });
 
   it('verifies AutoApplyBot UI provides archetype selector for Students/Interns, Freshers, and Experienced', () => {
-    assert.ok(fs.existsSync(botPath), 'AutoApplyBot.tsx must exist');
-    const content = fs.readFileSync(botPath, 'utf8');
+    const configPath = path.join(rootDir, 'src', 'components', 'autoapply', 'AutoApplyConfiguration.tsx');
+    assert.ok(fs.existsSync(configPath), 'AutoApplyConfiguration.tsx must exist');
+    const content = fs.readFileSync(configPath, 'utf8');
 
     assert.ok(content.includes('candidateType'), 'Must have candidateType state');
     assert.ok(content.includes('Student / Intern'), 'Must offer Student / Intern archetype');
     assert.ok(content.includes('Fresher'), 'Must offer Fresher archetype');
     assert.ok(content.includes('Experienced'), 'Must offer Experienced archetype');
-    assert.ok(content.includes('intern-student'), 'Must include internship strategy preset');
+    assert.ok(content.includes('student_intern'), 'Must include student/intern strategy preset');
   });
 });

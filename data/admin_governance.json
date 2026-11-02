@@ -113,7 +113,7 @@
         "resumesCreated": 0
       },
       "lastActive": "2026-10-31T14:07:18.393Z",
-      "updatedAt": "2026-11-01T18:07:54.701Z",
+      "updatedAt": "2026-11-02T12:41:26.923Z",
       "statusReason": "Test teardown unblock"
     },
     "candidate.test.1793555083798@jobmerge.ai": {
@@ -131,6 +131,42 @@
     }
   },
   "auditLogs": [
+    {
+      "id": "audit_1793623286923_e9fc0",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "unblock_user",
+      "details": "Account status updated from suspended to active",
+      "reason": "Test teardown unblock",
+      "timestamp": "2026-11-02T12:41:26.923Z"
+    },
+    {
+      "id": "audit_1793623286921_l2s34",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "suspend_user",
+      "details": "Account status updated from active to suspended",
+      "reason": "Detected abusive bot pattern",
+      "timestamp": "2026-11-02T12:41:26.921Z"
+    },
+    {
+      "id": "audit_1793623101459_avo84",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "unblock_user",
+      "details": "Account status updated from suspended to active",
+      "reason": "Test teardown unblock",
+      "timestamp": "2026-11-02T12:38:21.459Z"
+    },
+    {
+      "id": "audit_1793623101457_wz4br",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "suspend_user",
+      "details": "Account status updated from active to suspended",
+      "reason": "Detected abusive bot pattern",
+      "timestamp": "2026-11-02T12:38:21.457Z"
+    },
     {
       "id": "audit_1793556474701_l87da",
       "adminEmail": "admin_security_bot",

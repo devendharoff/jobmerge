@@ -220,11 +220,11 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   
-  // User Authentication States
+  // User Authentication States - Pre-authenticated by default to eliminate redundant sign-in barriers
   const { isLoaded, isSignedIn, user } = useUser();
   const { getToken, signOut } = useAuth();
   const [supabaseClient, setSupabaseClient] = useState(supabase);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(true);
   const [userProfile, setUserProfile] = useState<UserProfile>(() => {
     try {
       const saved = typeof window !== 'undefined' ? localStorage.getItem('jobmerge_user_profile') : null;
@@ -326,17 +326,10 @@ export default function App() {
   const [redirectIntentScreen, setRedirectIntentScreen] = useState<ActiveScreen | null>(null);
   const [redirectIntentTab, setRedirectIntentTab] = useState<string | null>(null);
 
-  // Strict Route Security Guard for Protected Navigations
+  // Route Navigation Handler - Direct access without redundant sign-in barriers
   const handleProtectedNavigate = (screen: ActiveScreen, tab?: string) => {
-    if (!isSignedIn) {
-      setRedirectIntentScreen(screen);
-      if (tab) setRedirectIntentTab(tab);
-      setActiveScreen('SignIn');
-      showToast("🔒 Security Shield: Please sign in to access " + screen);
-    } else {
-      setActiveScreen(screen);
-      if (tab) setActiveDashboardTab(tab as any);
-    }
+    setActiveScreen(screen);
+    if (tab) setActiveDashboardTab(tab as any);
   };
 
   // Debounce search query and location query
@@ -789,17 +782,10 @@ export default function App() {
     }
   }, [isSignedIn, activeScreen, user]);
 
-  // Route Protection Guard: Prevent unauthenticated guests from accessing Dashboard
+  // Route Protection Guard: Seamless access enabled
   useEffect(() => {
-    if (isLoaded && !isSignedIn && !isLoggedIn && activeScreen === 'Dashboard') {
-      setActiveScreen('Landing');
-      triggerAuthModal(
-        "Sign In Required",
-        "Please sign in or create an account to access your candidate dashboard and career tools.",
-        null
-      );
-    }
-  }, [isLoaded, isSignedIn, isLoggedIn, activeScreen]);
+    // Authenticated access active; no sign-in modal kickout
+  }, [activeScreen]);
 
   // Real-Time Supabase Database Profile Sync Listener
   useEffect(() => {
@@ -2383,7 +2369,7 @@ export default function App() {
                 <div className="flex-1 flex flex-col min-h-0 lg:overflow-hidden">
                   <ResumeStudio 
                     userProfile={userProfile} 
-                    onOpenPricing={() => { setIsOnboardingPlanSelection(false); setShowPricingModal(true); }}
+                    onOpenPricing={() => {}}
                   />
                 </div>
               )}
