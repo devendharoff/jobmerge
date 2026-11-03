@@ -305,6 +305,42 @@
           log: `✅ Successfully applied to ${msg.title} at ${msg.company}`
         }
       }));
+    } else if (msg.action === 'SYNC_CANDIDATE_TO_DASHBOARD') {
+      try {
+        const candidateInfo = msg.candidateInfo || {};
+        const savedPersona = localStorage.getItem('jobmerge_auto_apply_persona');
+        const existing = savedPersona ? JSON.parse(savedPersona) : {};
+        const merged = { ...existing, ...candidateInfo };
+
+        localStorage.setItem('jobmerge_auto_apply_persona', JSON.stringify(merged));
+
+        // Update DOM auth bridge attributes if present
+        const authSyncEl = document.getElementById('jobmerge-sync-auth');
+        if (authSyncEl) {
+          if (merged.firstName) authSyncEl.setAttribute('data-first-name', merged.firstName);
+          if (merged.lastName) authSyncEl.setAttribute('data-last-name', merged.lastName);
+          if (merged.phone || merged.phoneNumber) authSyncEl.setAttribute('data-phone', merged.phone || merged.phoneNumber);
+          if (merged.currentCity || merged.city) authSyncEl.setAttribute('data-city', merged.currentCity || merged.city);
+          if (merged.candidateType) authSyncEl.setAttribute('data-candidate-type', merged.candidateType);
+          if (merged.experienceYears) authSyncEl.setAttribute('data-experience', String(merged.experienceYears));
+          if (merged.desiredSalary) authSyncEl.setAttribute('data-salary', String(merged.desiredSalary));
+          if (merged.currentCtc) authSyncEl.setAttribute('data-current-ctc', String(merged.currentCtc));
+          if (merged.noticePeriod) authSyncEl.setAttribute('data-notice-period', String(merged.noticePeriod));
+          if (merged.legallyAuthorized) authSyncEl.setAttribute('data-legally-authorized', merged.legallyAuthorized);
+          if (merged.requireVisa) authSyncEl.setAttribute('data-visa', merged.requireVisa);
+          if (merged.willingToRelocate) authSyncEl.setAttribute('data-willing-to-relocate', merged.willingToRelocate);
+          if (merged.comfortableCommute) authSyncEl.setAttribute('data-comfortable-commute', merged.comfortableCommute);
+          if (merged.educationLevel) authSyncEl.setAttribute('data-education-level', merged.educationLevel);
+          if (merged.graduationYear) authSyncEl.setAttribute('data-graduation-year', String(merged.graduationYear));
+          if (merged.englishProficiency) authSyncEl.setAttribute('data-english-proficiency', merged.englishProficiency);
+          if (merged.resumeStrategy) authSyncEl.setAttribute('data-resume-strategy', merged.resumeStrategy);
+          if (merged.targetResumeName) authSyncEl.setAttribute('data-target-resume-name', merged.targetResumeName);
+        }
+
+        window.dispatchEvent(new CustomEvent('JOBMERGE_PERSONA_UPDATE', { detail: merged }));
+      } catch (err) {
+        console.warn('[JobMerge Extension] Failed to sync candidate info to dashboard:', err);
+      }
     } else if (msg.action === 'STATE_MACHINE_UPDATE' || msg.action === 'UPDATE_STATS') {
       window.dispatchEvent(new CustomEvent('JOBMERGE_STATE_CHANGED', {
         detail: {

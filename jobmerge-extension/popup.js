@@ -1,6 +1,12 @@
 // popup.js - Interactive Companion & Direct Launcher for JobMerge Extension
 document.addEventListener('DOMContentLoaded', () => {
-  // Elements
+  // Navigation Tabs
+  const tabBtnAutomation = document.getElementById('tabBtnAutomation');
+  const tabBtnQuestionnaire = document.getElementById('tabBtnQuestionnaire');
+  const automationTabContent = document.getElementById('automationTabContent');
+  const questionnaireTabContent = document.getElementById('questionnaireTabContent');
+
+  // Status & Header Elements
   const statusBadge = document.getElementById('statusBadge');
   const statusText = document.getElementById('statusText');
   const statusDot = document.getElementById('statusDot');
@@ -12,7 +18,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const runningView = document.getElementById('runningView');
   const launcherView = document.getElementById('launcherView');
 
-  // Running View Elements
+  // Running View Stepper & Stat Elements
+  const stepperLineFill = document.getElementById('stepperLineFill');
+  const step1 = document.getElementById('step1');
+  const step2 = document.getElementById('step2');
+  const step3 = document.getElementById('step3');
+  const step4 = document.getElementById('step4');
+  const statJobsScanned = document.getElementById('statJobsScanned');
+  const statAppsSent = document.getElementById('statAppsSent');
+  const statStatusWord = document.getElementById('statStatusWord');
+  const statCurrentJobTitle = document.getElementById('statCurrentJobTitle');
+
   const activityTitle = document.getElementById('activityTitle');
   const activitySubtext = document.getElementById('activitySubtext');
   const progressBar = document.getElementById('progressBar');
@@ -21,8 +37,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const pauseBtnText = document.getElementById('pauseBtnText');
   const pauseIcon = document.getElementById('pauseIcon');
   const stopBtn = document.getElementById('stopBtn');
-  const ringArc = document.getElementById('ringArc');
-  const agentAvatar = document.getElementById('agentAvatar');
   const openDashboardBtn = document.getElementById('openDashboardBtn');
   const openDashboardIdleBtn = document.getElementById('openDashboardIdleBtn');
 
@@ -43,10 +57,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const resumeFileInput = document.getElementById('resumeFileInput');
   const uploadExtractNotice = document.getElementById('uploadExtractNotice');
 
-  // Screening Questionnaire Form Elements
-  const toggleQuestionnaireBtn = document.getElementById('toggleQuestionnaireBtn');
-  const questionnaireChevron = document.getElementById('questionnaireChevron');
-  const questionnaireContent = document.getElementById('questionnaireContent');
+  // Questionnaire Elements
+  const qFirstName = document.getElementById('qFirstName');
+  const qLastName = document.getElementById('qLastName');
+  const qPhone = document.getElementById('qPhone');
+  const qCity = document.getElementById('qCity');
   const qCandidateType = document.getElementById('qCandidateType');
   const qExperience = document.getElementById('qExperience');
   const qNoticePeriod = document.getElementById('qNoticePeriod');
@@ -55,7 +70,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const qAuthorized = document.getElementById('qAuthorized');
   const qVisa = document.getElementById('qVisa');
   const qRelocate = document.getElementById('qRelocate');
-  const qPhone = document.getElementById('qPhone');
+  const qCommute = document.getElementById('qCommute');
+  const qEducation = document.getElementById('qEducation');
+  const qGraduationYear = document.getElementById('qGraduationYear');
+  const qEnglishProficiency = document.getElementById('qEnglishProficiency');
   const saveQuestionnaireBtn = document.getElementById('saveQuestionnaireBtn');
   const qSaveNotice = document.getElementById('qSaveNotice');
 
@@ -64,15 +82,39 @@ document.addEventListener('DOMContentLoaded', () => {
   let isCurrentlyRunning = false;
   let isCurrentlyPaused = false;
   let currentApplied = 0;
+  let currentScanned = 0;
   let currentLimit = 15;
 
+  // -------------------------------------------------------------
+  // TAB NAVIGATION
+  // -------------------------------------------------------------
+  function switchTab(activeTab) {
+    if (activeTab === 'automation') {
+      if (tabBtnAutomation) tabBtnAutomation.classList.add('active');
+      if (tabBtnQuestionnaire) tabBtnQuestionnaire.classList.remove('active');
+      if (automationTabContent) automationTabContent.style.display = 'block';
+      if (questionnaireTabContent) questionnaireTabContent.style.display = 'none';
+    } else {
+      if (tabBtnAutomation) tabBtnAutomation.classList.remove('active');
+      if (tabBtnQuestionnaire) tabBtnQuestionnaire.classList.add('active');
+      if (automationTabContent) automationTabContent.style.display = 'none';
+      if (questionnaireTabContent) questionnaireTabContent.style.display = 'block';
+    }
+  }
+
+  if (tabBtnAutomation) tabBtnAutomation.addEventListener('click', () => switchTab('automation'));
+  if (tabBtnQuestionnaire) tabBtnQuestionnaire.addEventListener('click', () => switchTab('questionnaire'));
+
+  // -------------------------------------------------------------
+  // RESUME MODE SELECTION
+  // -------------------------------------------------------------
   function setResumeChoice(mode) {
     activeResumeMode = mode;
     if (mode === 'pre_existing') {
       if (radioResumePreExisting) radioResumePreExisting.checked = true;
       if (choiceLabelPreExisting) {
         choiceLabelPreExisting.style.background = '#eff6ff';
-        choiceLabelPreExisting.style.borderColor = '#3b82f6';
+        choiceLabelPreExisting.style.borderColor = '#4f46e5';
       }
       if (choiceLabelUpload) {
         choiceLabelUpload.style.background = '#ffffff';
@@ -84,7 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (radioResumeUpload) radioResumeUpload.checked = true;
       if (choiceLabelUpload) {
         choiceLabelUpload.style.background = '#eff6ff';
-        choiceLabelUpload.style.borderColor = '#3b82f6';
+        choiceLabelUpload.style.borderColor = '#4f46e5';
       }
       if (choiceLabelPreExisting) {
         choiceLabelPreExisting.style.background = '#ffffff';
@@ -146,7 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
             targetResumeName: filename,
             resumeFilename: filename,
             ...(emailMatch ? { email: emailMatch[0] } : {}),
-            ...(phoneMatch ? { phone: phoneMatch[0] } : {}),
+            ...(phoneMatch ? { phone: phoneMatch[0], phoneNumber: phoneMatch[0] } : {}),
             ...(computedYears > 0 ? { experienceYears: String(computedYears) } : {})
           };
 
@@ -158,6 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
               uploadExtractNotice.textContent = `✓ Extracted: ${filename} (${computedYears || currentInfo.experienceYears || '0'} yrs exp) • 0 tokens used`;
               uploadExtractNotice.style.display = 'block';
             }
+            broadcastCandidateSync(updated);
           });
         });
       } catch (err) {
@@ -171,17 +214,82 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Screening Questionnaire Toggle & Handlers
-  if (toggleQuestionnaireBtn && questionnaireContent) {
-    toggleQuestionnaireBtn.addEventListener('click', () => {
-      const isHidden = questionnaireContent.style.display === 'none';
-      questionnaireContent.style.display = isHidden ? 'block' : 'none';
-      if (questionnaireChevron) {
-        questionnaireChevron.textContent = isHidden ? '▲ Collapse' : '▼ View & Edit';
-      }
+  // -------------------------------------------------------------
+  // QUESTIONNAIRE HANDLING & TWO-WAY SILENT SYNC
+  // -------------------------------------------------------------
+  function broadcastCandidateSync(candidateInfo) {
+    // 1. Send to background script
+    try {
+      chrome.runtime.sendMessage({
+        action: 'SYNC_CANDIDATE_TO_DASHBOARD',
+        candidateInfo
+      }, () => {});
+    } catch (_) {}
+
+    // 2. Direct message to any active web dashboard tabs
+    try {
+      chrome.tabs.query({}, (tabs) => {
+        tabs.forEach(tab => {
+          if (tab.url && (tab.url.includes('localhost') || tab.url.includes('jobmerge') || tab.url.includes('vercel.app'))) {
+            try {
+              chrome.tabs.sendMessage(tab.id, {
+                action: 'SYNC_CANDIDATE_TO_DASHBOARD',
+                candidateInfo
+              }, () => {});
+            } catch (_) {}
+          }
+        });
+      });
+    } catch (_) {}
+  }
+
+  function getQuestionnaireValues() {
+    return {
+      firstName: qFirstName ? qFirstName.value.trim() : '',
+      lastName: qLastName ? qLastName.value.trim() : '',
+      phone: qPhone ? qPhone.value.trim() : '',
+      phoneNumber: qPhone ? qPhone.value.trim() : '',
+      currentCity: qCity ? qCity.value.trim() : '',
+      city: qCity ? qCity.value.trim() : '',
+      candidateType: qCandidateType ? qCandidateType.value : 'experienced',
+      experienceYears: qExperience ? qExperience.value : '3',
+      noticePeriod: qNoticePeriod ? qNoticePeriod.value : '30',
+      currentCtc: qCurrentCtc ? qCurrentCtc.value.trim() : '1000000',
+      desiredSalary: qDesiredSalary ? qDesiredSalary.value.trim() : '1400000',
+      legallyAuthorized: qAuthorized ? qAuthorized.value : 'Yes',
+      requireVisa: qVisa ? qVisa.value : 'No',
+      willingToRelocate: qRelocate ? qRelocate.value : 'Yes',
+      comfortableCommute: qCommute ? qCommute.value : 'Yes',
+      educationLevel: qEducation ? qEducation.value : "Bachelor's Degree",
+      graduationYear: qGraduationYear ? qGraduationYear.value.trim() : '2026',
+      englishProficiency: qEnglishProficiency ? qEnglishProficiency.value : 'Professional'
+    };
+  }
+
+  function saveAndSyncQuestionnaire(showToast = true) {
+    chrome.storage.local.get(['candidateInfo'], (storeData) => {
+      const prev = storeData.candidateInfo || {};
+      const currentValues = getQuestionnaireValues();
+      const updated = {
+        ...prev,
+        ...currentValues
+      };
+
+      chrome.storage.local.set({ candidateInfo: updated }, () => {
+        broadcastCandidateSync(updated);
+        if (showToast && qSaveNotice) {
+          qSaveNotice.style.display = 'block';
+          setTimeout(() => { if (qSaveNotice) qSaveNotice.style.display = 'none'; }, 3200);
+        }
+      });
     });
   }
 
+  if (saveQuestionnaireBtn) {
+    saveQuestionnaireBtn.addEventListener('click', () => saveAndSyncQuestionnaire(true));
+  }
+
+  // Candidate archetype presets
   if (qCandidateType) {
     qCandidateType.addEventListener('change', () => {
       const type = qCandidateType.value;
@@ -201,38 +309,55 @@ document.addEventListener('DOMContentLoaded', () => {
         if (qCurrentCtc && qCurrentCtc.value === '0') qCurrentCtc.value = '1000000';
         if (qDesiredSalary && (qDesiredSalary.value === '25000' || qDesiredSalary.value === '600000')) qDesiredSalary.value = '1400000';
       }
+      saveAndSyncQuestionnaire(false);
     });
   }
 
-  if (saveQuestionnaireBtn) {
-    saveQuestionnaireBtn.addEventListener('click', () => {
-      chrome.storage.local.get(['candidateInfo'], (storeData) => {
-        const prev = storeData.candidateInfo || {};
-        const updated = {
-          ...prev,
-          candidateType: qCandidateType ? qCandidateType.value : (prev.candidateType || 'experienced'),
-          experienceYears: qExperience ? qExperience.value : (prev.experienceYears || '3'),
-          noticePeriod: qNoticePeriod ? qNoticePeriod.value : (prev.noticePeriod || '30'),
-          currentCtc: qCurrentCtc ? qCurrentCtc.value : (prev.currentCtc || '1000000'),
-          desiredSalary: qDesiredSalary ? qDesiredSalary.value : (prev.desiredSalary || '1400000'),
-          legallyAuthorized: qAuthorized ? qAuthorized.value : (prev.legallyAuthorized || 'Yes'),
-          requireVisa: qVisa ? qVisa.value : (prev.requireVisa || 'No'),
-          willingToRelocate: qRelocate ? qRelocate.value : (prev.willingToRelocate || 'Yes'),
-          phone: qPhone ? qPhone.value : (prev.phone || '9876543210'),
-          phoneNumber: qPhone ? qPhone.value : (prev.phoneNumber || '9876543210')
-        };
+  // Auto-sync debounced on input change
+  const inputElements = [qFirstName, qLastName, qPhone, qCity, qExperience, qNoticePeriod, qCurrentCtc, qDesiredSalary, qAuthorized, qVisa, qRelocate, qCommute, qEducation, qGraduationYear, qEnglishProficiency];
+  inputElements.forEach(el => {
+    if (el) {
+      el.addEventListener('change', () => saveAndSyncQuestionnaire(false));
+    }
+  });
 
-        chrome.storage.local.set({ candidateInfo: updated }, () => {
-          if (qSaveNotice) {
-            qSaveNotice.style.display = 'block';
-            setTimeout(() => { if (qSaveNotice) qSaveNotice.style.display = 'none'; }, 3000);
-          }
-        });
-      });
-    });
+  // -------------------------------------------------------------
+  // STEPPER PROGRESS & UI STATE MACHINE
+  // -------------------------------------------------------------
+  function setStepperState(stage) {
+    // stage: 'scanning' | 'filling' | 'submitting' | 'next'
+    if (!step1 || !step2 || !step3 || !step4) return;
+
+    step1.className = 'jm-step-item';
+    step2.className = 'jm-step-item';
+    step3.className = 'jm-step-item';
+    step4.className = 'jm-step-item';
+
+    if (stage === 'scanning' || stage === 'initializing') {
+      step1.classList.add('active');
+      if (stepperLineFill) stepperLineFill.style.width = '10%';
+      if (statStatusWord) statStatusWord.textContent = 'Scanning';
+    } else if (stage === 'filling' || stage === 'filling_form' || stage === 'tailoring_resume') {
+      step1.classList.add('completed');
+      step2.classList.add('active');
+      if (stepperLineFill) stepperLineFill.style.width = '35%';
+      if (statStatusWord) statStatusWord.textContent = 'Filling Form';
+    } else if (stage === 'submitting') {
+      step1.classList.add('completed');
+      step2.classList.add('completed');
+      step3.classList.add('active');
+      if (stepperLineFill) stepperLineFill.style.width = '70%';
+      if (statStatusWord) statStatusWord.textContent = 'Submitting';
+    } else if (stage === 'next' || stage === 'syncing' || stage === 'completed') {
+      step1.classList.add('completed');
+      step2.classList.add('completed');
+      step3.classList.add('completed');
+      step4.classList.add(stage === 'completed' ? 'completed' : 'active');
+      if (stepperLineFill) stepperLineFill.style.width = '100%';
+      if (statStatusWord) statStatusWord.textContent = stage === 'completed' ? 'Completed' : 'Next Job';
+    }
   }
 
-  // Update Running UI State
   function updateUIState(isRunning, isPaused, state = 'running', meta = {}) {
     isCurrentlyRunning = isRunning;
     isCurrentlyPaused = isPaused;
@@ -242,7 +367,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (launcherView) launcherView.style.display = 'block';
       if (statusBadge) statusBadge.className = 'jm-status-pill idle';
       if (statusDot) statusDot.className = 'jm-status-dot';
-      if (statusText) statusText.textContent = 'Idle';
+      if (statusText) statusText.textContent = 'Ready';
       return;
     }
 
@@ -250,24 +375,39 @@ document.addEventListener('DOMContentLoaded', () => {
     if (launcherView) launcherView.style.display = 'none';
 
     if (typeof meta.applied === 'number') currentApplied = meta.applied;
+    if (typeof meta.scanned === 'number') currentScanned = meta.scanned;
     if (typeof meta.limit === 'number' && meta.limit > 0) currentLimit = meta.limit;
+
+    if (statAppsSent) statAppsSent.textContent = String(currentApplied);
+    if (statJobsScanned) statJobsScanned.textContent = String(currentScanned || Math.max(currentApplied, 1));
 
     const pct = currentLimit > 0 ? Math.min(100, Math.round((currentApplied / currentLimit) * 100)) : 0;
     if (progressBar) progressBar.style.width = `${pct}%`;
     if (progressCount) progressCount.textContent = `${currentApplied} / ${currentLimit}`;
 
+    // Update job details in stat card
+    if (meta.currentJob?.title) {
+      const titleStr = meta.currentJob.company ? `${meta.currentJob.title} • ${meta.currentJob.company}` : meta.currentJob.title;
+      if (statCurrentJobTitle) {
+        statCurrentJobTitle.textContent = titleStr;
+        statCurrentJobTitle.title = titleStr;
+      }
+    } else if (meta.log) {
+      if (statCurrentJobTitle) {
+        statCurrentJobTitle.textContent = meta.log;
+        statCurrentJobTitle.title = meta.log;
+      }
+    }
+
     if (isPaused || state === 'paused') {
       if (statusBadge) statusBadge.className = 'jm-status-pill paused';
       if (statusDot) statusDot.className = 'jm-status-dot';
-      if (statusText) statusText.textContent = 'Auto Apply';
-      if (activityTitle) activityTitle.textContent = 'Agent Paused';
-      if (activitySubtext) activitySubtext.textContent = 'Tap Resume to continue applying';
+      if (statusText) statusText.textContent = 'Paused';
+      if (statStatusWord) statStatusWord.textContent = 'Paused';
       if (pauseBtnText) pauseBtnText.textContent = 'Resume';
       if (pauseIcon) {
-        pauseIcon.innerHTML = `<polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/>`;
+        pauseIcon.innerHTML = `<polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/>`;
       }
-      if (ringArc) ringArc.classList.remove('spinning');
-      if (agentAvatar) agentAvatar.style.animationPlayState = 'paused';
       if (pauseBtn) pauseBtn.style.display = 'inline-flex';
       return;
     }
@@ -276,10 +416,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (statusBadge) statusBadge.className = 'jm-status-pill completed';
       if (statusDot) statusDot.className = 'jm-status-dot';
       if (statusText) statusText.textContent = 'Completed';
-      if (activityTitle) activityTitle.textContent = 'Applications Completed';
-      if (activitySubtext) activitySubtext.textContent = `Successfully submitted ${currentApplied} jobs cleanly`;
-      if (ringArc) ringArc.classList.remove('spinning');
-      if (agentAvatar) agentAvatar.style.animationPlayState = 'paused';
+      if (activitySubtext) activitySubtext.textContent = `Batch finished cleanly: ${currentApplied} jobs applied.`;
+      setStepperState('completed');
       if (pauseBtn) pauseBtn.style.display = 'none';
       if (progressBar) progressBar.style.width = '100%';
       return;
@@ -289,9 +427,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (statusBadge) statusBadge.className = 'jm-status-pill failed';
       if (statusDot) statusDot.className = 'jm-status-dot';
       if (statusText) statusText.textContent = 'Action Required';
-      if (activityTitle) activityTitle.textContent = 'Action Required';
-      if (activitySubtext) activitySubtext.textContent = meta.log || 'Review required to proceed with application';
-      if (ringArc) ringArc.classList.remove('spinning');
+      if (statStatusWord) statStatusWord.textContent = 'Attention';
+      if (activitySubtext) activitySubtext.textContent = meta.log || 'Please review required job portal field.';
       if (pauseBtn) pauseBtn.style.display = 'inline-flex';
       return;
     }
@@ -299,26 +436,21 @@ document.addEventListener('DOMContentLoaded', () => {
     // Active Running State
     if (statusBadge) statusBadge.className = 'jm-status-pill';
     if (statusDot) statusDot.className = 'jm-status-dot pulsing';
-    if (statusText) statusText.textContent = 'Auto Apply';
-    if (activityTitle) activityTitle.textContent = 'Agent Running...';
+    if (statusText) statusText.textContent = 'Running';
 
-    let sub = 'Applying to selected jobs';
-    if (meta.log) {
-      sub = meta.log;
-    } else if (meta.currentJob?.title) {
-      sub = meta.currentJob.company ? `${meta.currentJob.title} at ${meta.currentJob.company}` : meta.currentJob.title;
-    } else if (state === 'scanning') {
-      sub = 'Scanning target job listings...';
-    } else if (state === 'evaluating') {
-      sub = 'Evaluating job requirements...';
-    } else if (state === 'tailoring_resume') {
-      sub = 'Tailoring resume to role...';
-    } else if (state === 'filling_form') {
-      sub = 'Auto-filling application fields...';
+    if (state === 'scanning' || state === 'initializing') {
+      setStepperState('scanning');
+      if (activitySubtext) activitySubtext.textContent = 'Scanning available job openings...';
+    } else if (state === 'filling_form' || state === 'tailoring_resume' || state === 'evaluating') {
+      setStepperState('filling');
+      if (activitySubtext) activitySubtext.textContent = 'Matching credentials & filling portal form...';
     } else if (state === 'submitting') {
-      sub = 'Submitting application form...';
+      setStepperState('submitting');
+      if (activitySubtext) activitySubtext.textContent = 'Submitting application to company...';
+    } else {
+      setStepperState('next');
+      if (activitySubtext) activitySubtext.textContent = 'Finding, matching, and applying to relevant jobs for you.';
     }
-    if (activitySubtext) activitySubtext.textContent = sub;
 
     if (pauseBtn) pauseBtn.style.display = 'inline-flex';
     if (pauseBtnText) pauseBtnText.textContent = 'Pause';
@@ -328,11 +460,11 @@ document.addEventListener('DOMContentLoaded', () => {
         <rect x="14.5" y="4" width="3.5" height="16" rx="1.5" fill="currentColor"/>
       `;
     }
-    if (ringArc) ringArc.classList.add('spinning');
-    if (agentAvatar) agentAvatar.style.animationPlayState = 'running';
   }
 
-  // Load Current State from Chrome Storage
+  // -------------------------------------------------------------
+  // LOAD CURRENT STATE FROM CHROME STORAGE
+  // -------------------------------------------------------------
   chrome.storage.local.get([
     'backendUrl', 'userEmail', 'targetPortal', 'searchKeyword', 'searchLocation',
     'appliedCount', 'failedCount', 'isApplying', 'isPaused', 'currentState', 'appLimit',
@@ -343,9 +475,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (data.userEmail && userEmailText && tierBadge) {
       userEmailText.textContent = data.userEmail;
       userEmailText.title = data.userEmail;
-      tierBadge.textContent = 'Active Sync';
-      tierBadge.style.background = '#dcfce7';
-      tierBadge.style.color = '#15803d';
+      tierBadge.textContent = 'Synced';
+      tierBadge.style.background = '#ecfdf5';
+      tierBadge.style.color = '#059669';
     } else if (userEmailText && tierBadge) {
       userEmailText.textContent = 'Candidate Profile Linked';
       tierBadge.textContent = 'Ready';
@@ -367,6 +499,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (data.candidateInfo) {
       const c = data.candidateInfo;
+      if (qFirstName && c.firstName) qFirstName.value = c.firstName;
+      if (qLastName && c.lastName) qLastName.value = c.lastName;
+      if (qPhone && (c.phoneNumber || c.phone)) qPhone.value = c.phoneNumber || c.phone;
+      if (qCity && (c.currentCity || c.city)) qCity.value = c.currentCity || c.city;
       if (qCandidateType && c.candidateType) qCandidateType.value = c.candidateType;
       if (qExperience && (c.experienceYears !== undefined && c.experienceYears !== null)) qExperience.value = c.experienceYears;
       if (qNoticePeriod && c.noticePeriod) qNoticePeriod.value = c.noticePeriod;
@@ -375,7 +511,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (qAuthorized && c.legallyAuthorized) qAuthorized.value = c.legallyAuthorized;
       if (qVisa && c.requireVisa) qVisa.value = c.requireVisa;
       if (qRelocate && c.willingToRelocate) qRelocate.value = c.willingToRelocate;
-      if (qPhone && (c.phoneNumber || c.phone)) qPhone.value = c.phoneNumber || c.phone;
+      if (qCommute && c.comfortableCommute) qCommute.value = c.comfortableCommute;
+      if (qEducation && c.educationLevel) qEducation.value = c.educationLevel;
+      if (qGraduationYear && c.graduationYear) qGraduationYear.value = c.graduationYear;
+      if (qEnglishProficiency && c.englishProficiency) qEnglishProficiency.value = c.englishProficiency;
     }
 
     currentApplied = typeof data.appliedCount === 'number' ? data.appliedCount : 0;
@@ -388,7 +527,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Start Automation Handler
+  // -------------------------------------------------------------
+  // START AUTOMATION
+  // -------------------------------------------------------------
   if (startBtn) {
     startBtn.addEventListener('click', () => {
       const portal = portalSelect.value;
@@ -404,18 +545,8 @@ document.addEventListener('DOMContentLoaded', () => {
         candidateInfo.resumeFilename = resumeName;
         candidateInfo.resumeStrategy = strategy;
 
-        if (qCandidateType) candidateInfo.candidateType = qCandidateType.value;
-        if (qExperience) candidateInfo.experienceYears = qExperience.value;
-        if (qNoticePeriod) candidateInfo.noticePeriod = qNoticePeriod.value;
-        if (qCurrentCtc) candidateInfo.currentCtc = qCurrentCtc.value;
-        if (qDesiredSalary) candidateInfo.desiredSalary = qDesiredSalary.value;
-        if (qAuthorized) candidateInfo.legallyAuthorized = qAuthorized.value;
-        if (qVisa) candidateInfo.requireVisa = qVisa.value;
-        if (qRelocate) candidateInfo.willingToRelocate = qRelocate.value;
-        if (qPhone) {
-          candidateInfo.phone = qPhone.value;
-          candidateInfo.phoneNumber = qPhone.value;
-        }
+        // Overlay questionnaire form values
+        Object.assign(candidateInfo, getQuestionnaireValues());
 
         chrome.storage.local.set({
           targetPortal: portal,
@@ -444,6 +575,8 @@ document.addEventListener('DOMContentLoaded', () => {
             targetResumeName: resumeName
           }, () => {});
 
+          broadcastCandidateSync(candidateInfo);
+
           currentApplied = 0;
           currentLimit = limit;
           updateUIState(true, false, 'initializing', { applied: 0, limit });
@@ -452,7 +585,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Pause / Resume Button Handler
+  // -------------------------------------------------------------
+  // PAUSE / RESUME / STOP
+  // -------------------------------------------------------------
   if (pauseBtn) {
     pauseBtn.addEventListener('click', () => {
       isCurrentlyPaused = !isCurrentlyPaused;
@@ -466,7 +601,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Stop Button Handler
   if (stopBtn) {
     stopBtn.addEventListener('click', () => {
       chrome.storage.local.set({ isApplying: false, isPaused: false }, () => {
@@ -476,7 +610,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Close Popup (does NOT stop automation)
+  // Close Popup
   if (closePopupBtn) {
     closePopupBtn.addEventListener('click', () => {
       window.close();
@@ -498,10 +632,13 @@ document.addEventListener('DOMContentLoaded', () => {
   if (openDashboardBtn) openDashboardBtn.addEventListener('click', openDashboard);
   if (openDashboardIdleBtn) openDashboardIdleBtn.addEventListener('click', openDashboard);
 
-  // Runtime Message Listener
+  // -------------------------------------------------------------
+  // RUNTIME MESSAGE LISTENER (Live Stepper & Status)
+  // -------------------------------------------------------------
   chrome.runtime.onMessage.addListener((message) => {
     if (message.action === 'STATE_MACHINE_UPDATE' || message.action === 'STATE_TRANSITION') {
       if (typeof message.applied === 'number') currentApplied = message.applied;
+      if (typeof message.scanned === 'number') currentScanned = message.scanned;
       if (typeof message.limit === 'number') currentLimit = message.limit;
       const isPaused = message.state === 'paused';
       updateUIState(true, isPaused, message.state, message);

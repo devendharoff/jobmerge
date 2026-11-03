@@ -388,11 +388,19 @@ export default function AutoApplyBot({
       setEngineState('cancelled');
     };
 
+    const handlePersonaUpdate = (e: Event) => {
+      const customEvt = e as CustomEvent;
+      if (customEvt.detail) {
+        setPersona(prev => ({ ...prev, ...customEvt.detail }));
+      }
+    };
+
     window.addEventListener('JOBMERGE_PONG', handlePong);
     window.addEventListener('JOBMERGE_EXTENSION_READY', handleReady);
     window.addEventListener('JOBMERGE_STATE_CHANGED', handleStateChanged);
     window.addEventListener('JOBMERGE_BOT_STARTED', handleBotStarted);
     window.addEventListener('JOBMERGE_BOT_STOPPED', handleBotStopped);
+    window.addEventListener('JOBMERGE_PERSONA_UPDATE', handlePersonaUpdate);
 
     const checkDomReady = () => {
       const el = document.getElementById('jobmerge-sync-auth');
@@ -420,6 +428,7 @@ export default function AutoApplyBot({
       window.removeEventListener('JOBMERGE_STATE_CHANGED', handleStateChanged);
       window.removeEventListener('JOBMERGE_BOT_STARTED', handleBotStarted);
       window.removeEventListener('JOBMERGE_BOT_STOPPED', handleBotStopped);
+      window.removeEventListener('JOBMERGE_PERSONA_UPDATE', handlePersonaUpdate);
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);
