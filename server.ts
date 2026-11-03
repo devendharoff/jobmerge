@@ -34,6 +34,12 @@ import { saveDeterministicResume, getDeterministicResumeById, getDeterministicRe
 import { createJob, getJobByResumeId, processExtractionJobAsync } from "./services/extractionJobManager.js";
 import { calculateTraceableJobScore } from "./services/scoring/scoringEngine.js";
 import { generateSmartResumeTailoring } from "./services/tailoring/tailoringEngine.js";
+import {
+  generateGroundedSummaryVariants,
+  enhanceExperienceBulletPoints,
+  structureProjectDescription,
+  extractEvidencedSkills
+} from "./services/tailoring/sectionEnhancer.js";
 import { extractKeywordsFromJD } from "./services/jdAnalyzer.js";
 import { createClient } from "@supabase/supabase-js";
 import { 
@@ -1945,6 +1951,71 @@ app.post("/api/tailor-resume", async (req, res) => {
   } catch (error: any) {
     console.error("Error in /api/tailor-resume:", error);
     return res.status(500).json({ error: error.message || "Failed to generate tailored resume suggestions." });
+  }
+});
+
+// Grounded AI Resume Summary Generator
+app.post("/api/ai/enhance-summary", async (req, res) => {
+  try {
+    const { currentSummary, targetRole, experiences, skills, education } = req.body;
+    const ai = getAiClient();
+    const result = await generateGroundedSummaryVariants(
+      { currentSummary, targetRole, experiences, skills, education },
+      ai
+    );
+    return res.json(result);
+  } catch (error: any) {
+    console.error("Error in /api/ai/enhance-summary:", error);
+    return res.status(500).json({ error: error.message || "Failed to generate grounded summary variants." });
+  }
+});
+
+// Grounded AI Experience & Project Bullet Enhancer
+app.post("/api/ai/enhance-bullets", async (req, res) => {
+  try {
+    const { rawText, role, company, skillsUsed, context } = req.body;
+    if (!rawText || !rawText.trim()) {
+      return res.status(400).json({ error: "Missing rawText to enhance." });
+    }
+    const ai = getAiClient();
+    const result = await enhanceExperienceBulletPoints(
+      { rawText, role, company, skillsUsed, context },
+      ai
+    );
+    return res.json(result);
+  } catch (error: any) {
+    console.error("Error in /api/ai/enhance-bullets:", error);
+    return res.status(500).json({ error: error.message || "Failed to enhance bullet points." });
+  }
+});
+
+// Grounded AI Project Structuring Engine
+app.post("/api/ai/structure-project", async (req, res) => {
+  try {
+    const { title, technologies, rawDescription } = req.body;
+    if (!title) {
+      return res.status(400).json({ error: "Project title is required." });
+    }
+    const ai = getAiClient();
+    const result = await structureProjectDescription(
+      { title, technologies, rawDescription },
+      ai
+    );
+    return res.json(result);
+  } catch (error: any) {
+    console.error("Error in /api/ai/structure-project:", error);
+    return res.status(500).json({ error: error.message || "Failed to structure project description." });
+  }
+});
+
+// Evidenced Project Skill Extractor
+app.post("/api/ai/extract-project-skills", (req, res) => {
+  try {
+    const { text } = req.body;
+    const extracted = extractEvidencedSkills(text || '');
+    return res.json({ skills: extracted });
+  } catch (error: any) {
+    return res.status(500).json({ error: error.message || "Failed to extract skills." });
   }
 });
 

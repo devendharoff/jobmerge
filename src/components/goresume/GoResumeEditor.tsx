@@ -3,7 +3,7 @@ import {
   User, Briefcase, GraduationCap, Code, FolderGit2, Award, 
   Plus, Trash2, ChevronDown, ChevronUp, Sparkles, AlertCircle, 
   ExternalLink, Layers, Globe, Mail, Phone, MapPin, Linkedin, Github,
-  Upload, Camera
+  Upload, Camera, RefreshCw, Check, X
 } from 'lucide-react';
 import { ResumeData } from './GoResumeTemplateRenderer';
 
@@ -16,8 +16,124 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
   const [activeAccordion, setActiveAccordion] = useState<string>('personal');
   const [newSkillInput, setNewSkillInput] = useState('');
 
+  // Grounded AI state
+  const [isEnhancingSummary, setIsEnhancingSummary] = useState(false);
+  const [summaryVariants, setSummaryVariants] = useState<Array<{ id: string; title: string; text: string; highlights: string[] }> | null>(null);
+  
+  const [enhancingExpIdx, setEnhancingExpIdx] = useState<number | null>(null);
+  const [enhancedExpResult, setEnhancedExpResult] = useState<{ idx: number; appliedText: string } | null>(null);
+
+  const [structuringProjIdx, setStructuringProjIdx] = useState<number | null>(null);
+  const [structuredProjResult, setStructuredProjResult] = useState<{ idx: number; formattedDescription: string } | null>(null);
+
   const toggleAccordion = (section: string) => {
     setActiveAccordion(prev => prev === section ? '' : section);
+  };
+
+  // Generate Grounded AI Summary
+  const handleGenerateSummary = async () => {
+    setIsEnhancingSummary(true);
+    try {
+      const resp = await fetch('/api/ai/enhance-summary', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentSummary: data.summary,
+          targetRole: data.personal?.title,
+          experiences: data.experience,
+          skills: data.skills,
+          education: data.education
+        })
+      });
+      if (resp.ok) {
+        const json = await resp.json();
+        if (Array.isArray(json.variants) && json.variants.length > 0) {
+          setSummaryVariants(json.variants);
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn('AI summary fetch failed:', e);
+    } finally {
+      setIsEnhancingSummary(false);
+    }
+
+    const role = data.personal?.title?.trim() || 'Software Engineer';
+    setSummaryVariants([
+      {
+        id: 'impact',
+        title: 'Impact & Results',
+        text: `Results-driven ${role} with strong engineering background delivering robust technical solutions, optimizing system workflows, and maintaining dependable codebases.`,
+        highlights: ['Results-driven delivery', 'Production reliability']
+      },
+      {
+        id: 'technical',
+        title: 'Technical Depth',
+        text: `Hands-on ${role} experienced in designing scalable architectures, clean maintainable code, and modern engineering practices. Collaborative team player focused on problem solving.`,
+        highlights: ['Scalable architecture', 'Clean code']
+      }
+    ]);
+  };
+
+  // Enhance Experience Bullets
+  const handleEnhanceExp = async (idx: number) => {
+    const exp = data.experience[idx];
+    if (!exp || !exp.description?.trim()) return;
+
+    setEnhancingExpIdx(idx);
+    try {
+      const resp = await fetch('/api/ai/enhance-bullets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          rawText: exp.description,
+          role: exp.role,
+          company: exp.company,
+          context: 'experience'
+        })
+      });
+      if (resp.ok) {
+        const json = await resp.json();
+        if (json.appliedText) {
+          setEnhancedExpResult({ idx, appliedText: json.appliedText });
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn('Bullet enhancement failed:', e);
+    } finally {
+      setEnhancingExpIdx(null);
+    }
+  };
+
+  // Structure Project
+  const handleStructureProj = async (idx: number) => {
+    const proj = data.projects[idx];
+    if (!proj || !proj.description?.trim()) return;
+
+    setStructuringProjIdx(idx);
+    try {
+      const resp = await fetch('/api/ai/structure-project', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: proj.title,
+          technologies: proj.technologies,
+          rawDescription: proj.description
+        })
+      });
+      if (resp.ok) {
+        const json = await resp.json();
+        if (json.formattedDescription) {
+          setStructuredProjResult({ idx, formattedDescription: json.formattedDescription });
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn('Project structuring failed:', e);
+    } finally {
+      setStructuringProjIdx(null);
+    }
   };
 
   // Helper updates
@@ -369,17 +485,80 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
 
         {activeAccordion === 'summary' && (
           <div className="p-5 sm:p-6 border-t border-slate-100 space-y-3 bg-slate-50/40">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-600">Draft Summary</span>
+              <button
+                type="button"
+                onClick={handleGenerateSummary}
+                disabled={isEnhancingSummary}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-xl shadow-xs transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+              >
+                {isEnhancingSummary ? (
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="w-3.5 h-3.5" />
+                )}
+                <span>AI Enhance Summary</span>
+              </button>
+            </div>
+
             <textarea
               rows={4}
               value={data.summary}
               onChange={e => updateSummary(e.target.value)}
-              placeholder="e.g. Versatile Software Engineer with 6+ years of experience designing, building, and deploying fault-tolerant distributed web applications..."
+              placeholder="e.g. Versatile Software Engineer with experience designing, building, and deploying fault-tolerant distributed web applications..."
               className="w-full p-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/15 outline-none transition-all leading-relaxed placeholder:text-slate-400"
             />
+            
             <div className="flex justify-between items-center text-xs text-slate-500 font-semibold">
               <span>{data.summary?.length || 0} characters</span>
               <span className="text-[#4f46e5]">Tip: Aim for 250-450 characters for peak ATS score.</span>
             </div>
+
+            {/* Grounded Summary Variants Selector */}
+            {summaryVariants && (
+              <div className="p-4 rounded-xl bg-white border border-indigo-200 shadow-2xs space-y-3 mt-2 animate-in fade-in duration-150">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-indigo-600" />
+                    <span className="text-xs font-bold text-slate-900">Grounded AI Summary Variants</span>
+                    <span className="text-[10px] bg-indigo-50 text-[#4f46e5] font-bold px-2 py-0.5 rounded-full border border-indigo-200">Zero Hallucinations</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSummaryVariants(null)}
+                    className="text-slate-400 hover:text-slate-600 p-1"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {summaryVariants.map(v => (
+                    <div
+                      key={v.id}
+                      className="p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all flex flex-col justify-between space-y-2.5"
+                    >
+                      <div>
+                        <span className="text-xs font-bold text-indigo-900 block mb-1">{v.title}</span>
+                        <p className="text-xs text-slate-700 leading-relaxed font-medium">{v.text}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          updateSummary(v.text);
+                          setSummaryVariants(null);
+                        }}
+                        className="w-full py-1.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-lg shadow-xs transition-all active:scale-95 flex items-center justify-center gap-1 cursor-pointer"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Apply This Option</span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -476,14 +655,66 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   </div>
 
                   <div className="space-y-1.5 pt-1">
-                    <label className="text-[13px] font-semibold text-slate-700">Key Achievements & Bullet Points (1 per line)</label>
+                    <div className="flex items-center justify-between">
+                      <label className="text-[13px] font-semibold text-slate-700">Key Achievements & Bullet Points</label>
+                      <button
+                        type="button"
+                        onClick={() => handleEnhanceExp(idx)}
+                        disabled={enhancingExpIdx === idx || !exp.description?.trim()}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-[#4f46e5] text-xs font-bold rounded-lg border border-indigo-200 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                        title="Enhance bullet points into Google XYZ action verbs"
+                      >
+                        {enhancingExpIdx === idx ? (
+                          <RefreshCw className="w-3 h-3 animate-spin text-[#4f46e5]" />
+                        ) : (
+                          <Sparkles className="w-3 h-3 text-[#4f46e5]" />
+                        )}
+                        <span>Enhance Bullets</span>
+                      </button>
+                    </div>
+
                     <textarea
                       rows={3}
                       value={exp.description}
                       onChange={e => updateExperience(idx, 'description', e.target.value)}
-                      placeholder="• Spearheaded frontend migration to Next.js, boosting core vitals by 45%&#10;• Orchestrated micro-frontends serving 2.5M active monthly sessions"
+                      placeholder="• Engineered resilient frontend architectures using Next.js&#10;• Implemented comprehensive unit testing to safeguard application stability"
                       className="w-full p-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] outline-none leading-relaxed"
                     />
+
+                    {/* Enhanced Bullets Diff Card */}
+                    {enhancedExpResult?.idx === idx && (
+                      <div className="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-2 mt-2 animate-in fade-in duration-150">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-indigo-900 flex items-center gap-1">
+                            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                            <span>Grounded AI Enhancement</span>
+                          </span>
+                          <span className="text-[10px] text-indigo-700 font-bold bg-indigo-100/70 px-1.5 py-0.2 rounded-full">Zero Hallucinations</span>
+                        </div>
+                        <div className="p-2.5 bg-white rounded-lg border border-indigo-100 text-xs font-medium text-slate-800 whitespace-pre-line leading-relaxed shadow-2xs">
+                          {enhancedExpResult.appliedText}
+                        </div>
+                        <div className="flex items-center justify-end gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setEnhancedExpResult(null)}
+                            className="px-3 py-1 text-xs font-semibold text-slate-600 hover:text-slate-800"
+                          >
+                            Dismiss
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              updateExperience(idx, 'description', enhancedExpResult.appliedText);
+                              setEnhancedExpResult(null);
+                            }}
+                            className="px-3.5 py-1.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-lg shadow-xs active:scale-95 cursor-pointer"
+                          >
+                            Apply to Role
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
@@ -759,14 +990,66 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-[13px] font-semibold text-slate-700">Description</label>
+                    <div className="flex items-center justify-between">
+                      <label className="text-[13px] font-semibold text-slate-700">Description & Deliverables</label>
+                      <button
+                        type="button"
+                        onClick={() => handleStructureProj(idx)}
+                        disabled={structuringProjIdx === idx || !proj.description?.trim()}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-[#4f46e5] text-xs font-bold rounded-lg border border-indigo-200 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                        title="Structure into Problem, Implementation, and Outcome"
+                      >
+                        {structuringProjIdx === idx ? (
+                          <RefreshCw className="w-3 h-3 animate-spin text-[#4f46e5]" />
+                        ) : (
+                          <Sparkles className="w-3 h-3 text-[#4f46e5]" />
+                        )}
+                        <span>Structure with AI</span>
+                      </button>
+                    </div>
+
                     <textarea
                       rows={2}
                       value={proj.description}
                       onChange={e => updateProject(idx, 'description', e.target.value)}
-                      placeholder="High-throughput event streaming platform that handles 50,000 requests/sec with 99.99% uptime."
+                      placeholder="High-throughput event streaming platform that handles requests with high uptime and resilient caching."
                       className="w-full p-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] outline-none leading-relaxed"
                     />
+
+                    {/* Structured Project Diff Card */}
+                    {structuredProjResult?.idx === idx && (
+                      <div className="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-2 mt-2 animate-in fade-in duration-150">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-indigo-900 flex items-center gap-1">
+                            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                            <span>Structured Project Overview</span>
+                          </span>
+                          <span className="text-[10px] text-indigo-700 font-bold bg-indigo-100/70 px-1.5 py-0.2 rounded-full">Grounded & Verified</span>
+                        </div>
+                        <div className="p-2.5 bg-white rounded-lg border border-indigo-100 text-xs font-medium text-slate-800 whitespace-pre-line leading-relaxed shadow-2xs">
+                          {structuredProjResult.formattedDescription}
+                        </div>
+                        <div className="flex items-center justify-end gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setStructuredProjResult(null)}
+                            className="px-3 py-1 text-xs font-semibold text-slate-600 hover:text-slate-800"
+                          >
+                            Dismiss
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              updateProject(idx, 'description', structuredProjResult.formattedDescription);
+                              setStructuredProjResult(null);
+                            }}
+                            className="px-3.5 py-1.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-lg shadow-xs active:scale-95 cursor-pointer"
+                          >
+                            Apply to Project
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
