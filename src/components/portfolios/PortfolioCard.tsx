@@ -69,21 +69,13 @@ export function PortfolioCard({
 
   const handleViewCode = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    if (!isSignedIn) {
-      if (onAuthRequired) {
-        onAuthRequired("Please sign in to view and inspect component source code.");
-      }
-      return;
-    }
     onOpenModal(portfolio, 'code');
   };
 
   const handleCopyPrompt = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     if (!isSignedIn) {
-      if (onAuthRequired) {
-        onAuthRequired("Please sign in to copy AI agent prompts.");
-      }
+      onOpenModal(portfolio, 'prompt');
       return;
     }
     navigator.clipboard.writeText(portfolio.prompt);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   X, 
   Copy, 
@@ -8,12 +8,13 @@ import {
   Eye,
   Monitor, 
   Tablet, 
-  Smartphone,
+  Smartphone, 
   Terminal, 
   RotateCcw,
   Lock,
-  LogIn,
-  Share2
+  Share2,
+  ExternalLink,
+  AlertTriangle
 } from 'lucide-react';
 import { PortfolioTemplate } from '../../data/portfoliosData';
 
@@ -40,31 +41,68 @@ export function PortfolioPromptModal({
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [iframeLoading, setIframeLoading] = useState(true);
+  const [iframeTimedOut, setIframeTimedOut] = useState(false);
+  const [iframeError, setIframeError] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const isDark = theme === 'dark';
 
-  // Sync initialTab when modal opens
+  // Sync initialTab when modal opens & start 7s timer for iframe loading
   useEffect(() => {
     setActiveTab(initialTab);
     setIframeLoading(true);
-  }, [initialTab, portfolio]);
+    setIframeTimedOut(false);
+    setIframeError(false);
 
-  // Handle escape key
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    timeoutRef.current = setTimeout(() => {
+      setIframeTimedOut(true);
+      setIframeLoading(false);
+    }, 7000);
+
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, [initialTab, portfolio, iframeKey]);
+
+  // Handle escape key on window level with event capturing
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
   }, [onClose]);
 
   if (!portfolio) return null;
 
+  const handleIframeLoad = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setIframeLoading(false);
+    setIframeTimedOut(false);
+  };
+
+  const handleIframeError = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setIframeLoading(false);
+    setIframeError(true);
+  };
+
+  const handleRetryIframe = () => {
+    setIframeError(false);
+    setIframeTimedOut(false);
+    setIframeLoading(true);
+    setIframeKey((k) => k + 1);
+  };
+
   const handleCopyPrompt = () => {
     if (!isSignedIn) {
       if (onAuthRequired) {
-        onAuthRequired("Sign in or create your free account to copy AI agent prompts.");
+        onAuthRequired("Sign in or create your free account to copy full AI agent prompts.");
       }
       return;
     }
@@ -76,7 +114,7 @@ export function PortfolioPromptModal({
   const handleCopyCode = () => {
     if (!isSignedIn) {
       if (onAuthRequired) {
-        onAuthRequired("Sign in or create your free account to copy component code.");
+        onAuthRequired("Sign in or create your free account to copy component source code.");
       }
       return;
     }
@@ -86,12 +124,6 @@ export function PortfolioPromptModal({
   };
 
   const handleCopyUrl = () => {
-    if (!isSignedIn) {
-      if (onAuthRequired) {
-        onAuthRequired("Sign in or create your free account to copy template URLs.");
-      }
-      return;
-    }
     const url = typeof window !== 'undefined' 
       ? `${window.location.origin}/?tab=Portfolios&template=${portfolio.slug}`
       : `https://jobmerge.com/?tab=Portfolios&template=${portfolio.slug}`;
@@ -101,12 +133,6 @@ export function PortfolioPromptModal({
   };
 
   const handleTabChange = (tab: 'preview' | 'code' | 'prompt') => {
-    if ((tab === 'code' || tab === 'prompt') && !isSignedIn) {
-      if (onAuthRequired) {
-        onAuthRequired(`Sign in or create your free account to access ${tab === 'code' ? 'component source code' : 'AI prompts'}.`);
-      }
-      return;
-    }
     setActiveTab(tab);
   };
 
@@ -130,6 +156,9 @@ export function PortfolioPromptModal({
         isDark ? 'bg-slate-950/85' : 'bg-slate-900/60'
       }`}
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="portfolio-modal-title"
     >
       <div 
         className={`relative w-full max-w-[98vw] h-full max-h-[98vh] flex flex-col rounded-none sm:rounded-2xl shadow-2xl border overflow-hidden transition-colors ${
@@ -147,20 +176,30 @@ export function PortfolioPromptModal({
         }`}>
           {/* Left: Template info */}
           <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className={`p-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 ${
+                isDark ? 'bg-slate-800 border-slate-700 text-slate-300 hover:text-white' : 'bg-white border-slate-200 text-slate-700 hover:text-slate-900'
+              }`}
+              title="Back to Portfolios"
+            >
+              ← Back
+            </button>
             <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-black text-sm shrink-0">
               {portfolio.author.charAt(0)}
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className={`text-[11px] font-bold ${isDark ? 'text-indigo-400' : 'text-indigo-600'}`}>
-                  Portfolio
+                  {portfolio.roleCategory || 'Portfolio'}
                 </span>
                 <span className={isDark ? 'text-slate-600' : 'text-slate-300'}>•</span>
                 <span className={`text-xs truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                   By {portfolio.author}
                 </span>
               </div>
-              <h2 className={`text-sm sm:text-base font-extrabold tracking-tight truncate ${
+              <h2 id="portfolio-modal-title" className={`text-sm sm:text-base font-extrabold tracking-tight truncate ${
                 isDark ? 'text-white' : 'text-slate-900'
               }`}>
                 {portfolio.name}
@@ -196,7 +235,6 @@ export function PortfolioPromptModal({
                     : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {!isSignedIn && <Lock className="w-3 h-3 text-amber-400" />}
                 <Code2 className="w-3.5 h-3.5" />
                 <span>View Code</span>
               </button>
@@ -210,7 +248,6 @@ export function PortfolioPromptModal({
                     : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {!isSignedIn && <Lock className="w-3 h-3 text-amber-400" />}
                 <Terminal className="w-3.5 h-3.5" />
                 <span>AI Prompt</span>
               </button>
@@ -259,10 +296,7 @@ export function PortfolioPromptModal({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setIframeLoading(true);
-                    setIframeKey((k) => k + 1);
-                  }}
+                  onClick={handleRetryIframe}
                   title="Reload Preview"
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer ml-1 border-l pl-2 ${
                     isDark ? 'border-slate-800 hover:text-white' : 'border-slate-200 hover:text-slate-900'
@@ -276,6 +310,22 @@ export function PortfolioPromptModal({
 
           {/* Right: Actions */}
           <div className="flex items-center gap-2 shrink-0">
+            {/* Open in new tab direct link */}
+            <a
+              href={previewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
+                isDark 
+                  ? 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-300 hover:text-white' 
+                  : 'bg-white hover:bg-slate-100 border-slate-200 text-slate-700 hover:text-slate-900'
+              }`}
+              title="Open Live Website in New Window"
+            >
+              <ExternalLink className="w-3.5 h-3.5 text-indigo-400" />
+              <span className="hidden sm:inline">Open in New Tab</span>
+            </a>
+
             {/* Share / Copy URL button */}
             <button
               type="button"
@@ -294,9 +344,8 @@ export function PortfolioPromptModal({
                 </>
               ) : (
                 <>
-                  {!isSignedIn && <Lock className="w-3 h-3 text-amber-500" />}
                   <Share2 className="w-3.5 h-3.5" />
-                  <span>Copy URL</span>
+                  <span>Share</span>
                 </>
               )}
             </button>
@@ -317,7 +366,6 @@ export function PortfolioPromptModal({
                 </>
               ) : (
                 <>
-                  {!isSignedIn && <Lock className="w-3 h-3 text-amber-300" />}
                   <Copy className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Copy Prompt</span>
                 </>
@@ -327,14 +375,14 @@ export function PortfolioPromptModal({
             <button
               type="button"
               onClick={onClose}
-              className={`p-1.5 rounded-xl transition-colors cursor-pointer ${
+              className={`p-2 rounded-xl transition-colors cursor-pointer z-50 ${
                 isDark 
                   ? 'text-slate-400 hover:text-white hover:bg-slate-800' 
                   : 'text-slate-400 hover:text-slate-900 hover:bg-slate-100'
               }`}
-              aria-label="Close"
+              aria-label="Close template preview modal"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5 stroke-[2.5]" />
             </button>
           </div>
         </div>
@@ -343,9 +391,43 @@ export function PortfolioPromptModal({
         <div className={`flex-1 overflow-hidden flex flex-col items-center justify-center relative ${
           isDark ? 'bg-slate-950' : 'bg-slate-100/70'
         }`}>
-          {/* TAB 1: Exact Live Website Preview */}
+          {/* TAB 1: Live Website Preview with Resilient Fallback */}
           {activeTab === 'preview' && (
-            <div className="w-full h-full flex items-center justify-center overflow-auto p-0 sm:p-2">
+            <div className="w-full h-full flex flex-col items-center justify-center overflow-auto p-0 sm:p-2 relative">
+              {/* Timeout or Error Fallback Banner */}
+              {(iframeTimedOut || iframeError) && (
+                <div className={`w-full max-w-4xl mx-auto my-2 px-4 py-2.5 rounded-xl border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs z-20 shadow-md ${
+                  isDark ? 'bg-indigo-950/80 border-indigo-800/80 text-indigo-200' : 'bg-indigo-50 border-indigo-200 text-indigo-900'
+                }`}>
+                  <div className="flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>
+                      Live preview embed is taking longer than expected or is blocked by third-party framing policies.
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <a
+                      href={previewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                    >
+                      <span>Open Live Site ↗</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleRetryIframe}
+                      className={`px-3 py-1 rounded-lg border font-bold flex items-center gap-1 transition-colors cursor-pointer ${
+                        isDark ? 'border-slate-700 bg-slate-800 text-slate-200 hover:text-white' : 'border-slate-300 bg-white text-slate-700 hover:text-slate-900'
+                      }`}
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>Retry</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <div className={`relative transition-all duration-300 ${getViewportContainerClass()}`}>
                 {iframeLoading && (
                   <div className={`absolute inset-0 flex flex-col items-center justify-center gap-3 z-10 ${
@@ -355,130 +437,142 @@ export function PortfolioPromptModal({
                     <span className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                       Loading interactive preview for {portfolio.name}...
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => setIframeTimedOut(true)}
+                      className="text-[11px] text-indigo-500 hover:underline mt-2 font-medium cursor-pointer"
+                    >
+                      Taking too long? Show instant preview
+                    </button>
                   </div>
                 )}
-                <iframe
-                  key={iframeKey}
-                  src={previewUrl}
-                  title={portfolio.name}
-                  onLoad={() => setIframeLoading(false)}
-                  className="w-full h-full border-0 block bg-white"
-                  sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
-                />
+
+                {/* If timed out or errored, render high-res video preview or fallback screenshot */}
+                {(iframeTimedOut || iframeError) ? (
+                  <div className="w-full h-full bg-slate-900 flex flex-col items-center justify-center relative overflow-hidden group">
+                    {portfolio.videoPreview ? (
+                      <video
+                        src={portfolio.videoPreview}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <img
+                        src={portfolio.thumbnail}
+                        alt={portfolio.name}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-slate-950/40 pointer-events-none" />
+                    <div className="absolute bottom-6 left-6 right-6 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-900/90 backdrop-blur-md p-4 rounded-2xl border border-slate-700">
+                      <div>
+                        <h4 className="text-white font-extrabold text-sm">{portfolio.name}</h4>
+                        <p className="text-slate-400 text-xs">High-definition video walkthrough preview</p>
+                      </div>
+                      <a
+                        href={previewUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold text-xs shadow-lg flex items-center gap-1.5 transition-all cursor-pointer"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>Launch Fullscreen Preview ↗</span>
+                      </a>
+                    </div>
+                  </div>
+                ) : (
+                  <iframe
+                    key={iframeKey}
+                    src={previewUrl}
+                    title={portfolio.name}
+                    onLoad={handleIframeLoad}
+                    onError={handleIframeError}
+                    className="w-full h-full border-0 block bg-white"
+                    sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
+                  />
+                )}
               </div>
             </div>
           )}
 
-          {/* TAB 2: Source Code View */}
+          {/* TAB 2: Source Code View (Decoupled & Accessible to Guests) */}
           {activeTab === 'code' && (
             <div className="w-full h-full max-w-6xl p-4 sm:p-6 overflow-y-auto space-y-4">
-              {!isSignedIn ? (
-                <div className="my-auto py-20 flex flex-col items-center justify-center text-center space-y-4 max-w-md mx-auto">
-                  <div className="w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
-                    <Lock className="w-7 h-7" />
-                  </div>
-                  <h3 className={`text-xl font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                    Sign In to View Source Code
-                  </h3>
-                  <p className={`text-xs sm:text-sm ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                    Create your free JobMerge account or sign in to inspect full React/TSX component code and copy ready-to-run files.
-                  </p>
+              <div className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs px-4 py-3 rounded-xl sticky top-0 z-10 backdrop-blur-md border ${
+                isDark 
+                  ? 'text-slate-400 bg-slate-900/90 border-slate-800' 
+                  : 'text-slate-600 bg-white/90 border-slate-200 shadow-2xs'
+              }`}>
+                <div className="flex items-center gap-2 truncate">
+                  <Code2 className="w-4 h-4 text-indigo-500 shrink-0" />
+                  <span className="font-mono text-indigo-500 font-bold truncate">
+                    /components/templates/{portfolio.slug}/PortfolioHero.tsx
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                  {!isSignedIn && (
+                    <span className="text-[11px] text-amber-500 font-semibold flex items-center gap-1">
+                      <Lock className="w-3 h-3" />
+                      Guest Preview
+                    </span>
+                  )}
                   <button
                     type="button"
-                    onClick={() => {
-                      if (onAuthRequired) {
-                        onAuthRequired("Sign in to unlock full template source code.");
-                      }
-                    }}
-                    className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm shadow-lg flex items-center gap-2 cursor-pointer transition-all"
+                    onClick={handleCopyCode}
+                    className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer shrink-0"
                   >
-                    <LogIn className="w-4 h-4" />
-                    <span>Sign In to Unlock Code</span>
+                    {copiedCode ? <Check className="w-3.5 h-3.5 text-white" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedCode ? 'Code Copied!' : isSignedIn ? 'Copy Code' : 'Sign In to Copy Code'}</span>
                   </button>
                 </div>
-              ) : (
-                <>
-                  <div className={`flex items-center justify-between text-xs px-4 py-2.5 rounded-xl sticky top-0 z-10 backdrop-blur-md border ${
-                    isDark 
-                      ? 'text-slate-400 bg-slate-900/90 border-slate-800' 
-                      : 'text-slate-600 bg-white/90 border-slate-200 shadow-2xs'
-                  }`}>
-                    <span className="font-mono text-indigo-500 font-bold truncate">
-                      /components/templates/{portfolio.slug}/PortfolioHero.tsx
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleCopyCode}
-                      className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer shrink-0"
-                    >
-                      {copiedCode ? <Check className="w-3.5 h-3.5 text-white" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedCode ? 'Code Copied!' : 'Copy Code'}</span>
-                    </button>
-                  </div>
+              </div>
 
-                  <div className="relative rounded-2xl border border-slate-800 bg-[#0a0d14] text-slate-100 p-5 font-mono text-xs overflow-x-auto shadow-2xl leading-relaxed select-all">
-                    <pre className="whitespace-pre-wrap">{portfolio.code}</pre>
-                  </div>
-                </>
-              )}
+              <div className="relative rounded-2xl border border-slate-800 bg-[#0a0d14] text-slate-100 p-5 font-mono text-xs overflow-x-auto shadow-2xl leading-relaxed select-all">
+                <pre className="whitespace-pre-wrap">{portfolio.code}</pre>
+              </div>
             </div>
           )}
 
-          {/* TAB 3: Full AI Agent Prompt */}
+          {/* TAB 3: Full AI Agent Prompt (Decoupled & Accessible to Guests) */}
           {activeTab === 'prompt' && (
             <div className="w-full h-full max-w-6xl p-4 sm:p-6 overflow-y-auto space-y-4">
-              {!isSignedIn ? (
-                <div className="my-auto py-20 flex flex-col items-center justify-center text-center space-y-4 max-w-md mx-auto">
-                  <div className="w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
-                    <Lock className="w-7 h-7" />
-                  </div>
-                  <h3 className={`text-xl font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                    Sign In to Copy AI Prompts
-                  </h3>
-                  <p className={`text-xs sm:text-sm ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                    Create your free JobMerge account or sign in to copy production-ready prompts for Cursor, Bolt.new, Claude, and Lovable.
-                  </p>
+              <div className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs px-4 py-3 rounded-xl sticky top-0 z-10 backdrop-blur-md border ${
+                isDark 
+                  ? 'text-slate-400 bg-slate-900/90 border-slate-800' 
+                  : 'text-slate-600 bg-white/90 border-slate-200 shadow-2xs'
+              }`}>
+                <div className="flex items-center gap-2 truncate">
+                  <Terminal className="w-4 h-4 text-indigo-500 shrink-0" />
+                  <span className={`font-bold truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    AI Agent Prompt (Ready for Cursor, Bolt.new, Claude, Antigravity)
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                  {!isSignedIn && (
+                    <span className="text-[11px] text-amber-500 font-semibold flex items-center gap-1">
+                      <Lock className="w-3 h-3" />
+                      Guest Preview
+                    </span>
+                  )}
                   <button
                     type="button"
-                    onClick={() => {
-                      if (onAuthRequired) {
-                        onAuthRequired("Sign in to unlock AI portfolio prompts.");
-                      }
-                    }}
-                    className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm shadow-lg flex items-center gap-2 cursor-pointer transition-all"
+                    onClick={handleCopyPrompt}
+                    className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer shrink-0"
                   >
-                    <LogIn className="w-4 h-4" />
-                    <span>Sign In to Unlock Prompt</span>
+                    {copiedPrompt ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedPrompt ? 'Prompt Copied!' : isSignedIn ? 'Copy Full Prompt' : 'Sign In to Copy Prompt'}</span>
                   </button>
                 </div>
-              ) : (
-                <>
-                  <div className={`flex items-center justify-between text-xs px-4 py-2.5 rounded-xl sticky top-0 z-10 backdrop-blur-md border ${
-                    isDark 
-                      ? 'text-slate-400 bg-slate-900/90 border-slate-800' 
-                      : 'text-slate-600 bg-white/90 border-slate-200 shadow-2xs'
-                  }`}>
-                    <div className="flex items-center gap-2 truncate">
-                      <Terminal className="w-4 h-4 text-indigo-500 shrink-0" />
-                      <span className={`font-bold truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                        AI Agent Prompt (Ready for Cursor, Bolt.new, Claude, Antigravity)
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleCopyPrompt}
-                      className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer shrink-0"
-                    >
-                      {copiedPrompt ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedPrompt ? 'Prompt Copied!' : 'Copy Full Prompt'}</span>
-                    </button>
-                  </div>
+              </div>
 
-                  <div className="relative rounded-2xl border border-slate-800 bg-[#0a0d14] text-slate-100 p-5 font-mono text-xs overflow-x-auto shadow-2xl leading-relaxed select-all">
-                    <pre className="whitespace-pre-wrap">{portfolio.prompt}</pre>
-                  </div>
-                </>
-              )}
+              <div className="relative rounded-2xl border border-slate-800 bg-[#0a0d14] text-slate-100 p-5 font-mono text-xs overflow-x-auto shadow-2xl leading-relaxed select-all">
+                <pre className="whitespace-pre-wrap">{portfolio.prompt}</pre>
+              </div>
             </div>
           )}
         </div>
@@ -501,19 +595,19 @@ export function PortfolioPromptModal({
                 isDark ? 'text-indigo-400' : 'text-indigo-600'
               }`}
             >
-              {!isSignedIn && <Lock className="w-3 h-3 text-amber-400" />}
+              <Code2 className="w-3 h-3 text-indigo-400" />
               <span>View Code</span>
             </button>
             <span>•</span>
             <button
               type="button"
-              onClick={handleCopyPrompt}
+              onClick={() => handleTabChange('prompt')}
               className={`hover:underline transition-colors cursor-pointer font-bold flex items-center gap-1 ${
                 isDark ? 'text-indigo-400' : 'text-indigo-600'
               }`}
             >
-              {!isSignedIn && <Lock className="w-3 h-3 text-amber-400" />}
-              <span>Copy Prompt for Agent</span>
+              <Terminal className="w-3 h-3 text-indigo-400" />
+              <span>View AI Prompt</span>
             </button>
           </div>
         </div>

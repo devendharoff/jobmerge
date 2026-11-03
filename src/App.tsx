@@ -1866,6 +1866,18 @@ export default function App() {
                 Home
               </button>
               <button 
+                onClick={() => {
+                  setActiveScreen('Landing');
+                  setTimeout(() => {
+                    document.getElementById('resume-templates-showcase')?.scrollIntoView({ behavior: 'smooth' });
+                  }, 100);
+                }}
+                className="hover:text-indigo-600 transition-colors cursor-pointer flex items-center gap-1.5"
+              >
+                <FileText className="w-3.5 h-3.5 text-indigo-500" />
+                <span>Resume</span>
+              </button>
+              <button 
                 onClick={() => setActiveScreen('CareerPaths')}
                 className="text-[#4f46e5] font-black px-2.5 py-1 bg-indigo-50 rounded-lg cursor-pointer flex items-center gap-1.5"
               >
@@ -1877,35 +1889,18 @@ export default function App() {
               >
                 <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
                 <span>Portfolios</span>
+                <span className="text-[10px] font-black bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full uppercase">New</span>
               </button>
               <button 
                 onClick={() => {
-                  if (isSignedIn || isLoggedIn) {
-                    setActiveScreen('Dashboard');
-                    setActiveDashboardTab('JobStudio');
-                  } else {
-                    setActiveScreen('SignIn');
-                  }
+                  setActiveScreen('Landing');
+                  setTimeout(() => {
+                    document.getElementById('pricing-section')?.scrollIntoView({ behavior: 'smooth' });
+                  }, 100);
                 }}
                 className="hover:text-indigo-600 transition-colors cursor-pointer"
               >
-                Resume
-              </button>
-              <button 
-                onClick={() => {
-                  if (isSignedIn || isLoggedIn) {
-                    setActiveScreen('Dashboard');
-                    setActiveDashboardTab('FindJobs');
-                  } else {
-                    setActiveScreen('Landing');
-                    setTimeout(() => {
-                      document.getElementById('jobs-showcase')?.scrollIntoView({ behavior: 'smooth' });
-                    }, 100);
-                  }
-                }}
-                className="hover:text-indigo-600 transition-colors cursor-pointer"
-              >
-                Jobs
+                Pricing
               </button>
             </nav>
 
@@ -1991,6 +1986,20 @@ export default function App() {
                 Home
               </button>
               <button 
+                onClick={() => {
+                  setActiveScreen('Landing');
+                  setTimeout(() => {
+                    document.getElementById('resume-templates-showcase')?.scrollIntoView({ behavior: 'smooth' });
+                  }, 100);
+                }}
+                className={`transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  portfolioTheme === 'dark' ? 'hover:text-indigo-400' : 'hover:text-indigo-600'
+                }`}
+              >
+                <FileText className="w-3.5 h-3.5 text-indigo-400" />
+                <span>Resume</span>
+              </button>
+              <button 
                 onClick={() => setActiveScreen('CareerPaths')}
                 className={`transition-colors cursor-pointer flex items-center gap-1.5 ${
                   portfolioTheme === 'dark' ? 'hover:text-indigo-400' : 'hover:text-indigo-600'
@@ -2008,39 +2017,20 @@ export default function App() {
               >
                 <Sparkles className={`w-3.5 h-3.5 ${portfolioTheme === 'dark' ? 'text-indigo-400' : 'text-[#4f46e5]'}`} />
                 <span>Portfolios</span>
+                <span className="text-[10px] font-black bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full uppercase">New</span>
               </button>
               <button 
                 onClick={() => {
-                  if (isSignedIn || isLoggedIn) {
-                    setActiveScreen('Dashboard');
-                    setActiveDashboardTab('JobStudio');
-                  } else {
-                    setActiveScreen('SignIn');
-                  }
+                  setActiveScreen('Landing');
+                  setTimeout(() => {
+                    document.getElementById('pricing-section')?.scrollIntoView({ behavior: 'smooth' });
+                  }, 100);
                 }}
                 className={`transition-colors cursor-pointer ${
                   portfolioTheme === 'dark' ? 'hover:text-indigo-400' : 'hover:text-indigo-600'
                 }`}
               >
-                Resume
-              </button>
-              <button 
-                onClick={() => {
-                  if (isSignedIn || isLoggedIn) {
-                    setActiveScreen('Dashboard');
-                    setActiveDashboardTab('FindJobs');
-                  } else {
-                    setActiveScreen('Landing');
-                    setTimeout(() => {
-                      document.getElementById('jobs-showcase')?.scrollIntoView({ behavior: 'smooth' });
-                    }, 100);
-                  }
-                }}
-                className={`transition-colors cursor-pointer ${
-                  portfolioTheme === 'dark' ? 'hover:text-indigo-400' : 'hover:text-indigo-600'
-                }`}
-              >
-                Jobs
+                Pricing
               </button>
             </nav>
 
@@ -2135,11 +2125,25 @@ export default function App() {
         <div className="flex-1 flex flex-col items-center justify-center min-h-[85vh] py-12 px-4 bg-[#f8f9fa] relative">
           <button 
             onClick={() => setActiveScreen('Landing')}
-            className="absolute top-6 left-6 text-xs font-bold text-gray-500 hover:text-gray-900 bg-white border border-gray-200 px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer"
+            className="absolute top-6 left-6 text-xs font-bold text-gray-500 hover:text-gray-900 bg-white border border-gray-200 px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer z-20"
           >
             ← Back to JobMerge
           </button>
-          <ClerkSignIn routing="hash" />
+
+          <div className="w-full max-w-md flex flex-col items-center justify-center min-h-[480px]">
+            {!isLoaded ? (
+              <div className="flex flex-col items-center gap-3 py-16">
+                <div className="w-10 h-10 border-3 border-indigo-200 border-t-indigo-600 rounded-full animate-spin" />
+                <span className="text-xs font-bold text-gray-500 font-display">Connecting to secure sign in...</span>
+              </div>
+            ) : (
+              <ClerkSignIn 
+                routing="hash" 
+                signUpUrl="#sign-up" 
+                fallbackRedirectUrl="/" 
+              />
+            )}
+          </div>
         </div>
       )}
 
@@ -2147,11 +2151,25 @@ export default function App() {
         <div className="flex-1 flex flex-col items-center justify-center min-h-[85vh] py-12 px-4 bg-[#f8f9fa] relative">
           <button 
             onClick={() => setActiveScreen('Landing')}
-            className="absolute top-6 left-6 text-xs font-bold text-gray-500 hover:text-gray-900 bg-white border border-gray-200 px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer"
+            className="absolute top-6 left-6 text-xs font-bold text-gray-500 hover:text-gray-900 bg-white border border-gray-200 px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer z-20"
           >
             ← Back to JobMerge
           </button>
-          <ClerkSignUp routing="hash" />
+
+          <div className="w-full max-w-md flex flex-col items-center justify-center min-h-[480px]">
+            {!isLoaded ? (
+              <div className="flex flex-col items-center gap-3 py-16">
+                <div className="w-10 h-10 border-3 border-indigo-200 border-t-indigo-600 rounded-full animate-spin" />
+                <span className="text-xs font-bold text-gray-500 font-display">Initializing registration form...</span>
+              </div>
+            ) : (
+              <ClerkSignUp 
+                routing="hash" 
+                signInUrl="#sign-in" 
+                fallbackRedirectUrl="/" 
+              />
+            )}
+          </div>
         </div>
       )}
 
@@ -3589,14 +3607,19 @@ export default function App() {
 
                 <button 
                   type="button"
-                  onClick={() => setShowAuthModal(false)}
-                  className={`w-full py-1 text-xs font-medium transition-colors cursor-pointer text-center ${
+                  onClick={() => {
+                    setShowAuthModal(false);
+                    if (activeScreen !== 'Landing' && !isPortfolioAuth) {
+                      setActiveScreen('Landing');
+                    }
+                  }}
+                  className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer text-center border ${
                     isDarkModal 
-                      ? 'text-slate-400 hover:text-slate-200' 
-                      : 'text-slate-500 hover:text-slate-800'
+                      ? 'bg-slate-900 hover:bg-slate-800 text-slate-300 border-slate-700' 
+                      : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
                   }`}
                 >
-                  {isPortfolioAuth ? 'Continue exploring templates as guest' : 'Continue browsing jobs as guest'}
+                  {isPortfolioAuth ? 'Continue exploring portfolio templates as guest' : 'Continue exploring resume templates as guest'}
                 </button>
 
                 <p className={`text-[10px] text-center tracking-wide ${

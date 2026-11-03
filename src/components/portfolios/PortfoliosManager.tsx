@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { 
   PORTFOLIO_TEMPLATES, 
-  PORTFOLIO_CATEGORIES, 
+  PORTFOLIO_ROLE_CATEGORIES, 
   PortfolioTemplate 
 } from '../../data/portfoliosData';
 import { PortfolioCard } from './PortfolioCard';
@@ -48,7 +48,7 @@ export function PortfoliosManager({
   const filteredPortfolios = useMemo(() => {
     let result = PORTFOLIO_TEMPLATES.filter((portfolio) => {
       const matchesCategory = 
-        selectedCategory === 'All' || portfolio.category === selectedCategory;
+        selectedCategory === 'All' || portfolio.roleCategory === selectedCategory;
       
       const query = searchQuery.trim().toLowerCase();
       const matchesSearch = 
@@ -216,10 +216,13 @@ export function PortfoliosManager({
                   : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800 shadow-xs'
               }`}
             >
-              <option value="All">All Templates (22)</option>
-              {(PORTFOLIO_CATEGORIES as readonly string[]).filter(c => c !== 'All').map(c => (
-                <option key={c} value={c}>{c}</option>
-              ))}
+              <option value="All">All Categories ({PORTFOLIO_TEMPLATES.length})</option>
+              {(PORTFOLIO_ROLE_CATEGORIES as readonly string[]).filter(c => c !== 'All').map(c => {
+                const count = PORTFOLIO_TEMPLATES.filter(p => p.roleCategory === c).length;
+                return (
+                  <option key={c} value={c}>{c} ({count})</option>
+                );
+              })}
             </select>
             <ChevronDown className={`w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none ${
               isDark ? 'text-slate-400' : 'text-slate-500'
