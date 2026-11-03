@@ -39,10 +39,6 @@ export default function UnifiedDashboardHub({
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
   const [autoApplyPref, setAutoApplyPref] = useState<AutoApplyStylePreference>(getStoredAutoApplyPreference);
 
-  const candidateGoalCurrent = 3420;
-  const candidateGoalTarget = 5000;
-  const progressPercent = Math.round((candidateGoalCurrent / candidateGoalTarget) * 100);
-
   // Retrieve candidate's active master resume if available in local storage
   const candidateMasterData = useMemo(() => {
     try {
@@ -382,32 +378,8 @@ export default function UnifiedDashboardHub({
             </h3>
 
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              We are building a direct hiring portal for employers to post openings and source verified candidates with zero recruiter spam. This feature will automatically unlock once JobMerge achieves our candidate milestone.
+              We are building a direct hiring portal for employers to post openings and source verified candidates with zero recruiter spam. Join the priority waitlist to get notified when public hiring opens.
             </p>
-
-            {/* Goal Progress Bar */}
-            <div className="pt-2 max-w-md space-y-1.5">
-              <div className="flex justify-between items-center text-xs font-bold text-slate-700">
-                <span className="flex items-center gap-1">
-                  <Users className="w-3.5 h-3.5 text-indigo-600" />
-                  <span>Candidate Milestone Goal</span>
-                </span>
-                <span className="text-indigo-600 font-black">
-                  {candidateGoalCurrent.toLocaleString()} / {candidateGoalTarget.toLocaleString()} ({progressPercent}%)
-                </span>
-              </div>
-              
-              <div className="w-full bg-slate-200/80 rounded-full h-2.5 overflow-hidden">
-                <div 
-                  className="bg-indigo-600 h-full rounded-full transition-all duration-500"
-                  style={{ width: `${progressPercent}%` }}
-                />
-              </div>
-
-              <p className="text-[11px] text-slate-500">
-                Only {(candidateGoalTarget - candidateGoalCurrent).toLocaleString()} more candidates needed to activate public job posting.
-              </p>
-            </div>
           </div>
 
           {/* Action / Notification Opt-in */}

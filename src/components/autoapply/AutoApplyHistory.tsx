@@ -174,7 +174,7 @@ export default function AutoApplyHistory({
               </tr>
             ) : (
               paginatedItems.map((app, idx) => {
-                const companyName = app.company || 'TechCorp';
+                const companyName = app.company || 'Employer';
                 let logoUrl = '/assets/logos/software_companies/google.png';
                 const lower = companyName.toLowerCase();
                 if (lower.includes('microsoft')) logoUrl = '/assets/logos/software_companies/microsoft.png';

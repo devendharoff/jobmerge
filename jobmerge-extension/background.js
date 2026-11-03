@@ -134,19 +134,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     console.log('[JobMerge Background] Launching target portal:', message.portal, '->', targetUrl);
 
-    // Direct tab creation/navigation
-    const domainPart = (message.portal || 'linkedin').toLowerCase();
-    chrome.tabs.query({}, (allTabs) => {
-      const existingPortalTab = allTabs.find(t => t.url && t.url.toLowerCase().includes(domainPart));
-      if (existingPortalTab && existingPortalTab.id) {
-        chrome.tabs.update(existingPortalTab.id, { url: targetUrl, active: true }, () => {
-          chrome.windows.update(existingPortalTab.windowId, { focused: true }).catch(() => {});
-        });
-      } else {
-        chrome.tabs.create({ url: targetUrl, active: true }, (newTab) => {
-          console.log('[JobMerge Background] Created new tab:', newTab?.id);
-        });
-      }
+    // Always create a fresh active tab so user sees the immediate redirect
+    chrome.tabs.create({ url: targetUrl, active: true }, (newTab) => {
+      console.log('[JobMerge Background] Successfully created new target tab:', newTab?.id);
     });
 
     if (typeof sendResponse === 'function') {

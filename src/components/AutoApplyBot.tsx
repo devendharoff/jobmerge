@@ -153,12 +153,11 @@ export default function AutoApplyBot({
   const [currentJobProcessing, setCurrentJobProcessing] = useState<{ title?: string; company?: string; location?: string; id?: string; url?: string } | null>(null);
 
   // Real Stats & Real Live Feed (ZERO fake mock rows)
-  const initialAppliedCount = userProfile?.usage?.autoAppliesUsed || 0;
   const [stats, setStats] = useState<AutoApplyStats>({ 
-    applied: initialAppliedCount, 
+    applied: 0, 
     failed: 0, 
     skipped: 0, 
-    remaining: Math.max(0, 30 - initialAppliedCount) 
+    remaining: 30 
   });
   const [rawLogs, setRawLogs] = useState<string[]>([]);
   const [liveFeed, setLiveFeed] = useState<ActivityTimelineItem[]>([]);
@@ -556,50 +555,54 @@ export default function AutoApplyBot({
     };
   }, [totalApplicationsLimit, targetPortal, targetLocations, persona, onSyncApplications]);
 
-  // Direct Start from Modal (Zero extra confirm popups!)
-  const handleLaunchAutomation = async () => {
-    const isMobile = typeof window !== 'undefined' && (
-      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
-      window.innerWidth < 768
-    );
+  function buildPortalSearchUrl(portal: string, keyword: string, location: string): string {
+    const keywordEncoded = encodeURIComponent(keyword || 'Software Engineer');
+    const locationEncoded = encodeURIComponent(location || 'Bengaluru, India');
+    
+    switch (portal) {
+      case 'Indeed':
+        return `https://www.indeed.com/jobs?q=${keywordEncoded}&l=${locationEncoded}`;
+      case 'Naukri':
+        return `https://www.naukri.com/${keywordEncoded.toLowerCase()}-jobs-in-${locationEncoded.toLowerCase()}`;
+      case 'Unstop':
+        return `https://unstop.com/jobs?searchTerm=${keywordEncoded}`;
+      case 'Glassdoor':
+        return `https://www.glassdoor.com/Job/jobs.htm?sc.keyword=${keywordEncoded}&locT=C&locKeyword=${locationEncoded}`;
+      case 'ZipRecruiter':
+        return `https://www.ziprecruiter.com/jobs?search=${keywordEncoded}&location=${locationEncoded}`;
+      case 'LinkedIn':
+      default:
+        return `https://www.linkedin.com/jobs/search/?keywords=${keywordEncoded}&location=${locationEncoded}&f_AL=true`;
+    }
+  }
 
-    if (isMobile) {
+  // Direct Start from Modal & Dashboard buttons (instantly launches next tab & triggers extension)
+  const handleLaunchAutomation = async () => {
+    const isMobileDevice = typeof window !== 'undefined' && /Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+    if (isMobileDevice) {
       try {
         if (typeof window !== 'undefined') localStorage.setItem('jobmerge_target_portal', targetPortal);
-      } catch (_) {}
-      try {
         localStorage.setItem('jobmerge_auto_apply_persona', JSON.stringify(persona));
       } catch (_) {}
       showToast('💻 Chrome Auto-Apply is available on desktop only. Your screening answers and preferences are saved!');
       return;
     }
 
-    const isDetected = isExtensionConnected || 
-      (typeof document !== 'undefined' && (
-        document.documentElement.getAttribute('data-jobmerge-extension') === 'true' ||
-        document.documentElement.getAttribute('data-extension-ready') === 'true' ||
-        document.getElementById('jobmerge-sync-auth')?.getAttribute('data-extension-ready') === 'true'
-      )) ||
-      (typeof window !== 'undefined' && (window as any).__JOBMERGE_EXTENSION_INSTALLED__);
-
-    if (!isDetected) {
-      console.warn('[JobMerge] Extension detection pending, attempting direct DOM dispatch...');
-    }
-
-    const plan = userProfile?.plan || 'Free';
-    const usage = userProfile?.usage || { resumesCreated: 1, atsScansUsed: 1, autoAppliesUsed: 5 };
-    const limit = PLAN_LIMITS[plan].maxAutoApplies;
-
-    if (usage.autoAppliesUsed >= limit) {
-      showToast(`🔒 Plan Limit Reached: Upgrade to Pro or Accelerator for unlimited applications!`);
-      onOpenPricing?.();
-      return;
-    }
+    const targetUrl = buildPortalSearchUrl(
+      targetPortal,
+      targetJobTitles[0] || 'Software Engineer',
+      targetLocations[0] || 'Bengaluru, India'
+    );
 
     const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     setBotStartTime(nowStr);
     try {
-      if (typeof window !== 'undefined') localStorage.setItem('jobmerge_target_portal', targetPortal);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('jobmerge_target_portal', targetPortal);
+        localStorage.setItem('jobmerge_auto_apply_persona', JSON.stringify(persona));
+        localStorage.setItem('jobmerge_auto_apply_running', 'true');
+      }
     } catch (_) {}
 
     const candidatePayload = {
@@ -620,23 +623,33 @@ export default function AutoApplyBot({
       resumeData: candidateMasterData || null
     };
 
-    // Dispatch DOM Event to Chrome Extension
+    // 1. Dispatch DOM Event to Chrome Extension
     window.dispatchEvent(new CustomEvent('JOBMERGE_START_BOT', {
       detail: {
         keyword: targetJobTitles.join(', '),
         location: targetLocations.join(', '),
         limit: totalApplicationsLimit,
         portal: targetPortal,
+        targetUrl,
         userEmail: userProfile?.email || '',
         userInfo: candidatePayload,
         filters: { easyApplyOnly, datePosted }
       }
     }));
 
+    // 2. Open Target Portal immediately in next tab so user sees redirect and extension crawler activates
+    try {
+      if (typeof window !== 'undefined') {
+        window.open(targetUrl, '_blank');
+      }
+    } catch (openErr) {
+      console.warn('[JobMerge] Tab redirect error:', openErr);
+    }
+
     setIsBotRunning(true);
     setIsPaused(false);
     setEngineState('initializing');
-    showToast(`🚀 ${targetPortal} Auto-Apply Engine Initiated! Tracking live on your dashboard.`);
+    showToast(`🚀 Opening ${targetPortal} in next tab! Auto-Apply bot is starting...`);
 
     fetch('/api/auto-apply/start', {
       method: 'POST',

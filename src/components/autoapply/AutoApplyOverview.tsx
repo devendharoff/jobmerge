@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { 
   Play, Pause, Square, Sparkles, Clock, MoreVertical, ChevronRight, 
   Send, Eye, FileText, Mail, Briefcase, MapPin, BarChart2, Layers, 
-  Search, Filter, ArrowUpRight, CheckCircle2, AlertCircle, RefreshCw, Edit3
+  Search, Filter, ArrowUpRight, CheckCircle2, AlertCircle, RefreshCw, Edit3, Activity
 } from 'lucide-react';
 import { 
   TargetPortal, PORTAL_CONFIGS, AutoApplyStats, 
@@ -211,7 +211,7 @@ export default function AutoApplyOverview({
                     {currentJob?.title || targetJobTitles[0] || 'Software Engineer'}
                   </p>
                   <p className="text-[11px] font-medium text-slate-500 truncate">
-                    {currentJob?.company || 'Google'} • {currentJob?.location || targetLocations[0] || 'Bengaluru, India'}
+                    {currentJob?.company ? `${currentJob.company} • ${currentJob.location || targetLocations[0] || 'Remote'}` : `Ready to apply on ${targetPortal}`}
                   </p>
                 </div>
               </div>
@@ -371,89 +371,55 @@ export default function AutoApplyOverview({
 
             {/* Vertical Activity Feed */}
             <div className="space-y-3">
-              {(liveFeed.length > 0 ? liveFeed.slice(0, 5) : [
-                {
-                  id: '1',
-                  timeString: '10:28 AM',
-                  action: 'Application submitted',
-                  role: 'Software Engineer',
-                  company: 'Google',
-                  portal: 'LinkedIn' as TargetPortal,
-                  status: 'Success' as const
-                },
-                {
-                  id: '2',
-                  timeString: '10:26 AM',
-                  action: 'Filling application form',
-                  role: 'Frontend Developer',
-                  company: 'Microsoft',
-                  portal: 'LinkedIn' as TargetPortal,
-                  status: 'Processing' as const
-                },
-                {
-                  id: '3',
-                  timeString: '10:24 AM',
-                  action: 'Analyzing job description',
-                  role: 'Data Scientist',
-                  company: 'Amazon',
-                  portal: 'LinkedIn' as TargetPortal,
-                  status: 'Success' as const
-                },
-                {
-                  id: '4',
-                  timeString: '10:22 AM',
-                  action: 'Matching with resume',
-                  role: 'Backend Engineer',
-                  company: 'Swiggy',
-                  portal: 'Indeed' as TargetPortal,
-                  status: 'Success' as const
-                },
-                {
-                  id: '5',
-                  timeString: '10:20 AM',
-                  action: 'Application submitted',
-                  role: 'Software Developer',
-                  company: 'Zomato',
-                  portal: 'LinkedIn' as TargetPortal,
-                  status: 'Success' as const
-                }
-              ]).map((item, idx) => (
-                <div key={item.id || idx} className="flex items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="text-[10px] font-bold text-slate-400 shrink-0 w-14">
-                      {item.timeString}
-                    </span>
-
-                    <div className="w-6 h-6 rounded-lg bg-slate-100 p-1 shrink-0 flex items-center justify-center">
-                      <img 
-                        src={PORTAL_CONFIGS[item.portal]?.logo || PORTAL_CONFIGS.LinkedIn.logo}
-                        alt={item.company}
-                        className="w-full h-full object-contain"
-                        onError={(e) => { (e.target as HTMLImageElement).src = PORTAL_CONFIGS.LinkedIn.fallbackLogo; }}
-                      />
-                    </div>
-
-                    <div className="min-w-0">
-                      <p className="font-bold text-slate-800 text-[11px] truncate">
-                        {item.action}
-                      </p>
-                      <p className="text-[10px] text-slate-400 font-medium truncate">
-                        {item.role} at {item.company}
-                      </p>
-                    </div>
+              {liveFeed.length === 0 ? (
+                <div className="py-8 text-center space-y-2">
+                  <div className="w-9 h-9 rounded-2xl bg-slate-50 border border-slate-200 text-slate-400 mx-auto flex items-center justify-center">
+                    <Activity className="w-4 h-4 text-slate-400" />
                   </div>
-
-                  <span className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase shrink-0 ${
-                    item.status === 'Success'
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                      : item.status === 'Processing'
-                      ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
-                      : 'bg-amber-50 text-amber-700 border border-amber-200'
-                  }`}>
-                    {item.status}
-                  </span>
+                  <p className="text-xs font-bold text-slate-700">No activity recorded yet</p>
+                  <p className="text-[11px] text-slate-400 font-medium max-w-xs mx-auto">
+                    Browser steps and application logs will stream here during automation.
+                  </p>
                 </div>
-              ))}
+              ) : (
+                liveFeed.slice(0, 5).map((item, idx) => (
+                  <div key={item.id || idx} className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="text-[10px] font-bold text-slate-400 shrink-0 w-14">
+                        {item.timeString}
+                      </span>
+
+                      <div className="w-6 h-6 rounded-lg bg-slate-100 p-1 shrink-0 flex items-center justify-center">
+                        <img 
+                          src={PORTAL_CONFIGS[item.portal]?.logo || PORTAL_CONFIGS.LinkedIn.logo}
+                          alt={item.company}
+                          className="w-full h-full object-contain"
+                          onError={(e) => { (e.target as HTMLImageElement).src = PORTAL_CONFIGS.LinkedIn.fallbackLogo; }}
+                        />
+                      </div>
+
+                      <div className="min-w-0">
+                        <p className="font-bold text-slate-800 text-[11px] truncate">
+                          {item.action}
+                        </p>
+                        <p className="text-[10px] text-slate-400 font-medium truncate">
+                          {item.role} at {item.company}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase shrink-0 ${
+                      item.status === 'Success'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : item.status === 'Processing'
+                        ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                        : 'bg-amber-50 text-amber-700 border border-amber-200'
+                    }`}>
+                      {item.status}
+                    </span>
+                  </div>
+                ))
+              )}
             </div>
           </div>
 

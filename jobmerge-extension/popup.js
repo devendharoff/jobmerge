@@ -565,6 +565,26 @@ document.addEventListener('DOMContentLoaded', () => {
           jobIndex: 0,
           visitedJobIds: []
         }, () => {
+          const keywordEncoded = encodeURIComponent(keyword || 'Software Engineer');
+          const locationEncoded = encodeURIComponent(location || 'Bengaluru, India');
+          let targetUrl = '';
+          if (portal === 'Indeed') {
+            targetUrl = `https://www.indeed.com/jobs?q=${keywordEncoded}&l=${locationEncoded}`;
+          } else if (portal === 'Naukri') {
+            targetUrl = `https://www.naukri.com/${keywordEncoded.toLowerCase()}-jobs-in-${locationEncoded.toLowerCase()}`;
+          } else if (portal === 'Unstop') {
+            targetUrl = `https://unstop.com/jobs?searchTerm=${keywordEncoded}`;
+          } else if (portal === 'Glassdoor') {
+            targetUrl = `https://www.glassdoor.com/Job/jobs.htm?sc.keyword=${keywordEncoded}&locT=C&locKeyword=${locationEncoded}`;
+          } else if (portal === 'ZipRecruiter') {
+            targetUrl = `https://www.ziprecruiter.com/jobs?search=${keywordEncoded}&location=${locationEncoded}`;
+          } else {
+            targetUrl = `https://www.linkedin.com/jobs/search/?keywords=${keywordEncoded}&location=${locationEncoded}&f_AL=true`;
+          }
+
+          // Directly create and focus the target portal tab immediately!
+          chrome.tabs.create({ url: targetUrl, active: true }, () => {});
+
           chrome.runtime.sendMessage({
             action: 'START_BOT',
             portal,
