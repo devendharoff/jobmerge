@@ -51,6 +51,9 @@ export default function GoResumeMobileWizard({
   const stepButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // 1. Name split helpers
+  const nameParts = (data.personal?.name || '').trim().split(/\s+/);
+  const firstName = nameParts[0] || '';
+  const lastName = nameParts.slice(1).join(' ');
 
   const handleNameUpdate = (first: string, last: string) => {
     const combined = `${first.trim()} ${last.trim()}`.trim();

@@ -113,7 +113,7 @@
         "resumesCreated": 0
       },
       "lastActive": "2026-10-31T14:07:18.393Z",
-      "updatedAt": "2026-11-03T04:31:06.543Z",
+      "updatedAt": "2026-11-03T04:35:36.450Z",
       "statusReason": "Test teardown unblock"
     },
     "candidate.test.1793555083798@jobmerge.ai": {
@@ -131,6 +131,24 @@
     }
   },
   "auditLogs": [
+    {
+      "id": "audit_1793680536450_zjwz0",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "unblock_user",
+      "details": "Account status updated from suspended to active",
+      "reason": "Test teardown unblock",
+      "timestamp": "2026-11-03T04:35:36.450Z"
+    },
+    {
+      "id": "audit_1793680536448_nf7js",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "suspend_user",
+      "details": "Account status updated from active to suspended",
+      "reason": "Detected abusive bot pattern",
+      "timestamp": "2026-11-03T04:35:36.448Z"
+    },
     {
       "id": "audit_1793680266543_8sgku",
       "adminEmail": "admin_security_bot",
