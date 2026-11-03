@@ -3609,17 +3609,20 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     setShowAuthModal(false);
-                    if (activeScreen !== 'Landing' && !isPortfolioAuth) {
-                      setActiveScreen('Landing');
+                    if (isPortfolioAuth) {
+                      setActiveScreen('Portfolios');
+                    } else {
+                      setActiveDashboardTab('JobStudio');
+                      setActiveScreen('Dashboard');
                     }
                   }}
                   className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer text-center border ${
                     isDarkModal 
                       ? 'bg-slate-900 hover:bg-slate-800 text-slate-300 border-slate-700' 
-                      : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                      : 'bg-indigo-50/70 hover:bg-indigo-100/80 text-[#3f37c9] border-indigo-200/80'
                   }`}
                 >
-                  {isPortfolioAuth ? 'Continue exploring portfolio templates as guest' : 'Continue exploring resume templates as guest'}
+                  {isPortfolioAuth ? 'Continue exploring portfolio templates as guest' : 'Try Resume Builder as Guest (Instant Access)'}
                 </button>
 
                 <p className={`text-[10px] text-center tracking-wide ${

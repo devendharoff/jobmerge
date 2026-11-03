@@ -638,28 +638,26 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             
             <div className="animate-marquee flex items-center gap-14 whitespace-nowrap hover:[animation-play-state:paused] cursor-pointer">
               {Array(3).fill([
-                { name: 'Google', url: 'https://cdn.simpleicons.org/google/4285F4' },
-                { name: 'Microsoft', url: 'https://cdn.simpleicons.org/microsoft/00A4EF' },
-                { name: 'Apple', url: 'https://cdn.simpleicons.org/apple/000000' },
-                { name: 'Amazon', url: 'https://cdn.simpleicons.org/amazon/FF9900' },
-                { name: 'Adobe', url: 'https://cdn.simpleicons.org/adobe/FF0000' },
-                { name: 'Meta', url: 'https://cdn.simpleicons.org/meta/0668E1' },
-                { name: 'Oracle', url: 'https://cdn.simpleicons.org/oracle/F80000' },
-                { name: 'IBM', url: 'https://cdn.simpleicons.org/ibm/052FAD' },
-                { name: 'Salesforce', url: 'https://cdn.simpleicons.org/salesforce/00A1E0' },
-                { name: 'Nvidia', url: 'https://cdn.simpleicons.org/nvidia/76B900' },
-                { name: 'SAP', url: 'https://cdn.simpleicons.org/sap/008FD3' },
-                { name: 'PayPal', url: 'https://cdn.simpleicons.org/paypal/003087' },
-                { name: 'Cisco', url: 'https://cdn.simpleicons.org/cisco/1BA0D7' }
+                { name: 'Google', domain: 'google.com' },
+                { name: 'Microsoft', domain: 'microsoft.com' },
+                { name: 'Apple', domain: 'apple.com' },
+                { name: 'Amazon', domain: 'amazon.com' },
+                { name: 'Adobe', domain: 'adobe.com' },
+                { name: 'Meta', domain: 'meta.com' },
+                { name: 'Oracle', domain: 'oracle.com' },
+                { name: 'IBM', domain: 'ibm.com' },
+                { name: 'Salesforce', domain: 'salesforce.com' },
+                { name: 'Nvidia', domain: 'nvidia.com' },
+                { name: 'SAP', domain: 'sap.com' },
+                { name: 'PayPal', domain: 'paypal.com' },
+                { name: 'Cisco', domain: 'cisco.com' }
               ]).flat().map((logo, idx) => (
                 <div key={idx} className="flex items-center gap-2.5 hover:scale-105 transition-all duration-300 shrink-0 px-2">
                   <img 
                     alt={logo.name} 
-                    className="h-8 md:h-9 object-contain" 
-                    src={logo.url} 
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = `https://www.google.com/s2/favicons?sz=128&domain=${logo.name.toLowerCase()}.com`;
-                    }}
+                    className="h-7 w-7 md:h-8 md:w-8 object-contain rounded-md" 
+                    src={`https://www.google.com/s2/favicons?sz=128&domain=${logo.domain}`} 
+                    loading="lazy"
                   />
                   <span className="font-display font-black text-sm md:text-base text-gray-800 tracking-tight">{logo.name}</span>
                 </div>

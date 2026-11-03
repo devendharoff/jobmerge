@@ -335,7 +335,7 @@ export function extractKeywordsFromJD(
   for (const cl of classifiedLines) {
     const lineWords = cl.line.match(/\b[A-Za-z0-9+#.-]{2,}\b/g) || [];
     // Scan unigrams that look like technologies (capitalized, acronyms, c++, c#)
-    lineWords.forEach(word => {
+    lineWords.forEach((word: string) => {
       const isTechPattern = /^[A-Z][A-Za-z0-9+#.-]*$/.test(word) || /^[A-Z]{2,5}$/.test(word) || ['c++', 'c#', 'ai', 'ml', 'bi'].includes(word.toLowerCase());
       const lower = word.toLowerCase();
       const STOP_WORDS = new Set([
