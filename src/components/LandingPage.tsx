@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { ActiveScreen, Job } from '../types';
 import { sanitizeInput, sanitizeUrl, isValidEmail, checkRateLimit } from '../utils/security';
+import { PortfoliosShowcaseSection } from './portfolios/PortfoliosShowcaseSection';
 
 interface LandingPageProps {
   onNavigate: (screen: ActiveScreen) => void;
@@ -213,6 +214,15 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 <Compass className="w-4 h-4 text-[#4f46e5]" />
                 <span>Career Paths</span>
               </button>
+              <button 
+                onClick={() => onNavigate('Portfolios')} 
+                className="hover:text-[#4f46e5] transition-colors cursor-pointer flex items-center gap-1.5 text-indigo-600 font-extrabold group"
+                id="nav-portfolios"
+              >
+                <Sparkles className="w-4 h-4 text-[#4f46e5] group-hover:rotate-12 transition-transform" />
+                <span>Portfolios</span>
+                <span className="text-[10px] font-black bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full uppercase tracking-wider">New</span>
+              </button>
               <button onClick={() => handleFeatureClick('top-companies')} className="hover:text-[#4f46e5] transition-colors cursor-pointer flex items-center gap-1">
                 Companies <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
               </button>
@@ -271,6 +281,17 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 <span>Career Paths</span>
               </span>
               <span className="text-[10px] bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full font-black text-[#4f46e5]">Roadmaps</span>
+            </button>
+            <button 
+              onClick={() => { onNavigate('Portfolios'); setIsMobileNavOpen(false); }}
+              className="w-full text-left py-2 text-sm font-black text-[#4f46e5] hover:text-[#3f37c9] flex items-center justify-between"
+              id="mobile-nav-portfolios"
+            >
+              <span className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#4f46e5]" />
+                <span>Portfolios (AI Templates)</span>
+              </span>
+              <span className="text-[10px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-black uppercase">New</span>
             </button>
             <button 
               onClick={() => { handleFeatureClick('top-companies'); setIsMobileNavOpen(false); }}
@@ -1144,6 +1165,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
         </div>
       </section>
 
+      {/* AI Portfolio Prompt Library Showcase Segment */}
+      <PortfoliosShowcaseSection onExploreAll={() => onNavigate('Portfolios')} />
+
       {/* Pricing Section (Free vs Pro vs Enterprise) */}
       <section id="pricing-section" className="py-20 bg-white border-t border-gray-100">
         <div className="max-w-7xl mx-auto px-6 space-y-12">
@@ -1411,6 +1435,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 <li><button type="button" onClick={() => handleFeatureClick('Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">Find Jobs</button></li>
                 <li><button type="button" onClick={() => handleFeatureClick('Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">Salaries</button></li>
                 <li><button type="button" onClick={() => handleFeatureClick('Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">AI Matching</button></li>
+                <li><button type="button" onClick={() => onNavigate('Portfolios')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer flex items-center gap-1.5"><span>Portfolio Prompts</span><span className="text-[9px] bg-indigo-50 text-indigo-600 px-1 py-0.2 rounded font-black uppercase">New</span></button></li>
                 <li><button type="button" onClick={() => setActiveModal('security')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">Security Shield</button></li>
               </ul>
             </div>

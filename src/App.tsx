@@ -25,6 +25,7 @@ const ApplicationTracker = lazy(() => import('./components/ApplicationTracker'))
 const ResumeStudio = lazy(() => import('./components/ResumeStudio'));
 const AutoApplyBot = lazy(() => import('./components/AutoApplyBot'));
 import CareerPathsManager from './components/career-paths/CareerPathsManager';
+import PortfoliosManager from './components/portfolios/PortfoliosManager';
 import CoverLetterGenerator from './components/CoverLetterGenerator';
 import UserProfileManager from './components/UserProfileManager';
 import DeterministicResumeScanner from './components/DeterministicResumeScanner';
@@ -160,7 +161,7 @@ export function getPlatformInfo(job: Job) {
 
 export default function App() {
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>('Landing');
-  const [activeDashboardTab, setActiveDashboardTab] = useState<'Dashboard' | 'FindJobs' | 'Salaries' | 'JobStudio' | 'Applications' | 'Saved' | 'AutoApply' | 'Profile' | 'ResumeScoreChecker' | 'DeterministicExtractor' | 'CareerPaths' | 'Admin'>('Dashboard');
+  const [activeDashboardTab, setActiveDashboardTab] = useState<'Dashboard' | 'FindJobs' | 'Salaries' | 'JobStudio' | 'Applications' | 'Saved' | 'AutoApply' | 'Profile' | 'ResumeScoreChecker' | 'DeterministicExtractor' | 'CareerPaths' | 'Portfolios' | 'Admin'>('Dashboard');
   const [activeFilterCategory, setActiveFilterCategory] = useState<string>('Recommended');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   
@@ -1490,6 +1491,9 @@ export default function App() {
       if (urlParams.get('career') || urlParams.get('tab') === 'CareerPaths') {
         setActiveScreen('CareerPaths');
         setActiveDashboardTab('CareerPaths');
+      } else if (urlParams.get('portfolios') || urlParams.get('tab') === 'Portfolios') {
+        setActiveScreen('Portfolios');
+        setActiveDashboardTab('Portfolios');
       } else if (urlParams.get('admin') === 'true' || window.location.hash === '#admin') {
         setActiveScreen('AdminSignIn');
       }
@@ -1666,6 +1670,8 @@ export default function App() {
         return 'auto-apply';
       case 'CareerPaths':
         return 'job-roadmaps';
+      case 'Portfolios':
+        return 'portfolios';
       case 'Profile':
         return 'profile';
       case 'Saved':
@@ -1698,6 +1704,13 @@ export default function App() {
           <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/60">
             <Compass className="w-3.5 h-3.5 text-blue-600" />
             <span>Learning Trees</span>
+          </span>
+        );
+      case 'Portfolios':
+        return (
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+            <span>22 Agent Prompts</span>
           </span>
         );
       case 'Dashboard':
@@ -1812,6 +1825,13 @@ export default function App() {
                 <span>Career Paths</span>
               </button>
               <button 
+                onClick={() => setActiveScreen('Portfolios')}
+                className="hover:text-indigo-600 transition-colors cursor-pointer flex items-center gap-1"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+                <span>Portfolios</span>
+              </button>
+              <button 
                 onClick={() => {
                   if (isSignedIn || isLoggedIn) {
                     setActiveScreen('Dashboard');
@@ -1882,6 +1902,116 @@ export default function App() {
 
           <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
             <CareerPathsManager onNavigateHome={() => setActiveScreen('Landing')} />
+          </main>
+        </div>
+      )}
+
+      {activeScreen === 'Portfolios' && (
+        <div className="flex-1 flex flex-col h-screen overflow-hidden bg-[#f8f9fa] relative">
+          {/* Top JobMerge Navigation Bar */}
+          <header className="bg-white border-b border-gray-200/80 px-4 sm:px-8 py-3 flex items-center justify-between shrink-0 shadow-2xs z-30">
+            {/* Logo */}
+            <div className="flex items-center gap-3">
+              <button 
+                onClick={() => setActiveScreen('Landing')}
+                className="flex items-center gap-2 cursor-pointer focus:outline-none group"
+              >
+                <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-8 w-auto object-contain group-hover:scale-105 transition-transform" />
+                <span className="font-extrabold text-xl text-slate-900 tracking-tight font-display font-black">JobMerge</span>
+              </button>
+            </div>
+
+            {/* Middle Nav Links */}
+            <nav className="hidden md:flex items-center gap-6 text-xs font-bold text-slate-600">
+              <button 
+                onClick={() => setActiveScreen('Landing')}
+                className="hover:text-indigo-600 transition-colors cursor-pointer"
+              >
+                Home
+              </button>
+              <button 
+                onClick={() => setActiveScreen('CareerPaths')}
+                className="hover:text-indigo-600 transition-colors cursor-pointer flex items-center gap-1.5"
+              >
+                <span>Career Paths</span>
+              </button>
+              <button 
+                onClick={() => setActiveScreen('Portfolios')}
+                className="text-[#4f46e5] font-black px-2.5 py-1 bg-indigo-50 rounded-lg cursor-pointer flex items-center gap-1.5"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#4f46e5]" />
+                <span>Portfolios</span>
+              </button>
+              <button 
+                onClick={() => {
+                  if (isSignedIn || isLoggedIn) {
+                    setActiveScreen('Dashboard');
+                    setActiveDashboardTab('JobStudio');
+                  } else {
+                    setActiveScreen('SignIn');
+                  }
+                }}
+                className="hover:text-indigo-600 transition-colors cursor-pointer"
+              >
+                Resume
+              </button>
+              <button 
+                onClick={() => {
+                  if (isSignedIn || isLoggedIn) {
+                    setActiveScreen('Dashboard');
+                    setActiveDashboardTab('FindJobs');
+                  } else {
+                    setActiveScreen('Landing');
+                    setTimeout(() => {
+                      document.getElementById('jobs-showcase')?.scrollIntoView({ behavior: 'smooth' });
+                    }, 100);
+                  }
+                }}
+                className="hover:text-indigo-600 transition-colors cursor-pointer"
+              >
+                Jobs
+              </button>
+            </nav>
+
+            {/* Right Actions */}
+            <div className="flex items-center gap-2 sm:gap-3">
+              {isSignedIn || isLoggedIn ? (
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => {
+                      setActiveScreen('Dashboard');
+                    }}
+                    className="px-3.5 py-1.5 text-xs font-bold text-gray-700 hover:text-indigo-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors cursor-pointer"
+                  >
+                    Dashboard
+                  </button>
+                  <img 
+                    alt={userProfile.name} 
+                    className="w-8 h-8 rounded-full object-cover border border-gray-200 shadow-2xs"
+                    src={userProfile.avatarUrl} 
+                  />
+                </div>
+              ) : (
+                <>
+                  <button
+                    onClick={() => setActiveScreen('SignIn')}
+                    className="px-3.5 py-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 transition-colors cursor-pointer"
+                  >
+                    Sign in
+                  </button>
+                  <button
+                    onClick={() => setActiveScreen('SignUp')}
+                    className="px-4 py-2 bg-[#3f37c9] hover:bg-[#4f46e5] text-white rounded-xl font-bold text-xs shadow-xs hover:shadow-indigo-500/20 transition-all cursor-pointer"
+                  >
+                    Get Started Free
+                  </button>
+                </>
+              )}
+            </div>
+          </header>
+
+          <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
+            <PortfoliosManager onNavigateHome={() => setActiveScreen('Landing')} />
           </main>
         </div>
       )}
@@ -2370,6 +2500,13 @@ export default function App() {
               {activeDashboardTab === 'CareerPaths' && (
                 <div className="flex-1 flex flex-col min-h-0 lg:overflow-hidden h-full">
                   <CareerPathsManager />
+                </div>
+              )}
+
+              {/* Portfolios Template Hub View */}
+              {activeDashboardTab === 'Portfolios' && (
+                <div className="flex-1 flex flex-col min-h-0 lg:overflow-hidden h-full">
+                  <PortfoliosManager />
                 </div>
               )}
 

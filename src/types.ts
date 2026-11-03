@@ -115,7 +115,7 @@ export interface SavedSearch {
   dateCreated: string;
 }
 
-export type ActiveScreen = 'Landing' | 'Dashboard' | 'SignIn' | 'SignUp' | 'AdminSignIn' | 'AdminDashboard' | 'CareerPaths';
+export type ActiveScreen = 'Landing' | 'Dashboard' | 'SignIn' | 'SignUp' | 'AdminSignIn' | 'AdminDashboard' | 'CareerPaths' | 'Portfolios';
 
 export interface LayerScoreDetail {
   score: number;

@@ -9,6 +9,7 @@ export type WorkspaceIdentifier =
   | 'resume-studio' 
   | 'auto-apply' 
   | 'job-roadmaps'
+  | 'portfolios'
   | 'profile'
   | 'saved'
   | 'score-checker';
@@ -39,6 +40,11 @@ export const WORKSPACE_HEADER_CONFIGS: Record<WorkspaceIdentifier, WorkspaceHead
     workspaceName: 'Job Roadmaps',
     headline: "Build the career you're working towards.",
     description: 'Explore career paths, develop skills, and follow your learning journey.',
+  },
+  portfolios: {
+    workspaceName: 'Portfolio Prompts',
+    headline: 'Build & vibe-code your portfolio in minutes.',
+    description: 'Curated portfolio templates with production-ready prompts for your AI agent.',
   },
   profile: {
     workspaceName: 'Profile & Settings',
