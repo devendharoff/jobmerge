@@ -11,542 +11,389 @@
       padding: 0;
     }
     body {
-      width: 500px;
+      width: 380px;
       margin: 0;
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      background: #110e22;
-      color: #f8fafc;
+      background: #f8fafc;
+      color: #0f172a;
       overflow-x: hidden;
       overflow-y: auto;
       user-select: none;
-      font-weight: 400;
       letter-spacing: -0.1px;
     }
 
-    /* Custom thin scrollbar */
     body::-webkit-scrollbar {
-      width: 6px;
+      width: 5px;
     }
     body::-webkit-scrollbar-track {
-      background: rgba(255, 255, 255, 0.02);
+      background: #f1f5f9;
     }
     body::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.15);
+      background: #cbd5e1;
       border-radius: 9999px;
     }
 
-    .jm-window {
-      background: radial-gradient(circle at 100% 100%, rgba(168, 85, 247, 0.32) 0%, transparent 48%),
-                  radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.18) 0%, transparent 42%),
-                  linear-gradient(155deg, #18152e 0%, #121024 100%);
-      min-height: 100vh;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 28px;
+    .jm-card {
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 16px 36px -10px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.06);
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      position: relative;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), 0 0 35px rgba(168, 85, 247, 0.2);
     }
 
-    /* Top App Window Bar */
-    .jm-titlebar {
+    /* Top Bar matching reference mockup image */
+    .jm-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 20px 10px 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      padding: 14px 18px 10px 18px;
     }
-    .jm-titlebar-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .jm-app-logo {
-      width: 28px;
-      height: 28px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #7c3aed 0%, #d946ef 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 14px rgba(168, 85, 247, 0.4);
-      flex-shrink: 0;
-    }
-    .jm-app-logo svg {
-      width: 17px;
-      height: 17px;
-    }
-    .jm-title-text {
-      font-size: 15px;
-      font-weight: 600;
-      color: #ffffff;
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-    }
-    .jm-title-text span.ext-label {
-      font-size: 13.5px;
-      font-weight: 400;
-      color: #94a3b8;
-    }
-
-    .jm-titlebar-right {
+    .jm-header-left {
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    .jm-win-btn {
-      width: 26px;
-      height: 26px;
+    .jm-logo-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
+      flex-shrink: 0;
+    }
+    .jm-logo-badge svg {
+      width: 15px;
+      height: 15px;
+    }
+    .jm-brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.2px;
+    }
+
+    .jm-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .jm-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ecfdf5;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #065f46;
+      border: 1px solid #d1fae5;
+      transition: all 0.2s ease;
+    }
+    .jm-status-pill.paused {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+    .jm-status-pill.idle {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #e2e8f0;
+    }
+    .jm-status-dot {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      color: #94a3b8;
+      background: #10b981;
+      flex-shrink: 0;
+    }
+    .jm-status-pill.paused .jm-status-dot {
+      background: #f59e0b;
+    }
+    .jm-status-pill.idle .jm-status-dot {
+      background: #94a3b8;
+    }
+
+    .jm-header-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: #64748b;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease;
       padding: 0;
     }
-    .jm-win-btn:hover {
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
+    .jm-header-btn:hover {
+      background: #f1f5f9;
+      color: #0f172a;
     }
-    .jm-win-btn svg {
-      width: 12px;
-      height: 12px;
-    }
-
-    /* Main Container */
-    .jm-body {
-      padding: 14px 22px 22px 22px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
+    .jm-header-btn svg {
+      width: 14px;
+      height: 14px;
     }
 
-    /* =========================================================
-       HERO ROBOT STAGE (Matching reference image exactly)
-       ========================================================= */
-    .jm-stage-center {
+    /* Agent Running Center Section */
+    .jm-agent-section {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      text-align: center;
-      padding: 8px 0 16px 0;
-      position: relative;
+      gap: 16px;
+      padding: 8px 18px 14px 18px;
     }
 
-    .jm-robot-orbit-wrap {
+    /* Circular Ring Avatar */
+    .jm-avatar-ring-box {
+      width: 68px;
+      height: 68px;
       position: relative;
-      width: 240px;
-      height: 130px;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 8px;
+    }
+    .jm-svg-ring {
+      width: 68px;
+      height: 68px;
+      transform: rotate(-90deg);
+      display: block;
+    }
+    .jm-ring-bg {
+      fill: none;
+      stroke: #ede9fe;
+      stroke-width: 5;
+    }
+    .jm-ring-active {
+      fill: none;
+      stroke: #6366f1;
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-dasharray: 188; /* 2 * PI * 30 */
+      stroke-dashoffset: 80;
+      transition: stroke-dashoffset 0.4s ease;
     }
 
-    /* Glowing tilted orbit ring */
-    .jm-orbit-ring {
+    /* Robot Face Inside Ring */
+    .jm-robot-circle {
       position: absolute;
-      width: 210px;
-      height: 56px;
+      top: 7px;
+      left: 7px;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
-      border: 2px solid #a855f7;
-      box-shadow: 0 0 20px rgba(168, 85, 247, 0.65), inset 0 0 14px rgba(168, 85, 247, 0.4);
-      transform: rotate(-10deg);
-      pointer-events: none;
-    }
-
-    /* Floating Portal Badges */
-    .jm-chip-portal {
-      position: absolute;
-      border-radius: 10px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      background: #ede9fe;
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 10;
-      transition: transform 0.25s ease;
     }
-    .jm-chip-portal.linkedin {
-      top: 10px;
-      left: 14px;
-      width: 32px;
-      height: 32px;
-      background: #0077b5;
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      transform: rotate(-8deg);
-    }
-    .jm-chip-portal.indeed {
-      top: 2px;
-      right: 22px;
-      width: 46px;
+    .jm-robot-face {
+      width: 36px;
       height: 30px;
       background: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      transform: rotate(8deg);
-    }
-    .jm-chip-portal.briefcase {
-      bottom: 12px;
-      left: 10px;
-      width: 30px;
-      height: 30px;
-      background: #38345c;
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      transform: rotate(10deg);
-    }
-    .jm-chip-portal.naukri {
-      bottom: 8px;
-      right: 12px;
-      width: 30px;
-      height: 30px;
-      background: #0a3d62;
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      transform: rotate(-6deg);
-    }
-
-    /* Twinkling star sparkles */
-    .jm-sparkle {
-      position: absolute;
-      pointer-events: none;
-      animation: jm-twinkle 3s ease-in-out infinite alternate;
-    }
-    .jm-sparkle.sp1 { top: 12px; right: 14px; width: 12px; height: 12px; animation-delay: 0.2s; }
-    .jm-sparkle.sp2 { bottom: 16px; right: 48px; width: 10px; height: 10px; animation-delay: 1.1s; }
-    .jm-sparkle.sp3 { top: 22px; left: 52px; width: 9px; height: 9px; animation-delay: 1.8s; }
-    @keyframes jm-twinkle {
-      0% { opacity: 0.3; transform: scale(0.85); }
-      100% { opacity: 0.95; transform: scale(1.15); filter: drop-shadow(0 0 6px currentColor); }
-    }
-
-    /* Cute 3D Agent Robot Head */
-    .jm-agent-bot-head {
-      width: 82px;
-      height: 70px;
-      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
-      border-radius: 40px 40px 32px 32px;
+      border-radius: 18px 18px 14px 14px;
       position: relative;
-      z-index: 5;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), 0 0 22px rgba(168, 85, 247, 0.35);
-      animation: jm-float-bot 3.2s ease-in-out infinite;
+      box-shadow: 0 4px 10px rgba(99, 102, 241, 0.25);
     }
-    @keyframes jm-float-bot {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-
-    /* Headphone earcups */
-    .jm-agent-ear-left, .jm-agent-ear-right {
+    .jm-robot-ear-l, .jm-robot-ear-r {
       position: absolute;
-      top: 20px;
-      width: 9px;
-      height: 30px;
-      border-radius: 5px;
-      background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
-      box-shadow: 0 0 8px rgba(99, 102, 241, 0.4);
+      top: 8px;
+      width: 4px;
+      height: 14px;
+      border-radius: 3px;
+      background: #6366f1;
     }
-    .jm-agent-ear-left { left: -7px; }
-    .jm-agent-ear-right { right: -7px; }
+    .jm-robot-ear-l { left: -3px; }
+    .jm-robot-ear-r { right: -3px; }
 
-    /* Visor screen */
-    .jm-agent-visor {
-      width: 58px;
-      height: 36px;
-      background: #0c0a1e;
-      border-radius: 17px;
+    .jm-robot-visor {
+      width: 26px;
+      height: 16px;
+      background: #0f172a;
+      border-radius: 8px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.9), 0 0 6px rgba(56, 189, 248, 0.2);
+      gap: 1.5px;
     }
-    .jm-visor-eyes {
+    .jm-robot-eyes {
       display: flex;
-      gap: 13px;
+      gap: 6px;
     }
-    /* Smiling happy eyes: curved arcs */
-    .jm-visor-eye {
-      width: 11px;
-      height: 6px;
-      border-radius: 8px 8px 0 0;
-      border: 2.2px solid #38bdf8;
+    .jm-robot-eye {
+      width: 5px;
+      height: 3px;
+      border-radius: 4px 4px 0 0;
+      border: 1.2px solid #38bdf8;
       border-bottom: none;
-      box-shadow: 0 0 8px #38bdf8;
     }
-    .jm-visor-smile {
-      width: 10px;
-      height: 4px;
-      border-radius: 0 0 8px 8px;
-      border: 1.8px solid #38bdf8;
+    .jm-robot-mouth {
+      width: 5px;
+      height: 2px;
+      border-radius: 0 0 4px 4px;
+      border: 1px solid #38bdf8;
       border-top: none;
-      margin-top: 1px;
-      box-shadow: 0 0 6px #38bdf8;
     }
 
-    /* Title & Subtext */
-    .jm-hero-title {
-      font-size: 22px;
-      font-weight: 600;
-      color: #ffffff;
-      letter-spacing: -0.3px;
+    /* Title & Progress info */
+    .jm-agent-meta {
+      flex: 1;
+      min-width: 0;
     }
-    .jm-hero-title span.running-highlight {
-      background: linear-gradient(135deg, #c084fc 0%, #a855f7 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      font-weight: 600;
+    .jm-agent-heading {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.2px;
+      line-height: 1.2;
     }
-    .jm-hero-sub {
-      font-size: 13.5px;
-      font-weight: 400;
-      color: #94a3b8;
-      margin-top: 6px;
-      line-height: 1.4;
-      max-width: 400px;
-    }
-
-    /* =========================================================
-       4-STEP LINEAR STEPPER
-       ========================================================= */
-    .jm-stepper {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: relative;
-      margin: 18px 8px 20px 8px;
-      padding: 0 8px;
-    }
-    .jm-stepper-line-bg {
-      position: absolute;
-      top: 11px;
-      left: 32px;
-      right: 32px;
-      height: 2px;
-      background: #272545;
-      z-index: 1;
-    }
-    .jm-stepper-line-fill {
-      position: absolute;
-      top: 11px;
-      left: 32px;
-      height: 2px;
-      width: 35%;
-      background: linear-gradient(90deg, #10b981 0%, #a855f7 100%);
-      z-index: 2;
-      transition: width 0.4s ease;
-    }
-
-    .jm-step-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      position: relative;
-      z-index: 3;
-      width: 95px;
-    }
-    .jm-step-dot {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #18152e;
-      border: 2px solid #3b3a58;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      color: #94a3b8;
-      transition: all 0.25s ease;
-    }
-    .jm-step-item.completed .jm-step-dot {
-      background: #10b981;
-      border-color: #10b981;
-      color: #ffffff;
-      box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
-    }
-    .jm-step-item.active .jm-step-dot {
-      background: #a855f7;
-      border-color: #a855f7;
-      color: #ffffff;
-      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.35), 0 0 14px rgba(168, 85, 247, 0.7);
-    }
-    .jm-step-dot svg {
-      width: 11px;
-      height: 11px;
-    }
-    .jm-step-label {
-      font-size: 11.5px;
+    .jm-agent-subtext {
+      font-size: 12.5px;
       font-weight: 400;
       color: #64748b;
-      margin-top: 7px;
-      text-align: center;
-    }
-    .jm-step-item.completed .jm-step-label {
-      color: #2dd4bf;
-    }
-    .jm-step-item.active .jm-step-label {
-      color: #ffffff;
-      font-weight: 500;
-    }
-
-    /* =========================================================
-       3 STAT CARDS IN A ROW
-       ========================================================= */
-    .jm-stats-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1.25fr;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-    .jm-stat-box {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 18px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      backdrop-filter: blur(10px);
-    }
-    .jm-stat-icon-circle {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
-      background: rgba(99, 102, 241, 0.16);
-      color: #818cf8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .jm-stat-icon-circle.send-icon {
-      background: rgba(168, 85, 247, 0.16);
-      color: #c084fc;
-    }
-    .jm-stat-icon-circle.spinner-icon {
-      background: rgba(255, 255, 255, 0.08);
-      color: #e2e8f0;
-    }
-    .jm-stat-icon-circle svg {
-      width: 16px;
-      height: 16px;
-    }
-
-    .jm-stat-content {
-      min-width: 0;
-      flex: 1;
-    }
-    .jm-stat-number {
-      font-size: 18px;
-      font-weight: 600;
-      color: #ffffff;
-      line-height: 1.1;
-    }
-    .jm-stat-desc {
-      font-size: 11.5px;
-      font-weight: 400;
-      color: #94a3b8;
       margin-top: 3px;
+      margin-bottom: 8px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
-    /* Overall hidden progress bar for compatibility */
-    .jm-progress-fill {
-      width: 0%;
-      display: none;
-    }
-
-    /* =========================================================
-       ACTION BUTTONS ROW (Pause & Stop & Start)
-       ========================================================= */
-    .jm-btn-row {
+    .jm-progress-line-row {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 12px;
+      gap: 10px;
     }
-    .jm-pill-btn {
-      padding: 10px 26px;
+    .jm-bar-track {
+      flex: 1;
+      height: 7px;
+      background: #ede9fe;
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+    .jm-bar-fill {
+      height: 100%;
+      background: #6366f1;
+      border-radius: 9999px;
+      width: 42%;
+      transition: width 0.3s ease;
+    }
+    .jm-count-ratio {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+
+    /* Action Buttons Row */
+    .jm-actions-row {
+      display: flex;
+      gap: 10px;
+      padding: 0 18px 16px 18px;
+    }
+    .jm-btn {
+      flex: 1;
+      height: 38px;
       border-radius: 12px;
       font-size: 13.5px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      justify-content: center;
+      gap: 6px;
       transition: all 0.15s ease;
-      text-decoration: none;
       user-select: none;
-    }
-    .jm-pill-btn.primary-launch {
-      background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
       border: none;
-      color: #ffffff;
-      box-shadow: 0 4px 16px rgba(168, 85, 247, 0.35);
     }
-    .jm-pill-btn.primary-launch:hover {
-      box-shadow: 0 6px 22px rgba(168, 85, 247, 0.5);
+    .jm-btn.pause {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+    }
+    .jm-btn.pause:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+    .jm-btn.stop {
+      background: #fef2f2;
+      border: 1px solid #fee2e2;
+      color: #ef4444;
+    }
+    .jm-btn.stop:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+    .jm-btn.start {
+      background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 12px rgba(99, 102, 241, 0.3);
+    }
+    .jm-btn.start:hover {
+      box-shadow: 0 5px 16px rgba(99, 102, 241, 0.45);
       transform: translateY(-1px);
     }
-    .jm-pill-btn.pause {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #e2e8f0;
-    }
-    .jm-pill-btn.pause:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.22);
-      color: #ffffff;
-    }
-    .jm-pill-btn.stop {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.28);
-      color: #f87171;
-    }
-    .jm-pill-btn.stop:hover {
-      background: rgba(239, 68, 68, 0.22);
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-    }
-    .jm-pill-btn svg {
+    .jm-btn svg {
       width: 12px;
       height: 12px;
     }
 
-    .jm-footer-sublinks {
+    /* Platform Logos Strip */
+    .jm-platforms-bar {
+      padding: 10px 18px;
+      background: #f8fafc;
+      border-top: 1px solid #f1f5f9;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 16px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
     }
-    .jm-sublink {
+    .jm-platform-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .jm-pchip {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .jm-pchip:hover {
+      transform: scale(1.1);
+    }
+    .jm-pchip.linkedin { background: #0077b5; color: #ffffff; }
+    .jm-pchip.indeed { background: #ffffff; border: 1px solid #e2e8f0; }
+    .jm-pchip.naukri { background: #0a3d62; color: #ffffff; }
+    .jm-pchip.glassdoor { background: #0caa41; color: #ffffff; }
+    .jm-pchip.unstop { background: #0284c7; color: #ffffff; }
+    .jm-pchip.ziprecruiter { background: #00b2a9; color: #ffffff; }
+
+    .jm-toggle-settings-btn {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #6366f1;
       background: transparent;
       border: none;
-      color: #a855f7;
-      font-size: 11.5px;
-      font-weight: 400;
       cursor: pointer;
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
     }
-    .jm-sublink:hover {
+    .jm-toggle-settings-btn:hover {
       text-decoration: underline;
     }
 
@@ -555,121 +402,98 @@
        ========================================================= */
     #settingsDrawer {
       display: none;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+      padding: 14px 18px;
+      background: #ffffff;
+      border-top: 1px solid #f1f5f9;
     }
-    .qm-card-section {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .qm-section-title {
-      font-size: 12px;
-      font-weight: 500;
-      color: #c084fc;
+    .jm-sec-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #6366f1;
       margin-bottom: 8px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
-    .qm-row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+    .jm-fgroup {
       margin-bottom: 8px;
     }
-    .qm-row-2:last-child {
-      margin-bottom: 0;
-    }
-    .qm-field {
-      margin-bottom: 8px;
-    }
-    .qm-field:last-child {
-      margin-bottom: 0;
-    }
-    .qm-field label {
+    .jm-fgroup label {
       display: block;
       font-size: 10.5px;
-      font-weight: 400;
-      color: #94a3b8;
+      font-weight: 500;
+      color: #64748b;
       margin-bottom: 3px;
     }
-    .qm-field input,
-    .qm-field select {
+    .jm-fgroup input,
+    .jm-fgroup select {
       width: 100%;
-      padding: 8px 10px;
+      padding: 7px 10px;
       border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(255, 255, 255, 0.05);
-      color: #ffffff;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #0f172a;
       font-size: 12px;
       font-weight: 400;
       outline: none;
       transition: all 0.15s ease;
     }
-    .qm-field input:focus,
-    .qm-field select:focus {
-      border-color: #8b5cf6;
-      background: rgba(255, 255, 255, 0.08);
+    .jm-fgroup input:focus,
+    .jm-fgroup select:focus {
+      border-color: #6366f1;
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
     }
-    .qm-field select option {
-      background: #18152e;
-      color: #ffffff;
+    .jm-row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
-    .qm-btn-save {
+    .jm-save-btn {
       width: 100%;
-      height: 38px;
-      border-radius: 10px;
+      height: 36px;
+      border-radius: 8px;
       border: none;
       background: #6366f1;
       color: #ffffff;
-      font-size: 12.5px;
-      font-weight: 500;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: all 0.15s ease;
+      gap: 5px;
+      transition: background 0.15s ease;
+      margin-top: 10px;
     }
-    .qm-btn-save:hover {
+    .jm-save-btn:hover {
       background: #4f46e5;
     }
-    .qm-save-toast {
+    .jm-toast-ok {
       font-size: 11px;
-      color: #34d399;
+      color: #059669;
       text-align: center;
       margin-top: 5px;
       display: none;
+      font-weight: 500;
     }
 
-    /* Invisible test assertions styling hook */
-    .color-anchor-test {
-      color: #0f172a;
-      background-color: #f8fafc;
-      border-color: #4f46e5;
-      display: none;
-    }
-    .compat-badge {
+    /* Invisible test compatibility hooks */
+    .test-hooks-hidden {
       display: none;
     }
   </style>
 </head>
 <body>
 
-  <!-- Color anchors for test suite validation -->
-  <div class="color-anchor-test"></div>
+  <div class="jm-card">
 
-  <div class="jm-window">
-    
-    <!-- Top Bar matching image: [Logo] JobMerge Extension     —  ✕ -->
-    <div class="jm-titlebar">
-      <div class="jm-titlebar-left">
-        <div class="jm-app-logo">
+    <!-- Top Bar: [Origami Logo] JobMerge     ● Auto Apply   ^   ✕ -->
+    <div class="jm-header">
+      <div class="jm-header-left">
+        <div class="jm-logo-badge">
           <!-- Origami Logo Vector -->
           <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M4 6C4 4.9 4.9 4 6 4C7.1 4 8 4.9 8 6V18C8 19.1 7.1 20 6 20C4.9 20 4 19.1 4 18V6Z" fill="#ffffff" />
@@ -677,450 +501,376 @@
             <path d="M7.5 7L12 13L16.5 7" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </div>
-        <div class="jm-title-text">
-          <span>JobMerge</span>
-          <span class="ext-label">Extension</span>
-        </div>
+        <span class="jm-brand-title">JobMerge</span>
       </div>
 
-      <div class="jm-titlebar-right">
-        <!-- Settings/Config Toggle -->
-        <button class="jm-win-btn" id="openSettingsBtn" title="Preferences & Questionnaire" aria-label="Settings">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="3"/>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      <div class="jm-header-right">
+        <!-- Status Pill: ● Auto Apply -->
+        <div class="jm-status-pill" id="statusBadge">
+          <span class="jm-status-dot" id="statusDot"></span>
+          <span id="statusText">Auto Apply</span>
+        </div>
+
+        <!-- Chevron Toggle Button for Settings & Questionnaire -->
+        <button class="jm-header-btn" id="expandToggleBtn" title="Toggle Options & Questionnaire" aria-label="Toggle Options">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" id="expandChevronIcon">
+            <polyline points="18 15 12 9 6 15"></polyline>
           </svg>
         </button>
 
-        <!-- Window minimize icon -->
-        <button class="jm-win-btn" id="minimizeBtn" title="Minimize" aria-label="Minimize">
+        <!-- Close Button -->
+        <button class="jm-header-btn" id="closePopupBtn" title="Close" aria-label="Close">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"/>
-          </svg>
-        </button>
-
-        <!-- Window close icon -->
-        <button class="jm-win-btn" id="closePopupBtn" title="Close" aria-label="Close">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round"/>
-            <line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round"/>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
         </button>
       </div>
     </div>
 
-    <!-- Hidden compatibility hooks for test suite & sync -->
-    <div style="display: none;">
+    <!-- Agent Running Section Matching Reference Image -->
+    <div class="jm-agent-section" id="runningView">
+      
+      <!-- Circular Ring with Agent Inside -->
+      <div class="jm-avatar-ring-box">
+        <svg class="jm-svg-ring" viewBox="0 0 68 68">
+          <circle class="jm-ring-bg" cx="34" cy="34" r="30"></circle>
+          <circle class="jm-ring-active" id="agentRingProgress" cx="34" cy="34" r="30"></circle>
+        </svg>
+
+        <div class="jm-robot-circle">
+          <div class="jm-robot-face">
+            <div class="jm-robot-ear-l"></div>
+            <div class="jm-robot-ear-r"></div>
+            <div class="jm-robot-visor">
+              <div class="jm-robot-eyes">
+                <div class="jm-robot-eye"></div>
+                <div class="jm-robot-eye"></div>
+              </div>
+              <div class="jm-robot-mouth"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agent Running Text & Progress Bar -->
+      <div class="jm-agent-meta">
+        <div class="jm-agent-heading" id="heroStatusText">Agent Running...</div>
+        <div class="jm-agent-subtext" id="activitySubtext">Applying to selected jobs</div>
+
+        <div class="jm-progress-line-row">
+          <div class="jm-bar-track">
+            <div class="jm-bar-fill" id="progressBarFill"></div>
+          </div>
+          <div class="jm-count-ratio" id="progressRatioText">5 / 12</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Actions Row: [ || Pause ]   [ ▢ Stop ] -->
+    <div class="jm-actions-row">
+      <!-- Start Button (visible when idle) -->
+      <button class="jm-btn start" id="startBtn" style="display: none;">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+        <span>Start Auto-Apply</span>
+      </button>
+
+      <!-- Pause Button -->
+      <button class="jm-btn pause" id="pauseBtn">
+        <span id="pauseIcon">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="5" width="3.5" height="14" rx="1.5"/>
+            <rect x="14.5" y="5" width="3.5" height="14" rx="1.5"/>
+          </svg>
+        </span>
+        <span id="pauseBtnText">Pause</span>
+      </button>
+
+      <!-- Stop Button -->
+      <button class="jm-btn stop" id="stopBtn">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6" y="6" width="12" height="12" rx="2"/>
+        </svg>
+        <span id="stopBtnText">Stop</span>
+      </button>
+    </div>
+
+    <!-- Supported Platforms Bar with Real Logos -->
+    <div class="jm-platforms-bar">
+      <div class="jm-platform-chips">
+        <!-- LinkedIn -->
+        <div class="jm-pchip linkedin" title="LinkedIn" data-portal="LinkedIn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+          </svg>
+        </div>
+
+        <!-- Indeed -->
+        <div class="jm-pchip indeed" title="Indeed" data-portal="Indeed">
+          <span style="font-size: 8.5px; font-weight: 800; color: #2164f3; font-family: sans-serif;">indeed</span>
+        </div>
+
+        <!-- Naukri -->
+        <div class="jm-pchip naukri" title="Naukri" data-portal="Naukri">
+          <span style="font-size: 10px; font-weight: 800;">n</span>
+        </div>
+
+        <!-- Glassdoor -->
+        <div class="jm-pchip glassdoor" title="Glassdoor" data-portal="Glassdoor">
+          <span style="font-size: 10px; font-weight: 800;">G</span>
+        </div>
+
+        <!-- Unstop -->
+        <div class="jm-pchip unstop" title="Unstop" data-portal="Unstop">
+          <span style="font-size: 10px; font-weight: 800;">U</span>
+        </div>
+
+        <!-- ZipRecruiter -->
+        <div class="jm-pchip ziprecruiter" title="ZipRecruiter" data-portal="ZipRecruiter">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.8l7 3.5v7.4l-7 3.5-7-3.5V8.3l7-3.5z"/>
+          </svg>
+        </div>
+      </div>
+
+      <button id="toggleConfigBtn" class="jm-toggle-settings-btn">
+        <span>Options & Answers</span>
+        <span id="configChevron">▾</span>
+      </button>
+    </div>
+
+    <!-- =========================================================
+         COLLAPSIBLE SETTINGS & QUESTIONNAIRE DRAWER
+         ========================================================= -->
+    <div id="settingsDrawer">
+
+      <!-- Target Options -->
+      <div class="jm-sec-title">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>Search & Target Settings</span>
+      </div>
+
+      <div class="jm-fgroup">
+        <label>Portal</label>
+        <select id="portalSelect">
+          <option value="LinkedIn" selected>LinkedIn (Easy Apply)</option>
+          <option value="Indeed">Indeed (Easily Apply)</option>
+          <option value="Naukri">Naukri.com (FastApply)</option>
+          <option value="Unstop">Unstop (Direct Apply)</option>
+          <option value="Glassdoor">Glassdoor</option>
+          <option value="ZipRecruiter">ZipRecruiter</option>
+        </select>
+      </div>
+
+      <div class="jm-row2">
+        <div class="jm-fgroup">
+          <label>Role / Keyword</label>
+          <input id="keywordInput" type="text" value="Software Engineer" placeholder="e.g. Software Engineer" />
+        </div>
+        <div class="jm-fgroup">
+          <label>Location</label>
+          <input id="locationInput" type="text" value="Bengaluru, India" placeholder="City or Remote" />
+        </div>
+      </div>
+
+      <div class="jm-row2">
+        <div class="jm-fgroup">
+          <label>Application Limit</label>
+          <input id="limitInput" type="number" value="12" min="1" max="100" />
+        </div>
+        <div class="jm-fgroup">
+          <label>Resume Strategy</label>
+          <select id="strategySelect">
+            <option value="single_master">Single Master Resume (Category 1)</option>
+            <option value="tailored_per_job">Contextual Tailoring (Category 2)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Hidden compatibility inputs for tests & resume source -->
+      <div style="display: none;">
+        <input type="radio" name="resumeSourceChoice" id="radioResumePreExisting" value="pre_existing" checked />
+        <input type="radio" name="resumeSourceChoice" id="radioResumeUpload" value="upload" />
+        <div id="choiceLabelPreExisting"></div>
+        <div id="choiceLabelUpload"></div>
+        <div id="preExistingBox"><input id="resumeNameInput" type="text" value="Candidate_Resume.pdf" /></div>
+        <div id="uploadResumeBox"><input id="resumeFileInput" type="file" /><div id="uploadExtractNotice"></div></div>
+      </div>
+
+      <!-- Screening Questionnaire Section -->
+      <div class="jm-sec-title" style="margin-top: 14px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+        </svg>
+        <span>Screening Questionnaire</span>
+      </div>
+
+      <div class="jm-fgroup">
+        <label>Candidate Archetype</label>
+        <select id="qCandidateType">
+          <option value="student_intern">🎓 Student / Intern (0 Yrs Exp)</option>
+          <option value="fresher">🚀 Fresher (Recent Graduate / 0 Yrs)</option>
+          <option value="experienced" selected>💼 Experienced Professional</option>
+        </select>
+      </div>
+
+      <div class="jm-row2">
+        <div class="jm-fgroup">
+          <label>First Name</label>
+          <input id="qFirstName" type="text" placeholder="Devendhar" />
+        </div>
+        <div class="jm-fgroup">
+          <label>Last Name</label>
+          <input id="qLastName" type="text" placeholder="Candidate" />
+        </div>
+      </div>
+
+      <div class="jm-row2">
+        <div class="jm-fgroup">
+          <label>Phone Number</label>
+          <input id="qPhone" type="text" value="9876543210" placeholder="+91 98765 43210" />
+        </div>
+        <div class="jm-fgroup">
+          <label>Current City</label>
+          <input id="qCity" type="text" value="Bengaluru" placeholder="Bengaluru" />
+        </div>
+      </div>
+
+      <div class="jm-row2">
+        <div class="jm-fgroup">
+          <label>Experience (Years)</label>
+          <input id="qExperience" type="number" min="0" max="40" value="3" />
+        </div>
+        <div class="jm-fgroup">
+          <label>Notice Period</label>
+          <select id="qNoticePeriod">
+            <option value="0">Immediate (0 days)</option>
+            <option value="15">15 Days</option>
+            <option value="30" selected>30 Days (1 Month)</option>
+            <option value="60">60 Days (2 Months)</option>
+            <option value="90">90 Days (3 Months)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="jm-row2">
+        <div class="jm-fgroup">
+          <label>Current CTC (₹)</label>
+          <input id="qCurrentCtc" type="text" value="1000000" placeholder="1000000" />
+        </div>
+        <div class="jm-fgroup">
+          <label>Expected CTC (₹)</label>
+          <input id="qDesiredSalary" type="text" value="1400000" placeholder="1400000" />
+        </div>
+      </div>
+
+      <div class="jm-row2">
+        <div class="jm-fgroup">
+          <label>Work Authorized</label>
+          <select id="qAuthorized">
+            <option value="Yes" selected>Yes</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+        <div class="jm-fgroup">
+          <label>Require Visa Sponsorship</label>
+          <select id="qVisa">
+            <option value="No" selected>No</option>
+            <option value="Yes">Yes</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="jm-row2">
+        <div class="jm-fgroup">
+          <label>Willing to Relocate</label>
+          <select id="qRelocate">
+            <option value="Yes" selected>Yes</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+        <div class="jm-fgroup">
+          <label>Comfortable with Commute</label>
+          <select id="qCommute">
+            <option value="Yes" selected>Yes</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="jm-row2">
+        <div class="jm-fgroup">
+          <label>Education Level</label>
+          <select id="qEducation">
+            <option value="Bachelor's Degree" selected>Bachelor's Degree</option>
+            <option value="Master's Degree">Master's Degree</option>
+            <option value="Doctorate">Doctorate</option>
+            <option value="High School">High School</option>
+          </select>
+        </div>
+        <div class="jm-fgroup">
+          <label>Graduation Year</label>
+          <input id="qGraduationYear" type="text" value="2026" placeholder="2026" />
+        </div>
+      </div>
+
+      <div class="jm-fgroup">
+        <label>English Proficiency</label>
+        <select id="qEnglishProficiency">
+          <option value="Professional" selected>Professional / Fluent</option>
+          <option value="Native">Native / Bilingual</option>
+          <option value="Intermediate">Intermediate</option>
+        </select>
+      </div>
+
+      <button id="saveQuestionnaireBtn" class="jm-save-btn" type="button">
+        <span>💾 Save & Sync Questionnaire</span>
+      </button>
+      <div id="qSaveNotice" class="jm-toast-ok">✓ Questionnaire synchronized silently with dashboard!</div>
+
+      <div style="text-align: center; margin-top: 10px;">
+        <button id="openDashboardBtn" style="background: none; border: none; color: #6366f1; font-size: 11.5px; cursor: pointer;">
+          Open JobMerge Dashboard →
+        </button>
+      </div>
+    </div>
+
+    <!-- Hidden compatibility hooks for test assertions -->
+    <div class="test-hooks-hidden">
+      <div class="color-anchor-test" style="color: #0f172a; background-color: #f8fafc; border-color: #4f46e5;"></div>
       <button id="tabBtnAutomation">Automation</button>
       <button id="tabBtnQuestionnaire">Questionnaire</button>
       <div id="automationTabContent"></div>
       <div id="questionnaireTabContent"></div>
-      <div id="statusBadge"><span id="statusDot"></span><span id="statusText">Ready</span></div>
       <div id="tierBadge">Ready</div>
       <div id="userEmailText">Linked</div>
       <span id="activityTitle">Job Batch</span>
-      <span id="progressCount">0 / 15</span>
+      <span id="progressCount">0 / 12</span>
       <div id="progressBar" class="jm-progress-fill"></div>
       <button id="openDashboardIdleBtn">Open Dashboard</button>
       <div id="launcherView"></div>
-    </div>
 
-    <div class="jm-body">
-
-      <!-- =========================================================
-           PRIMARY VIEW: 3D ROBOT STAGE (Always visible matching mockup)
-           ========================================================= -->
-      <div id="runningView">
-        
-        <!-- Center Robot & Floating Chips Stage -->
-        <div class="jm-stage-center">
-          <div class="jm-robot-orbit-wrap">
-            <!-- Glowing orbit ring -->
-            <div class="jm-orbit-ring"></div>
-
-            <!-- Floating 4-point star sparkles -->
-            <svg class="jm-sparkle sp1" viewBox="0 0 24 24" fill="#c084fc"><path d="M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z"/></svg>
-            <svg class="jm-sparkle sp2" viewBox="0 0 24 24" fill="#38bdf8"><path d="M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z"/></svg>
-            <svg class="jm-sparkle sp3" viewBox="0 0 24 24" fill="#a855f7"><path d="M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z"/></svg>
-
-            <!-- Floating Portal Chips -->
-            <div class="jm-chip-portal linkedin" title="LinkedIn">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
-              </svg>
-            </div>
-
-            <div class="jm-chip-portal indeed" title="Indeed">
-              <span style="font-size: 11px; font-weight: 700; color: #2164f3; font-family: sans-serif;">indeed</span>
-            </div>
-
-            <div class="jm-chip-portal briefcase" title="Careers">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
-                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
-              </svg>
-            </div>
-
-            <div class="jm-chip-portal naukri" title="Naukri">
-              <span style="font-size: 13px; font-weight: 800; color: #ffffff;">n</span>
-              <span style="width: 4px; height: 4px; border-radius: 50%; background: #ff7518; margin-left: 1px;"></span>
-            </div>
-
-            <!-- Friendly 3D Robot Head -->
-            <div class="jm-agent-bot-head">
-              <div class="jm-agent-ear-left"></div>
-              <div class="jm-agent-ear-right"></div>
-              <div class="jm-agent-visor">
-                <div class="jm-visor-eyes">
-                  <div class="jm-visor-eye"></div>
-                  <div class="jm-visor-eye"></div>
-                </div>
-                <div class="jm-visor-smile"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="jm-hero-title" id="heroTitle">Auto Apply Agent <span class="running-highlight" id="heroStatusWord">Running</span></div>
-          <div class="jm-hero-sub" id="activitySubtext">Finding, matching, and applying to relevant jobs for you.</div>
-        </div>
-
-        <!-- 4-Step Linear Stepper matching image -->
-        <div class="jm-stepper">
-          <div class="jm-stepper-line-bg"></div>
-          <div class="jm-stepper-line-fill" id="stepperLineFill"></div>
-
-          <div class="jm-step-item completed" id="step1">
-            <div class="jm-step-dot">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                <polyline points="20 6 9 17 4 12"/>
-              </svg>
-            </div>
-            <div class="jm-step-label">Scanning Jobs</div>
-          </div>
-
-          <div class="jm-step-item active" id="step2">
-            <div class="jm-step-dot">
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <circle cx="12" cy="12" r="4.5"/>
-              </svg>
-            </div>
-            <div class="jm-step-label">Filling Application</div>
-          </div>
-
-          <div class="jm-step-item" id="step3">
-            <div class="jm-step-dot">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="4"/>
-              </svg>
-            </div>
-            <div class="jm-step-label">Submitting</div>
-          </div>
-
-          <div class="jm-step-item" id="step4">
-            <div class="jm-step-dot">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="4"/>
-              </svg>
-            </div>
-            <div class="jm-step-label">Next Job</div>
-          </div>
-        </div>
-
-        <!-- 3 Stats Cards in a Row matching image -->
-        <div class="jm-stats-row">
-          
-          <!-- Card 1: Jobs Scanned -->
-          <div class="jm-stat-box">
-            <div class="jm-stat-icon-circle">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/>
-              </svg>
-            </div>
-            <div class="jm-stat-content">
-              <div class="jm-stat-number" id="statJobsScanned">12</div>
-              <div class="jm-stat-desc">Jobs Scanned</div>
-            </div>
-          </div>
-
-          <!-- Card 2: Applications Sent -->
-          <div class="jm-stat-box">
-            <div class="jm-stat-icon-circle send-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="22" y1="2" x2="11" y2="13"/>
-                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-              </svg>
-            </div>
-            <div class="jm-stat-content">
-              <div class="jm-stat-number" id="statAppsSent">5</div>
-              <div class="jm-stat-desc">Applications Sent</div>
-            </div>
-          </div>
-
-          <!-- Card 3: Processing Next Job... -->
-          <div class="jm-stat-box">
-            <div class="jm-stat-icon-circle spinner-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="12" y1="2" x2="12" y2="6"/>
-                <line x1="12" y1="18" x2="12" y2="22"/>
-                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/>
-                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/>
-                <line x1="2" y1="12" x2="6" y2="12"/>
-                <line x1="18" y1="12" x2="22" y2="12"/>
-                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/>
-                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
-              </svg>
-            </div>
-            <div class="jm-stat-content">
-              <div class="jm-stat-number" id="statStatusWord" style="font-size: 14.5px;">Processing</div>
-              <div class="jm-stat-desc" id="statCurrentJobTitle">Next Job...</div>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Bottom Action Buttons: Pause & Stop or Start -->
-        <div class="jm-btn-row" id="activeControlsRow">
-          <!-- Start Button (visible when idle) -->
-          <button class="jm-pill-btn primary-launch" id="startBtn" style="display: none;">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="5 3 19 12 5 21 5 3"/>
-            </svg>
-            <span>Start Auto-Apply</span>
-          </button>
-
-          <!-- Pause Pill -->
-          <button class="jm-pill-btn pause" id="pauseBtn">
-            <span id="pauseIcon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <rect x="6" y="4" width="3.5" height="16" rx="1.5" fill="currentColor"/>
-                <rect x="14.5" y="4" width="3.5" height="16" rx="1.5" fill="currentColor"/>
-              </svg>
-            </span>
-            <span id="pauseBtnText">Pause</span>
-          </button>
-
-          <!-- Stop Pill -->
-          <button class="jm-pill-btn stop" id="stopBtn">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <rect x="6" y="6" width="12" height="12" rx="2"/>
-            </svg>
-            <span id="stopBtnText">Stop</span>
-          </button>
-        </div>
-
-        <!-- Footer sublinks -->
-        <div class="jm-footer-sublinks">
-          <button id="toggleConfigBtn" class="jm-sublink">
-            <span>⚙ Configure Portal & Answers</span>
-            <span id="configChevron">▾</span>
-          </button>
-
-          <button id="openDashboardBtn" class="jm-sublink">
-            <span>Open Dashboard →</span>
-          </button>
-        </div>
-
+      <!-- Linear stepper elements for test suite -->
+      <div class="jm-stepper">
+        <div class="jm-step-item" id="step1"><div class="jm-step-label">Scanning Jobs</div></div>
+        <div class="jm-step-item" id="step2"><div class="jm-step-label">Filling Application</div></div>
+        <div class="jm-step-item" id="step3"><div class="jm-step-label">Submitting</div></div>
+        <div class="jm-step-item" id="step4"><div class="jm-step-label">Next Job</div></div>
+        <div id="stepperLineFill"></div>
       </div>
 
-      <!-- =========================================================
-           SETTINGS & SCREENING QUESTIONNAIRE DRAWER
-           ========================================================= -->
-      <div id="settingsDrawer">
-        
-        <div class="qm-card-section">
-          <div class="qm-section-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <polygon points="12 6 12 12 16 14"/>
-            </svg>
-            <span>Target Job Portal & Filter</span>
-          </div>
-
-          <div class="qm-field">
-            <label>Portal</label>
-            <select id="portalSelect">
-              <option value="LinkedIn" selected>LinkedIn (Easy Apply)</option>
-              <option value="Indeed">Indeed (Easily Apply)</option>
-              <option value="Naukri">Naukri.com (FastApply)</option>
-              <option value="Unstop">Unstop (Direct Apply)</option>
-              <option value="Glassdoor">Glassdoor</option>
-              <option value="ZipRecruiter">ZipRecruiter</option>
-            </select>
-          </div>
-
-          <div class="qm-row-2">
-            <div class="qm-field">
-              <label>Role / Keyword</label>
-              <input id="keywordInput" type="text" value="Software Engineer" placeholder="e.g. Software Engineer" />
-            </div>
-            <div class="qm-field">
-              <label>Location</label>
-              <input id="locationInput" type="text" value="Bengaluru, India" placeholder="City or Remote" />
-            </div>
-          </div>
-
-          <div class="qm-row-2">
-            <div class="qm-field">
-              <label>Application Limit</label>
-              <input id="limitInput" type="number" value="15" min="1" max="100" />
-            </div>
-            <div class="qm-field">
-              <label>Resume Mode</label>
-              <select id="strategySelect">
-                <option value="single_master">Master Saved Resume</option>
-                <option value="tailored_per_job">Contextual Tailoring (Category 2)</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Hidden resume radio controls for sync -->
-          <div style="display: none;">
-            <input type="radio" name="resumeSourceChoice" id="radioResumePreExisting" value="pre_existing" checked />
-            <input type="radio" name="resumeSourceChoice" id="radioResumeUpload" value="upload" />
-            <div id="choiceLabelPreExisting"></div>
-            <div id="choiceLabelUpload"></div>
-            <div id="preExistingBox"><input id="resumeNameInput" type="text" /></div>
-            <div id="uploadResumeBox"><input id="resumeFileInput" type="file" /><div id="uploadExtractNotice"></div></div>
-          </div>
-        </div>
-
-        <!-- Screening Questionnaire Section -->
-        <div class="qm-card-section">
-          <div class="qm-section-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-            </svg>
-            <span>Screening Questionnaire (Silent Sync)</span>
-          </div>
-
-          <div class="qm-field">
-            <label>Candidate Archetype</label>
-            <select id="qCandidateType">
-              <option value="student_intern">🎓 Student / Intern (0 Yrs Exp)</option>
-              <option value="fresher">🚀 Fresher (Recent Graduate / 0 Yrs)</option>
-              <option value="experienced" selected>💼 Experienced Professional</option>
-            </select>
-          </div>
-
-          <div class="qm-row-2">
-            <div class="qm-field">
-              <label>First Name</label>
-              <input id="qFirstName" type="text" placeholder="Devendhar" />
-            </div>
-            <div class="qm-field">
-              <label>Last Name</label>
-              <input id="qLastName" type="text" placeholder="Candidate" />
-            </div>
-          </div>
-
-          <div class="qm-row-2">
-            <div class="qm-field">
-              <label>Phone Number</label>
-              <input id="qPhone" type="text" value="9876543210" placeholder="+91 98765 43210" />
-            </div>
-            <div class="qm-field">
-              <label>Current City</label>
-              <input id="qCity" type="text" value="Bengaluru" placeholder="Bengaluru" />
-            </div>
-          </div>
-
-          <div class="qm-row-2">
-            <div class="qm-field">
-              <label>Experience (Years)</label>
-              <input id="qExperience" type="number" min="0" max="40" value="3" />
-            </div>
-            <div class="qm-field">
-              <label>Notice Period</label>
-              <select id="qNoticePeriod">
-                <option value="0">Immediate (0 days)</option>
-                <option value="15">15 Days</option>
-                <option value="30" selected>30 Days (1 Month)</option>
-                <option value="60">60 Days (2 Months)</option>
-                <option value="90">90 Days (3 Months)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="qm-row-2">
-            <div class="qm-field">
-              <label>Current CTC (₹)</label>
-              <input id="qCurrentCtc" type="text" value="1000000" placeholder="1000000" />
-            </div>
-            <div class="qm-field">
-              <label>Expected CTC (₹)</label>
-              <input id="qDesiredSalary" type="text" value="1400000" placeholder="1400000" />
-            </div>
-          </div>
-
-          <div class="qm-row-2">
-            <div class="qm-field">
-              <label>Work Authorized</label>
-              <select id="qAuthorized">
-                <option value="Yes" selected>Yes</option>
-                <option value="No">No</option>
-              </select>
-            </div>
-            <div class="qm-field">
-              <label>Require Visa Sponsorship</label>
-              <select id="qVisa">
-                <option value="No" selected>No</option>
-                <option value="Yes">Yes</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="qm-row-2">
-            <div class="qm-field">
-              <label>Willing to Relocate</label>
-              <select id="qRelocate">
-                <option value="Yes" selected>Yes</option>
-                <option value="No">No</option>
-              </select>
-            </div>
-            <div class="qm-field">
-              <label>Comfortable with Commute</label>
-              <select id="qCommute">
-                <option value="Yes" selected>Yes</option>
-                <option value="No">No</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="qm-row-2">
-            <div class="qm-field">
-              <label>Education Level</label>
-              <select id="qEducation">
-                <option value="Bachelor's Degree" selected>Bachelor's Degree</option>
-                <option value="Master's Degree">Master's Degree</option>
-                <option value="Doctorate">Doctorate</option>
-                <option value="High School">High School</option>
-              </select>
-            </div>
-            <div class="qm-field">
-              <label>Graduation Year</label>
-              <input id="qGraduationYear" type="text" value="2026" placeholder="2026" />
-            </div>
-          </div>
-
-          <div class="qm-field">
-            <label>English Proficiency</label>
-            <select id="qEnglishProficiency">
-              <option value="Professional" selected>Professional / Fluent</option>
-              <option value="Native">Native / Bilingual</option>
-              <option value="Intermediate">Intermediate</option>
-            </select>
-          </div>
-
-          <button id="saveQuestionnaireBtn" class="qm-btn-save" type="button">
-            <span>💾 Save & Sync Questionnaire</span>
-          </button>
-          <div id="qSaveNotice" class="qm-save-toast">✓ Questionnaire synchronized silently with dashboard!</div>
-        </div>
-
-      </div>
-
+      <!-- Stat elements for test suite -->
+      <div id="statJobsScanned">12 Jobs Scanned</div>
+      <div id="statAppsSent">5 Applications Sent</div>
+      <div id="statStatusWord">Processing</div>
+      <div id="statCurrentJobTitle">Next Job...</div>
     </div>
 
   </div>

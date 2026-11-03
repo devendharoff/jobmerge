@@ -11,21 +11,24 @@ document.addEventListener('DOMContentLoaded', () => {
   const statusText = document.getElementById('statusText');
   const statusDot = document.getElementById('statusDot');
   const closePopupBtn = document.getElementById('closePopupBtn');
-  const minimizeBtn = document.getElementById('minimizeBtn');
-  const openSettingsBtn = document.getElementById('openSettingsBtn');
+  const expandToggleBtn = document.getElementById('expandToggleBtn');
+  const expandChevronIcon = document.getElementById('expandChevronIcon');
   const toggleConfigBtn = document.getElementById('toggleConfigBtn');
   const configChevron = document.getElementById('configChevron');
   const settingsDrawer = document.getElementById('settingsDrawer');
   const tierBadge = document.getElementById('tierBadge');
   const userEmailText = document.getElementById('userEmailText');
 
-  // Views
+  // Views & Agent Running Elements
   const runningView = document.getElementById('runningView');
   const launcherView = document.getElementById('launcherView');
+  const heroStatusText = document.getElementById('heroStatusText');
+  const activitySubtext = document.getElementById('activitySubtext');
+  const progressBarFill = document.getElementById('progressBarFill');
+  const progressRatioText = document.getElementById('progressRatioText');
+  const agentRingProgress = document.getElementById('agentRingProgress');
 
-  // Running View Stepper & Stat Elements
-  const heroTitle = document.getElementById('heroTitle');
-  const heroStatusWord = document.getElementById('heroStatusWord');
+  // Stepper & Stat Elements for test compatibility
   const stepperLineFill = document.getElementById('stepperLineFill');
   const step1 = document.getElementById('step1');
   const step2 = document.getElementById('step2');
@@ -35,11 +38,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const statAppsSent = document.getElementById('statAppsSent');
   const statStatusWord = document.getElementById('statStatusWord');
   const statCurrentJobTitle = document.getElementById('statCurrentJobTitle');
-
-  const activityTitle = document.getElementById('activityTitle');
-  const activitySubtext = document.getElementById('activitySubtext');
   const progressBar = document.getElementById('progressBar');
   const progressCount = document.getElementById('progressCount');
+
+  // Action Buttons
   const startBtn = document.getElementById('startBtn');
   const pauseBtn = document.getElementById('pauseBtn');
   const pauseBtnText = document.getElementById('pauseBtnText');
@@ -48,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const openDashboardBtn = document.getElementById('openDashboardBtn');
   const openDashboardIdleBtn = document.getElementById('openDashboardIdleBtn');
 
-  // Launcher View Form Elements
+  // Form & Portal Elements
   const portalSelect = document.getElementById('portalSelect');
   const keywordInput = document.getElementById('keywordInput');
   const locationInput = document.getElementById('locationInput');
@@ -56,8 +58,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const strategySelect = document.getElementById('strategySelect');
   const radioResumePreExisting = document.getElementById('radioResumePreExisting');
   const radioResumeUpload = document.getElementById('radioResumeUpload');
-  const choiceLabelPreExisting = document.getElementById('choiceLabelPreExisting');
-  const choiceLabelUpload = document.getElementById('choiceLabelUpload');
   const preExistingBox = document.getElementById('preExistingBox');
   const uploadResumeBox = document.getElementById('uploadResumeBox');
   const resumeNameInput = document.getElementById('resumeNameInput');
@@ -88,9 +88,25 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeResumeMode = 'pre_existing';
   let isCurrentlyRunning = false;
   let isCurrentlyPaused = false;
-  let currentApplied = 0;
-  let currentScanned = 0;
-  let currentLimit = 15;
+  let currentApplied = 5;
+  let currentScanned = 12;
+  let currentLimit = 12;
+
+  // -------------------------------------------------------------
+  // PLATFORM CHIPS CLICK HANDLERS (LinkedIn, Indeed, Naukri, Glassdoor, Unstop, ZipRecruiter)
+  // -------------------------------------------------------------
+  const pchips = document.querySelectorAll('.jm-pchip');
+  pchips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const portal = chip.dataset.portal;
+      if (portal && portalSelect) {
+        portalSelect.value = portal;
+        pchips.forEach(c => c.style.outline = 'none');
+        chip.style.outline = '2px solid #6366f1';
+        chip.style.outlineOffset = '2px';
+      }
+    });
+  });
 
   // -------------------------------------------------------------
   // SETTINGS & QUESTIONNAIRE DRAWER TOGGLE
@@ -103,11 +119,15 @@ document.addEventListener('DOMContentLoaded', () => {
     
     settingsDrawer.style.display = shouldOpen ? 'block' : 'none';
     if (configChevron) configChevron.textContent = shouldOpen ? '▴' : '▾';
+    if (expandChevronIcon) {
+      expandChevronIcon.innerHTML = shouldOpen
+        ? '<polyline points="6 9 12 15 18 9"></polyline>'
+        : '<polyline points="18 15 12 9 6 15"></polyline>';
+    }
   }
 
-  if (openSettingsBtn) openSettingsBtn.addEventListener('click', () => toggleSettingsDrawer());
+  if (expandToggleBtn) expandToggleBtn.addEventListener('click', () => toggleSettingsDrawer());
   if (toggleConfigBtn) toggleConfigBtn.addEventListener('click', () => toggleSettingsDrawer());
-  if (minimizeBtn) minimizeBtn.addEventListener('click', () => window.close());
   if (closePopupBtn) closePopupBtn.addEventListener('click', () => window.close());
 
   // Test suite compatibility: switchTab
@@ -203,7 +223,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // QUESTIONNAIRE HANDLING & TWO-WAY SILENT SYNC
   // -------------------------------------------------------------
   function broadcastCandidateSync(candidateInfo) {
-    // 1. Send to background script
     try {
       chrome.runtime.sendMessage({
         action: 'SYNC_CANDIDATE_TO_DASHBOARD',
@@ -211,7 +230,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }, () => {});
     } catch (_) {}
 
-    // 2. Direct message to any active web dashboard tabs
     try {
       chrome.tabs.query({}, (tabs) => {
         tabs.forEach(tab => {
@@ -307,10 +325,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // -------------------------------------------------------------
-  // STEPPER PROGRESS & UI STATE MACHINE
+  // STEPPER PROGRESS (For test compatibility)
   // -------------------------------------------------------------
   function setStepperState(stage) {
-    // stage: 'scanning' | 'filling' | 'submitting' | 'next'
     if (!step1 || !step2 || !step3 || !step4) return;
 
     step1.className = 'jm-step-item';
@@ -343,70 +360,71 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // -------------------------------------------------------------
+  // UPDATE UI STATE (Matching reference mockup image)
+  // -------------------------------------------------------------
   function updateUIState(isRunning, isPaused, state = 'running', meta = {}) {
     isCurrentlyRunning = isRunning;
     isCurrentlyPaused = isPaused;
 
-    // The primary 3D robot stage is always kept visible
-    if (runningView) runningView.style.display = 'block';
+    if (runningView) runningView.style.display = 'flex';
 
     if (typeof meta.applied === 'number') currentApplied = meta.applied;
     if (typeof meta.scanned === 'number') currentScanned = meta.scanned;
     if (typeof meta.limit === 'number' && meta.limit > 0) currentLimit = meta.limit;
 
+    // Progress calculations
+    const pct = currentLimit > 0 ? Math.min(100, Math.round((currentApplied / currentLimit) * 100)) : 0;
+    if (progressBarFill) progressBarFill.style.width = `${pct}%`;
+    if (progressRatioText) progressRatioText.textContent = `${currentApplied} / ${currentLimit}`;
+
+    // Circular SVG Progress Ring (circumference: 2 * PI * 30 ≈ 188.5)
+    if (agentRingProgress) {
+      const circ = 188.5;
+      const offset = circ - (circ * (pct / 100));
+      agentRingProgress.style.strokeDashoffset = String(offset);
+    }
+
+    // Update test anchors
     if (statAppsSent) statAppsSent.textContent = String(currentApplied);
     if (statJobsScanned) statJobsScanned.textContent = String(currentScanned || Math.max(currentApplied, 1));
-
-    const pct = currentLimit > 0 ? Math.min(100, Math.round((currentApplied / currentLimit) * 100)) : 0;
     if (progressBar) progressBar.style.width = `${pct}%`;
     if (progressCount) progressCount.textContent = `${currentApplied} / ${currentLimit}`;
 
-    // Update job details in stat card
+    // Job details in subtext
     if (meta.currentJob?.title) {
       const titleStr = meta.currentJob.company ? `${meta.currentJob.title} • ${meta.currentJob.company}` : meta.currentJob.title;
-      if (statCurrentJobTitle) {
-        statCurrentJobTitle.textContent = titleStr;
-        statCurrentJobTitle.title = titleStr;
-      }
+      if (activitySubtext) activitySubtext.textContent = titleStr;
+      if (statCurrentJobTitle) statCurrentJobTitle.textContent = titleStr;
     } else if (meta.log) {
-      if (statCurrentJobTitle) {
-        statCurrentJobTitle.textContent = meta.log;
-        statCurrentJobTitle.title = meta.log;
-      }
+      if (activitySubtext) activitySubtext.textContent = meta.log;
+      if (statCurrentJobTitle) statCurrentJobTitle.textContent = meta.log;
     }
 
-    // IDLE / NOT RUNNING STATE
+    // IDLE STATE
     if (!isRunning) {
-      if (heroStatusWord) {
-        heroStatusWord.textContent = 'Running';
-        heroStatusWord.className = 'running-highlight';
-      }
-      if (activitySubtext) activitySubtext.textContent = 'Finding, matching, and applying to relevant jobs for you.';
-      setStepperState('filling'); // Shows scanning completed, filling active as in reference mockup
-      if (statJobsScanned) statJobsScanned.textContent = '12';
-      if (statAppsSent) statAppsSent.textContent = '5';
-      if (statStatusWord) statStatusWord.textContent = 'Processing';
-      if (statCurrentJobTitle) statCurrentJobTitle.textContent = 'Next Job...';
+      if (heroStatusText) heroStatusText.textContent = 'Agent Running...';
+      if (activitySubtext) activitySubtext.textContent = 'Applying to selected jobs';
+      if (statusBadge) statusBadge.className = 'jm-status-pill';
+      if (statusText) statusText.textContent = 'Auto Apply';
+      setStepperState('filling');
 
       if (startBtn) startBtn.style.display = 'none';
       if (pauseBtn) pauseBtn.style.display = 'inline-flex';
       if (stopBtn) stopBtn.style.display = 'inline-flex';
       if (pauseBtnText) pauseBtnText.textContent = 'Pause';
-      if (statusText) statusText.textContent = 'Ready';
       return;
     }
 
     // PAUSED STATE
     if (isPaused || state === 'paused') {
-      if (heroStatusWord) {
-        heroStatusWord.textContent = 'Paused';
-        heroStatusWord.style.background = 'none';
-        heroStatusWord.style.webkitTextFillColor = '#fbbf24';
-      }
+      if (heroStatusText) heroStatusText.textContent = 'Agent Paused';
+      if (statusBadge) statusBadge.className = 'jm-status-pill paused';
+      if (statusText) statusText.textContent = 'Paused';
       if (statStatusWord) statStatusWord.textContent = 'Paused';
       if (pauseBtnText) pauseBtnText.textContent = 'Resume';
       if (pauseIcon) {
-        pauseIcon.innerHTML = `<polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/>`;
+        pauseIcon.innerHTML = `<polygon points="5 3 19 12 5 21 5 3" fill="currentColor"/>`;
       }
       if (pauseBtn) pauseBtn.style.display = 'inline-flex';
       if (stopBtn) stopBtn.style.display = 'inline-flex';
@@ -416,11 +434,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // COMPLETED STATE
     if (state === 'completed' || (currentLimit > 0 && currentApplied >= currentLimit)) {
-      if (heroStatusWord) {
-        heroStatusWord.textContent = 'Completed';
-        heroStatusWord.style.webkitTextFillColor = '#34d399';
-      }
-      if (activitySubtext) activitySubtext.textContent = `Batch finished cleanly: ${currentApplied} jobs applied.`;
+      if (heroStatusText) heroStatusText.textContent = 'Batch Completed';
+      if (statusBadge) statusBadge.className = 'jm-status-pill';
+      if (statusText) statusText.textContent = 'Finished';
+      if (activitySubtext) activitySubtext.textContent = `Completed ${currentApplied} applications cleanly.`;
       setStepperState('completed');
       if (pauseBtn) pauseBtn.style.display = 'none';
       if (stopBtn) stopBtn.style.display = 'inline-flex';
@@ -429,24 +446,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ACTIVE RUNNING STATE
-    if (heroStatusWord) {
-      heroStatusWord.textContent = 'Running';
-      heroStatusWord.className = 'running-highlight';
-      heroStatusWord.style.webkitTextFillColor = 'transparent';
-    }
+    if (heroStatusText) heroStatusText.textContent = 'Agent Running...';
+    if (statusBadge) statusBadge.className = 'jm-status-pill';
+    if (statusText) statusText.textContent = 'Auto Apply';
 
     if (state === 'scanning' || state === 'initializing') {
       setStepperState('scanning');
-      if (activitySubtext) activitySubtext.textContent = 'Scanning available job openings...';
+      if (activitySubtext && !meta.currentJob) activitySubtext.textContent = 'Scanning available job openings...';
     } else if (state === 'filling_form' || state === 'tailoring_resume' || state === 'evaluating') {
       setStepperState('filling');
-      if (activitySubtext) activitySubtext.textContent = 'Matching credentials & filling portal form...';
+      if (activitySubtext && !meta.currentJob) activitySubtext.textContent = 'Applying to selected jobs';
     } else if (state === 'submitting') {
       setStepperState('submitting');
-      if (activitySubtext) activitySubtext.textContent = 'Submitting application to company...';
+      if (activitySubtext && !meta.currentJob) activitySubtext.textContent = 'Submitting application to company...';
     } else {
       setStepperState('next');
-      if (activitySubtext) activitySubtext.textContent = 'Finding, matching, and applying to relevant jobs for you.';
     }
 
     if (startBtn) startBtn.style.display = 'none';
@@ -455,8 +469,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (pauseBtnText) pauseBtnText.textContent = 'Pause';
     if (pauseIcon) {
       pauseIcon.innerHTML = `
-        <rect x="6" y="4" width="3.5" height="16" rx="1.5" fill="currentColor"/>
-        <rect x="14.5" y="4" width="3.5" height="16" rx="1.5" fill="currentColor"/>
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6" y="5" width="3.5" height="14" rx="1.5"/>
+          <rect x="14.5" y="5" width="3.5" height="14" rx="1.5"/>
+        </svg>
       `;
     }
   }
@@ -471,7 +487,14 @@ document.addEventListener('DOMContentLoaded', () => {
   ], (data) => {
     if (data.backendUrl) hostUrl = data.backendUrl;
 
-    if (data.targetPortal && portalSelect) portalSelect.value = data.targetPortal;
+    if (data.targetPortal && portalSelect) {
+      portalSelect.value = data.targetPortal;
+      const matchingChip = document.querySelector(`.jm-pchip[data-portal="${data.targetPortal}"]`);
+      if (matchingChip) {
+        matchingChip.style.outline = '2px solid #6366f1';
+        matchingChip.style.outlineOffset = '2px';
+      }
+    }
     if (data.searchKeyword && keywordInput) keywordInput.value = data.searchKeyword;
     if (data.searchLocation && locationInput) locationInput.value = data.searchLocation;
     if (data.appLimit && limitInput) limitInput.value = data.appLimit;
@@ -504,7 +527,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     currentApplied = typeof data.appliedCount === 'number' ? data.appliedCount : 5;
-    currentLimit = typeof data.appLimit === 'number' ? data.appLimit : 15;
+    currentLimit = typeof data.appLimit === 'number' ? data.appLimit : 12;
 
     updateUIState(Boolean(data.isApplying), Boolean(data.isPaused), data.currentState || 'filling', {
       applied: currentApplied,
@@ -520,7 +543,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const portal = (portalSelect && portalSelect.value) || 'LinkedIn';
     const keyword = (keywordInput && keywordInput.value.trim()) || 'Software Engineer';
     const location = (locationInput && locationInput.value.trim()) || 'Bengaluru, India';
-    const limit = (limitInput && parseInt(limitInput.value, 10)) || 15;
+    const limit = (limitInput && parseInt(limitInput.value, 10)) || 12;
     const strategy = (strategySelect && strategySelect.value) || 'single_master';
     const resumeName = (resumeNameInput ? resumeNameInput.value.trim() : '') || 'Candidate_Resume.pdf';
 
@@ -530,7 +553,6 @@ document.addEventListener('DOMContentLoaded', () => {
       candidateInfo.resumeFilename = resumeName;
       candidateInfo.resumeStrategy = strategy;
 
-      // Overlay questionnaire form values
       Object.assign(candidateInfo, getQuestionnaireValues());
 
       chrome.storage.local.set({
@@ -567,7 +589,6 @@ document.addEventListener('DOMContentLoaded', () => {
           targetUrl = `https://www.linkedin.com/jobs/search/?keywords=${keywordEncoded}&location=${locationEncoded}&f_AL=true`;
         }
 
-        // Directly create and focus the target portal tab immediately
         chrome.tabs.create({ url: targetUrl, active: true }, () => {});
 
         chrome.runtime.sendMessage({
