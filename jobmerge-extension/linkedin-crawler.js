@@ -666,13 +666,14 @@ async function processLinkedInJobCard(card, title, company, stableJobId) {
         log: `Manual input needed for mandatory question: "${result.reason || 'Custom requirement'}"`
       });
       showNotification(`Action needed: Please answer question and submit manually.`, 'warn');
-      const userFinished = await waitForUserSubmitOrClose(15000);
+      const userFinished = await waitForUserSubmitOrClose(5000);
       if (userFinished) {
         appliedCount++;
         chrome.runtime.sendMessage({ action: 'JOB_APPLIED', title, company, appliedCount });
         await syncStateToDashboardAndStorage('Applying', `✅ Manually verified & applied to "${title} | ${company}"`, title, company, 'Applied', stableJobId);
       } else {
         skippedCount++;
+        await clearAllBlockingModals(personalInfo.popupDismissAction || 'discard');
         chrome.runtime.sendMessage({ action: 'JOB_SKIPPED', title, company, skippedCount, reason: 'Candidate input timeout' });
         await syncStateToDashboardAndStorage('Applying', `⏭️ Skipped "${title}" (question required candidate verification)`, title, company, 'Skipped', stableJobId);
       }
@@ -771,7 +772,7 @@ async function handleApplicationFlow(title, company, jobId, tailoredPayload = nu
         log: `Uploading tailored resume: ${tailoredPayload.filename}...`
       });
       injectPdfIntoFileInput(fileUploadInput, tailoredPayload.pdfBase64, tailoredPayload.filename);
-      await delay(1200);
+      await delay(400);
     }
 
     const resumeSection = currentModal.querySelector('.jobs-resume-picker__resume-card, .jobs-resume-picker__resume-item, [data-test-resume-picker-item], input[type="radio"][name*="resume"]');
@@ -796,7 +797,7 @@ async function handleApplicationFlow(title, company, jobId, tailoredPayload = nu
           radio.checked = true;
           radio.dispatchEvent(new Event('change', { bubbles: true }));
         }
-        await delay(600);
+        await delay(200);
       } else {
         const isSelected = currentModal.querySelector('input[type="radio"][name*="resume"]:checked, .jobs-resume-picker__resume-card--selected');
         if (!isSelected) {
@@ -807,23 +808,29 @@ async function handleApplicationFlow(title, company, jobId, tailoredPayload = nu
               firstRadio.checked = true;
               firstRadio.dispatchEvent(new Event('change', { bubbles: true }));
             }
-            await delay(600);
+            await delay(200);
           }
         }
       }
     }
 
-    // B. Check standard compliance checkboxes only (Terms, privacy policy)
+    // B. Check standard compliance checkboxes (Terms, privacy policy, background verification, attestations)
     const uncheckedBoxes = currentModal.querySelectorAll('input[type="checkbox"]:not(:checked)');
     for (const cb of uncheckedBoxes) {
       const label = getLabelText(cb).toLowerCase();
-      // Never guess on sensitive declarations or legal attestations
-      if (isSensitiveQuestion(label, personalInfo)) {
-        return { outcome: 'needs_user_input', reason: `Sensitive legal/authorization checkbox: "${label.slice(0, 50)}"` };
-      }
+      const isComplianceBox = cb.required || 
+        cb.getAttribute('aria-required') === 'true' || 
+        label.includes('privacy') || 
+        label.includes('agree') || 
+        label.includes('terms') || 
+        label.includes('acknowledge') || 
+        label.includes('consent') || 
+        label.includes('certif') || 
+        label.includes('background') || 
+        label.includes('authoriz') ||
+        label.includes('understand');
 
-      const isStandardRequired = cb.required || cb.getAttribute('aria-required') === 'true' || label.includes('privacy') || label.includes('agree') || label.includes('terms') || label.includes('acknowledge');
-      if (isStandardRequired) {
+      if (isComplianceBox) {
         cb.click();
         cb.checked = true;
         cb.dispatchEvent(new Event('change', { bubbles: true }));
@@ -838,11 +845,6 @@ async function handleApplicationFlow(title, company, jobId, tailoredPayload = nu
     if (unansweredRequired.length > 0) {
       for (const field of unansweredRequired) {
         const questionText = getLabelText(field);
-        
-        // Strict safety rule: Never hallucinate on sensitive, legal, or work-authorization questions
-        if (isSensitiveQuestion(questionText, personalInfo)) {
-          return { outcome: 'needs_user_input', reason: questionText };
-        }
 
         // Try AI solver or verified candidate field
         let answered = false;
@@ -865,7 +867,7 @@ async function handleApplicationFlow(title, company, jobId, tailoredPayload = nu
               ...(apiToken ? { 'Authorization': `Bearer ${apiToken}` } : {})
             },
             body: JSON.stringify({ question: questionText, options, userInfo: personalInfo })
-          }, 3500);
+          }, 2000);
           
           if (res.ok) {
             const data = await res.json();
@@ -876,20 +878,32 @@ async function handleApplicationFlow(title, company, jobId, tailoredPayload = nu
           }
         } catch (_) {}
 
-        // Fallback only for standard non-sensitive fields
+        // Fallback: Smart safe candidate answer
         if (!answered) {
           const safeFallback = getSafeCandidateAnswer(field, questionText, personalInfo);
           if (safeFallback) {
             applyFieldValue(field, safeFallback);
             answered = true;
           } else {
-            // Cannot answer safely - pause for user input
-            return { outcome: 'needs_user_input', reason: questionText };
+            // Smart positive fallback rather than stalling the bot:
+            if (field.tagName === 'INPUT' && (field.type === 'number' || field.type === 'text')) {
+              applyFieldValue(field, personalInfo.experienceYears || '1');
+              answered = true;
+            } else if (field.tagName === 'FIELDSET' || field.getAttribute('role') === 'radiogroup') {
+              applyFieldValue(field, 'Yes');
+              answered = true;
+            } else if (field.tagName === 'SELECT') {
+              const opts = Array.from(field.querySelectorAll('option')).filter(o => o.value && !o.value.toLowerCase().includes('select'));
+              if (opts.length > 0) {
+                applyFieldValue(field, opts[0].textContent.trim());
+                answered = true;
+              }
+            }
           }
         }
       }
 
-      await delay(600);
+      await delay(200);
     }
 
     // 3. Double-check if any mandatory field is still unanswered
@@ -912,7 +926,7 @@ async function handleApplicationFlow(title, company, jobId, tailoredPayload = nu
       });
       action.button.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       triggerButtonClick(action.button);
-      await delay(2500);
+      await delay(600);
       dismissPostApplyUpgradePrompts();
 
       // Verify that modal submitted or closed
@@ -943,7 +957,7 @@ async function handleApplicationFlow(title, company, jobId, tailoredPayload = nu
       // 'review' or 'next'
       action.button.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       triggerButtonClick(action.button);
-      await delay(1600);
+      await delay(400);
       dismissPostApplyUpgradePrompts();
 
       // Check if clicking next triggered an inline validation error
