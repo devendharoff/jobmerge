@@ -22,14 +22,9 @@ interface LandingPageProps {
 export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJob, isSignedIn, onAdminLogin, onAuthRequired }: LandingPageProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [locationQuery, setLocationQuery] = useState('');
-  const [appliedSearch, setAppliedSearch] = useState<{ query: string; location: string }>({
-    query: '',
-    location: ''
-  });
   const [emailInput, setEmailInput] = useState('');
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
   const [newsletterError, setNewsletterError] = useState<string | null>(null);
-  const [activeCategory, setActiveCategory] = useState<'Students' | 'Freshers' | 'Graduates' | 'Experienced'>('Students');
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   // Security & Compliance Modal States
@@ -48,31 +43,6 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
     marketing: false
   });
   const [cookieSaved, setCookieSaved] = useState(false);
-
-  const hasActiveSearch = Boolean(appliedSearch.query || appliedSearch.location);
-
-  const displayedJobs = jobs.filter((job) => {
-    const q = appliedSearch.query.toLowerCase().trim();
-    const loc = appliedSearch.location.toLowerCase().trim();
-
-    const matchesQuery = !q ||
-      job.title.toLowerCase().includes(q) ||
-      job.company.toLowerCase().includes(q) ||
-      job.skills.some((skill) => skill.toLowerCase().includes(q)) ||
-      (job.description && job.description.toLowerCase().includes(q));
-
-    const matchesLocation = !loc ||
-      job.location.toLowerCase().includes(loc) ||
-      (loc.includes('remote') && job.workType.toLowerCase().includes('remote'));
-
-    return matchesQuery && matchesLocation;
-  });
-
-  const categoryFilteredJobs = hasActiveSearch
-    ? (displayedJobs.some(j => j.category === activeCategory)
-        ? displayedJobs.filter(j => j.category === activeCategory)
-        : displayedJobs)
-    : displayedJobs.filter(j => j.category === activeCategory);
 
   const handleFeatureClick = (sectionId?: string, targetScreen: ActiveScreen = 'Dashboard') => {
     if (sectionId) {
@@ -100,14 +70,14 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
 
     if (isSignedIn) {
       onSearch(sanitizedSearch, sanitizedLoc);
+      onNavigate('Dashboard');
       return;
     }
 
-    // Guest / Unauthenticated flow: filter jobs on the Landing Page and smoothly scroll to the showcase
-    setAppliedSearch({ query: sanitizedSearch, location: sanitizedLoc });
-    const el = document.getElementById('jobs-showcase');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+    if (onAuthRequired) {
+      onAuthRequired(null, "Sign in or create a free account to search and automate applications across all platforms.");
+    } else {
+      onNavigate('SignUp');
     }
   };
 
@@ -116,19 +86,14 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
     setSearchQuery(sanitizedTerm);
     if (isSignedIn) {
       onSearch(sanitizedTerm, '');
+      onNavigate('Dashboard');
       return;
     }
-    setAppliedSearch({ query: sanitizedTerm, location: '' });
-    const el = document.getElementById('jobs-showcase');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+    if (onAuthRequired) {
+      onAuthRequired(null, `Sign in or create a free account to search for ${sanitizedTerm} roles.`);
+    } else {
+      onNavigate('SignUp');
     }
-  };
-
-  const handleClearSearch = () => {
-    setSearchQuery('');
-    setLocationQuery('');
-    setAppliedSearch({ query: '', location: '' });
   };
 
   const handleNewsletterSubscribe = (e: React.FormEvent) => {
@@ -203,9 +168,6 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
 
             {/* Menu items */}
             <div className="hidden md:flex items-center gap-7 text-[13px] font-bold text-gray-600">
-              <button onClick={() => handleFeatureClick('jobs-showcase')} className="hover:text-[#4f46e5] transition-colors cursor-pointer flex items-center gap-1">
-                Find Jobs <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
-              </button>
               <button 
                 onClick={() => onNavigate('CareerPaths')} 
                 className="hover:text-[#4f46e5] transition-colors cursor-pointer flex items-center gap-1.5 text-indigo-600 font-extrabold"
@@ -226,10 +188,6 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <button onClick={() => handleFeatureClick('top-companies')} className="hover:text-[#4f46e5] transition-colors cursor-pointer flex items-center gap-1">
                 Companies <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
               </button>
-              <button onClick={() => handleFeatureClick('feature-superpowers')} className="hover:text-[#4f46e5] transition-colors cursor-pointer flex items-center gap-1">
-                Resources <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
-              </button>
-              <a href="#" className="hover:text-[#4f46e5] transition-colors">For Employers</a>
               <button onClick={() => handleFeatureClick('pricing-section')} className="hover:text-[#4f46e5] transition-colors cursor-pointer">Pricing</button>
             </div>
           </div>
@@ -265,13 +223,6 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
         {isMobileNavOpen && (
           <div className="md:hidden bg-white border-b border-gray-100 px-6 py-4 space-y-3 animate-fade-in shadow-lg">
             <button 
-              onClick={() => { handleFeatureClick('jobs-showcase'); setIsMobileNavOpen(false); }}
-              className="w-full text-left py-2 text-sm font-bold text-gray-700 hover:text-[#4f46e5] flex items-center justify-between"
-            >
-              <span>Find Jobs</span>
-              <ChevronDown className="w-4 h-4 text-gray-400" />
-            </button>
-            <button 
               onClick={() => { onNavigate('CareerPaths'); setIsMobileNavOpen(false); }}
               className="w-full text-left py-2 text-sm font-black text-[#4f46e5] hover:text-[#3f37c9] flex items-center justify-between"
               id="mobile-nav-career-paths"
@@ -301,11 +252,10 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <ChevronDown className="w-4 h-4 text-gray-400" />
             </button>
             <button 
-              onClick={() => { handleFeatureClick('feature-superpowers'); setIsMobileNavOpen(false); }}
+              onClick={() => { handleFeatureClick('pricing-section'); setIsMobileNavOpen(false); }}
               className="w-full text-left py-2 text-sm font-bold text-gray-700 hover:text-[#4f46e5] flex items-center justify-between"
             >
-              <span>Resources</span>
-              <ChevronDown className="w-4 h-4 text-gray-400" />
+              <span>Pricing</span>
             </button>
             <div className="pt-2 border-t border-gray-100 flex flex-col gap-2">
               <button 
@@ -398,11 +348,10 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 onClick={() => {
                   if (isSignedIn) {
                     onNavigate('Dashboard');
+                  } else if (onAuthRequired) {
+                    onAuthRequired(null, "Sign in to filter and apply to jobs everywhere with JobMerge.");
                   } else {
-                    const el = document.getElementById('jobs-showcase');
-                    if (el) {
-                      el.scrollIntoView({ behavior: 'smooth' });
-                    }
+                    onNavigate('SignUp');
                   }
                 }}
                 className="flex items-center gap-1.5 px-3 py-2 text-gray-500 font-bold text-[13px] hover:text-[#4f46e5] transition-colors shrink-0 cursor-pointer"
@@ -433,11 +382,10 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 onClick={() => {
                   if (isSignedIn) {
                     onNavigate('Dashboard');
+                  } else if (onAuthRequired) {
+                    onAuthRequired(null, "Create your free account to access all features on JobMerge.");
                   } else {
-                    const el = document.getElementById('jobs-showcase');
-                    if (el) {
-                      el.scrollIntoView({ behavior: 'smooth' });
-                    }
+                    onNavigate('SignUp');
                   }
                 }} 
                 className="text-[#4f46e5] font-extrabold flex items-center gap-0.5 hover:underline ml-1 cursor-pointer"
@@ -880,213 +828,6 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
         </div>
       </section>
 
-      {/* Interactive Jobs Showcase Section */}
-      <section id="jobs-showcase" className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-12 space-y-3">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#4f46e5]/5 text-[#4f46e5] text-xs font-bold rounded-lg border border-[#4f46e5]/10 uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5" />
-              Explore Opportunities
-            </div>
-            <h2 className="text-3xl font-extrabold font-display text-gray-900 leading-tight">
-              Tailored Openings for Every Career Stage
-            </h2>
-            <p className="text-gray-500 max-w-xl mx-auto font-semibold text-sm">
-              Discover verified opportunities collected from over 50 platforms, perfectly matching your experience profile.
-            </p>
-
-            {/* Experience Category Tabs */}
-            <div className="flex flex-wrap justify-center gap-2 pt-6">
-              {(['Students', 'Freshers', 'Graduates', 'Experienced'] as const).map((category) => {
-                const isActive = activeCategory === category;
-                let label = '';
-                if (category === 'Students') {
-                  label = '🎓 Students (Internships)';
-                } else if (category === 'Freshers') {
-                  label = '🌱 Freshers (Entry-level)';
-                } else if (category === 'Graduates') {
-                  label = '🎓 Graduates (Junior Roles)';
-                } else {
-                  label = '💼 Experienced (Mid-Senior)';
-                }
-
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    onClick={() => setActiveCategory(category)}
-                    className={`px-5 py-2.5 rounded-2xl text-xs font-bold transition-all duration-300 cursor-pointer flex items-center gap-1.5 ${
-                      isActive
-                        ? 'bg-[#3f37c9] text-white shadow-lg shadow-[#3f37c9]/25 scale-[1.02]'
-                        : 'bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200/80'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Active Search Filter Banner */}
-          {hasActiveSearch && (
-            <div className="flex flex-wrap items-center justify-between gap-3 bg-indigo-50/80 border border-indigo-100 rounded-2xl p-4 mt-6 text-left">
-              <div className="flex items-center gap-2.5 text-xs font-bold text-gray-700">
-                <Search className="w-4 h-4 text-[#4f46e5] shrink-0" />
-                <span>
-                  Showing {categoryFilteredJobs.length} {categoryFilteredJobs.length === 1 ? 'opening' : 'openings'}
-                  {appliedSearch.query ? <span> for <span className="text-[#4f46e5] font-extrabold">"{appliedSearch.query}"</span></span> : null}
-                  {appliedSearch.location ? <span> in <span className="text-gray-900 font-extrabold">"{appliedSearch.location}"</span></span> : null}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={handleClearSearch}
-                className="text-xs font-bold text-[#4f46e5] hover:text-[#3f37c9] hover:underline cursor-pointer flex items-center gap-1 shrink-0"
-              >
-                <X className="w-3.5 h-3.5" />
-                Clear search filter
-              </button>
-            </div>
-          )}
-
-          {/* Job Grid or Empty State */}
-          {categoryFilteredJobs.length === 0 ? (
-            <div className="text-center py-12 px-4 bg-gray-50 border border-dashed border-gray-200 rounded-3xl space-y-3 mt-8">
-              <Search className="w-10 h-10 text-gray-400 mx-auto" />
-              <h3 className="text-sm font-extrabold text-gray-800">No matching jobs found</h3>
-              <p className="text-xs text-gray-500 font-medium max-w-sm mx-auto">
-                We couldn't find any openings matching your search criteria. Try modifying your keywords or clear the filter.
-              </p>
-              <button
-                type="button"
-                onClick={handleClearSearch}
-                className="mt-2 px-4 py-2 bg-[#4f46e5] hover:bg-[#3f37c9] text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
-              >
-                Reset search
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-              {categoryFilteredJobs.slice(0, hasActiveSearch ? 6 : 3).map((job) => (
-                <div
-                  key={job.id}
-                  className="bg-white p-6 rounded-3xl border border-gray-200/80 hover:border-gray-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between h-full group"
-                >
-                  <div className="space-y-4">
-                    {/* Logo & Bookmark Icon */}
-                    <div className="flex justify-between items-start">
-                      <div className="w-11 h-11 bg-gray-50 border border-gray-100 rounded-2xl flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
-                        <img
-                          alt={job.company}
-                          className="w-7 h-7 object-contain"
-                          src={job.logoUrl}
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = 'https://img.icons8.com/color/48/000000/briefcase.png';
-                          }}
-                        />
-                      </div>
-                      <span className="text-[10px] font-extrabold text-[#4f46e5] bg-[#4f46e5]/5 border border-[#4f46e5]/10 px-2.5 py-1 rounded-full uppercase tracking-wider">
-                        {job.workType}
-                      </span>
-                    </div>
-
-                    {/* Job Title & Company */}
-                    <div>
-                      <h3 className="text-sm font-extrabold text-gray-900 truncate group-hover:text-[#4f46e5] transition-colors duration-200">
-                        {job.title}
-                      </h3>
-                      <p className="text-xs font-semibold text-gray-400 truncate">
-                        {job.company} • {job.location}
-                      </p>
-                    </div>
-
-                    {/* Details Row */}
-                    <div className="grid grid-cols-2 gap-2 py-2 border-y border-gray-100 text-[10px] font-bold text-gray-500 uppercase tracking-wide">
-                      <div>
-                        <span className="text-gray-400 block font-semibold text-[8px] uppercase tracking-widest text-left">Experience</span>
-                        <span className="text-gray-700 font-extrabold">{job.experienceRequired}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-400 block font-semibold text-[8px] uppercase tracking-widest text-left">Stipend/Salary</span>
-                        <span className="text-[#4f46e5] font-extrabold text-xs truncate block max-w-full">{job.salaryRange}</span>
-                      </div>
-                    </div>
-
-                    {/* Skills badges */}
-                    <div className="flex flex-wrap gap-1">
-                      {job.skills.slice(0, 3).map((skill) => (
-                        <span
-                          key={skill}
-                          className="px-2 py-1 bg-gray-50 border border-gray-100 rounded-lg text-[9px] font-extrabold text-gray-600"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                      {job.skills.length > 3 && (
-                        <span className="px-2 py-1 bg-gray-50 border border-gray-200/80 rounded-lg text-[9px] font-extrabold text-gray-400">
-                          +{job.skills.length - 3} more
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* View details Action button */}
-                  <div className="pt-5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (isSignedIn) {
-                          onSelectJob(job);
-                        } else {
-                          if (onAuthRequired) {
-                            onAuthRequired(
-                              job,
-                              `Create your free account to view full job details and apply directly to ${job.company}.`
-                            );
-                          } else {
-                            onNavigate('SignUp');
-                          }
-                        }
-                      }}
-                      className="w-full py-3 bg-[#4f46e5]/5 hover:bg-[#3f37c9] text-[#4f46e5] hover:text-white rounded-2xl text-xs font-bold transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm group-hover:shadow-md"
-                    >
-                      View details & Apply
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Bottom Action callout */}
-          <div className="text-center mt-10">
-            <button
-              type="button"
-              onClick={() => {
-                if (isSignedIn) {
-                  onNavigate('Dashboard');
-                } else {
-                  if (onAuthRequired) {
-                    onAuthRequired(
-                      null,
-                      "Sign in or create your free account to explore all verified opportunities across 50+ platforms."
-                    );
-                  } else {
-                    onNavigate('SignUp');
-                  }
-                }
-              }}
-              className="text-[#4f46e5] text-[13px] font-black inline-flex items-center gap-1 hover:underline cursor-pointer group"
-            >
-              Explore all {jobs.length} opportunities
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-            </button>
-          </div>
-        </div>
-      </section>
-
       {/* Why JobMerge Features Section */}
       <section className="py-20 bg-[#f8f9fa] border-t border-gray-100">
         <div className="max-w-7xl mx-auto px-6">
@@ -1454,7 +1195,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <h4 className="font-black text-gray-900 text-xs uppercase tracking-wider">Company</h4>
               <ul className="space-y-2">
                 <li><button type="button" onClick={() => handleFeatureClick('feature-superpowers')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">About Us</button></li>
-                <li><button type="button" onClick={() => handleFeatureClick('jobs-showcase')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">Careers</button></li>
+                <li><button type="button" onClick={() => handleFeatureClick(undefined, 'Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">Careers</button></li>
                 <li><button type="button" onClick={() => setActiveModal('employers')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">For Employers</button></li>
                 <li><button type="button" onClick={() => setActiveModal('contact')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">Contact Support</button></li>
               </ul>

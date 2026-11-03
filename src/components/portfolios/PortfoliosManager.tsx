@@ -2,9 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { 
   Search, 
   Sparkles, 
-  ArrowLeft, 
   Bot, 
-  Compass, 
   ChevronDown,
   Layers,
   Terminal,
@@ -19,12 +17,16 @@ import { PortfolioCard } from './PortfolioCard';
 import { PortfolioPromptModal } from './PortfolioPromptModal';
 
 interface PortfoliosManagerProps {
+  theme?: 'dark' | 'light';
+  onToggleTheme?: () => void;
   onNavigateHome?: () => void;
   isSignedIn?: boolean;
   onAuthRequired?: (message?: string) => void;
 }
 
 export function PortfoliosManager({ 
+  theme = 'dark',
+  onToggleTheme,
   onNavigateHome, 
   isSignedIn = false, 
   onAuthRequired 
@@ -34,6 +36,8 @@ export function PortfoliosManager({
   const [filterMode, setFilterMode] = useState<'featured' | 'newest' | 'all'>('featured');
   const [activeModalPortfolio, setActiveModalPortfolio] = useState<PortfolioTemplate | null>(null);
   const [modalInitialTab, setModalInitialTab] = useState<'preview' | 'code' | 'prompt'>('preview');
+
+  const isDark = theme === 'dark';
 
   const handleOpenModal = (portfolio: PortfolioTemplate, tab: 'preview' | 'code' | 'prompt' = 'preview') => {
     setActiveModalPortfolio(portfolio);
@@ -67,78 +71,74 @@ export function PortfoliosManager({
   }, [searchQuery, selectedCategory, filterMode]);
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 overflow-y-auto bg-[#0a0d14] text-slate-100 relative">
+    <div className={`flex-1 flex flex-col min-h-0 overflow-y-auto transition-colors duration-200 relative ${
+      isDark ? 'bg-[#0a0d14] text-slate-100' : 'bg-[#fafafa] text-slate-900'
+    }`}>
       {/* Background Radial Glow Matching Reference Image */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[450px] bg-gradient-to-b from-indigo-700/25 via-violet-900/15 to-transparent blur-3xl pointer-events-none" />
-
-      {/* Top Breadcrumb / Navigation Bar */}
-      <div className="border-b border-slate-800/80 bg-[#0f1422]/80 backdrop-blur-md px-6 py-3.5 sticky top-0 z-20">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            {onNavigateHome && (
-              <button
-                type="button"
-                onClick={onNavigateHome}
-                className="flex items-center gap-1.5 text-xs font-bold text-slate-300 hover:text-white px-3 py-1.5 rounded-xl hover:bg-slate-800 transition-colors cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Back to Home</span>
-              </button>
-            )}
-            <span className="text-slate-700">|</span>
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-400">
-              <Compass className="w-3.5 h-3.5 text-indigo-400" />
-              <span>JobMerge Workspace</span>
-              <span>/</span>
-              <span className="text-white font-bold">Portfolios Library</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 text-xs">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-bold text-[11px]">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>22 Handcrafted Templates</span>
-            </span>
-          </div>
-        </div>
-      </div>
+      <div className={`absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[450px] blur-3xl pointer-events-none transition-opacity duration-300 ${
+        isDark 
+          ? 'bg-gradient-to-b from-indigo-700/25 via-violet-900/15 to-transparent' 
+          : 'bg-gradient-to-b from-indigo-100/70 via-purple-50/40 to-transparent'
+      }`} />
 
       {/* Main Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8 relative z-10">
         {/* Tool Ecosystem Strip (Matching Reference Image) */}
-        <div className="flex items-center justify-center gap-6 sm:gap-10 text-xs font-bold text-slate-400 py-1 opacity-90 overflow-x-auto">
-          <span className="flex items-center gap-1.5 text-slate-300">
+        <div className={`flex items-center justify-center gap-6 sm:gap-10 text-xs font-bold py-1 opacity-90 overflow-x-auto transition-colors ${
+          isDark ? 'text-slate-400' : 'text-slate-500'
+        }`}>
+          <span className={`flex items-center gap-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
             <span className="w-2 h-2 rounded-full bg-indigo-500"></span>
             <span>CURSOR</span>
           </span>
-          <span className="flex items-center gap-1.5 text-slate-300">
+          <span className={`flex items-center gap-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
             <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span>bolt.new</span>
           </span>
-          <span className="flex items-center gap-1.5 text-slate-300">
+          <span className={`flex items-center gap-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
             <span className="w-2 h-2 rounded-full bg-pink-500"></span>
             <span>Lovable</span>
           </span>
-          <span className="flex items-center gap-1.5 text-slate-300">
+          <span className={`flex items-center gap-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
             <span className="w-2 h-2 rounded-full bg-cyan-500"></span>
             <span>v0.dev</span>
           </span>
-          <span className="flex items-center gap-1.5 text-slate-300">
+          <span className={`flex items-center gap-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
             <span className="w-2 h-2 rounded-full bg-violet-500"></span>
             <span>Claude 3.7</span>
           </span>
         </div>
 
         {/* Hero Section */}
-        <div className="text-center max-w-3xl mx-auto space-y-3">
-          <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight font-display">
+        <div className="text-center max-w-3xl mx-auto space-y-4 pt-2">
+          {/* Badge */}
+          <div className="inline-flex items-center justify-center">
+            <span className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full font-bold text-xs transition-colors shadow-xs ${
+              isDark 
+                ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20' 
+                : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+            }`}>
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>22 Handcrafted Templates</span>
+            </span>
+          </div>
+
+          <h1 className={`text-3xl sm:text-5xl font-black tracking-tight font-display transition-colors ${
+            isDark ? 'text-white' : 'text-slate-900'
+          }`}>
             The Design Prompt Library to <br />
-            <span className="bg-gradient-to-r from-indigo-400 via-indigo-300 to-violet-400 bg-clip-text text-transparent">
+            <span className={`bg-clip-text text-transparent ${
+              isDark 
+                ? 'bg-gradient-to-r from-indigo-400 via-indigo-300 to-violet-400' 
+                : 'bg-gradient-to-r from-indigo-600 via-purple-600 to-violet-700'
+            }`}>
               Vibe Code Better Portfolios
             </span>
           </h1>
 
-          <p className="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto leading-relaxed">
+          <p className={`text-xs sm:text-sm max-w-xl mx-auto leading-relaxed transition-colors ${
+            isDark ? 'text-slate-400' : 'text-slate-600'
+          }`}>
             Browse real interactive designs → Sign in → Copy AI prompt & source code → Paste into Cursor or Bolt → Ship your portfolio fast.
           </p>
         </div>
@@ -146,14 +146,18 @@ export function PortfoliosManager({
         {/* Filter Bar (Matching Reference Image) */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-2">
           {/* Left Pill Group: Featured | Newest | Free */}
-          <div className="flex items-center gap-1 bg-[#131722] p-1.5 rounded-full border border-slate-800 shadow-inner">
+          <div className={`flex items-center gap-1 p-1.5 rounded-full border shadow-inner transition-colors ${
+            isDark 
+              ? 'bg-[#131722] border-slate-800' 
+              : 'bg-white border-slate-200/90 shadow-xs'
+          }`}>
             <button
               type="button"
               onClick={() => setFilterMode('featured')}
               className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 filterMode === 'featured'
-                  ? 'bg-slate-800 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? isDark ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-900 text-white shadow-xs'
+                  : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Featured
@@ -163,8 +167,8 @@ export function PortfoliosManager({
               onClick={() => setFilterMode('newest')}
               className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 filterMode === 'newest'
-                  ? 'bg-slate-800 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? isDark ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-900 text-white shadow-xs'
+                  : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Newest
@@ -174,8 +178,8 @@ export function PortfoliosManager({
               onClick={() => setFilterMode('all')}
               className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 filterMode === 'all'
-                  ? 'bg-slate-800 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? isDark ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-900 text-white shadow-xs'
+                  : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Free
@@ -184,13 +188,19 @@ export function PortfoliosManager({
 
           {/* Center Search Input */}
           <div className="relative w-full md:max-w-xs">
-            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className={`w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 ${
+              isDark ? 'text-slate-500' : 'text-slate-400'
+            }`} />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search portfolios..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#131722] border border-slate-800 rounded-full text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
+              className={`w-full pl-9 pr-3 py-1.5 text-xs rounded-full border transition-colors focus:outline-none focus:border-indigo-500 ${
+                isDark 
+                  ? 'bg-[#131722] border-slate-800 text-white placeholder-slate-500' 
+                  : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400 shadow-xs'
+              }`}
             />
           </div>
 
@@ -200,14 +210,20 @@ export function PortfoliosManager({
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               aria-label="Filter templates by category"
-              className="appearance-none bg-[#131722] hover:bg-slate-800 border border-slate-800 text-xs font-bold text-white px-4 py-2 pr-9 rounded-full cursor-pointer focus:outline-none focus:border-indigo-500 transition-all"
+              className={`appearance-none border text-xs font-bold px-4 py-2 pr-9 rounded-full cursor-pointer focus:outline-none focus:border-indigo-500 transition-all ${
+                isDark 
+                  ? 'bg-[#131722] hover:bg-slate-800 border-slate-800 text-white' 
+                  : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800 shadow-xs'
+              }`}
             >
               <option value="All">All Templates (22)</option>
               {(PORTFOLIO_CATEGORIES as readonly string[]).filter(c => c !== 'All').map(c => (
                 <option key={c} value={c}>{c}</option>
               ))}
             </select>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className={`w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none ${
+              isDark ? 'text-slate-400' : 'text-slate-500'
+            }`} />
           </div>
         </div>
 
@@ -218,6 +234,7 @@ export function PortfoliosManager({
               <PortfolioCard
                 key={portfolio.id}
                 portfolio={portfolio}
+                theme={theme}
                 isSignedIn={isSignedIn}
                 onOpenModal={handleOpenModal}
                 onAuthRequired={onAuthRequired}
@@ -225,9 +242,13 @@ export function PortfoliosManager({
             ))}
           </div>
         ) : (
-          <div className="bg-[#121623] rounded-2xl border border-slate-800 p-12 text-center max-w-md mx-auto space-y-3">
-            <h3 className="text-base font-bold text-white">No portfolios found</h3>
-            <p className="text-xs text-slate-400">
+          <div className={`rounded-2xl border p-12 text-center max-w-md mx-auto space-y-3 ${
+            isDark 
+              ? 'bg-[#121623] border-slate-800 text-white' 
+              : 'bg-white border-slate-200 text-slate-900 shadow-xs'
+          }`}>
+            <h3 className="text-base font-bold">No portfolios found</h3>
+            <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
               We couldn't find any portfolio matching your search. Try resetting your filters.
             </p>
             <button
@@ -250,6 +271,7 @@ export function PortfoliosManager({
         <PortfolioPromptModal
           portfolio={activeModalPortfolio}
           initialTab={modalInitialTab}
+          theme={theme}
           isSignedIn={isSignedIn}
           onClose={() => setActiveModalPortfolio(null)}
           onAuthRequired={onAuthRequired}

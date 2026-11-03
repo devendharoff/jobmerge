@@ -5,13 +5,13 @@ import {
   Code2, 
   Eye, 
   Heart,
-  Lock,
-  Sparkles
+  Lock
 } from 'lucide-react';
 import { PortfolioTemplate } from '../../data/portfoliosData';
 
 interface PortfolioCardProps {
   portfolio: PortfolioTemplate;
+  theme?: 'dark' | 'light';
   isSignedIn?: boolean;
   onOpenModal: (portfolio: PortfolioTemplate, initialTab?: 'preview' | 'code' | 'prompt') => void;
   onAuthRequired?: (message?: string) => void;
@@ -19,17 +19,19 @@ interface PortfolioCardProps {
 
 export function PortfolioCard({ 
   portfolio, 
+  theme = 'dark',
   isSignedIn = false, 
   onOpenModal, 
   onAuthRequired 
 }: PortfolioCardProps) {
   const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [likesCount, setLikesCount] = useState<number>(() => {
-    // Generate a deterministic initial like count from reviewsCount
     return Math.max(1, (portfolio.reviewsCount % 12) + 1);
   });
   const [isLiked, setIsLiked] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  const isDark = theme === 'dark';
 
   // Video always plays continuously in an infinite loop
   useEffect(() => {
@@ -93,15 +95,27 @@ export function PortfolioCard({
     <div
       onClick={() => onOpenModal(portfolio, 'preview')}
       onMouseEnter={handleMouseEnter}
-      className="group flex flex-col bg-[#121623] hover:bg-[#161b2b] rounded-2xl border border-slate-800/90 hover:border-indigo-500/60 shadow-lg hover:shadow-2xl hover:shadow-indigo-500/10 transition-all duration-300 overflow-hidden cursor-pointer hover:-translate-y-1 select-none"
+      className={`group flex flex-col rounded-2xl transition-all duration-300 overflow-hidden cursor-pointer hover:-translate-y-1 select-none border ${
+        isDark
+          ? 'bg-[#121623] hover:bg-[#161b2b] border-slate-800/90 hover:border-indigo-500/60 shadow-lg hover:shadow-2xl hover:shadow-indigo-500/10'
+          : 'bg-white hover:bg-slate-50/50 border-slate-200/90 hover:border-indigo-400 shadow-sm hover:shadow-xl hover:shadow-indigo-500/5'
+      }`}
     >
       {/* Top Header Bar: Category Title + Template Name + Like Button */}
-      <div className="flex items-start justify-between px-4 py-3 bg-[#141826]/90 border-b border-slate-800/70">
+      <div className={`flex items-start justify-between px-4 py-3 border-b transition-colors ${
+        isDark
+          ? 'bg-[#141826]/90 border-slate-800/70'
+          : 'bg-slate-50/90 border-slate-200/80'
+      }`}>
         <div className="min-w-0 pr-2">
-          <h4 className="text-[13px] font-bold text-white tracking-tight leading-snug truncate">
-            {portfolio.category}
+          <h4 className={`text-[13px] font-bold tracking-tight leading-snug truncate ${
+            isDark ? 'text-white' : 'text-slate-900'
+          }`}>
+            Portfolio
           </h4>
-          <p className="text-[11px] text-slate-400 font-medium truncate mt-0.5">
+          <p className={`text-[11px] font-medium truncate mt-0.5 ${
+            isDark ? 'text-slate-400' : 'text-slate-500'
+          }`}>
             {portfolio.name}
           </p>
         </div>
@@ -109,7 +123,9 @@ export function PortfolioCard({
         <button
           type="button"
           onClick={handleLike}
-          className="flex items-center gap-1 text-[11px] text-slate-400 hover:text-rose-400 transition-colors shrink-0 pt-0.5 cursor-pointer"
+          className={`flex items-center gap-1 text-[11px] transition-colors shrink-0 pt-0.5 cursor-pointer ${
+            isDark ? 'text-slate-400 hover:text-rose-400' : 'text-slate-400 hover:text-rose-500'
+          }`}
           title={isLiked ? "Unlike template" : "Like template"}
         >
           <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-rose-500 text-rose-500' : ''}`} />
@@ -148,7 +164,7 @@ export function PortfolioCard({
               e.stopPropagation();
               onOpenModal(portfolio, 'preview');
             }}
-            className="px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-slate-900 font-bold text-xs shadow-lg flex items-center gap-1.5 transform translate-y-1 group-hover:translate-y-0 transition-all cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs shadow-lg flex items-center gap-1.5 transform translate-y-1 group-hover:translate-y-0 transition-all cursor-pointer"
           >
             <Eye className="w-3.5 h-3.5 text-indigo-600" />
             <span>Preview</span>

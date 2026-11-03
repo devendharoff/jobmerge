@@ -37,7 +37,12 @@ export default function AutoApplyBot({
 }: AutoApplyBotProps) {
   // Target Portal Selection State
   const [targetPortal, setTargetPortal] = useState<TargetPortal>(() => {
-    return (localStorage.getItem('jobmerge_target_portal') as any) || 'LinkedIn';
+    try {
+      if (typeof window !== 'undefined') {
+        return (localStorage.getItem('jobmerge_target_portal') as any) || 'LinkedIn';
+      }
+    } catch (_) {}
+    return 'LinkedIn';
   });
 
   // Target Job Titles & Locations Tag State
@@ -550,7 +555,9 @@ export default function AutoApplyBot({
     );
 
     if (isMobile) {
-      localStorage.setItem('jobmerge_target_portal', targetPortal);
+      try {
+        if (typeof window !== 'undefined') localStorage.setItem('jobmerge_target_portal', targetPortal);
+      } catch (_) {}
       try {
         localStorage.setItem('jobmerge_auto_apply_persona', JSON.stringify(persona));
       } catch (_) {}
@@ -582,7 +589,9 @@ export default function AutoApplyBot({
 
     const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     setBotStartTime(nowStr);
-    localStorage.setItem('jobmerge_target_portal', targetPortal);
+    try {
+      if (typeof window !== 'undefined') localStorage.setItem('jobmerge_target_portal', targetPortal);
+    } catch (_) {}
 
     const candidatePayload = {
       ...persona,
@@ -632,7 +641,14 @@ export default function AutoApplyBot({
         safetyConfig: { switchNumber, totalApplicationsLimit },
         userInfo: candidatePayload
       })
-    }).catch(() => null);
+    })
+    .then(async res => {
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        showToast(`ℹ️ Server Notice: ${data.error || 'Running in browser-direct mode'}`);
+      }
+    })
+    .catch(() => null);
   };
 
   const handlePauseBot = () => {
@@ -752,7 +768,9 @@ export default function AutoApplyBot({
         targetPortal={targetPortal}
         onSelectPortal={(p) => {
           setTargetPortal(p);
-          localStorage.setItem('jobmerge_target_portal', p);
+          try {
+            if (typeof window !== 'undefined') localStorage.setItem('jobmerge_target_portal', p);
+          } catch (_) {}
           showToast(`Target portal updated to ${p}`);
         }}
         targetJobTitles={targetJobTitles}

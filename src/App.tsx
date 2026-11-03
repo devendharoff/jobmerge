@@ -6,7 +6,7 @@ import {
   X, AlertCircle, BookmarkCheck, Heart, UserCheck, ShieldCheck, Clock, Lock,
   ChevronDown, ExternalLink, PanelLeftClose, PanelLeftOpen, Sidebar,
   Bell, Mic, TrendingUp, Zap, Target, LayoutDashboard, ChevronLeft,
-  MoreHorizontal, MessageSquare, Video, Filter, Grid, List, Menu, Users, Layers, Bot
+  MoreHorizontal, MessageSquare, Video, Filter, Grid, List, Menu, Users, Layers, Bot, Sun, Moon
 } from 'lucide-react';
 import { 
   ActiveScreen, Job, UserProfile, JobApplication, SalaryInsight, UserPlanTier 
@@ -34,6 +34,7 @@ import { AdminPanel } from './components/AdminPanel';
 import BetaNoJobsNotice from './components/BetaNoJobsNotice';
 import UnifiedDashboardHub from './components/dashboard/UnifiedDashboardHub';
 import GlobalWorkspaceHeader, { WorkspaceIdentifier } from './components/GlobalWorkspaceHeader';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 function CircularProgress({ percentage, size = 48, strokeWidth = 4 }: { percentage: number; size?: number; strokeWidth?: number }) {
   const radius = (size - strokeWidth) / 2;
@@ -165,15 +166,44 @@ export default function App() {
   const [activeFilterCategory, setActiveFilterCategory] = useState<string>('Recommended');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   
+  // Theme state for Portfolios & showcase sections (persisted to localStorage)
+  const [portfolioTheme, setPortfolioTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        const saved = localStorage.getItem('jobmerge_portfolio_theme');
+        if (saved === 'light' || saved === 'dark') return saved;
+      }
+    } catch (_) {}
+    return 'dark';
+  });
+
+  const handleTogglePortfolioTheme = () => {
+    setPortfolioTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      try {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('jobmerge_portfolio_theme', next);
+        }
+      } catch (_) {}
+      return next;
+    });
+  };
+  
   // Conversion Auth Modal & Plan Selection Modal State
   const [showAuthModal, setShowAuthModal] = useState<boolean>(false);
   const [showPricingModal, setShowPricingModal] = useState<boolean>(false);
   const [isOnboardingPlanSelection, setIsOnboardingPlanSelection] = useState<boolean>(false);
   const [showCoverLetterModal, setShowCoverLetterModal] = useState<boolean>(false);
   const [selectedJobForCoverLetter, setSelectedJobForCoverLetter] = useState<Job | null>(null);
-  const [authModalDetails, setAuthModalDetails] = useState<{ title: string; subtitle: string; targetJob?: Job | null }>({
+  const [authModalDetails, setAuthModalDetails] = useState<{ 
+    title: string; 
+    subtitle: string; 
+    targetJob?: Job | null;
+    category?: 'portfolios' | 'jobs' | 'general';
+  }>({
     title: "Continue with Google to Apply Instantly",
-    subtitle: "Create your free account to unlock external application tracking, AI match scores, and automated applier tools."
+    subtitle: "Create your free account to unlock external application tracking, AI match scores, and automated applier tools.",
+    category: 'jobs'
   });
 
   const handleSelectPlan = async (planTier: UserPlanTier) => {
@@ -211,8 +241,25 @@ export default function App() {
     showToast(`🎉 Plan Activated: ${planTier === 'Free' ? 'Free Starter' : planTier === 'Pro' ? 'Job Hunter Pro' : 'Career Accelerator'}!`);
   };
 
-  const triggerAuthModal = (title: string, subtitle: string, targetJob?: Job | null) => {
-    setAuthModalDetails({ title, subtitle, targetJob: targetJob || null });
+  const triggerAuthModal = (
+    title: string, 
+    subtitle: string, 
+    targetJob?: Job | null, 
+    category?: 'portfolios' | 'jobs' | 'general'
+  ) => {
+    const isPortfolioContext = 
+      category === 'portfolios' || 
+      activeScreen === 'Portfolios' || 
+      title.toLowerCase().includes('prompt') || 
+      title.toLowerCase().includes('code') || 
+      title.toLowerCase().includes('portfolio');
+
+    setAuthModalDetails({ 
+      title, 
+      subtitle, 
+      targetJob: targetJob || null, 
+      category: category || (isPortfolioContext ? 'portfolios' : 'jobs')
+    });
     setShowAuthModal(true);
   };
 
@@ -1907,9 +1954,15 @@ export default function App() {
       )}
 
       {activeScreen === 'Portfolios' && (
-        <div className="flex-1 flex flex-col h-screen overflow-hidden bg-[#f8f9fa] relative">
+        <div className={`flex-1 flex flex-col h-screen overflow-hidden relative transition-colors duration-200 ${
+          portfolioTheme === 'dark' ? 'bg-[#0a0d14]' : 'bg-[#fafafa]'
+        }`}>
           {/* Top JobMerge Navigation Bar */}
-          <header className="bg-white border-b border-gray-200/80 px-4 sm:px-8 py-3 flex items-center justify-between shrink-0 shadow-2xs z-30">
+          <header className={`px-4 sm:px-8 py-3 flex items-center justify-between shrink-0 z-30 transition-colors duration-200 ${
+            portfolioTheme === 'dark' 
+              ? 'bg-[#0f1422]/95 border-b border-slate-800/80 backdrop-blur-md shadow-lg shadow-black/20' 
+              : 'bg-white/95 border-b border-slate-200/90 backdrop-blur-md shadow-xs'
+          }`}>
             {/* Logo */}
             <div className="flex items-center gap-3">
               <button 
@@ -1917,29 +1970,43 @@ export default function App() {
                 className="flex items-center gap-2 cursor-pointer focus:outline-none group"
               >
                 <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-8 w-auto object-contain group-hover:scale-105 transition-transform" />
-                <span className="font-extrabold text-xl text-slate-900 tracking-tight font-display font-black">JobMerge</span>
+                <span className={`font-extrabold text-xl tracking-tight font-display font-black transition-colors ${
+                  portfolioTheme === 'dark' ? 'text-white' : 'text-slate-900'
+                }`}>
+                  JobMerge
+                </span>
               </button>
             </div>
 
             {/* Middle Nav Links */}
-            <nav className="hidden md:flex items-center gap-6 text-xs font-bold text-slate-600">
+            <nav className={`hidden md:flex items-center gap-6 text-xs font-bold transition-colors ${
+              portfolioTheme === 'dark' ? 'text-slate-300' : 'text-slate-600'
+            }`}>
               <button 
                 onClick={() => setActiveScreen('Landing')}
-                className="hover:text-indigo-600 transition-colors cursor-pointer"
+                className={`transition-colors cursor-pointer ${
+                  portfolioTheme === 'dark' ? 'hover:text-indigo-400' : 'hover:text-indigo-600'
+                }`}
               >
                 Home
               </button>
               <button 
                 onClick={() => setActiveScreen('CareerPaths')}
-                className="hover:text-indigo-600 transition-colors cursor-pointer flex items-center gap-1.5"
+                className={`transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  portfolioTheme === 'dark' ? 'hover:text-indigo-400' : 'hover:text-indigo-600'
+                }`}
               >
                 <span>Career Paths</span>
               </button>
               <button 
                 onClick={() => setActiveScreen('Portfolios')}
-                className="text-[#4f46e5] font-black px-2.5 py-1 bg-indigo-50 rounded-lg cursor-pointer flex items-center gap-1.5"
+                className={`font-black px-2.5 py-1 rounded-lg cursor-pointer flex items-center gap-1.5 transition-colors ${
+                  portfolioTheme === 'dark'
+                    ? 'text-indigo-300 bg-indigo-500/20 border border-indigo-500/30'
+                    : 'text-[#4f46e5] bg-indigo-50 border border-indigo-100'
+                }`}
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#4f46e5]" />
+                <Sparkles className={`w-3.5 h-3.5 ${portfolioTheme === 'dark' ? 'text-indigo-400' : 'text-[#4f46e5]'}`} />
                 <span>Portfolios</span>
               </button>
               <button 
@@ -1951,7 +2018,9 @@ export default function App() {
                     setActiveScreen('SignIn');
                   }
                 }}
-                className="hover:text-indigo-600 transition-colors cursor-pointer"
+                className={`transition-colors cursor-pointer ${
+                  portfolioTheme === 'dark' ? 'hover:text-indigo-400' : 'hover:text-indigo-600'
+                }`}
               >
                 Resume
               </button>
@@ -1967,7 +2036,9 @@ export default function App() {
                     }, 100);
                   }
                 }}
-                className="hover:text-indigo-600 transition-colors cursor-pointer"
+                className={`transition-colors cursor-pointer ${
+                  portfolioTheme === 'dark' ? 'hover:text-indigo-400' : 'hover:text-indigo-600'
+                }`}
               >
                 Jobs
               </button>
@@ -1975,19 +2046,50 @@ export default function App() {
 
             {/* Right Actions */}
             <div className="flex items-center gap-2 sm:gap-3">
+              {/* Theme Toggle Button */}
+              <button
+                type="button"
+                onClick={handleTogglePortfolioTheme}
+                aria-label={`Switch to ${portfolioTheme === 'dark' ? 'light' : 'dark'} mode`}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  portfolioTheme === 'dark'
+                    ? 'bg-slate-800/90 hover:bg-slate-700 text-amber-300 border-slate-700/80 shadow-xs'
+                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200 shadow-xs'
+                }`}
+                title={`Switch to ${portfolioTheme === 'dark' ? 'Light' : 'Dark'} mode`}
+              >
+                {portfolioTheme === 'dark' ? (
+                  <>
+                    <Sun className="w-3.5 h-3.5 text-amber-300" />
+                    <span className="text-[11px] text-slate-200 font-semibold">Light</span>
+                  </>
+                ) : (
+                  <>
+                    <Moon className="w-3.5 h-3.5 text-slate-600" />
+                    <span className="text-[11px] text-slate-700 font-semibold">Dark</span>
+                  </>
+                )}
+              </button>
+
               {isSignedIn || isLoggedIn ? (
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => {
                       setActiveScreen('Dashboard');
                     }}
-                    className="px-3.5 py-1.5 text-xs font-bold text-gray-700 hover:text-indigo-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors cursor-pointer"
+                    className={`px-3.5 py-1.5 text-xs font-bold rounded-xl transition-colors cursor-pointer ${
+                      portfolioTheme === 'dark'
+                        ? 'text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700'
+                        : 'text-gray-700 hover:text-indigo-600 bg-gray-100 hover:bg-gray-200'
+                    }`}
                   >
                     Dashboard
                   </button>
                   <img 
                     alt={userProfile.name} 
-                    className="w-8 h-8 rounded-full object-cover border border-gray-200 shadow-2xs"
+                    className={`w-8 h-8 rounded-full object-cover border shadow-2xs ${
+                      portfolioTheme === 'dark' ? 'border-slate-700' : 'border-gray-200'
+                    }`}
                     src={userProfile.avatarUrl} 
                   />
                 </div>
@@ -1995,13 +2097,17 @@ export default function App() {
                 <>
                   <button
                     onClick={() => setActiveScreen('SignIn')}
-                    className="px-3.5 py-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 transition-colors cursor-pointer"
+                    className={`px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                      portfolioTheme === 'dark'
+                        ? 'text-slate-300 hover:text-white'
+                        : 'text-gray-600 hover:text-gray-900'
+                    }`}
                   >
                     Sign in
                   </button>
                   <button
                     onClick={() => setActiveScreen('SignUp')}
-                    className="px-4 py-2 bg-[#3f37c9] hover:bg-[#4f46e5] text-white rounded-xl font-bold text-xs shadow-xs hover:shadow-indigo-500/20 transition-all cursor-pointer"
+                    className="px-4 py-2 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl font-bold text-xs shadow-xs hover:shadow-indigo-500/20 transition-all cursor-pointer"
                   >
                     Get Started Free
                   </button>
@@ -2012,6 +2118,8 @@ export default function App() {
 
           <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
             <PortfoliosManager 
+              theme={portfolioTheme}
+              onToggleTheme={handleTogglePortfolioTheme}
               onNavigateHome={() => setActiveScreen('Landing')} 
               isSignedIn={Boolean(isSignedIn || isLoggedIn)}
               onAuthRequired={(msg) => triggerAuthModal(
@@ -2441,33 +2549,39 @@ export default function App() {
 
             {/* Full Dashboard View */}
             {activeDashboardTab === 'Dashboard' && (
-              <UnifiedDashboardHub
-                userProfile={userProfile}
-                applications={applications}
-                onNavigateToApplications={() => setActiveDashboardTab('Applications')}
-                onNavigateToResumeStudio={() => setActiveDashboardTab('JobStudio')}
-                onNavigateToAutoApply={() => setActiveDashboardTab('AutoApply')}
-                onNavigateToRoadmap={() => setActiveDashboardTab('CareerPaths')}
-                onNavigateToProfile={() => setActiveDashboardTab('Profile')}
-                onNavigateToSaved={() => setActiveDashboardTab('Saved')}
-                onNavigateToScoreChecker={() => setActiveDashboardTab('ResumeScoreChecker')}
-              />
+              <ErrorBoundary sectionName="Dashboard Hub" onNavigateHome={() => setActiveDashboardTab('Dashboard')}>
+                <UnifiedDashboardHub
+                  userProfile={userProfile}
+                  applications={applications}
+                  onNavigateToApplications={() => setActiveDashboardTab('Applications')}
+                  onNavigateToResumeStudio={() => setActiveDashboardTab('JobStudio')}
+                  onNavigateToAutoApply={() => setActiveDashboardTab('AutoApply')}
+                  onNavigateToRoadmap={() => setActiveDashboardTab('CareerPaths')}
+                  onNavigateToProfile={() => setActiveDashboardTab('Profile')}
+                  onNavigateToSaved={() => setActiveDashboardTab('Saved')}
+                  onNavigateToScoreChecker={() => setActiveDashboardTab('ResumeScoreChecker')}
+                />
+              </ErrorBoundary>
             )}
 
             {/* User Profile Manager View */}
             {activeDashboardTab === 'Profile' && (
-              <UserProfileManager
-                userProfile={userProfile}
-                onUpdateUserProfile={handleUpdateProfile}
-                onOpenPricing={() => setShowPricingModal(true)}
-                showToast={showToast}
-              />
+              <ErrorBoundary sectionName="Profile Manager" onNavigateHome={() => setActiveDashboardTab('Dashboard')}>
+                <UserProfileManager
+                  userProfile={userProfile}
+                  onUpdateUserProfile={handleUpdateProfile}
+                  onOpenPricing={() => setShowPricingModal(true)}
+                  showToast={showToast}
+                />
+              </ErrorBoundary>
             )}
             {activeDashboardTab === 'FindJobs' && (
-              <BetaNoJobsNotice
-                onNavigateToAutoApply={() => setActiveDashboardTab('AutoApply')}
-                onNavigateToResumeStudio={() => setActiveDashboardTab('JobStudio')}
-              />
+              <ErrorBoundary sectionName="Opportunities View" onNavigateHome={() => setActiveDashboardTab('Dashboard')}>
+                <BetaNoJobsNotice
+                  onNavigateToAutoApply={() => setActiveDashboardTab('AutoApply')}
+                  onNavigateToResumeStudio={() => setActiveDashboardTab('JobStudio')}
+                />
+              </ErrorBoundary>
             )}
 
 
@@ -2492,68 +2606,80 @@ export default function App() {
             }>
               {/* Salaries Analysis View */}
               {activeDashboardTab === 'Salaries' && (
-                <div className="flex-1 lg:overflow-y-auto pb-6">
-                  <SalaryInsights 
-                    insights={INITIAL_SALARY_INSIGHTS} 
-                    userProfile={userProfile} 
-                    onUpdateUserProfile={handleUpdateProfile} 
-                    onViewJob={handleViewJob}
-                    availableJobs={jobs}
-                  />
-                </div>
+                <ErrorBoundary sectionName="Salary Insights" onNavigateHome={() => setActiveDashboardTab('Dashboard')}>
+                  <div className="flex-1 lg:overflow-y-auto pb-6">
+                    <SalaryInsights 
+                      insights={INITIAL_SALARY_INSIGHTS} 
+                      userProfile={userProfile} 
+                      onUpdateUserProfile={handleUpdateProfile} 
+                      onViewJob={handleViewJob}
+                      availableJobs={jobs}
+                    />
+                  </div>
+                </ErrorBoundary>
               )}
 
               {/* Career Paths Mind Map View */}
               {activeDashboardTab === 'CareerPaths' && (
-                <div className="flex-1 flex flex-col min-h-0 lg:overflow-hidden h-full">
-                  <CareerPathsManager />
-                </div>
+                <ErrorBoundary sectionName="Career Roadmap" onNavigateHome={() => setActiveDashboardTab('Dashboard')}>
+                  <div className="flex-1 flex flex-col min-h-0 lg:overflow-hidden h-full">
+                    <CareerPathsManager />
+                  </div>
+                </ErrorBoundary>
               )}
 
               {/* Portfolios Template Hub View */}
               {activeDashboardTab === 'Portfolios' && (
-                <div className="flex-1 flex flex-col min-h-0 lg:overflow-hidden h-full">
-                  <PortfoliosManager isSignedIn={true} />
-                </div>
+                <ErrorBoundary sectionName="Portfolio Hub" onNavigateHome={() => setActiveDashboardTab('Dashboard')}>
+                  <div className="flex-1 flex flex-col min-h-0 lg:overflow-hidden h-full">
+                    <PortfoliosManager isSignedIn={true} />
+                  </div>
+                </ErrorBoundary>
               )}
 
               {/* AI Job Studio View */}
               {activeDashboardTab === 'JobStudio' && (
-                <div className="flex-1 flex flex-col min-h-0 lg:overflow-hidden">
-                  <ResumeStudio 
-                    userProfile={userProfile} 
-                    onOpenPricing={() => {}}
-                  />
-                </div>
+                <ErrorBoundary sectionName="Resume Studio" onNavigateHome={() => setActiveDashboardTab('Dashboard')}>
+                  <div className="flex-1 flex flex-col min-h-0 lg:overflow-hidden">
+                    <ResumeStudio 
+                      userProfile={userProfile} 
+                      onOpenPricing={() => {}}
+                    />
+                  </div>
+                </ErrorBoundary>
               )}
 
               {/* Unified Applications Tracker View */}
               {activeDashboardTab === 'Applications' && (
-                <div className="flex-1 flex flex-col min-h-0 lg:overflow-y-auto pb-6">
-                  <ApplicationTracker
-                    applications={applications}
-                    onUpdateStatus={handleUpdateAppStatus}
-                    onAddApplication={handleAddManualApp}
-                    onDeleteApplication={handleDeleteApp}
-                    onUpdateNotes={handleUpdateNotes}
-                    availableJobs={jobs}
-                  />
-                </div>
+                <ErrorBoundary sectionName="Application Tracker" onNavigateHome={() => setActiveDashboardTab('Dashboard')}>
+                  <div className="flex-1 flex flex-col min-h-0 lg:overflow-y-auto pb-6">
+                    <ApplicationTracker
+                      applications={applications}
+                      onUpdateStatus={handleUpdateAppStatus}
+                      onAddApplication={handleAddManualApp}
+                      onDeleteApplication={handleDeleteApp}
+                      onUpdateNotes={handleUpdateNotes}
+                      availableJobs={jobs}
+                    />
+                  </div>
+                </ErrorBoundary>
               )}
 
               {/* LinkedIn Auto-Applier Bot View */}
               {activeDashboardTab === 'AutoApply' && (
-                <AutoApplyBot
-                  userProfile={userProfile}
-                  onOpenPricing={() => { setIsOnboardingPlanSelection(false); setShowPricingModal(true); }}
-                  onSyncApplications={(newApps) => {
-                    setApplications(prev => {
-                      const existingIds = new Set(prev.map(a => a.id));
-                      const filteredNew = newApps.filter(a => !existingIds.has(a.id));
-                      return [...filteredNew, ...prev];
-                    });
-                  }}
-                />
+                <ErrorBoundary sectionName="Auto-Apply Engine" onNavigateHome={() => setActiveDashboardTab('Dashboard')}>
+                  <AutoApplyBot
+                    userProfile={userProfile}
+                    onOpenPricing={() => { setIsOnboardingPlanSelection(false); setShowPricingModal(true); }}
+                    onSyncApplications={(newApps) => {
+                      setApplications(prev => {
+                        const existingIds = new Set(prev.map(a => a.id));
+                        const filteredNew = newApps.filter(a => !existingIds.has(a.id));
+                        return [...filteredNew, ...prev];
+                      });
+                    }}
+                  />
+                </ErrorBoundary>
               )}
             </Suspense>
 
@@ -2561,27 +2687,31 @@ export default function App() {
 
               {/* Deterministic Fact Resume Extractor View */}
               {activeDashboardTab === ('DeterministicExtractor' as any) && (
-                <div className="flex-1 lg:overflow-y-auto pb-6">
-                  <DeterministicResumeScanner
-                    userProfileName={userProfile.name}
-                    onExtractionComplete={(canonical) => {
-                      showToast(`Fact Extraction Completed for ${canonical.metadata.file_name}!`);
-                    }}
-                  />
-                </div>
+                <ErrorBoundary sectionName="Deterministic Extractor" onNavigateHome={() => setActiveDashboardTab('Dashboard')}>
+                  <div className="flex-1 lg:overflow-y-auto pb-6">
+                    <DeterministicResumeScanner
+                      userProfileName={userProfile.name}
+                      onExtractionComplete={(canonical) => {
+                        showToast(`Fact Extraction Completed for ${canonical.metadata.file_name}!`);
+                      }}
+                    />
+                  </div>
+                </ErrorBoundary>
               )}
 
               {/* Standalone ATS Resume Score Checker View */}
               {activeDashboardTab === 'ResumeScoreChecker' && (
-                <div className="flex-1 lg:overflow-y-auto pb-6">
-                  <ResumeScoreChecker
-                    userProfile={userProfile}
-                    availableJobs={jobs}
-                    onNavigateToResumeStudio={() => setActiveDashboardTab('JobStudio')}
-                    onUpdateUserProfile={handleUpdateProfile}
-                    onOpenPricing={() => { setIsOnboardingPlanSelection(false); setShowPricingModal(true); }}
-                  />
-                </div>
+                <ErrorBoundary sectionName="Resume Score Checker" onNavigateHome={() => setActiveDashboardTab('Dashboard')}>
+                  <div className="flex-1 lg:overflow-y-auto pb-6">
+                    <ResumeScoreChecker
+                      userProfile={userProfile}
+                      availableJobs={jobs}
+                      onNavigateToResumeStudio={() => setActiveDashboardTab('JobStudio')}
+                      onUpdateUserProfile={handleUpdateProfile}
+                      onOpenPricing={() => { setIsOnboardingPlanSelection(false); setShowPricingModal(true); }}
+                    />
+                  </div>
+                </ErrorBoundary>
               )}
 
             {/* Saved Jobs View */}
@@ -2741,11 +2871,13 @@ export default function App() {
 
             {/* Panel Content wrapper */}
             <div className="flex-1 overflow-y-auto p-8 scrollbar-thin">
-              <AdminPanel 
-                currentPlan="VIP"
-                onPromoteUserPlan={(uId, p) => handleSelectPlan(p)} 
-                showToast={showToast} 
-              />
+              <ErrorBoundary sectionName="Admin Administration Console" onNavigateHome={() => setActiveScreen('Dashboard')}>
+                <AdminPanel 
+                  currentPlan="VIP"
+                  onPromoteUserPlan={(uId, p) => handleSelectPlan(p)} 
+                  showToast={showToast} 
+                />
+              </ErrorBoundary>
             </div>
           </main>
         </div>
@@ -3246,95 +3378,237 @@ export default function App() {
         onConfirmRedirect={handleConfirmExternalRedirect}
       />
 
-      {/* High-Conversion Auth Trigger Modal ("Continue with Google to Apply Instantly") */}
-      {showAuthModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-7 border border-gray-200/80 shadow-2xl space-y-5 relative overflow-hidden">
-            {/* Decorative gradient blur */}
-            <div className="absolute -top-12 -right-12 w-44 h-44 bg-gradient-to-br from-[#4f46e5]/25 via-purple-500/20 to-pink-500/15 rounded-full blur-2xl pointer-events-none" />
-            
-            {/* Close button */}
-            <button 
-              onClick={() => setShowAuthModal(false)}
-              className="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors cursor-pointer"
+      {/* High-Conversion Auth Trigger Modal */}
+      {showAuthModal && (() => {
+        const isPortfolioAuth = 
+          authModalDetails.category === 'portfolios' || 
+          activeScreen === 'Portfolios' || 
+          authModalDetails.title.toLowerCase().includes('prompt') || 
+          authModalDetails.title.toLowerCase().includes('code') ||
+          authModalDetails.title.toLowerCase().includes('template');
+
+        const isDarkModal = activeScreen === 'Portfolios' ? (portfolioTheme === 'dark') : false;
+
+        return (
+          <div 
+            className="fixed inset-0 bg-slate-950/75 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-fade-in"
+            onClick={() => setShowAuthModal(false)}
+          >
+            <div 
+              className={`rounded-2xl max-w-md w-full p-6 sm:p-7 border shadow-2xl space-y-5 relative overflow-hidden transition-all duration-200 ${
+                isDarkModal 
+                  ? 'bg-[#0f1422] border-slate-700/80 text-white shadow-black/60 ring-1 ring-white/10' 
+                  : 'bg-white border-slate-200/90 text-slate-900 shadow-slate-900/15 ring-1 ring-black/5'
+              }`}
+              onClick={(e) => e.stopPropagation()}
             >
-              <X className="w-5 h-5" />
-            </button>
+              {/* Close Button */}
+              <button 
+                type="button"
+                onClick={() => setShowAuthModal(false)}
+                className={`absolute top-4 right-4 p-2 rounded-lg transition-colors cursor-pointer ${
+                  isDarkModal 
+                    ? 'text-slate-400 hover:text-white hover:bg-slate-800' 
+                    : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
+                }`}
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
 
-            {/* Header */}
-            <div className="space-y-2 text-center pt-1">
-              <div className="w-12 h-12 bg-indigo-50 border border-indigo-100 rounded-2xl flex items-center justify-center mx-auto text-[#4f46e5] shadow-xs">
-                <Sparkles className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-black text-gray-900 tracking-tight font-display">
-                {authModalDetails.title}
-              </h3>
-              <p className="text-xs font-medium text-gray-500 leading-relaxed max-w-xs mx-auto">
-                {authModalDetails.subtitle}
-              </p>
-            </div>
+              {/* Brand Header: Authentic JobMerge Mark */}
+              <div className="space-y-3 text-center pt-1">
+                <div className="flex items-center justify-center">
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center border transition-colors ${
+                    isDarkModal 
+                      ? 'bg-slate-800/90 border-slate-700 shadow-xs' 
+                      : 'bg-indigo-50/80 border-indigo-100 shadow-xs'
+                  }`}>
+                    <img src="/jobmerge-icon.svg" alt="JobMerge" className="w-7 h-7 object-contain" />
+                  </div>
+                </div>
 
-            {/* Target Job Quick Preview Badge */}
-            {authModalDetails.targetJob && (
-              <div className="bg-indigo-50/60 border border-indigo-100 p-3 rounded-2xl flex items-center gap-3">
-                <img 
-                  src={authModalDetails.targetJob.logoUrl} 
-                  alt={authModalDetails.targetJob.company} 
-                  className="w-9 h-9 rounded-xl object-contain bg-white p-1 border border-indigo-100 shrink-0"
-                  onError={(e) => { (e.target as HTMLImageElement).src = 'https://img.icons8.com/color/48/000000/briefcase.png'; }}
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[9px] font-black uppercase text-[#4f46e5] tracking-wider">Target Application</p>
-                  <p className="text-xs font-extrabold text-gray-900 truncate">{authModalDetails.targetJob.title}</p>
-                  <p className="text-[10px] font-bold text-gray-500 truncate">{authModalDetails.targetJob.company} • {authModalDetails.targetJob.location}</p>
+                <div className="space-y-1">
+                  <h3 className={`text-lg font-bold tracking-tight font-display ${
+                    isDarkModal ? 'text-white' : 'text-slate-900'
+                  }`}>
+                    {authModalDetails.title}
+                  </h3>
+                  <p className={`text-xs font-normal leading-relaxed max-w-xs mx-auto ${
+                    isDarkModal ? 'text-slate-400' : 'text-slate-500'
+                  }`}>
+                    {authModalDetails.subtitle}
+                  </p>
                 </div>
               </div>
-            )}
 
-            {/* Value Proposition Checklist */}
-            <div className="space-y-2.5 bg-gray-50/80 p-4 rounded-2xl border border-gray-200/80 text-xs font-bold text-gray-700">
-              <div className="flex items-center gap-2.5">
-                <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-black shrink-0">✓</div>
-                <span>⚡ Streamlined redirection & application logging</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-black shrink-0">✓</div>
-                <span>🤖 AI ATS Resume Score & Keyword Optimizer</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-black shrink-0">✓</div>
-                <span>🚀 Automated LinkedIn & Indeed Job Applier</span>
-              </div>
-            </div>
+              {/* Value Proposition Feature Checklist (No Emojis, Clean Vector Badges) */}
+              <div className={`space-y-2.5 p-3.5 rounded-xl border text-xs transition-colors ${
+                isDarkModal 
+                  ? 'bg-[#141927] border-slate-800/90' 
+                  : 'bg-slate-50 border-slate-200/80'
+              }`}>
+                {isPortfolioAuth ? (
+                  <>
+                    <div className="flex items-start gap-2.5">
+                      <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                        isDarkModal ? 'bg-indigo-500/20 text-indigo-400' : 'bg-indigo-100 text-indigo-700'
+                      }`}>
+                        <Check className="w-3 h-3 stroke-[2.5]" />
+                      </div>
+                      <div className="leading-tight">
+                        <span className={`text-xs font-semibold block ${isDarkModal ? 'text-slate-200' : 'text-slate-900'}`}>
+                          Production AI Prompts
+                        </span>
+                        <span className={`text-[11px] leading-normal block mt-0.5 ${isDarkModal ? 'text-slate-400' : 'text-slate-500'}`}>
+                          Ready-to-run system prompts for Cursor, Bolt.new, Lovable & v0.
+                        </span>
+                      </div>
+                    </div>
 
-            {/* Action Buttons */}
-            <div className="space-y-3 pt-1">
-              <SignInButton mode="modal">
+                    <div className="flex items-start gap-2.5">
+                      <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                        isDarkModal ? 'bg-indigo-500/20 text-indigo-400' : 'bg-indigo-100 text-indigo-700'
+                      }`}>
+                        <Check className="w-3 h-3 stroke-[2.5]" />
+                      </div>
+                      <div className="leading-tight">
+                        <span className={`text-xs font-semibold block ${isDarkModal ? 'text-slate-200' : 'text-slate-900'}`}>
+                          Component Source Code
+                        </span>
+                        <span className={`text-[11px] leading-normal block mt-0.5 ${isDarkModal ? 'text-slate-400' : 'text-slate-500'}`}>
+                          Clean React, TypeScript & Tailwind CSS components ready to paste.
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-2.5">
+                      <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                        isDarkModal ? 'bg-indigo-500/20 text-indigo-400' : 'bg-indigo-100 text-indigo-700'
+                      }`}>
+                        <Check className="w-3 h-3 stroke-[2.5]" />
+                      </div>
+                      <div className="leading-tight">
+                        <span className={`text-xs font-semibold block ${isDarkModal ? 'text-slate-200' : 'text-slate-900'}`}>
+                          Responsive Live Previews
+                        </span>
+                        <span className={`text-[11px] leading-normal block mt-0.5 ${isDarkModal ? 'text-slate-400' : 'text-slate-500'}`}>
+                          Interactive desktop, tablet & mobile live viewport previews.
+                        </span>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex items-start gap-2.5">
+                      <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                        isDarkModal ? 'bg-indigo-500/20 text-indigo-400' : 'bg-indigo-100 text-indigo-700'
+                      }`}>
+                        <Check className="w-3 h-3 stroke-[2.5]" />
+                      </div>
+                      <div className="leading-tight">
+                        <span className={`text-xs font-semibold block ${isDarkModal ? 'text-slate-200' : 'text-slate-900'}`}>
+                          Application Tracking
+                        </span>
+                        <span className={`text-[11px] leading-normal block mt-0.5 ${isDarkModal ? 'text-slate-400' : 'text-slate-500'}`}>
+                          Log applied roles and track progress across company portals.
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-2.5">
+                      <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                        isDarkModal ? 'bg-indigo-500/20 text-indigo-400' : 'bg-indigo-100 text-indigo-700'
+                      }`}>
+                        <Check className="w-3 h-3 stroke-[2.5]" />
+                      </div>
+                      <div className="leading-tight">
+                        <span className={`text-xs font-semibold block ${isDarkModal ? 'text-slate-200' : 'text-slate-900'}`}>
+                          ATS Match Analysis
+                        </span>
+                        <span className={`text-[11px] leading-normal block mt-0.5 ${isDarkModal ? 'text-slate-400' : 'text-slate-500'}`}>
+                          Keyword alignment scores tailored to target job requirements.
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-2.5">
+                      <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                        isDarkModal ? 'bg-indigo-500/20 text-indigo-400' : 'bg-indigo-100 text-indigo-700'
+                      }`}>
+                        <Check className="w-3 h-3 stroke-[2.5]" />
+                      </div>
+                      <div className="leading-tight">
+                        <span className={`text-xs font-semibold block ${isDarkModal ? 'text-slate-200' : 'text-slate-900'}`}>
+                          Verified Portal Redirection
+                        </span>
+                        <span className={`text-[11px] leading-normal block mt-0.5 ${isDarkModal ? 'text-slate-400' : 'text-slate-500'}`}>
+                          Direct navigation to verified company career opportunities.
+                        </span>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {/* Action Buttons: Clean, Consistent Auth Buttons */}
+              <div className="space-y-2.5 pt-1">
+                <SignInButton mode="modal">
+                  <button 
+                    onClick={() => setShowAuthModal(false)}
+                    className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold border transition-colors flex items-center justify-center gap-2.5 cursor-pointer shadow-xs ${
+                      isDarkModal 
+                        ? 'bg-white hover:bg-slate-100 text-slate-900 border-white/20' 
+                        : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300'
+                    }`}
+                  >
+                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+                    </svg>
+                    <span>Continue with Google</span>
+                  </button>
+                </SignInButton>
+
                 <button 
-                  onClick={() => setShowAuthModal(false)}
-                  className="w-full py-3.5 bg-[#4f46e5] hover:bg-[#3f37c9] text-white rounded-2xl text-xs font-black shadow-md shadow-[#4f46e5]/20 flex items-center justify-center gap-2.5 cursor-pointer transition-all active:scale-98"
+                  type="button"
+                  onClick={() => {
+                    setShowAuthModal(false);
+                    setActiveScreen('SignIn');
+                  }}
+                  className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-2 border ${
+                    isDarkModal 
+                      ? 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700' 
+                      : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
+                  }`}
                 >
-                  <svg className="w-4 h-4 bg-white rounded-full p-0.5" viewBox="0 0 24 24">
-                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-                  </svg>
-                  <span>Continue with Google / Email</span>
-                  <ArrowRight className="w-4 h-4 ml-auto" />
+                  <span>Continue with Email</span>
                 </button>
-              </SignInButton>
 
-              <button 
-                onClick={() => setShowAuthModal(false)}
-                className="w-full py-1.5 text-xs font-bold text-gray-400 hover:text-gray-700 transition-colors cursor-pointer text-center"
-              >
-                Continue browsing public jobs
-              </button>
+                <button 
+                  type="button"
+                  onClick={() => setShowAuthModal(false)}
+                  className={`w-full py-1 text-xs font-medium transition-colors cursor-pointer text-center ${
+                    isDarkModal 
+                      ? 'text-slate-400 hover:text-slate-200' 
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  {isPortfolioAuth ? 'Continue exploring templates as guest' : 'Continue browsing jobs as guest'}
+                </button>
+
+                <p className={`text-[10px] text-center tracking-wide ${
+                  isDarkModal ? 'text-slate-500' : 'text-slate-400'
+                }`}>
+                  Free account • No credit card required • Instant access
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Pricing & Upgrade Modal Overlay */}
       <PricingModal

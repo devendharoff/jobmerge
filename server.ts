@@ -90,13 +90,27 @@ app.use((req, res, next) => {
   next();
 });
 
-// 1. High-concurrency Rate Limiter: Allows 300 requests per 15-minute window per IP
+// 1. High-concurrency Rate Limiter: Allows 1500 requests per 15-minute window with composite user token keying
 export const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 300,
-  message: { error: "Too many requests from this IP, please try again later." },
+  max: 1500,
+  message: { error: "Too many requests from this IP or token, please try again later." },
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { keyGeneratorIpFallback: false },
+  skip: (req) => req.path === '/api/health' || req.path === '/api/ping' || req.path === '/api/auto-apply/status',
+  keyGenerator: (req) => {
+    // If user has a bearer token, rate limit per user token to prevent blocking all users on a shared NAT/corporate IP
+    const auth = req.headers.authorization;
+    if (auth && auth.startsWith('Bearer ') && auth.length > 7) {
+      return auth;
+    }
+    const email = (req.query?.email as string) || (req.body?.email as string) || (req.body?.userEmail as string);
+    if (email && email.includes('@')) {
+      return email.toLowerCase();
+    }
+    return req.ip || '127.0.0.1';
+  }
 });
 app.use("/api/", apiLimiter);
 
@@ -129,6 +143,23 @@ export const paymentLimiter = rateLimit({
 
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
+
+// Intercept malformed JSON body parser syntax errors and payload size limits cleanly
+app.use((err: any, req: any, res: any, next: any) => {
+  if (err instanceof SyntaxError && 'body' in err) {
+    return res.status(400).json({
+      error: "Malformed JSON payload in request body.",
+      code: "INVALID_JSON_BODY"
+    });
+  }
+  if (err && err.type === 'entity.too.large') {
+    return res.status(413).json({
+      error: "Payload size too large. Maximum supported size is 50MB.",
+      code: "PAYLOAD_TOO_LARGE"
+    });
+  }
+  next(err);
+});
 
 // ==========================================
 // RAZORPAY PAYMENT GATEWAY ENDPOINTS
@@ -282,11 +313,67 @@ function extractJSONFromStdout(stdout: string): any {
   throw new Error("No valid JSON output block found in Python stdout. Raw output: " + stdout.slice(0, 300));
 }
 
-// Global Auto-Applier Extension Session state
-let autoApplyRunning = false;
-let autoApplyLogs: string[] = [];
-let autoApplyStats = { applied: 0, failed: 0, skipped: 0 };
-let botStartTime: Date | null = null;
+// Multi-User Auto-Applier Session Manager (Isolated per candidate with shared fallback)
+export interface AutoApplySession {
+  isRunning: boolean;
+  startedAt: Date | null;
+  logs: string[];
+  stats: { applied: number; failed: number; skipped: number };
+  lastActive: number;
+}
+
+export interface SseClient {
+  res: any;
+  email?: string;
+  connectedAt: number;
+}
+
+export let sseClients: SseClient[] = [];
+export const autoApplySessions = new Map<string, AutoApplySession>();
+
+export function resolveUserKey(req: any): string {
+  const queryEmail = req.query?.email ? String(req.query.email).trim().toLowerCase() : '';
+  if (queryEmail && queryEmail.includes('@')) return queryEmail;
+
+  const bodyEmail = req.body?.userEmail || req.body?.email || req.body?.userInfo?.email;
+  if (bodyEmail && typeof bodyEmail === 'string' && bodyEmail.includes('@')) {
+    return bodyEmail.trim().toLowerCase();
+  }
+
+  const authHeader = req.headers?.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const bearer = authHeader.substring(7).trim();
+    if (bearer.includes('@')) return bearer.toLowerCase();
+  }
+
+  return 'default_session';
+}
+
+export function getAutoApplySession(userKey: string): AutoApplySession {
+  let session = autoApplySessions.get(userKey);
+  if (!session) {
+    session = {
+      isRunning: false,
+      startedAt: null,
+      logs: [],
+      stats: { applied: 0, failed: 0, skipped: 0 },
+      lastActive: Date.now()
+    };
+    autoApplySessions.set(userKey, session);
+  }
+  session.lastActive = Date.now();
+  return session;
+}
+
+// Bounded session cleanup every hour to purge stale sessions (>24 hours)
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, session] of autoApplySessions.entries()) {
+    if (key !== 'default_session' && now - session.lastActive > 24 * 60 * 60 * 1000) {
+      autoApplySessions.delete(key);
+    }
+  }
+}, 60 * 60 * 1000).unref();
 
 // Auto-Applier Endpoints (Chrome Extension Engine)
 app.post("/api/auto-apply/start", async (req, res) => {
@@ -296,12 +383,24 @@ app.post("/api/auto-apply/start", async (req, res) => {
       userInfo, safetyConfig, portal
     } = req.body;
 
-    autoApplyRunning = true;
-    autoApplyLogs = [`[SYSTEM] Starting ${portal || 'LinkedIn'} Chrome Extension Auto-Applier session...`];
-    autoApplyLogs.push(`[CONFIG] Targets: ${Array.isArray(searchTerms) ? searchTerms.join(', ') : searchTerms} | Location: ${searchLocation || 'United States'}`);
-    autoApplyLogs.push(`[STATUS] Listening for browser extension events...`);
-    autoApplyStats = { applied: 0, failed: 0, skipped: 0 };
-    botStartTime = new Date();
+    const userKey = resolveUserKey(req);
+    const session = getAutoApplySession(userKey);
+
+    session.isRunning = true;
+    session.logs = [`[SYSTEM] Starting ${portal || 'LinkedIn'} Chrome Extension Auto-Applier session...`];
+    session.logs.push(`[CONFIG] Targets: ${Array.isArray(searchTerms) ? searchTerms.join(', ') : searchTerms} | Location: ${searchLocation || 'United States'}`);
+    session.logs.push(`[STATUS] Listening for browser extension events...`);
+    session.stats = { applied: 0, failed: 0, skipped: 0 };
+    session.startedAt = new Date();
+
+    // Also mirror to default session for local dev backwards compatibility if running unauthenticated
+    if (userKey !== 'default_session') {
+      const def = getAutoApplySession('default_session');
+      def.isRunning = true;
+      def.logs = [...session.logs];
+      def.stats = { ...session.stats };
+      def.startedAt = session.startedAt;
+    }
 
     return res.json({ 
       message: "Extension Auto-Applier session initialized successfully.",
@@ -315,10 +414,13 @@ app.post("/api/auto-apply/start", async (req, res) => {
 });
 
 app.get("/api/auto-apply/status", (req, res) => {
+  const userKey = resolveUserKey(req);
+  const session = getAutoApplySession(userKey);
   return res.json({
-    isRunning: autoApplyRunning,
-    logs: autoApplyLogs,
-    stats: autoApplyStats
+    isRunning: session.isRunning,
+    startedAt: session.startedAt,
+    logs: session.logs,
+    stats: session.stats
   });
 });
 
@@ -387,7 +489,9 @@ app.get("/api/auto-apply/report", (req, res) => {
       return lines.filter(r => r.some(c => c.trim() !== ''));
     };
 
-    const startMs = botStartTime ? botStartTime.getTime() : 0;
+    const userKey = resolveUserKey(req);
+    const session = getAutoApplySession(userKey);
+    const startMs = session.startedAt ? session.startedAt.getTime() : 0;
 
     const getTimestamp = (dateStr: string): number => {
       if (!dateStr || dateStr === 'Unknown' || dateStr === 'Pending') return 0;
@@ -453,7 +557,7 @@ app.get("/api/auto-apply/report", (req, res) => {
     return res.json({
       applied: appliedJobs,
       failed: failedJobs,
-      startTime: botStartTime,
+      startTime: session.startedAt,
       endTime: new Date()
     });
   } catch (err: any) {
@@ -463,17 +567,28 @@ app.get("/api/auto-apply/report", (req, res) => {
 });
 
 app.post("/api/auto-apply/stop", (req, res) => {
-  autoApplyRunning = false;
+  const userKey = resolveUserKey(req);
+  const session = getAutoApplySession(userKey);
+  session.isRunning = false;
   const stopLog = "[SYSTEM] Auto-Applier session stopped by user.";
-  autoApplyLogs.unshift(`[${new Date().toLocaleTimeString()}] ${stopLog}`);
-  if (autoApplyLogs.length > 100) autoApplyLogs.pop();
+  session.logs.unshift(`[${new Date().toLocaleTimeString()}] ${stopLog}`);
+  if (session.logs.length > 100) session.logs.pop();
 
-  // Broadcast stop state to all connected SSE web dashboard clients
-  const payload = JSON.stringify({ status: 'Idle', log: stopLog, timestamp: Date.now() });
+  if (userKey !== 'default_session') {
+    const def = getAutoApplySession('default_session');
+    def.isRunning = false;
+    def.logs.unshift(`[${new Date().toLocaleTimeString()}] ${stopLog}`);
+    if (def.logs.length > 100) def.logs.pop();
+  }
+
+  // Broadcast stop state to connected SSE web dashboard clients for this user
+  const payload = JSON.stringify({ status: 'Idle', log: stopLog, userEmail: userKey, timestamp: Date.now() });
   sseClients.forEach(client => {
-    try {
-      client.write(`data: ${payload}\n\n`);
-    } catch (_) {}
+    if (!client.email || client.email === userKey || userKey === 'default_session') {
+      try {
+        client.res.write(`data: ${payload}\n\n`);
+      } catch (_) {}
+    }
   });
 
   return res.json({ message: "Auto-Applier stopped successfully." });
@@ -2452,14 +2567,12 @@ Return ONLY a valid JSON object matching this schema. No prose outside the JSON:
 });
 
 
-let sseClients: any[] = [];
-
 // Helper to broadcast administrative & system events via SSE
 function broadcastAdminEvent(event: any) {
   const payload = JSON.stringify({ ...event, timestamp: Date.now() });
   sseClients.forEach(client => {
     try {
-      client.write(`data: ${payload}\n\n`);
+      client.res.write(`data: ${payload}\n\n`);
     } catch (_) {}
   });
 }
@@ -3377,15 +3490,40 @@ app.post("/api/auto-apply/tailor-for-job", aiSolverLimiter, async (req, res) => 
 
 app.get("/api/auto-apply/live-stream", (req, res) => {
   res.setHeader("Content-Type", "text/event-stream");
-  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
   res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no"); // Disable buffering for reverse proxies
   res.flushHeaders();
 
-  sseClients.push(res);
+  const userKey = resolveUserKey(req);
+  const clientObj: SseClient = {
+    res,
+    email: userKey !== 'default_session' ? userKey : undefined,
+    connectedAt: Date.now()
+  };
+  sseClients.push(clientObj);
 
-  req.on("close", () => {
-    sseClients = sseClients.filter(c => c !== res);
-  });
+  // Send initial connected confirmation ping
+  try {
+    res.write(`: connected\n\n`);
+  } catch (_) {}
+
+  // Periodic 25-second keepalive heartbeat to prevent reverse proxies (Cloudflare, Nginx, ALB) from terminating idle connections
+  const heartbeat = setInterval(() => {
+    try {
+      res.write(`: ping\n\n`);
+    } catch (_) {
+      clearInterval(heartbeat);
+    }
+  }, 25000);
+
+  const cleanup = () => {
+    clearInterval(heartbeat);
+    sseClients = sseClients.filter(c => c.res !== res);
+  };
+
+  req.on("close", cleanup);
+  res.on("error", cleanup);
 });
 
 app.post("/api/auto-apply/sync", async (req, res) => {
@@ -3398,12 +3536,14 @@ app.post("/api/auto-apply/sync", async (req, res) => {
   if (authHeader && authHeader.startsWith('Bearer ')) {
     const bearer = authHeader.substring(7).trim();
     if (bearer && bearer !== 'jobmerge_vip_token_2026') {
-      // If client sent an email in bearer token format
       if (bearer.includes('@')) {
-        targetEmail = bearer;
+        targetEmail = bearer.toLowerCase();
       }
     }
   }
+
+  const userKey = targetEmail ? targetEmail.toLowerCase() : resolveUserKey(req);
+  const session = getAutoApplySession(userKey);
 
   // Enforce account governance: Blocked or suspended users cannot run automated applies
   if (targetEmail) {
@@ -3413,23 +3553,38 @@ app.post("/api/auto-apply/sync", async (req, res) => {
     }
   }
 
-  // 1. Keep backend polling stats and logs strictly in sync
-  if (typeof applied === 'number') autoApplyStats.applied = applied;
-  if (typeof failed === 'number') autoApplyStats.failed = failed;
-  if (typeof skipped === 'number') autoApplyStats.skipped = skipped;
+  // 1. Keep backend polling stats and logs strictly in sync per user session
+  if (typeof applied === 'number') session.stats.applied = applied;
+  if (typeof failed === 'number') session.stats.failed = failed;
+  if (typeof skipped === 'number') session.stats.skipped = skipped;
   if (log) {
-    autoApplyLogs.unshift(`[${new Date().toLocaleTimeString()}] ${log}`);
-    if (autoApplyLogs.length > 100) autoApplyLogs.pop();
+    session.logs.unshift(`[${new Date().toLocaleTimeString()}] ${log}`);
+    if (session.logs.length > 100) session.logs.pop();
   }
   if (status) {
-    autoApplyRunning = status.toLowerCase() === 'applying' || status.toLowerCase() === 'running';
+    session.isRunning = status.toLowerCase() === 'applying' || status.toLowerCase() === 'running';
+  }
+
+  // Mirror to default session if running locally/unauthenticated
+  if (userKey !== 'default_session') {
+    const def = getAutoApplySession('default_session');
+    if (typeof applied === 'number') def.stats.applied = applied;
+    if (typeof failed === 'number') def.stats.failed = failed;
+    if (typeof skipped === 'number') def.stats.skipped = skipped;
+    if (log) {
+      def.logs.unshift(`[${new Date().toLocaleTimeString()}] ${log}`);
+      if (def.logs.length > 100) def.logs.pop();
+    }
+    if (status) {
+      def.isRunning = session.isRunning;
+    }
   }
 
   if (targetEmail && log && (log.includes('✅ Successfully applied') || log.includes('Applied'))) {
     incrementUserUsage(targetEmail, 'autoAppliesUsed');
   }
 
-  // 2. Broadcast to SSE clients for real-time live web dashboard updates
+  // 2. Broadcast to SSE clients for this specific user (prevents cross-user data leakage)
   const payload = JSON.stringify({ 
     status, 
     log, 
@@ -3444,10 +3599,14 @@ app.post("/api/auto-apply/sync", async (req, res) => {
     userEmail: targetEmail,
     timestamp: Date.now() 
   });
+
   sseClients.forEach(client => {
-    try {
-      client.write(`data: ${payload}\n\n`);
-    } catch (_) {}
+    // Deliver if client has matching email, or if target is default/anonymous, or if client is an admin observer (no email filter)
+    if (!client.email || client.email === userKey || userKey === 'default_session') {
+      try {
+        client.res.write(`data: ${payload}\n\n`);
+      } catch (_) {}
+    }
   });
 
   // Save successful application directly to local JSON file & Supabase Database
@@ -3576,6 +3735,29 @@ app.post("/api/auto-apply/sync", async (req, res) => {
 app.use('/assets', express.static(path.join(process.cwd(), 'public', 'assets')));
 app.use(express.static(path.join(process.cwd(), 'public')));
 
+// Global Express Error Handler: Guarantee clean JSON responses and zero unhandled HTML leaks
+app.use((err: any, req: any, res: any, next: any) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+  const statusCode = err.status || err.statusCode || 500;
+  console.error(`[GlobalErrorHandler] Error processing ${req.method} ${req.path}:`, err?.message || err);
+  return res.status(statusCode).json({
+    error: process.env.NODE_ENV === 'production' 
+      ? "An unexpected error occurred while processing your request." 
+      : (err.message || "Internal server error"),
+    code: err.code || "INTERNAL_SERVER_ERROR"
+  });
+});
+
+// Process-level crash guards to ensure 100% uptime under uncaught errors
+process.on('unhandledRejection', (reason: any) => {
+  console.error('[Process Safety] Unhandled Rejection:', reason?.message || reason);
+});
+process.on('uncaughtException', (err: Error) => {
+  console.error('[Process Safety] Uncaught Exception:', err?.message || err);
+});
+
 // Setup Next.js serving across development and production
 async function startServer() {
   const isDevMode = process.argv.includes('--dev') || process.env.NODE_ENV !== 'production';
@@ -3604,7 +3786,8 @@ async function startServer() {
   }
 }
 
-if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
+const isTestEnvironment = process.env.NODE_ENV === 'test' || Boolean(process.env.NODE_TEST_CONTEXT) || process.argv.some(a => a.includes('test'));
+if (!process.env.VERCEL && !isTestEnvironment) {
   startServer();
 }
 

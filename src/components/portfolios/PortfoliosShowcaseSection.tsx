@@ -13,12 +13,14 @@ import { PortfolioPromptModal } from './PortfolioPromptModal';
 
 interface PortfoliosShowcaseSectionProps {
   onExploreAll: () => void;
+  theme?: 'dark' | 'light';
   isSignedIn?: boolean;
   onAuthRequired?: (message?: string) => void;
 }
 
 export function PortfoliosShowcaseSection({ 
   onExploreAll, 
+  theme = 'dark',
   isSignedIn = false, 
   onAuthRequired 
 }: PortfoliosShowcaseSectionProps) {
@@ -157,6 +159,7 @@ export function PortfoliosShowcaseSection({
             <PortfolioCard
               key={portfolio.id}
               portfolio={portfolio}
+              theme={theme}
               isSignedIn={isSignedIn}
               onOpenModal={handleOpenModal}
               onAuthRequired={onAuthRequired}
@@ -195,6 +198,7 @@ export function PortfoliosShowcaseSection({
         <PortfolioPromptModal
           portfolio={activeModalPortfolio}
           initialTab={modalInitialTab}
+          theme={theme}
           isSignedIn={isSignedIn}
           onClose={() => setActiveModalPortfolio(null)}
           onAuthRequired={onAuthRequired}

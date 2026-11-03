@@ -20,6 +20,7 @@ import { PortfolioTemplate } from '../../data/portfoliosData';
 interface PortfolioPromptModalProps {
   portfolio: PortfolioTemplate | null;
   initialTab?: 'preview' | 'code' | 'prompt';
+  theme?: 'dark' | 'light';
   isSignedIn?: boolean;
   onClose: () => void;
   onAuthRequired?: (message?: string) => void;
@@ -28,6 +29,7 @@ interface PortfolioPromptModalProps {
 export function PortfolioPromptModal({ 
   portfolio, 
   initialTab = 'preview', 
+  theme = 'dark',
   isSignedIn = false,
   onClose,
   onAuthRequired 
@@ -39,6 +41,8 @@ export function PortfolioPromptModal({
   const [copiedLink, setCopiedLink] = useState(false);
   const [iframeLoading, setIframeLoading] = useState(true);
   const [iframeKey, setIframeKey] = useState(0);
+
+  const isDark = theme === 'dark';
 
   // Sync initialTab when modal opens
   useEffect(() => {
@@ -122,15 +126,25 @@ export function PortfolioPromptModal({
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-2 md:p-5 bg-slate-950/85 backdrop-blur-md animate-fade-in"
+      className={`fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-2 md:p-5 backdrop-blur-md animate-fade-in ${
+        isDark ? 'bg-slate-950/85' : 'bg-slate-900/60'
+      }`}
       onClick={onClose}
     >
       <div 
-        className="relative w-full max-w-[98vw] h-full max-h-[98vh] flex flex-col bg-[#0a0d14] rounded-none sm:rounded-2xl shadow-2xl border border-slate-800 overflow-hidden text-slate-100"
+        className={`relative w-full max-w-[98vw] h-full max-h-[98vh] flex flex-col rounded-none sm:rounded-2xl shadow-2xl border overflow-hidden transition-colors ${
+          isDark 
+            ? 'bg-[#0a0d14] border-slate-800 text-slate-100' 
+            : 'bg-white border-slate-200 text-slate-900'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Navbar */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-800 bg-[#0f1422] shrink-0">
+        <div className={`flex items-center justify-between px-4 sm:px-6 py-3 border-b shrink-0 transition-colors ${
+          isDark 
+            ? 'border-slate-800 bg-[#0f1422]' 
+            : 'border-slate-200 bg-slate-50/90'
+        }`}>
           {/* Left: Template info */}
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-black text-sm shrink-0">
@@ -138,15 +152,17 @@ export function PortfolioPromptModal({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold text-indigo-400">
-                  {portfolio.category}
+                <span className={`text-[11px] font-bold ${isDark ? 'text-indigo-400' : 'text-indigo-600'}`}>
+                  Portfolio
                 </span>
-                <span className="text-slate-600">•</span>
-                <span className="text-xs text-slate-400 truncate">
+                <span className={isDark ? 'text-slate-600' : 'text-slate-300'}>•</span>
+                <span className={`text-xs truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                   By {portfolio.author}
                 </span>
               </div>
-              <h2 className="text-sm sm:text-base font-extrabold text-white tracking-tight truncate">
+              <h2 className={`text-sm sm:text-base font-extrabold tracking-tight truncate ${
+                isDark ? 'text-white' : 'text-slate-900'
+              }`}>
                 {portfolio.name}
               </h2>
             </div>
@@ -155,12 +171,16 @@ export function PortfolioPromptModal({
           {/* Center: View Switcher (Preview, Code, Prompt) + Device Viewports */}
           <div className="hidden md:flex items-center gap-3">
             {/* View Mode Tabs */}
-            <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs font-semibold">
+            <div className={`flex items-center gap-1 p-1 rounded-xl border text-xs font-semibold ${
+              isDark ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'
+            }`}>
               <button
                 type="button"
                 onClick={() => handleTabChange('preview')}
                 className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === 'preview' ? 'bg-indigo-600 text-white font-bold' : 'text-slate-400 hover:text-white'
+                  activeTab === 'preview' 
+                    ? 'bg-indigo-600 text-white font-bold shadow-2xs' 
+                    : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Eye className="w-3.5 h-3.5" />
@@ -171,7 +191,9 @@ export function PortfolioPromptModal({
                 type="button"
                 onClick={() => handleTabChange('code')}
                 className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === 'code' ? 'bg-indigo-600 text-white font-bold' : 'text-slate-400 hover:text-white'
+                  activeTab === 'code' 
+                    ? 'bg-indigo-600 text-white font-bold shadow-2xs' 
+                    : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {!isSignedIn && <Lock className="w-3 h-3 text-amber-400" />}
@@ -183,7 +205,9 @@ export function PortfolioPromptModal({
                 type="button"
                 onClick={() => handleTabChange('prompt')}
                 className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === 'prompt' ? 'bg-indigo-600 text-white font-bold' : 'text-slate-400 hover:text-white'
+                  activeTab === 'prompt' 
+                    ? 'bg-indigo-600 text-white font-bold shadow-2xs' 
+                    : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {!isSignedIn && <Lock className="w-3 h-3 text-amber-400" />}
@@ -194,13 +218,17 @@ export function PortfolioPromptModal({
 
             {/* Viewport Switcher (Active in preview mode) */}
             {activeTab === 'preview' && (
-              <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs text-slate-400">
+              <div className={`flex items-center gap-1 p-1 rounded-xl border text-xs ${
+                isDark ? 'bg-slate-900 border-slate-800 text-slate-400' : 'bg-slate-100 border-slate-200 text-slate-600'
+              }`}>
                 <button
                   type="button"
                   onClick={() => setViewport('desktop')}
                   title="Desktop View (Full Width)"
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                    viewport === 'desktop' ? 'bg-slate-800 text-white' : 'hover:text-white'
+                    viewport === 'desktop' 
+                      ? (isDark ? 'bg-slate-800 text-white' : 'bg-white text-slate-900 shadow-2xs') 
+                      : isDark ? 'hover:text-white' : 'hover:text-slate-900'
                   }`}
                 >
                   <Monitor className="w-4 h-4" />
@@ -210,7 +238,9 @@ export function PortfolioPromptModal({
                   onClick={() => setViewport('tablet')}
                   title="Tablet View (768px)"
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                    viewport === 'tablet' ? 'bg-slate-800 text-white' : 'hover:text-white'
+                    viewport === 'tablet' 
+                      ? (isDark ? 'bg-slate-800 text-white' : 'bg-white text-slate-900 shadow-2xs') 
+                      : isDark ? 'hover:text-white' : 'hover:text-slate-900'
                   }`}
                 >
                   <Tablet className="w-4 h-4" />
@@ -220,7 +250,9 @@ export function PortfolioPromptModal({
                   onClick={() => setViewport('mobile')}
                   title="Mobile View (390px)"
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                    viewport === 'mobile' ? 'bg-slate-800 text-white' : 'hover:text-white'
+                    viewport === 'mobile' 
+                      ? (isDark ? 'bg-slate-800 text-white' : 'bg-white text-slate-900 shadow-2xs') 
+                      : isDark ? 'hover:text-white' : 'hover:text-slate-900'
                   }`}
                 >
                   <Smartphone className="w-4 h-4" />
@@ -232,7 +264,9 @@ export function PortfolioPromptModal({
                     setIframeKey((k) => k + 1);
                   }}
                   title="Reload Preview"
-                  className="p-1.5 rounded-lg hover:text-white transition-colors cursor-pointer ml-1 border-l border-slate-800 pl-2"
+                  className={`p-1.5 rounded-lg transition-colors cursor-pointer ml-1 border-l pl-2 ${
+                    isDark ? 'border-slate-800 hover:text-white' : 'border-slate-200 hover:text-slate-900'
+                  }`}
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
@@ -246,17 +280,21 @@ export function PortfolioPromptModal({
             <button
               type="button"
               onClick={handleCopyUrl}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer"
+              className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
+                isDark 
+                  ? 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-300 hover:text-white' 
+                  : 'bg-white hover:bg-slate-100 border-slate-200 text-slate-700 hover:text-slate-900'
+              }`}
               title="Copy Template URL"
             >
               {copiedLink ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <Check className="w-3.5 h-3.5 text-emerald-500" />
                   <span>Link Copied</span>
                 </>
               ) : (
                 <>
-                  {!isSignedIn && <Lock className="w-3 h-3 text-amber-400" />}
+                  {!isSignedIn && <Lock className="w-3 h-3 text-amber-500" />}
                   <Share2 className="w-3.5 h-3.5" />
                   <span>Copy URL</span>
                 </>
@@ -289,7 +327,11 @@ export function PortfolioPromptModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+              className={`p-1.5 rounded-xl transition-colors cursor-pointer ${
+                isDark 
+                  ? 'text-slate-400 hover:text-white hover:bg-slate-800' 
+                  : 'text-slate-400 hover:text-slate-900 hover:bg-slate-100'
+              }`}
               aria-label="Close"
             >
               <X className="w-5 h-5" />
@@ -298,15 +340,19 @@ export function PortfolioPromptModal({
         </div>
 
         {/* Modal Main Viewport Body */}
-        <div className="flex-1 overflow-hidden bg-slate-950 flex flex-col items-center justify-center relative">
+        <div className={`flex-1 overflow-hidden flex flex-col items-center justify-center relative ${
+          isDark ? 'bg-slate-950' : 'bg-slate-100/70'
+        }`}>
           {/* TAB 1: Exact Live Website Preview */}
           {activeTab === 'preview' && (
             <div className="w-full h-full flex items-center justify-center overflow-auto p-0 sm:p-2">
               <div className={`relative transition-all duration-300 ${getViewportContainerClass()}`}>
                 {iframeLoading && (
-                  <div className="absolute inset-0 bg-[#0a0d14] flex flex-col items-center justify-center gap-3 z-10">
+                  <div className={`absolute inset-0 flex flex-col items-center justify-center gap-3 z-10 ${
+                    isDark ? 'bg-[#0a0d14]' : 'bg-white'
+                  }`}>
                     <div className="w-10 h-10 border-3 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin" />
-                    <span className="text-xs text-slate-400 font-semibold">
+                    <span className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                       Loading interactive preview for {portfolio.name}...
                     </span>
                   </div>
@@ -331,8 +377,10 @@ export function PortfolioPromptModal({
                   <div className="w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
                     <Lock className="w-7 h-7" />
                   </div>
-                  <h3 className="text-xl font-extrabold text-white">Sign In to View Source Code</h3>
-                  <p className="text-xs sm:text-sm text-slate-400">
+                  <h3 className={`text-xl font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    Sign In to View Source Code
+                  </h3>
+                  <p className={`text-xs sm:text-sm ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                     Create your free JobMerge account or sign in to inspect full React/TSX component code and copy ready-to-run files.
                   </p>
                   <button
@@ -350,8 +398,12 @@ export function PortfolioPromptModal({
                 </div>
               ) : (
                 <>
-                  <div className="flex items-center justify-between text-xs text-slate-400 bg-slate-900 border border-slate-800 px-4 py-2.5 rounded-xl sticky top-0 z-10 backdrop-blur-md">
-                    <span className="font-mono text-indigo-400 font-bold truncate">
+                  <div className={`flex items-center justify-between text-xs px-4 py-2.5 rounded-xl sticky top-0 z-10 backdrop-blur-md border ${
+                    isDark 
+                      ? 'text-slate-400 bg-slate-900/90 border-slate-800' 
+                      : 'text-slate-600 bg-white/90 border-slate-200 shadow-2xs'
+                  }`}>
+                    <span className="font-mono text-indigo-500 font-bold truncate">
                       /components/templates/{portfolio.slug}/PortfolioHero.tsx
                     </span>
                     <button
@@ -380,8 +432,10 @@ export function PortfolioPromptModal({
                   <div className="w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
                     <Lock className="w-7 h-7" />
                   </div>
-                  <h3 className="text-xl font-extrabold text-white">Sign In to Copy AI Prompts</h3>
-                  <p className="text-xs sm:text-sm text-slate-400">
+                  <h3 className={`text-xl font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    Sign In to Copy AI Prompts
+                  </h3>
+                  <p className={`text-xs sm:text-sm ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                     Create your free JobMerge account or sign in to copy production-ready prompts for Cursor, Bolt.new, Claude, and Lovable.
                   </p>
                   <button
@@ -399,10 +453,14 @@ export function PortfolioPromptModal({
                 </div>
               ) : (
                 <>
-                  <div className="flex items-center justify-between text-xs text-slate-400 bg-slate-900 border border-slate-800 px-4 py-2.5 rounded-xl sticky top-0 z-10 backdrop-blur-md">
+                  <div className={`flex items-center justify-between text-xs px-4 py-2.5 rounded-xl sticky top-0 z-10 backdrop-blur-md border ${
+                    isDark 
+                      ? 'text-slate-400 bg-slate-900/90 border-slate-800' 
+                      : 'text-slate-600 bg-white/90 border-slate-200 shadow-2xs'
+                  }`}>
                     <div className="flex items-center gap-2 truncate">
-                      <Terminal className="w-4 h-4 text-indigo-400 shrink-0" />
-                      <span className="font-bold text-white truncate">
+                      <Terminal className="w-4 h-4 text-indigo-500 shrink-0" />
+                      <span className={`font-bold truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>
                         AI Agent Prompt (Ready for Cursor, Bolt.new, Claude, Antigravity)
                       </span>
                     </div>
@@ -426,16 +484,22 @@ export function PortfolioPromptModal({
         </div>
 
         {/* Modal Bottom Bar */}
-        <div className="px-6 py-2.5 border-t border-slate-800 bg-[#0f1422] flex items-center justify-between text-xs text-slate-400 shrink-0">
+        <div className={`px-6 py-2.5 border-t flex items-center justify-between text-xs shrink-0 transition-colors ${
+          isDark 
+            ? 'border-slate-800 bg-[#0f1422] text-slate-400' 
+            : 'border-slate-200 bg-slate-50 text-slate-500'
+        }`}>
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span>Live interactive template preview • Scroll and interact directly with components</span>
           </div>
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => handleTabChange('code')}
-              className="hover:text-white transition-colors cursor-pointer text-indigo-400 font-bold flex items-center gap-1"
+              className={`hover:underline transition-colors cursor-pointer font-bold flex items-center gap-1 ${
+                isDark ? 'text-indigo-400' : 'text-indigo-600'
+              }`}
             >
               {!isSignedIn && <Lock className="w-3 h-3 text-amber-400" />}
               <span>View Code</span>
@@ -444,7 +508,9 @@ export function PortfolioPromptModal({
             <button
               type="button"
               onClick={handleCopyPrompt}
-              className="hover:text-white transition-colors cursor-pointer text-indigo-400 font-bold flex items-center gap-1"
+              className={`hover:underline transition-colors cursor-pointer font-bold flex items-center gap-1 ${
+                isDark ? 'text-indigo-400' : 'text-indigo-600'
+              }`}
             >
               {!isSignedIn && <Lock className="w-3 h-3 text-amber-400" />}
               <span>Copy Prompt for Agent</span>

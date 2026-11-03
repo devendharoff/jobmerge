@@ -94,13 +94,23 @@ function ensureStorage(): void {
   }
 }
 
-// Persist cache to disk
+// Persist cache to disk with non-blocking debounced write (zero event-loop blocking under high concurrency)
+let persistTimeout: NodeJS.Timeout | null = null;
+
 function persist(): void {
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
-    fs.writeFileSync(STORE_PATH, JSON.stringify(governanceCache, null, 2), 'utf-8');
+    if (persistTimeout) clearTimeout(persistTimeout);
+    persistTimeout = setTimeout(() => {
+      try {
+        fs.promises.writeFile(STORE_PATH, JSON.stringify(governanceCache, null, 2), 'utf-8')
+          .catch(err => console.error('[AdminStore] Async disk write error:', err));
+      } catch (err) {
+        console.error('[AdminStore] Persistence error:', err);
+      }
+    }, 50);
   } catch (err) {
     console.error('[AdminStore] Persistence error:', err);
   }

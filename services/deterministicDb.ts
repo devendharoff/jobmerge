@@ -2,19 +2,33 @@ import { supabase } from "../src/supabaseClient";
 import { runDeterministicExtractionEngine } from "./deterministicExtractor/engine";
 import { CanonicalResume } from "./deterministicExtractor/types";
 
-// In-memory resume store fallback
-const inMemoryResumes = new Map<string, { resume: CanonicalResume; buffer: Buffer; fileName: string }>();
+// In-memory resume store fallback with bounded LRU eviction to prevent Out-Of-Memory (OOM) under 1,000+ concurrent users
+const MAX_IN_MEMORY_RESUMES = 150;
+const inMemoryResumes = new Map<string, { resume: CanonicalResume; buffer: Buffer; fileName: string; timestamp: number }>();
+
+function enforceStoreLimit() {
+  while (inMemoryResumes.size >= MAX_IN_MEMORY_RESUMES) {
+    const oldestKey = inMemoryResumes.keys().next().value;
+    if (oldestKey) {
+      inMemoryResumes.delete(oldestKey);
+    } else {
+      break;
+    }
+  }
+}
 
 export async function saveDeterministicResume(
   resume: CanonicalResume,
   buffer: Buffer,
   userId?: string
 ): Promise<void> {
-  // 1. Always store in-memory store for instant zero-latency retrieval
+  // 1. Enforce memory bound before setting to prevent memory leaks
+  enforceStoreLimit();
   inMemoryResumes.set(resume.resume_id, {
     resume,
     buffer,
-    fileName: resume.metadata.file_name
+    fileName: resume.metadata.file_name,
+    timestamp: Date.now()
   });
 
   // 2. Persist to Supabase DB if client is connected
@@ -95,7 +109,8 @@ export async function reprocessDeterministicResume(resumeId: string): Promise<Ca
   inMemoryResumes.set(resumeId, {
     resume: freshResume,
     buffer: memoryRecord.buffer,
-    fileName: memoryRecord.fileName
+    fileName: memoryRecord.fileName,
+    timestamp: Date.now()
   });
 
   return freshResume;

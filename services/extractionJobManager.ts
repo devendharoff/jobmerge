@@ -45,13 +45,27 @@ export interface ExtractionJob {
   userId?: string;
 }
 
+// Bounded in-memory job store (prevents heap memory bloat under thousands of users)
+const MAX_JOBS = 200;
 const jobStore = new Map<string, ExtractionJob>();
+
+function enforceJobLimit() {
+  while (jobStore.size >= MAX_JOBS) {
+    const oldestKey = jobStore.keys().next().value;
+    if (oldestKey) {
+      jobStore.delete(oldestKey);
+    } else {
+      break;
+    }
+  }
+}
 
 export function createJob(
   fileName: string,
   buffer: Buffer,
   userId?: string
 ): ExtractionJob {
+  enforceJobLimit();
   const ext = fileName.split(".").pop()?.toLowerCase() === "docx" ? "docx" : "pdf";
   const resumeId = `res_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
   const jobId = `job_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
@@ -68,7 +82,7 @@ export function createJob(
     durationMs: null,
     fileName,
     fileType: ext,
-    fileSize: buffer.length,
+    fileSize: buffer?.length || 0,
     pageCount: 0,
     charCount: 0,
     rawText: null,
@@ -83,7 +97,7 @@ export function createJob(
   jobStore.set(resumeId, job);
   jobStore.set(jobId, job);
 
-  console.log(`[ResumeExtraction] upload_started resumeId=${resumeId} jobId=${jobId} fileName="${fileName}" fileSize=${buffer.length}`);
+  console.log(`[ResumeExtraction] upload_started resumeId=${resumeId} jobId=${jobId} fileName="${fileName}" fileSize=${buffer?.length || 0}`);
 
   return job;
 }

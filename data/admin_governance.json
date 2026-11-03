@@ -10,7 +10,7 @@
         "resumesCreated": 12
       },
       "lastActive": "2026-10-19T11:00:25.513Z",
-      "updatedAt": "2026-11-03T05:59:58.595Z",
+      "updatedAt": "2026-11-03T06:58:32.342Z",
       "statusReason": "Verified active status"
     },
     "devender.kumar@gmail.com": {
@@ -113,7 +113,7 @@
         "resumesCreated": 0
       },
       "lastActive": "2026-10-31T14:07:18.393Z",
-      "updatedAt": "2026-11-03T05:59:52.482Z",
+      "updatedAt": "2026-11-03T07:31:30.313Z",
       "statusReason": "Test teardown unblock"
     },
     "candidate.test.1793555083798@jobmerge.ai": {
@@ -141,9 +141,717 @@
       "lastActive": "2026-11-03T05:45:56.505Z",
       "updatedAt": "2026-11-03T05:45:56.505Z",
       "statusReason": "Appealed and verified clean"
+    },
+    "testuser_0@example.com": {
+      "email": "testuser_0@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.114Z",
+      "updatedAt": "2026-11-03T06:50:27.114Z"
+    },
+    "testuser_1@example.com": {
+      "email": "testuser_1@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.176Z",
+      "updatedAt": "2026-11-03T06:50:27.176Z"
+    },
+    "testuser_2@example.com": {
+      "email": "testuser_2@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.179Z",
+      "updatedAt": "2026-11-03T06:50:27.179Z"
+    },
+    "testuser_3@example.com": {
+      "email": "testuser_3@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.181Z",
+      "updatedAt": "2026-11-03T06:50:27.181Z"
+    },
+    "testuser_4@example.com": {
+      "email": "testuser_4@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.183Z",
+      "updatedAt": "2026-11-03T06:50:27.183Z"
+    },
+    "testuser_5@example.com": {
+      "email": "testuser_5@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.184Z",
+      "updatedAt": "2026-11-03T06:50:27.184Z"
+    },
+    "testuser_6@example.com": {
+      "email": "testuser_6@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.186Z",
+      "updatedAt": "2026-11-03T06:50:27.186Z"
+    },
+    "testuser_7@example.com": {
+      "email": "testuser_7@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.188Z",
+      "updatedAt": "2026-11-03T06:50:27.188Z"
+    },
+    "testuser_8@example.com": {
+      "email": "testuser_8@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.190Z",
+      "updatedAt": "2026-11-03T06:50:27.190Z"
+    },
+    "testuser_9@example.com": {
+      "email": "testuser_9@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.192Z",
+      "updatedAt": "2026-11-03T06:50:27.192Z"
+    },
+    "testuser_10@example.com": {
+      "email": "testuser_10@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.194Z",
+      "updatedAt": "2026-11-03T06:50:27.194Z"
+    },
+    "testuser_11@example.com": {
+      "email": "testuser_11@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.195Z",
+      "updatedAt": "2026-11-03T06:50:27.195Z"
+    },
+    "testuser_12@example.com": {
+      "email": "testuser_12@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.197Z",
+      "updatedAt": "2026-11-03T06:50:27.197Z"
+    },
+    "testuser_13@example.com": {
+      "email": "testuser_13@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.199Z",
+      "updatedAt": "2026-11-03T06:50:27.199Z"
+    },
+    "testuser_14@example.com": {
+      "email": "testuser_14@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.201Z",
+      "updatedAt": "2026-11-03T06:50:27.201Z"
+    },
+    "testuser_15@example.com": {
+      "email": "testuser_15@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.204Z",
+      "updatedAt": "2026-11-03T06:50:27.204Z"
+    },
+    "testuser_16@example.com": {
+      "email": "testuser_16@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.206Z",
+      "updatedAt": "2026-11-03T06:50:27.206Z"
+    },
+    "testuser_17@example.com": {
+      "email": "testuser_17@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.207Z",
+      "updatedAt": "2026-11-03T06:50:27.207Z"
+    },
+    "testuser_18@example.com": {
+      "email": "testuser_18@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.209Z",
+      "updatedAt": "2026-11-03T06:50:27.209Z"
+    },
+    "testuser_19@example.com": {
+      "email": "testuser_19@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.211Z",
+      "updatedAt": "2026-11-03T06:50:27.211Z"
+    },
+    "testuser_20@example.com": {
+      "email": "testuser_20@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.213Z",
+      "updatedAt": "2026-11-03T06:50:27.213Z"
+    },
+    "testuser_21@example.com": {
+      "email": "testuser_21@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.215Z",
+      "updatedAt": "2026-11-03T06:50:27.215Z"
+    },
+    "testuser_22@example.com": {
+      "email": "testuser_22@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.217Z",
+      "updatedAt": "2026-11-03T06:50:27.217Z"
+    },
+    "testuser_23@example.com": {
+      "email": "testuser_23@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.221Z",
+      "updatedAt": "2026-11-03T06:50:27.221Z"
+    },
+    "testuser_24@example.com": {
+      "email": "testuser_24@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.223Z",
+      "updatedAt": "2026-11-03T06:50:27.223Z"
+    },
+    "testuser_25@example.com": {
+      "email": "testuser_25@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.225Z",
+      "updatedAt": "2026-11-03T06:50:27.225Z"
+    },
+    "testuser_26@example.com": {
+      "email": "testuser_26@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.226Z",
+      "updatedAt": "2026-11-03T06:50:27.226Z"
+    },
+    "testuser_27@example.com": {
+      "email": "testuser_27@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.228Z",
+      "updatedAt": "2026-11-03T06:50:27.228Z"
+    },
+    "testuser_28@example.com": {
+      "email": "testuser_28@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.230Z",
+      "updatedAt": "2026-11-03T06:50:27.230Z"
+    },
+    "testuser_29@example.com": {
+      "email": "testuser_29@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.232Z",
+      "updatedAt": "2026-11-03T06:50:27.232Z"
+    },
+    "testuser_30@example.com": {
+      "email": "testuser_30@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.233Z",
+      "updatedAt": "2026-11-03T06:50:27.233Z"
+    },
+    "testuser_31@example.com": {
+      "email": "testuser_31@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.235Z",
+      "updatedAt": "2026-11-03T06:50:27.235Z"
+    },
+    "testuser_32@example.com": {
+      "email": "testuser_32@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.237Z",
+      "updatedAt": "2026-11-03T06:50:27.237Z"
+    },
+    "testuser_33@example.com": {
+      "email": "testuser_33@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.242Z",
+      "updatedAt": "2026-11-03T06:50:27.242Z"
+    },
+    "testuser_34@example.com": {
+      "email": "testuser_34@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.249Z",
+      "updatedAt": "2026-11-03T06:50:27.249Z"
+    },
+    "testuser_35@example.com": {
+      "email": "testuser_35@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.250Z",
+      "updatedAt": "2026-11-03T06:50:27.250Z"
+    },
+    "testuser_36@example.com": {
+      "email": "testuser_36@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.252Z",
+      "updatedAt": "2026-11-03T06:50:27.252Z"
+    },
+    "testuser_37@example.com": {
+      "email": "testuser_37@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.253Z",
+      "updatedAt": "2026-11-03T06:50:27.253Z"
+    },
+    "testuser_38@example.com": {
+      "email": "testuser_38@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.254Z",
+      "updatedAt": "2026-11-03T06:50:27.254Z"
+    },
+    "testuser_39@example.com": {
+      "email": "testuser_39@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.256Z",
+      "updatedAt": "2026-11-03T06:50:27.256Z"
+    },
+    "testuser_40@example.com": {
+      "email": "testuser_40@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.257Z",
+      "updatedAt": "2026-11-03T06:50:27.257Z"
+    },
+    "testuser_41@example.com": {
+      "email": "testuser_41@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.259Z",
+      "updatedAt": "2026-11-03T06:50:27.259Z"
+    },
+    "testuser_42@example.com": {
+      "email": "testuser_42@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.260Z",
+      "updatedAt": "2026-11-03T06:50:27.260Z"
+    },
+    "testuser_43@example.com": {
+      "email": "testuser_43@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.262Z",
+      "updatedAt": "2026-11-03T06:50:27.262Z"
+    },
+    "testuser_44@example.com": {
+      "email": "testuser_44@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.263Z",
+      "updatedAt": "2026-11-03T06:50:27.263Z"
+    },
+    "testuser_45@example.com": {
+      "email": "testuser_45@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.265Z",
+      "updatedAt": "2026-11-03T06:50:27.265Z"
+    },
+    "testuser_46@example.com": {
+      "email": "testuser_46@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.268Z",
+      "updatedAt": "2026-11-03T06:50:27.268Z"
+    },
+    "testuser_47@example.com": {
+      "email": "testuser_47@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.270Z",
+      "updatedAt": "2026-11-03T06:50:27.270Z"
+    },
+    "testuser_48@example.com": {
+      "email": "testuser_48@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.272Z",
+      "updatedAt": "2026-11-03T06:50:27.272Z"
+    },
+    "testuser_49@example.com": {
+      "email": "testuser_49@example.com",
+      "plan": "Free",
+      "status": "active",
+      "usage": {
+        "atsScansUsed": 0,
+        "autoAppliesUsed": 0,
+        "resumesCreated": 0
+      },
+      "lastActive": "2026-11-03T06:50:27.274Z",
+      "updatedAt": "2026-11-03T06:50:27.274Z"
     }
   },
   "auditLogs": [
+    {
+      "id": "audit_1793691090313_eruub",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "unblock_user",
+      "details": "Account status updated from suspended to active",
+      "reason": "Test teardown unblock",
+      "timestamp": "2026-11-03T07:31:30.313Z"
+    },
+    {
+      "id": "audit_1793691090312_pgxnz",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "suspend_user",
+      "details": "Account status updated from active to suspended",
+      "reason": "Detected abusive bot pattern",
+      "timestamp": "2026-11-03T07:31:30.312Z"
+    },
+    {
+      "id": "audit_1793689112342_dfav0",
+      "adminEmail": "system_test",
+      "targetUserEmail": "avasarama04@gmail.com",
+      "action": "unblock_user",
+      "details": "Account status updated from active to active",
+      "reason": "Verified active status",
+      "timestamp": "2026-11-03T06:58:32.343Z"
+    },
+    {
+      "id": "audit_1793689112342_lfmhy",
+      "adminEmail": "system_test",
+      "targetUserEmail": "avasarama04@gmail.com",
+      "action": "promote_plan",
+      "details": "Plan changed from VIP to VIP",
+      "reason": "Automated test upgrade",
+      "timestamp": "2026-11-03T06:58:32.342Z"
+    },
+    {
+      "id": "audit_1793689110794_r0twa",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "unblock_user",
+      "details": "Account status updated from suspended to active",
+      "reason": "Test teardown unblock",
+      "timestamp": "2026-11-03T06:58:30.794Z"
+    },
+    {
+      "id": "audit_1793689110793_lp9it",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "suspend_user",
+      "details": "Account status updated from active to suspended",
+      "reason": "Detected abusive bot pattern",
+      "timestamp": "2026-11-03T06:58:30.793Z"
+    },
+    {
+      "id": "audit_1793689006099_px0d1",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "unblock_user",
+      "details": "Account status updated from suspended to active",
+      "reason": "Test teardown unblock",
+      "timestamp": "2026-11-03T06:56:46.099Z"
+    },
+    {
+      "id": "audit_1793689006098_q43wu",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "suspend_user",
+      "details": "Account status updated from active to suspended",
+      "reason": "Detected abusive bot pattern",
+      "timestamp": "2026-11-03T06:56:46.098Z"
+    },
+    {
+      "id": "audit_1793688198443_ljci8",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "unblock_user",
+      "details": "Account status updated from suspended to active",
+      "reason": "Test teardown unblock",
+      "timestamp": "2026-11-03T06:43:18.443Z"
+    },
+    {
+      "id": "audit_1793688198440_yqwnm",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "suspend_user",
+      "details": "Account status updated from active to suspended",
+      "reason": "Detected abusive bot pattern",
+      "timestamp": "2026-11-03T06:43:18.440Z"
+    },
+    {
+      "id": "audit_1793687609727_icxll",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "unblock_user",
+      "details": "Account status updated from suspended to active",
+      "reason": "Test teardown unblock",
+      "timestamp": "2026-11-03T06:33:29.727Z"
+    },
+    {
+      "id": "audit_1793687609725_jqjhl",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "suspend_user",
+      "details": "Account status updated from active to suspended",
+      "reason": "Detected abusive bot pattern",
+      "timestamp": "2026-11-03T06:33:29.725Z"
+    },
     {
       "id": "audit_1793685598595_lwk4f",
       "adminEmail": "system_test",
