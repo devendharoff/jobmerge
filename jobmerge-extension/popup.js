@@ -416,6 +416,19 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    // COOLDOWN STATE (Between 5-job batches)
+    if (state === 'cooldown' || state === 'batch_cooldown') {
+      if (heroStatusText) heroStatusText.textContent = 'Agent Resting...';
+      if (statusBadge) statusBadge.className = 'jm-status-pill paused';
+      if (statusText) statusText.textContent = 'Cooling Down';
+      if (activitySubtext) activitySubtext.textContent = meta.log || 'Resting 4 minutes to protect account velocity...';
+      if (statStatusWord) statStatusWord.textContent = 'Cooling Down';
+      if (pauseBtn) pauseBtn.style.display = 'inline-flex';
+      if (stopBtn) stopBtn.style.display = 'inline-flex';
+      if (startBtn) startBtn.style.display = 'none';
+      return;
+    }
+
     // PAUSED STATE
     if (isPaused || state === 'paused') {
       if (heroStatusText) heroStatusText.textContent = 'Agent Paused';
@@ -632,7 +645,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (stopBtn) {
     stopBtn.addEventListener('click', () => {
-      chrome.storage.local.set({ isApplying: false, isPaused: false }, () => {
+      chrome.storage.local.set({ isApplying: false, isPaused: false, currentState: 'cancelled', isCooldownActive: false }, () => {
         chrome.runtime.sendMessage({ action: 'STOP_BOT' }, () => {});
         updateUIState(false, false, 'idle');
       });
@@ -676,7 +689,7 @@ document.addEventListener('DOMContentLoaded', () => {
       updateUIState(true, false, 'failed', {
         log: message.reason || 'Application step could not be completed'
       });
-    } else if (message.action === 'BOT_STOPPED' || message.action === 'STOP_BOT') {
+    } else if (message.action === 'BOT_STOPPED' || message.action === 'STOP_BOT' || message.action === 'STOP_CRAWLING') {
       updateUIState(false, false, 'idle');
     }
   });

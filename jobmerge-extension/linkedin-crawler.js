@@ -13,6 +13,8 @@ let userEmail = '';
 let hostUrl = 'http://localhost:3000';
 let visitedJobIds = new Set();
 let currentState = 'idle';
+let isCooldownActive = false;
+let lastCooldownAtCount = 0;
 
 // Execution state machine:
 // idle -> initializing -> scanning -> evaluating -> preparing_application -> filling_form -> submitting -> verifying_result -> syncing -> completed
@@ -75,12 +77,18 @@ function setCrawlerState(newState, meta = {}) {
 
 // Listen for stop, pause, resume and start commands
 chrome.runtime.onMessage.addListener((message) => {
-  if (message.action === 'STOP_CRAWLING' || message.action === 'STOP_BOT') {
+  if (message.action === 'STOP_CRAWLING' || message.action === 'STOP_BOT' || message.action === 'BOT_STOPPED') {
     isCrawling = false;
     isPaused = false;
+    isCooldownActive = false;
+    clearAllBlockingModals(personalInfo.popupDismissAction || 'discard');
     setCrawlerState('cancelled', { log: 'JobMerge Auto-Applier Engine Stopped' });
-    chrome.storage.local.set({ isApplying: false, isPaused: false });
+    chrome.storage.local.set({ isApplying: false, isPaused: false, isCooldownActive: false });
     showNotification('JobMerge Auto-Applier Engine Stopped', 'info');
+  } else if (message.action === 'SKIP_COOLDOWN') {
+    isCooldownActive = false;
+    chrome.storage.local.set({ isCooldownActive: false });
+    showNotification('Skipping cooldown and resuming applications...', 'info');
   } else if (message.action === 'PAUSE_CRAWLING' || message.action === 'PAUSE_BOT') {
     isPaused = true;
     setCrawlerState('paused', { log: 'JobMerge Auto-Applier Paused' });
@@ -209,7 +217,77 @@ function showNotification(text, type = 'info') {
 }
 
 function delay(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  if (!isCrawling) return Promise.resolve();
+  return new Promise(resolve => {
+    let timer = null;
+    let checker = null;
+    timer = setTimeout(() => {
+      if (checker) clearInterval(checker);
+      resolve();
+    }, ms);
+    checker = setInterval(() => {
+      if (!isCrawling) {
+        if (timer) clearTimeout(timer);
+        if (checker) clearInterval(checker);
+        resolve();
+      }
+    }, 100);
+  });
+}
+
+function checkForRateLimitWarning() {
+  const bodyText = (document.body?.innerText || '').toLowerCase();
+  const warningKeywords = [
+    'applying too fast',
+    'third-party integration',
+    'unusual activity',
+    'temporarily restricted',
+    'too many requests',
+    'slow down'
+  ];
+  for (const kw of warningKeywords) {
+    if (bodyText.includes(kw)) {
+      return kw;
+    }
+  }
+  return null;
+}
+
+async function executeBatchCooldown(durationSeconds = 240) {
+  isCooldownActive = true;
+  chrome.storage.local.set({ isCooldownActive: true });
+  const cooldownEnd = Date.now() + (durationSeconds * 1000);
+
+  showNotification(`☕ Batch of 5 applications completed! Resting 4 minutes to protect account velocity...`, 'info');
+
+  while (isCrawling && isCooldownActive && Date.now() < cooldownEnd) {
+    if (!isCrawling) break;
+
+    while (isPaused && isCrawling) {
+      await delay(1000);
+    }
+    if (!isCrawling || !isCooldownActive) break;
+
+    const remainingSec = Math.max(0, Math.ceil((cooldownEnd - Date.now()) / 1000));
+    const mins = Math.floor(remainingSec / 60);
+    const secs = remainingSec % 60;
+    const timeStr = `${mins}m ${secs < 10 ? '0' : ''}${secs}s`;
+
+    setCrawlerState('cooldown', {
+      log: `☕ Batch cooldown: resting 4 minutes between 5-job batches (${timeStr} remaining)...`,
+      cooldownRemaining: timeStr
+    });
+    await syncStateToDashboardAndStorage('Cooling Down', `☕ Cooldown: Next batch in ${timeStr}`);
+
+    await delay(1000);
+  }
+
+  isCooldownActive = false;
+  chrome.storage.local.set({ isCooldownActive: false });
+  if (isCrawling) {
+    setCrawlerState('scanning', { log: 'Cooldown complete! Resuming next batch...' });
+    showNotification('Cooldown finished! Resuming next application batch...', 'success');
+  }
 }
 
 function fetchWithTimeout(url, options = {}, timeoutMs = 3500) {
@@ -477,6 +555,19 @@ async function startCrawler() {
     try {
       if (!checkLinkedInAuth()) break;
 
+      // Rate limit protection: detect platform velocity warnings
+      const velocityNotice = checkForRateLimitWarning();
+      if (velocityNotice) {
+        isPaused = true;
+        setCrawlerState('needs_user_input', {
+          log: `⚠️ Platform rate notice detected ("${velocityNotice}"). Pausing to protect account.`
+        });
+        showNotification(`⚠️ Platform velocity warning: "${velocityNotice}". Auto-Apply paused safely.`, 'warn');
+        chrome.runtime.sendMessage({ action: 'PAUSE_BOT' });
+        await syncStateToDashboardAndStorage('Paused', `⚠️ Platform warning: ${velocityNotice}`);
+        break;
+      }
+
       const rawCards = Array.from(document.querySelectorAll(
         'li[data-occludable-job-id], div.job-card-container, li.jobs-search-results__list-item, div.jobs-search-results-list__list-item'
       ));
@@ -557,6 +648,14 @@ async function startCrawler() {
         chrome.runtime.sendMessage({ action: 'JOB_SKIPPED', title, company, skippedCount, reason: 'Exceeded 35s speed limit' });
         await syncStateToDashboardAndStorage('Applying', `⚡ Auto-skipped "${title} | ${company}" (35s speed limit)`, title, company, 'Skipped', stableJobId);
       }
+
+      // Batch Pacing: after every 5 applications, pause for 4 minutes to protect account velocity
+      if (appliedCount > 0 && appliedCount % 5 === 0 && appliedCount !== lastCooldownAtCount && appliedCount < targetLimit) {
+        lastCooldownAtCount = appliedCount;
+        await executeBatchCooldown(240); // 4-minute batch cooldown
+      }
+
+      if (!isCrawling) break;
 
       setCrawlerState('scanning', { log: `Progress: ${appliedCount}/${targetLimit} applied.` });
       await delay(2000);

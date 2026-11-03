@@ -341,6 +341,9 @@
       } catch (err) {
         console.warn('[JobMerge Extension] Failed to sync candidate info to dashboard:', err);
       }
+    } else if (msg.action === 'STOP_BOT' || msg.action === 'STOP_CRAWLING' || msg.action === 'BOT_STOPPED') {
+      window.dispatchEvent(new CustomEvent('JOBMERGE_BOT_STOPPED', { detail: { state: 'cancelled' } }));
+      window.dispatchEvent(new CustomEvent('JOBMERGE_STATE_CHANGED', { detail: { state: 'cancelled', log: 'Stopped by user' } }));
     } else if (msg.action === 'STATE_MACHINE_UPDATE' || msg.action === 'UPDATE_STATS') {
       window.dispatchEvent(new CustomEvent('JOBMERGE_STATE_CHANGED', {
         detail: {

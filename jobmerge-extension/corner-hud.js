@@ -448,6 +448,13 @@
           orbIcon = '⏸';
           stageOrbEl.className = 'jm-stage-orb paused';
           break;
+        case 'cooldown':
+        case 'batch_cooldown':
+          text = '☕ Rate Limit Guard: 4-Min Cooldown';
+          subtext = meta.cooldownRemaining ? ('Next batch in ' + meta.cooldownRemaining) : 'Resting between 5-job batches...';
+          orbIcon = '☕';
+          stageOrbEl.className = 'jm-stage-orb paused';
+          break;
         default:
           text = meta.log || currentJobTitle || 'Processing application...';
           subtext = currentCompany || 'JobMerge Auto-Applier';
@@ -477,7 +484,7 @@
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg.action === 'STATE_MACHINE_UPDATE' || msg.action === 'STATE_TRANSITION') {
       window.JobMergeHUD.updateState(msg.state, msg);
-    } else if (msg.action === 'STOP_BOT' || msg.action === 'STOP_CRAWLING') {
+    } else if (msg.action === 'STOP_BOT' || msg.action === 'STOP_CRAWLING' || msg.action === 'BOT_STOPPED') {
       container.style.display = 'none';
     }
   });

@@ -67,7 +67,18 @@ function setIndeedState(newState, meta = {}) {
 
 // Listen for stop and pause commands
 chrome.runtime.onMessage.addListener((message) => {
-  if (message.action === 'STOP_CRAWLING' || message.action === 'STOP_BOT') {
+  if (message.action === 'STOP_CRAWLING' || message.action === 'STOP_BOT' || message.action === 'BOT_STOPPED') {
+    isCrawling = false;
+    isPaused = false;
+    isCooldownActive = false;
+    showNotification('JobMerge Auto-Applier Stopped', 'info');
+    setIndeedState('cancelled', { log: 'Indeed auto-applier stopped by user' });
+    chrome.storage.local.set({ isApplying: false, isPaused: false, isCooldownActive: false });
+    return;
+  } else if (message.action === 'SKIP_COOLDOWN') {
+    isCooldownActive = false;
+    chrome.storage.local.set({ isCooldownActive: false });
+    return;
     isCrawling = false;
     isPaused = false;
     showNotification('JobMerge Auto-Applier Stopped', 'info');
@@ -154,8 +165,60 @@ function showNotification(text, type = 'info') {
   }
 }
 
+let isCooldownActive = false;
+let lastCooldownAtCount = 0;
+
 function delay(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  if (!isCrawling) return Promise.resolve();
+  return new Promise(resolve => {
+    let timer = null;
+    let checker = null;
+    timer = setTimeout(() => {
+      if (checker) clearInterval(checker);
+      resolve();
+    }, ms);
+    checker = setInterval(() => {
+      if (!isCrawling) {
+        if (timer) clearTimeout(timer);
+        if (checker) clearInterval(checker);
+        resolve();
+      }
+    }, 100);
+  });
+}
+
+async function executeBatchCooldown(durationSeconds = 240) {
+  isCooldownActive = true;
+  chrome.storage.local.set({ isCooldownActive: true });
+  const cooldownEnd = Date.now() + (durationSeconds * 1000);
+
+  showNotification('☕ Batch of 5 applications completed! Resting 4 minutes to protect account velocity...', 'info');
+
+  while (isCrawling && isCooldownActive && Date.now() < cooldownEnd) {
+    if (!isCrawling) break;
+
+    while (isPaused && isCrawling) {
+      await delay(1000);
+    }
+    if (!isCrawling || !isCooldownActive) break;
+
+    const remainingSec = Math.max(0, Math.ceil((cooldownEnd - Date.now()) / 1000));
+    const mins = Math.floor(remainingSec / 60);
+    const secs = remainingSec % 60;
+    const timeStr = mins + 'm ' + (secs < 10 ? '0' : '') + secs + 's';
+
+    setIndeedState('cooldown', {
+      log: '☕ Batch cooldown: resting 4 minutes between batches (' + timeStr + ' remaining)...',
+      cooldownRemaining: timeStr
+    });
+    await delay(1000);
+  }
+
+  isCooldownActive = false;
+  chrome.storage.local.set({ isCooldownActive: false });
+  if (isCrawling) {
+    setIndeedState('scanning', { log: 'Cooldown complete! Resuming next batch...' });
+  }
 }
 
 async function startCrawler() {

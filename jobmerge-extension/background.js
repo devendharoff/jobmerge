@@ -173,13 +173,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     isBotPaused = false;
     if (chrome.alarms) {
       chrome.alarms.clear('jobmerge-worker-keepalive');
+      chrome.alarms.clear('jobmerge-batch-cooldown');
     }
-    chrome.storage.local.set({ isApplying: false, isPaused: false, currentState: 'cancelled' }, () => {
+    chrome.storage.local.set({ isApplying: false, isPaused: false, currentState: 'cancelled', isCooldownActive: false }, () => {
       broadcastState('cancelled', { log: 'Auto-Applier session stopped by user' });
       chrome.tabs.query({}, (tabs) => {
         tabs.forEach(tab => {
           if (tab.id) {
             chrome.tabs.sendMessage(tab.id, { action: 'STOP_CRAWLING' }).catch(() => {});
+            chrome.tabs.sendMessage(tab.id, { action: 'STOP_BOT' }).catch(() => {});
+            chrome.tabs.sendMessage(tab.id, { action: 'BOT_STOPPED' }).catch(() => {});
           }
         });
       });

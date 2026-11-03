@@ -401,5 +401,22 @@
       .finally(() => clearTimeout(id));
   }
 
-  function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+  function delay(ms) {
+    if (!isCrawling) return Promise.resolve();
+    return new Promise(resolve => {
+      let timer = null;
+      let checker = null;
+      timer = setTimeout(() => {
+        if (checker) clearInterval(checker);
+        resolve();
+      }, ms);
+      checker = setInterval(() => {
+        if (!isCrawling) {
+          if (timer) clearTimeout(timer);
+          if (checker) clearInterval(checker);
+          resolve();
+        }
+      }, 100);
+    });
+  }
 })();
