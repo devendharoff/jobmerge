@@ -1432,7 +1432,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
       {/* ===================================================================== */}
       <div className="md:hidden flex-1 flex flex-col overflow-hidden relative">
         {activeMobileTab === 'edit' && (
-          <div className="flex-1 overflow-y-auto flex flex-col">
+          <div className="flex-1 overflow-y-auto overflow-x-hidden flex flex-col w-full max-w-full min-w-0">
             <GoResumeMobileWizard
               data={activeResume.data}
               onChange={handleResumeDataChange}

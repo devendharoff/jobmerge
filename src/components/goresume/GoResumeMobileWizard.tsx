@@ -51,9 +51,6 @@ export default function GoResumeMobileWizard({
   const stepButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // 1. Name split helpers
-  const nameParts = (data.personal?.name || '').trim().split(/\s+/);
-  const firstName = nameParts[0] || '';
-  const lastName = nameParts.slice(1).join(' ');
 
   const handleNameUpdate = (first: string, last: string) => {
     const combined = `${first.trim()} ${last.trim()}`.trim();
@@ -196,14 +193,17 @@ export default function GoResumeMobileWizard({
     }
   ], [data, currentSkillsList]);
 
-  // Auto-scroll active stepper tab into center
+  // Auto-scroll active stepper tab into center without bubbling scroll to ancestors
   useEffect(() => {
     const currentBtn = stepButtonRefs.current[activeStep];
     if (currentBtn && stepperRef.current) {
-      currentBtn.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
-        inline: 'center'
+      const container = stepperRef.current;
+      const btnLeft = currentBtn.offsetLeft;
+      const btnWidth = currentBtn.offsetWidth;
+      const containerWidth = container.offsetWidth;
+      container.scrollTo({
+        left: btnLeft - containerWidth / 2 + btnWidth / 2,
+        behavior: 'smooth'
       });
     }
   }, [activeStep]);
@@ -1298,16 +1298,27 @@ export default function GoResumeMobileWizard({
         {/* STEP 6: CERTIFICATIONS */}
         {/* ------------------------------------------------------------------- */}
         {activeStep === 6 && (
-          <div className="space-y-4 animate-in fade-in duration-200">
-            <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
+          <div className="space-y-4 animate-in fade-in duration-200 w-full min-w-0 max-w-full">
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4 w-full min-w-0 max-w-full overflow-hidden">
               
-              <div>
-                <h4 className="text-sm font-bold text-slate-900">Certifications & Accreditations</h4>
-                <p className="text-xs text-slate-500 mt-0.5">Verified certificates highlight specialized skills</p>
+              {/* Header */}
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-indigo-50 text-[#4f46e5] flex items-center justify-center font-bold text-sm shrink-0 border border-indigo-100 shadow-2xs">
+                    <Award className="w-5 h-5 text-[#4f46e5]" />
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="text-sm font-bold text-slate-900 truncate">Certifications & Honors</h4>
+                    <p className="text-xs text-slate-500 mt-0.5 truncate">Verified credentials highlight specialized skills</p>
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-[#4f46e5] border border-indigo-200 shrink-0">
+                  {(data.certifications || []).length} added
+                </span>
               </div>
 
-              {/* Add certification input */}
-              <div className="flex items-center gap-2">
+              {/* Add certification input row */}
+              <div className="flex items-center gap-2 w-full min-w-0">
                 <input
                   type="text"
                   value={newCertInput}
@@ -1323,8 +1334,8 @@ export default function GoResumeMobileWizard({
                       }
                     }
                   }}
-                  placeholder="e.g. AWS Solutions Architect, PMP"
-                  className="flex-1 h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5]"
+                  placeholder="e.g. AWS Solutions Architect, PMP..."
+                  className="flex-1 min-w-0 h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] shadow-2xs"
                 />
                 <button
                   type="button"
@@ -1336,22 +1347,31 @@ export default function GoResumeMobileWizard({
                       setNewCertInput('');
                     }
                   }}
-                  className="h-12 px-5 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl font-bold text-xs shadow-xs transition-all active:scale-95 cursor-pointer"
+                  className="h-12 px-4 sm:px-5 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl font-bold text-xs shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
                 >
                   Add
                 </button>
               </div>
 
               {/* List of Certifications */}
-              <div className="space-y-2 pt-1">
+              <div className="space-y-2 pt-1 w-full min-w-0">
                 {(data.certifications || []).map((cert, idx) => (
                   <div 
                     key={idx}
-                    className="p-3 bg-indigo-50/70 border border-indigo-200 rounded-xl flex items-center justify-between text-xs font-semibold text-slate-800 shadow-2xs"
+                    className="p-3 bg-white border border-slate-200 hover:border-indigo-200 rounded-xl flex items-center justify-between gap-2 text-xs font-semibold text-slate-800 shadow-2xs transition-all w-full min-w-0"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <Award className="w-4 h-4 text-[#4f46e5] shrink-0" />
-                      <span className="truncate">{cert}</span>
+                      <input
+                        type="text"
+                        value={cert}
+                        onChange={(e) => {
+                          const updated = [...(data.certifications || [])];
+                          updated[idx] = e.target.value;
+                          onChange({ ...data, certifications: updated });
+                        }}
+                        className="w-full min-w-0 bg-transparent text-xs font-semibold text-slate-900 focus:outline-none focus:bg-slate-50 rounded px-1.5 py-0.5"
+                      />
                     </div>
                     <button
                       type="button"
@@ -1359,43 +1379,68 @@ export default function GoResumeMobileWizard({
                         const updated = (data.certifications || []).filter((_, i) => i !== idx);
                         onChange({ ...data, certifications: updated });
                       }}
-                      className="text-slate-400 hover:text-rose-600 p-1 cursor-pointer"
+                      className="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors shrink-0 cursor-pointer"
+                      title="Remove certificate"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 ))}
                 {(data.certifications || []).length === 0 && (
-                  <p className="text-xs text-slate-400 italic py-2">
-                    No certifications added yet.
-                  </p>
+                  <div className="p-4 text-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 space-y-1">
+                    <p className="text-xs font-semibold text-slate-600">No certifications added yet</p>
+                    <p className="text-[11px] text-slate-400">Type above or tap a popular credential below.</p>
+                  </div>
                 )}
               </div>
 
-              {/* Suggestions */}
-              <div className="pt-2 border-t border-slate-100 space-y-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Popular Credentials</span>
-                <div className="flex flex-wrap gap-1.5">
+              {/* Popular Recommendations */}
+              <div className="pt-3 border-t border-slate-100 space-y-2.5 w-full min-w-0">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    Popular Recommendations
+                  </span>
+                  <span className="text-[10px] text-slate-400 font-medium">Tap to add</span>
+                </div>
+                <div className="space-y-1.5 w-full min-w-0">
                   {[
                     'AWS Certified Solutions Architect',
-                    'Certified Kubernetes Administrator',
-                    'Google Cloud Professional',
-                    'Project Management Professional (PMP)'
-                  ].map((cand, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => {
-                        if (!(data.certifications || []).includes(cand)) {
-                          onChange({ ...data, certifications: [...(data.certifications || []), cand] });
-                        }
-                      }}
-                      className="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-[#4f46e5] border border-slate-200 text-xs font-medium flex items-center gap-1 transition-all cursor-pointer"
-                    >
-                      <Plus className="w-3 h-3 text-indigo-500" />
-                      <span>{cand}</span>
-                    </button>
-                  ))}
+                    'Certified Kubernetes Administrator (CKA)',
+                    'Google Cloud Professional Architect',
+                    'Project Management Professional (PMP)',
+                    'Microsoft Certified: Azure Fundamentals',
+                    'Meta Front-End Developer Certificate'
+                  ].map((cand, idx) => {
+                    const isAdded = (data.certifications || []).includes(cand);
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        disabled={isAdded}
+                        onClick={() => {
+                          if (!isAdded) {
+                            onChange({ ...data, certifications: [...(data.certifications || []), cand] });
+                          }
+                        }}
+                        className={`w-full p-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-2 transition-all cursor-pointer text-left ${
+                          isAdded
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200 opacity-60 cursor-default'
+                            : 'bg-slate-50/80 hover:bg-indigo-50 text-slate-700 hover:text-[#4f46e5] border-slate-200 hover:border-indigo-200 active:scale-[0.99]'
+                        }`}
+                      >
+                        <span className="truncate flex-1 font-semibold">{cand}</span>
+                        {isAdded ? (
+                          <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-700 shrink-0">
+                            <Check className="w-3.5 h-3.5" /> Added
+                          </span>
+                        ) : (
+                          <span className="flex items-center gap-1 text-[11px] font-bold text-[#4f46e5] shrink-0">
+                            <Plus className="w-3.5 h-3.5" /> Add
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
