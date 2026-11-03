@@ -274,11 +274,11 @@ export default function AutoApplyPreflightDrawer({
               </div>
             </div>
 
-            {persona.summaryBio && (
+            {(persona.summary || (persona as any).summaryBio) && (
               <div className="p-2.5 sm:p-3 rounded-xl bg-slate-50 border border-slate-100">
                 <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">Professional Summary</span>
                 <p className="text-[11px] text-slate-600 font-medium leading-relaxed line-clamp-3">
-                  {persona.summaryBio}
+                  {persona.summary || (persona as any).summaryBio}
                 </p>
               </div>
             )}
@@ -292,7 +292,7 @@ export default function AutoApplyPreflightDrawer({
                 <h3 className="font-black text-slate-900 text-xs sm:text-sm font-display">ATS Resume Attachment</h3>
               </div>
               <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                {persona.resumeStrategy === 'tailor_per_job' ? 'Tailored Per Job' : 'Single Master ATS'}
+                {persona.resumeStrategy === 'tailored_per_job' ? 'Tailored Per Job' : 'Single Master ATS'}
               </span>
             </div>
 

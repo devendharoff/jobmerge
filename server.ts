@@ -323,7 +323,7 @@ app.get("/api/auto-apply/status", (req, res) => {
 });
 
 app.get("/api/auto-apply/live-view", (req, res) => {
-  const liveImgPath = path.join(process.cwd(), 'Auto_job_applier_linkedIn-main', 'logs', 'live.png');
+  const liveImgPath = path.join(process.cwd(), 'data', 'logs', 'live.png');
   if (fs.existsSync(liveImgPath)) {
     res.setHeader('Content-Type', 'image/png');
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
@@ -334,8 +334,8 @@ app.get("/api/auto-apply/live-view", (req, res) => {
 
 app.get("/api/auto-apply/report", (req, res) => {
   try {
-    const appliedPath = path.join(process.cwd(), 'Auto_job_applier_linkedIn-main', 'all excels', 'all_applied_applications_history.csv');
-    const failedPath = path.join(process.cwd(), 'Auto_job_applier_linkedIn-main', 'all excels', 'all_failed_applications_history.csv');
+    const appliedPath = path.join(process.cwd(), 'data', 'reports', 'all_applied_applications_history.csv');
+    const failedPath = path.join(process.cwd(), 'data', 'reports', 'all_failed_applications_history.csv');
     
     const appliedJobs: any[] = [];
     const failedJobs: any[] = [];
@@ -3011,8 +3011,7 @@ app.get("/api/user/profile", async (req, res) => {
       } catch (_) {}
     }
 
-    const personalsPath = path.join(process.cwd(), 'Auto_job_applier_linkedIn-main', 'config', 'personals.py');
-    const questionsPath = path.join(process.cwd(), 'Auto_job_applier_linkedIn-main', 'config', 'questions.py');
+    const profileConfigPath = path.join(process.cwd(), 'data', 'candidate_profile.json');
     
     let firstName = "Applicant";
     let lastName = "Candidate";
@@ -3031,45 +3030,25 @@ app.get("/api/user/profile", async (req, res) => {
     let summary = "";
     let coverLetter = "";
 
-    if (fs.existsSync(personalsPath)) {
-      const content = fs.readFileSync(personalsPath, 'utf8');
-      const fNameMatch = content.match(/first_name\s*=\s*"(.*?)"/);
-      const lNameMatch = content.match(/last_name\s*=\s*"(.*?)"/);
-      const phoneMatch = content.match(/phone_number\s*=\s*"(.*?)"/);
-      const cityMatch = content.match(/current_city\s*=\s*"(.*?)"/);
-      
-      if (fNameMatch) firstName = fNameMatch[1];
-      if (lNameMatch) lastName = lNameMatch[1];
-      if (phoneMatch) phone = phoneMatch[1];
-      if (cityMatch) city = cityMatch[1];
-    }
-
-    if (fs.existsSync(questionsPath)) {
-      const content = fs.readFileSync(questionsPath, 'utf8');
-      const expMatch = content.match(/years_of_experience\s*=\s*"(.*?)"/);
-      const salaryMatch = content.match(/desired_salary\s*=\s*(\d+)/);
-      const visaMatch = content.match(/require_visa\s*=\s*"(.*?)"/);
-      const webMatch = content.match(/website\s*=\s*"(.*?)"/);
-      const liMatch = content.match(/linkedIn\s*=\s*"(.*?)"/);
-      const citizenMatch = content.match(/us_citizenship\s*=\s*"(.*?)"/);
-      const ctcMatch = content.match(/current_ctc\s*=\s*(\d+)/);
-      const noticeMatch = content.match(/notice_period\s*=\s*(\d+)/);
-      
-      const headlineMatch = content.match(/linkedin_headline\s*=\s*"(.*?)"/);
-      const summaryMatch = content.match(/linkedin_summary\s*=\s*"""([\s\S]*?)"""/);
-      const coverMatch = content.match(/cover_letter\s*=\s*"""([\s\S]*?)"""/);
-
-      if (expMatch) expYears = expMatch[1];
-      if (salaryMatch) salary = salaryMatch[1];
-      if (visaMatch) requireVisa = visaMatch[1];
-      if (webMatch) website = webMatch[1];
-      if (liMatch) linkedIn = liMatch[1];
-      if (citizenMatch) usCitizenship = citizenMatch[1];
-      if (ctcMatch) currentCtc = ctcMatch[1];
-      if (noticeMatch) noticePeriod = noticeMatch[1];
-      if (headlineMatch) headline = headlineMatch[1];
-      if (summaryMatch) summary = summaryMatch[1].trim();
-      if (coverMatch) coverLetter = coverMatch[1].trim();
+    if (fs.existsSync(profileConfigPath)) {
+      try {
+        const profileData = JSON.parse(fs.readFileSync(profileConfigPath, 'utf8'));
+        if (profileData.firstName) firstName = profileData.firstName;
+        if (profileData.lastName) lastName = profileData.lastName;
+        if (profileData.phone) phone = profileData.phone;
+        if (profileData.city) city = profileData.city;
+        if (profileData.experienceYears) expYears = String(profileData.experienceYears);
+        if (profileData.desiredSalary) salary = String(profileData.desiredSalary);
+        if (profileData.requireVisa) requireVisa = profileData.requireVisa;
+        if (profileData.website) website = profileData.website;
+        if (profileData.linkedIn) linkedIn = profileData.linkedIn;
+        if (profileData.usCitizenship) usCitizenship = profileData.usCitizenship;
+        if (profileData.currentCtc) currentCtc = String(profileData.currentCtc);
+        if (profileData.noticePeriod) noticePeriod = String(profileData.noticePeriod);
+        if (profileData.headline) headline = profileData.headline;
+        if (profileData.summary) summary = profileData.summary;
+        if (profileData.coverLetter) coverLetter = profileData.coverLetter;
+      } catch (_) {}
     }
 
     return res.json({
@@ -3109,9 +3088,9 @@ app.post("/api/auto-apply/solve", aiSolverLimiter, async (req, res) => {
     }
 
     let userContext = JSON.stringify(userInfo || {});
-    const pythonPersonalsPath = path.join(process.cwd(), 'Auto_job_applier_linkedIn-main', 'config', 'personals.py');
-    if (!userInfo && fs.existsSync(pythonPersonalsPath)) {
-      userContext = fs.readFileSync(pythonPersonalsPath, 'utf8');
+    const profileFallbackPath = path.join(process.cwd(), 'data', 'candidate_profile.json');
+    if (!userInfo && fs.existsSync(profileFallbackPath)) {
+      userContext = fs.readFileSync(profileFallbackPath, 'utf8');
     }
 
     const promptText = `

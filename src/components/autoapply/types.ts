@@ -193,6 +193,7 @@ export interface AutoApplyPersona {
   gpaScore: string;
   firstName: string;
   lastName: string;
+  email?: string;
   phoneNumber: string;
   phoneCountryCode: string;
   currentCity: string;

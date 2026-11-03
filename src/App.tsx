@@ -2011,7 +2011,14 @@ export default function App() {
           </header>
 
           <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
-            <PortfoliosManager onNavigateHome={() => setActiveScreen('Landing')} />
+            <PortfoliosManager 
+              onNavigateHome={() => setActiveScreen('Landing')} 
+              isSignedIn={Boolean(isSignedIn || isLoggedIn)}
+              onAuthRequired={(msg) => triggerAuthModal(
+                "Sign in to Unlock Code & Prompts", 
+                msg || "Create a free account or sign in to copy AI prompts, inspect component source code, and copy templates."
+              )}
+            />
           </main>
         </div>
       )}
@@ -2506,7 +2513,7 @@ export default function App() {
               {/* Portfolios Template Hub View */}
               {activeDashboardTab === 'Portfolios' && (
                 <div className="flex-1 flex flex-col min-h-0 lg:overflow-hidden h-full">
-                  <PortfoliosManager />
+                  <PortfoliosManager isSignedIn={true} />
                 </div>
               )}
 

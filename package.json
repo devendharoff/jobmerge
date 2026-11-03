@@ -1,5 +1,5 @@
 {
-  "name": "react-example",
+  "name": "jobmerge",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -9,7 +9,7 @@
     "start": "next start",
     "dev:server": "tsx server.ts --dev",
     "start:server": "tsx server.ts",
-    "clean": "rm -rf .next dist",
+    "clean": "rm -rf .next",
     "test:security": "tsx tests/securityRateLimiting.test.ts",
     "test": "tsx tests/securityRateLimiting.test.ts",
     "lint": "tsc --noEmit"

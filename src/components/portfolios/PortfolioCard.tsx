@@ -2,37 +2,43 @@ import React, { useState, useRef, useEffect } from 'react';
 import { 
   Copy, 
   Check, 
-  Sparkles, 
   Code2, 
-  Play, 
-  Star, 
-  ArrowUpRight 
+  Eye, 
+  Heart,
+  Lock,
+  Sparkles
 } from 'lucide-react';
 import { PortfolioTemplate } from '../../data/portfoliosData';
 
 interface PortfolioCardProps {
   portfolio: PortfolioTemplate;
-  onOpenModal: (portfolio: PortfolioTemplate, initialTab?: 'prompt' | 'code') => void;
+  isSignedIn?: boolean;
+  onOpenModal: (portfolio: PortfolioTemplate, initialTab?: 'preview' | 'code' | 'prompt') => void;
+  onAuthRequired?: (message?: string) => void;
 }
 
-export function PortfolioCard({ portfolio, onOpenModal }: PortfolioCardProps) {
+export function PortfolioCard({ 
+  portfolio, 
+  isSignedIn = false, 
+  onOpenModal, 
+  onAuthRequired 
+}: PortfolioCardProps) {
   const [copiedPrompt, setCopiedPrompt] = useState(false);
-  const [copiedCode, setCopiedCode] = useState(false);
+  const [likesCount, setLikesCount] = useState<number>(() => {
+    // Generate a deterministic initial like count from reviewsCount
+    return Math.max(1, (portfolio.reviewsCount % 12) + 1);
+  });
+  const [isLiked, setIsLiked] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
-  // Ensure video always plays continuously and in a loop
+  // Video always plays continuously in an infinite loop
   useEffect(() => {
     const video = videoRef.current;
     if (video) {
       video.muted = true;
       video.loop = true;
       video.playsInline = true;
-      const playPromise = video.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          // Fallback if browser requires user interaction first
-        });
-      }
+      video.play().catch(() => {});
     }
   }, []);
 
@@ -42,28 +48,77 @@ export function PortfolioCard({ portfolio, onOpenModal }: PortfolioCardProps) {
     }
   };
 
-  const handleCopyPrompt = (e: React.MouseEvent) => {
+  const handleLike = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (!isSignedIn) {
+      if (onAuthRequired) {
+        onAuthRequired("Sign in or create your free account to save and like templates.");
+      }
+      return;
+    }
+    if (isLiked) {
+      setLikesCount((prev) => prev - 1);
+      setIsLiked(false);
+    } else {
+      setLikesCount((prev) => prev + 1);
+      setIsLiked(true);
+    }
+  };
+
+  const handleViewCode = (e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    if (!isSignedIn) {
+      if (onAuthRequired) {
+        onAuthRequired("Please sign in to view and inspect component source code.");
+      }
+      return;
+    }
+    onOpenModal(portfolio, 'code');
+  };
+
+  const handleCopyPrompt = (e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    if (!isSignedIn) {
+      if (onAuthRequired) {
+        onAuthRequired("Please sign in to copy AI agent prompts.");
+      }
+      return;
+    }
     navigator.clipboard.writeText(portfolio.prompt);
     setCopiedPrompt(true);
     setTimeout(() => setCopiedPrompt(false), 2200);
   };
 
-  const handleCopyCode = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    navigator.clipboard.writeText(portfolio.code);
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 2200);
-  };
-
   return (
     <div
-      onClick={() => onOpenModal(portfolio, 'prompt')}
+      onClick={() => onOpenModal(portfolio, 'preview')}
       onMouseEnter={handleMouseEnter}
-      className="group flex flex-col bg-white rounded-2xl border border-slate-200/80 hover:border-indigo-400 shadow-xs hover:shadow-xl transition-all duration-300 overflow-hidden cursor-pointer hover:-translate-y-1"
+      className="group flex flex-col bg-[#121623] hover:bg-[#161b2b] rounded-2xl border border-slate-800/90 hover:border-indigo-500/60 shadow-lg hover:shadow-2xl hover:shadow-indigo-500/10 transition-all duration-300 overflow-hidden cursor-pointer hover:-translate-y-1 select-none"
     >
-      {/* Video Container - Always Playing in Loop */}
-      <div className="relative aspect-video w-full bg-slate-950 overflow-hidden">
+      {/* Top Header Bar: Category Title + Template Name + Like Button */}
+      <div className="flex items-start justify-between px-4 py-3 bg-[#141826]/90 border-b border-slate-800/70">
+        <div className="min-w-0 pr-2">
+          <h4 className="text-[13px] font-bold text-white tracking-tight leading-snug truncate">
+            {portfolio.category}
+          </h4>
+          <p className="text-[11px] text-slate-400 font-medium truncate mt-0.5">
+            {portfolio.name}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleLike}
+          className="flex items-center gap-1 text-[11px] text-slate-400 hover:text-rose-400 transition-colors shrink-0 pt-0.5 cursor-pointer"
+          title={isLiked ? "Unlike template" : "Like template"}
+        >
+          <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-rose-500 text-rose-500' : ''}`} />
+          <span className="tabular-nums font-semibold">{likesCount}</span>
+        </button>
+      </div>
+
+      {/* Media Area: Pure Video/Thumbnail WITHOUT ANY BADGES */}
+      <div className="relative aspect-[16/10] w-full bg-slate-950 overflow-hidden">
         {portfolio.videoPreview ? (
           <video
             ref={videoRef}
@@ -85,102 +140,49 @@ export function PortfolioCard({ portfolio, onOpenModal }: PortfolioCardProps) {
           />
         )}
 
-        {/* Live Loop Badge */}
-        {portfolio.videoPreview && (
-          <div className="absolute bottom-2.5 right-2.5 z-10 pointer-events-none">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-md text-[10px] font-bold text-white border border-white/10 shadow-sm">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span>Live Loop</span>
-            </span>
-          </div>
-        )}
-
-        {/* Category Pill Top Left */}
-        <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5">
-          <span className="px-2.5 py-1 rounded-lg bg-white/95 backdrop-blur-md text-[11px] font-extrabold text-slate-800 border border-slate-200/80 shadow-2xs">
-            {portfolio.category}
-          </span>
-          {portfolio.isPremium && (
-            <span className="px-2 py-0.5 rounded-lg bg-indigo-600/90 backdrop-blur-md text-[10px] font-black uppercase tracking-wider text-white shadow-2xs">
-              Premium
-            </span>
-          )}
-        </div>
-
-        {/* Quick Actions Hover Overlay */}
-        <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+        {/* Hover Action Overlay */}
+        <div className="absolute inset-0 bg-slate-950/65 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-3 backdrop-blur-[2px]">
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
-              onOpenModal(portfolio, 'code');
+              onOpenModal(portfolio, 'preview');
             }}
-            className="px-3.5 py-2 rounded-xl bg-white/95 hover:bg-white text-slate-900 font-bold text-xs shadow-lg flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-all cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-slate-900 font-bold text-xs shadow-lg flex items-center gap-1.5 transform translate-y-1 group-hover:translate-y-0 transition-all cursor-pointer"
           >
-            <Code2 className="w-4 h-4 text-indigo-600" />
-            <span>View Code</span>
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenModal(portfolio, 'prompt');
-            }}
-            className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-lg flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-all cursor-pointer"
-          >
-            <Sparkles className="w-4 h-4" />
-            <span>View Prompt</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Card Body */}
-      <div className="flex-1 flex flex-col p-4 sm:p-5">
-        <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
-          <span className="font-semibold text-slate-400 truncate">By {portfolio.author}</span>
-          <div className="flex items-center gap-1 text-amber-500 font-bold">
-            <Star className="w-3.5 h-3.5 fill-current" />
-            <span>{portfolio.rating}</span>
-            <span className="text-slate-400 font-normal">({portfolio.reviewsCount})</span>
-          </div>
-        </div>
-
-        <h3 className="text-base font-extrabold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1 font-display">
-          {portfolio.name}
-        </h3>
-
-        <p className="mt-1.5 text-xs text-slate-500 line-clamp-2 leading-relaxed flex-1">
-          {portfolio.description}
-        </p>
-
-        {/* Card Footer: Both "View Code" & "Copy Prompt" Options */}
-        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenModal(portfolio, 'code');
-            }}
-            className="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:text-indigo-600 hover:bg-slate-100 flex items-center gap-1.5 transition-colors cursor-pointer border border-slate-200/80"
-          >
-            <Code2 className="w-3.5 h-3.5 text-slate-500" />
-            <span>View Code</span>
+            <Eye className="w-3.5 h-3.5 text-indigo-600" />
+            <span>Preview</span>
           </button>
 
           <button
+            type="button"
+            onClick={handleViewCode}
+            className="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-900 text-white font-bold text-xs shadow-lg flex items-center gap-1.5 transform translate-y-1 group-hover:translate-y-0 transition-all cursor-pointer border border-slate-700"
+          >
+            {!isSignedIn && <Lock className="w-3 h-3 text-amber-400" />}
+            <Code2 className="w-3.5 h-3.5 text-indigo-400" />
+            <span>Code</span>
+          </button>
+
+          <button
+            type="button"
             onClick={handleCopyPrompt}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs ${
+            className={`px-3 py-1.5 rounded-xl font-bold text-xs shadow-lg flex items-center gap-1.5 transform translate-y-1 group-hover:translate-y-0 transition-all cursor-pointer ${
               copiedPrompt
                 ? 'bg-emerald-600 text-white'
-                : 'bg-indigo-600 hover:bg-indigo-700 text-white hover:shadow-indigo-500/20'
+                : 'bg-indigo-600 hover:bg-indigo-500 text-white'
             }`}
           >
             {copiedPrompt ? (
               <>
                 <Check className="w-3.5 h-3.5" />
-                <span>Prompt Copied!</span>
+                <span>Copied!</span>
               </>
             ) : (
               <>
+                {!isSignedIn && <Lock className="w-3 h-3 text-amber-300" />}
                 <Copy className="w-3.5 h-3.5" />
-                <span>Copy Prompt</span>
+                <span>Prompt</span>
               </>
             )}
           </button>

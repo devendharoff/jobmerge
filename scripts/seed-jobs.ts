@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
 import { createClient } from '@supabase/supabase-js';
-import { INITIAL_JOBS } from './src/data.js'; // Wait, tsx can resolve .ts or .js
+import { INITIAL_JOBS } from '../src/data.js'; // Wait, tsx can resolve .ts or .js
 
 dotenv.config();
 

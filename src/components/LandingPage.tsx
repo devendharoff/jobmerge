@@ -1166,7 +1166,17 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
       </section>
 
       {/* AI Portfolio Prompt Library Showcase Segment */}
-      <PortfoliosShowcaseSection onExploreAll={() => onNavigate('Portfolios')} />
+      <PortfoliosShowcaseSection 
+        onExploreAll={() => onNavigate('Portfolios')} 
+        isSignedIn={isSignedIn}
+        onAuthRequired={(msg) => {
+          if (onAuthRequired) {
+            onAuthRequired(null, msg || "Sign in or create your free account to copy prompts and view component code.");
+          } else {
+            onNavigate('SignIn');
+          }
+        }}
+      />
 
       {/* Pricing Section (Free vs Pro vs Enterprise) */}
       <section id="pricing-section" className="py-20 bg-white border-t border-gray-100">
