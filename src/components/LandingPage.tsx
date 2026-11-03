@@ -547,22 +547,6 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 </div>
               </div>
             </div>
-
-            {/* Notification Strip */}
-            <div className="bg-[#353df6]/5 rounded-2xl p-4 border border-[#353df6]/10 flex items-center justify-between shadow-sm">
-              <div className="flex items-center gap-3 text-[#353df6]">
-                <div className="w-8 h-8 bg-[#353df6]/10 rounded-xl flex items-center justify-center">
-                  <Bell className="w-4.5 h-4.5 text-[#353df6] stroke-[2.2]" />
-                </div>
-                <span className="text-xs font-extrabold text-gray-800">New jobs added in last 24 hours</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="text-md font-extrabold text-[#353df6]">1,256</span>
-                <button onClick={() => handleFeatureClick(undefined, 'Dashboard')} className="text-[#353df6] text-xs font-extrabold flex items-center gap-0.5 hover:underline cursor-pointer">
-                  View all new jobs <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       </section>
