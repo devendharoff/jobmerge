@@ -748,7 +748,7 @@ export default function AutoApplyBot({
         isExtensionConnected={isExtensionConnected}
         extensionVersion={extensionVersion}
         botStartTime={botStartTime}
-        onStart={handleInitiateStartFlow}
+        onStart={handleLaunchAutomation}
         onPause={handlePauseBot}
         onResume={handleResumeBot}
         onStop={handleStopBot}
@@ -869,15 +869,26 @@ export default function AutoApplyBot({
         data-first-name={persona.firstName}
         data-last-name={persona.lastName}
         data-phone={persona.phoneNumber}
+        data-phone-country-code={persona.phoneCountryCode || '+91'}
         data-city={persona.currentCity}
+        data-candidate-type={persona.candidateType || 'experienced'}
         data-experience={persona.experienceYears}
         data-salary={persona.desiredSalary}
+        data-current-ctc={persona.currentCtc}
+        data-notice-period={persona.noticePeriod}
+        data-legally-authorized={persona.legallyAuthorized}
         data-visa={persona.requireVisa}
+        data-willing-to-relocate={persona.willingToRelocate}
+        data-comfortable-commute={persona.comfortableCommute}
+        data-education-level={persona.educationLevel}
+        data-graduation-year={persona.graduationYear}
+        data-english-proficiency={persona.englishProficiency}
         data-website={persona.websiteUrl}
         data-linkedin={persona.linkedinUrl}
         data-resume-strategy={persona.resumeStrategy || 'single_master'}
         data-target-resume-name={persona.targetResumeName || persona.resumeFilename || ''}
         data-resume-filename={persona.targetResumeName || persona.resumeFilename || ''}
+        data-popup-dismiss-action={persona.popupDismissAction || 'discard'}
       />
 
     </div>

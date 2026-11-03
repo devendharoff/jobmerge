@@ -272,7 +272,7 @@ export default function AutoApplyResumeCategoryManager({
 
             <div>
               <h3 className="text-sm sm:text-base font-black text-slate-900 font-display">
-                Upload Resume → Tailor Per Job
+                Upload Resume → Tailor Per Job Description
               </h3>
               <p className="text-xs text-slate-500 font-medium leading-relaxed mt-1">
                 Upload your base resume. For every job post, JobMerge scrapes the JD, extracts ATS keywords, tailors your resume into the selected template, and attaches it.

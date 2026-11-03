@@ -32,46 +32,48 @@
 
   function syncKeys() {
     const authSyncEl = document.getElementById('jobmerge-sync-auth');
-    let candidateInfo = null;
+    let candidateInfo = {};
 
+    // 1. Pull rich screening questionnaire directly from localStorage if present
+    try {
+      const savedPersona = localStorage.getItem('jobmerge_auto_apply_persona');
+      if (savedPersona) {
+        const parsed = JSON.parse(savedPersona);
+        candidateInfo = { ...parsed };
+      }
+    } catch (_) {}
+
+    // 2. Overlay / populate from DOM auth bridge attributes
     if (authSyncEl) {
-      candidateInfo = {
-        firstName: authSyncEl.getAttribute('data-first-name') || '',
-        lastName: authSyncEl.getAttribute('data-last-name') || '',
-        phone: authSyncEl.getAttribute('data-phone') || '',
-        city: authSyncEl.getAttribute('data-city') || '',
-        experienceYears: authSyncEl.getAttribute('data-experience') || '3',
-        desiredSalary: authSyncEl.getAttribute('data-salary') || '120000',
-        requireVisa: authSyncEl.getAttribute('data-visa') || 'No',
-        websiteUrl: authSyncEl.getAttribute('data-website') || '',
-        linkedinUrl: authSyncEl.getAttribute('data-linkedin') || '',
-        resumeStrategy: authSyncEl.getAttribute('data-resume-strategy') || 'single_master',
-        targetResumeName: authSyncEl.getAttribute('data-target-resume-name') || authSyncEl.getAttribute('data-resume-filename') || '',
-        resumeFilename: authSyncEl.getAttribute('data-target-resume-name') || authSyncEl.getAttribute('data-resume-filename') || ''
+      const domInfo = {
+        firstName: authSyncEl.getAttribute('data-first-name') || candidateInfo.firstName || '',
+        lastName: authSyncEl.getAttribute('data-last-name') || candidateInfo.lastName || '',
+        phone: authSyncEl.getAttribute('data-phone') || candidateInfo.phoneNumber || candidateInfo.phone || '',
+        phoneCountryCode: authSyncEl.getAttribute('data-phone-country-code') || candidateInfo.phoneCountryCode || '+91',
+        city: authSyncEl.getAttribute('data-city') || candidateInfo.currentCity || candidateInfo.city || '',
+        candidateType: authSyncEl.getAttribute('data-candidate-type') || candidateInfo.candidateType || 'experienced',
+        experienceYears: authSyncEl.getAttribute('data-experience') || candidateInfo.experienceYears || '3',
+        desiredSalary: authSyncEl.getAttribute('data-salary') || candidateInfo.desiredSalary || '1400000',
+        currentCtc: authSyncEl.getAttribute('data-current-ctc') || candidateInfo.currentCtc || '1000000',
+        noticePeriod: authSyncEl.getAttribute('data-notice-period') || candidateInfo.noticePeriod || '30',
+        legallyAuthorized: authSyncEl.getAttribute('data-legally-authorized') || candidateInfo.legallyAuthorized || 'Yes',
+        requireVisa: authSyncEl.getAttribute('data-visa') || candidateInfo.requireVisa || 'No',
+        willingToRelocate: authSyncEl.getAttribute('data-willing-to-relocate') || candidateInfo.willingToRelocate || 'Yes',
+        comfortableCommute: authSyncEl.getAttribute('data-comfortable-commute') || candidateInfo.comfortableCommute || 'Yes',
+        educationLevel: authSyncEl.getAttribute('data-education-level') || candidateInfo.educationLevel || "Bachelor's Degree",
+        graduationYear: authSyncEl.getAttribute('data-graduation-year') || candidateInfo.graduationYear || '2026',
+        englishProficiency: authSyncEl.getAttribute('data-english-proficiency') || candidateInfo.englishProficiency || 'Professional',
+        websiteUrl: authSyncEl.getAttribute('data-website') || candidateInfo.websiteUrl || '',
+        linkedinUrl: authSyncEl.getAttribute('data-linkedin') || candidateInfo.linkedinUrl || '',
+        resumeStrategy: authSyncEl.getAttribute('data-resume-strategy') || candidateInfo.resumeStrategy || 'single_master',
+        targetResumeName: authSyncEl.getAttribute('data-target-resume-name') || authSyncEl.getAttribute('data-resume-filename') || candidateInfo.targetResumeName || candidateInfo.resumeFilename || '',
+        resumeFilename: authSyncEl.getAttribute('data-target-resume-name') || authSyncEl.getAttribute('data-resume-filename') || candidateInfo.targetResumeName || candidateInfo.resumeFilename || '',
+        popupDismissAction: authSyncEl.getAttribute('data-popup-dismiss-action') || candidateInfo.popupDismissAction || 'discard'
       };
+
+      candidateInfo = { ...candidateInfo, ...domInfo };
       authSyncEl.setAttribute('data-extension-ready', 'true');
       authSyncEl.setAttribute('data-extension-version', EXTENSION_VERSION);
-    }
-
-    // Fallback to localStorage persona if DOM element not hydrated yet
-    if (!candidateInfo) {
-      try {
-        const savedPersona = localStorage.getItem('jobmerge_auto_apply_persona');
-        if (savedPersona) {
-          const parsed = JSON.parse(savedPersona);
-          candidateInfo = {
-            firstName: parsed.firstName || '',
-            lastName: parsed.lastName || '',
-            phone: parsed.phoneNumber || parsed.phone || '',
-            city: parsed.currentCity || parsed.city || '',
-            experienceYears: parsed.experienceYears || '3',
-            desiredSalary: parsed.desiredSalary || '120000',
-            requireVisa: parsed.requireVisa || 'No',
-            websiteUrl: parsed.websiteUrl || '',
-            linkedinUrl: parsed.linkedinUrl || ''
-          };
-        }
-      } catch (_) {}
     }
 
     const token = authSyncEl?.getAttribute('data-token') || 'jobmerge_vip_token_2026';

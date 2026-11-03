@@ -1,272 +1,571 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobMerge Auto Apply</title>
   <style>
-    body {
-      width: 340px;
+    * {
+      box-sizing: border-box;
       margin: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #f8fafc;
+      padding: 0;
+    }
+    body {
+      width: 440px;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #ffffff;
       color: #0f172a;
+      overflow-x: hidden;
+      user-select: none;
     }
-    .card {
-      padding: 16px;
+
+    .jm-card {
+      background: #ffffff;
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
     }
-    .header {
+
+    /* Header */
+    .jm-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
+      padding: 16px 20px 14px 20px;
+      border-bottom: 1px solid #f1f5f9;
+      background: #ffffff;
     }
-    .logo-container {
+    .jm-header-left {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 10px;
     }
-    .logo-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: #3b82f6;
+    .jm-logo-icon {
+      width: 25px;
+      height: 25px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .jm-brand-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
       letter-spacing: -0.3px;
     }
-    .version-tag {
-      font-size: 9px;
-      font-weight: 700;
-      background: #eff6ff;
-      color: #2563eb;
-      padding: 2px 5px;
-      border-radius: 4px;
-      border: 1px solid #dbeafe;
+
+    .jm-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .status-pill {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 3px 8px;
+    .jm-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ecfdf5;
+      padding: 5px 11px;
       border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #0f172a;
+      letter-spacing: -0.1px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .jm-status-pill.idle {
       background: #f1f5f9;
+      color: #64748b;
+    }
+    .jm-status-pill.paused {
+      background: #fef3c7;
+      color: #78350f;
+    }
+    .jm-status-pill.failed {
+      background: #fef2f2;
+      color: #991b1b;
+    }
+    .jm-status-pill.completed {
+      background: #ecfdf5;
+      color: #065f46;
+    }
+
+    .jm-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      flex-shrink: 0;
+    }
+    .jm-status-dot.pulsing {
+      animation: jm-dot-pulse 1.8s infinite ease-in-out;
+    }
+    .jm-status-pill.idle .jm-status-dot {
+      background: #94a3b8;
+      animation: none;
+    }
+    .jm-status-pill.paused .jm-status-dot {
+      background: #f59e0b;
+      animation: none;
+    }
+    .jm-status-pill.failed .jm-status-dot {
+      background: #ef4444;
+      animation: none;
+    }
+    .jm-status-pill.completed .jm-status-dot {
+      background: #10b981;
+      animation: none;
+    }
+
+    @keyframes jm-dot-pulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+      }
+      50% {
+        transform: scale(1.15);
+        opacity: 0.85;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0);
+      }
+    }
+
+    .jm-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
       color: #64748b;
       display: flex;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      padding: 0;
     }
-    .status-pill.active {
-      background: #ecfdf5;
-      color: #059669;
+    .jm-icon-btn:hover {
+      background: #f1f5f9;
+      color: #0f172a;
     }
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #94a3b8;
+    .jm-icon-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke-width: 2.2;
     }
-    .status-pill.active .status-dot {
-      background: #10b981;
-      box-shadow: 0 0 6px #10b981;
+
+    /* Running Activity Section Matching Reference Image */
+    #runningView {
+      padding: 18px 20px 20px 20px;
     }
-    .account-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-    .account-row {
+    .jm-activity-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
+      gap: 18px;
     }
-    .account-label {
-      font-size: 10px;
+
+    /* Agent Ring Indicator */
+    .jm-agent-container {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+    }
+    .jm-agent-svg {
+      width: 72px;
+      height: 72px;
+      transform: rotate(-90deg);
+      display: block;
+    }
+    .jm-agent-track {
+      fill: none;
+      stroke: #ede9fe;
+      stroke-width: 4.5;
+    }
+    .jm-agent-progress {
+      fill: none;
+      stroke: url(#jm-ring-grad);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-dasharray: 201; /* 2 * PI * 32 */
+      stroke-dashoffset: 130;
+      transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .jm-agent-progress.spinning {
+      animation: jm-ring-spin 3.2s linear infinite;
+      transform-origin: 36px 36px;
+    }
+    @keyframes jm-ring-spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .jm-agent-avatar {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #f3f0ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: jm-agent-breathe 3s ease-in-out infinite;
+    }
+    @keyframes jm-agent-breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    /* Activity Details & Progress */
+    .jm-activity-details {
+      flex: 1;
+      min-width: 0;
+    }
+    .jm-activity-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.2px;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .jm-activity-subtext {
+      font-size: 13.5px;
+      font-weight: 400;
+      color: #64748b;
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3;
+    }
+
+    .jm-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .jm-progress-track {
+      flex: 1;
+      height: 6px;
+      background: #ede9fe;
+      border-radius: 9999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .jm-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #6366f1;
+      border-radius: 9999px;
+      transition: width 0.4s ease;
+    }
+    .jm-progress-count {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #0f172a;
+      white-space: nowrap;
+      flex-shrink: 0;
+      letter-spacing: -0.2px;
+    }
+
+    /* Bottom Actions */
+    .jm-action-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .jm-btn {
+      flex: 1;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+      text-decoration: none;
+    }
+    .jm-btn:active {
+      transform: scale(0.98);
+    }
+    .jm-btn-pause {
+      background: #f1f0fe;
+      border-color: rgba(199, 210, 254, 0.4);
+      color: #1e1b4b;
+    }
+    .jm-btn-pause:hover {
+      background: #e7e5fe;
+      border-color: rgba(199, 210, 254, 0.8);
+    }
+    .jm-btn-stop {
+      background: #fef2f2;
+      border-color: rgba(254, 202, 202, 0.5);
+      color: #dc2626;
+    }
+    .jm-btn-stop:hover {
+      background: #fee2e2;
+      border-color: rgba(254, 202, 202, 0.9);
+    }
+
+    /* Secondary Footer Link */
+    .jm-footer-link-row {
+      margin-top: 14px;
+      text-align: center;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .jm-link-btn {
+      background: transparent;
+      border: none;
+      color: #6366f1;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .jm-link-btn:hover {
+      text-decoration: underline;
+    }
+
+    /* Launcher View (when bot is idle) */
+    #launcherView {
+      padding: 16px 20px 20px 20px;
+    }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 11px;
       font-weight: 700;
       color: #64748b;
       text-transform: uppercase;
       letter-spacing: 0.5px;
+      margin-bottom: 5px;
     }
-    .plan-badge {
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+      font-weight: 500;
+      background: #f8fafc;
+      color: #0f172a;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: #6366f1;
+      background: #ffffff;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+      transition: all 0.15s ease;
+      margin-top: 8px;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.4);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    /* Synced user banner */
+    .user-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 11px;
+    }
+    .user-email-text {
+      font-weight: 600;
+      color: #1e293b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 250px;
+    }
+    .user-sync-badge {
       font-size: 10px;
-      font-weight: 800;
+      font-weight: 700;
       padding: 2px 7px;
       border-radius: 6px;
       background: #dcfce7;
       color: #15803d;
     }
-    .account-email {
-      font-size: 12px;
-      font-weight: 700;
-      color: #1e293b;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 280px;
-    }
-    .session-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-    .session-title {
-      font-size: 10px;
-      font-weight: 700;
-      color: #64748b;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 8px;
-    }
-    .session-details {
-      font-size: 11px;
-      color: #334155;
-      margin-bottom: 10px;
-      line-height: 1.4;
-    }
-    .session-portal {
-      font-weight: 700;
-      color: #2563eb;
-    }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .stat-box {
-      background: #f8fafc;
-      border: 1px solid #f1f5f9;
-      border-radius: 10px;
-      padding: 8px;
-      text-align: center;
-    }
-    .stat-val {
-      font-size: 18px;
-      font-weight: 900;
-      color: #0f172a;
-    }
-    .stat-label {
-      font-size: 9px;
-      color: #64748b;
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-    .btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      box-sizing: border-box;
-      padding: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .btn-primary {
-      background: #2563eb;
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
-    }
-    .btn-primary:hover {
-      background: #1d4ed8;
-    }
-    .btn-danger {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      margin-top: 8px;
-    }
-    .btn-danger:hover {
-      background: #fca5a5;
-    }
-    .form-group {
-      margin-bottom: 8px;
-    }
-    .form-group label {
-      display: block;
-      font-size: 10px;
-      font-weight: 700;
-      color: #64748b;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 3px;
-    }
-    .form-group input, .form-group select {
-      width: 100%;
-      padding: 7px 10px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      font-size: 12px;
-      font-weight: 600;
-      background: #fff;
-      box-sizing: border-box;
-      color: #0f172a;
-    }
-    .form-group input:focus, .form-group select:focus {
-      outline: none;
-      border-color: #4f46e5;
-    }
-    .info-footer {
-      margin-top: 10px;
-      font-size: 10px;
-      color: #94a3b8;
-      text-align: center;
-      line-height: 1.4;
+
+    @media (prefers-reduced-motion: reduce) {
+      .jm-status-dot.pulsing,
+      .jm-agent-progress.spinning,
+      .jm-agent-avatar {
+        animation: none !important;
+      }
+      .jm-progress-fill,
+      .jm-agent-progress {
+        transition: none !important;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="header">
-      <div class="logo-container">
-        <div class="logo-title">🚀 JobMerge</div>
-        <div class="version-tag">v2.4.0</div>
-      </div>
-      <div id="statusBadge" class="status-pill">
-        <span class="status-dot"></span>
-        <span id="statusText">Idle</span>
-      </div>
-    </div>
 
-    <!-- Synced User Account Card -->
-    <div class="account-card">
-      <div class="account-row">
-        <span class="account-label">Dashboard Account</span>
-        <span id="tierBadge" class="plan-badge">Ready</span>
+  <div class="jm-card">
+    <!-- Header matching reference image -->
+    <div class="jm-header">
+      <div class="jm-header-left">
+        <!-- Exact JobMerge Origami M Mark -->
+        <svg class="jm-logo-icon" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="jm_logo_grad_popup" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4f46e5" />
+              <stop offset="60%" stop-color="#6366f1" />
+              <stop offset="100%" stop-color="#7c3aed" />
+            </linearGradient>
+          </defs>
+          <path d="M4 6.5C4 5.12 5.12 4 6.5 4C7.88 4 9 5.12 9 6.5V21.5C9 22.88 7.88 24 6.5 24C5.12 24 4 22.88 4 21.5V6.5Z" fill="url(#jm_logo_grad_popup)" />
+          <path d="M19 6.5C19 5.12 20.12 4 21.5 4C22.88 4 24 5.12 24 6.5V21.5C24 22.88 22.88 24 21.5 24C20.12 24 19 22.88 19 21.5V6.5Z" fill="url(#jm_logo_grad_popup)" />
+          <path d="M8.5 7.5L14 14.5L19.5 7.5" stroke="url(#jm_logo_grad_popup)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="jm-brand-name">JobMerge</span>
       </div>
-      <div id="userEmailText" class="account-email">Synchronized with Dashboard</div>
-    </div>
 
-    <!-- Live Automation Session Stats -->
-    <div id="statsCard" class="session-card" style="display: none;">
-      <div class="session-title">Live Session Progress</div>
-      <div class="session-details" id="sessionDetails">
-        Portal: <span id="targetPortalText" class="session-portal">LinkedIn</span><br>
-        Targets: <span id="targetKeywordsText" style="color: #475569; font-weight: 600;">Software Engineer</span>
-      </div>
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-val" id="appliedCount">0</div>
-          <div class="stat-label">Jobs Applied</div>
+      <div class="jm-header-right">
+        <!-- Status Pill -->
+        <div class="jm-status-pill" id="statusBadge">
+          <span class="jm-status-dot pulsing" id="statusDot"></span>
+          <span id="statusText">Auto Apply</span>
         </div>
-        <div class="stat-box">
-          <div class="stat-val" id="failedCount">0</div>
-          <div class="stat-label">Skipped / Failed</div>
-        </div>
+
+        <!-- Close Button -->
+        <button class="jm-icon-btn" id="closePopupBtn" title="Close" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
       </div>
     </div>
 
-    <!-- Quick Launcher (Start Applying directly from Extension!) -->
-    <div id="launcherCard" class="session-card">
-      <div class="session-title">🚀 Launch Auto-Apply</div>
-      
+    <!-- RUNNING VIEW: Exact layout & styling matching reference image -->
+    <div id="runningView" style="display: none;">
+      <div class="jm-activity-row">
+        <!-- Left Agent Indicator -->
+        <div class="jm-agent-container">
+          <svg class="jm-agent-svg" viewBox="0 0 72 72">
+            <defs>
+              <linearGradient id="jm-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#4f46e5" />
+                <stop offset="100%" stop-color="#7c3aed" />
+              </linearGradient>
+            </defs>
+            <circle class="jm-agent-track" cx="36" cy="36" r="32" />
+            <circle class="jm-agent-progress spinning" id="ringArc" cx="36" cy="36" r="32" />
+          </svg>
+
+          <!-- Friendly Robot Agent Avatar -->
+          <div class="jm-agent-avatar" id="agentAvatar">
+            <svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Headband -->
+              <path d="M10 17C10 11.5 14 7.5 19 7.5C24 7.5 28 11.5 28 17" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Headphones -->
+              <rect x="5.5" y="15" width="4" height="8" rx="2" fill="#4f46e5" />
+              <rect x="28.5" y="15" width="4" height="8" rx="2" fill="#4f46e5" />
+              <!-- Face Head -->
+              <rect x="8" y="12" width="22" height="17" rx="8.5" fill="#e0e7ff" />
+              <!-- Screen Visor -->
+              <rect x="11" y="14.5" width="16" height="10" rx="5" fill="#1e1b4b" />
+              <!-- Smiling Eyes -->
+              <path d="M13.5 19.5C14 18 15.5 18 16 19.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M22 19.5C22.5 18 24 18 24.5 19.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Smile -->
+              <path d="M17.5 25.5C18.2 26.2 19.8 26.2 20.5 25.5" stroke="#4f46e5" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Right Activity Text & Progress -->
+        <div class="jm-activity-details">
+          <div class="jm-activity-title" id="activityTitle">Agent Running...</div>
+          <div class="jm-activity-subtext" id="activitySubtext">Applying to selected jobs</div>
+
+          <div class="jm-progress-row">
+            <div class="jm-progress-track">
+              <div class="jm-progress-fill" id="progressBar" style="width: 0%;"></div>
+            </div>
+            <div class="jm-progress-count" id="progressCount">0 / 15</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Actions -->
+      <div class="jm-action-row">
+        <!-- Pause / Resume Button -->
+        <button class="jm-btn jm-btn-pause" id="pauseBtn" title="Pause automation">
+          <svg id="pauseIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <rect x="6" y="4" width="3.5" height="16" rx="1.5" fill="currentColor"/>
+            <rect x="14.5" y="4" width="3.5" height="16" rx="1.5" fill="currentColor"/>
+          </svg>
+          <span id="pauseBtnText">Pause</span>
+        </button>
+
+        <!-- Stop Button -->
+        <button class="jm-btn jm-btn-stop" id="stopBtn" title="Stop automation">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="5" y="5" width="14" height="14" rx="2.5" stroke="currentColor"/>
+          </svg>
+          <span id="stopBtnText">Stop</span>
+        </button>
+      </div>
+
+      <div class="jm-footer-link-row">
+        <button id="openDashboardBtn" class="jm-link-btn">
+          <span>Open JobMerge Dashboard</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- IDLE LAUNCHER VIEW (When automation is not running) -->
+    <div id="launcherView">
+      <div class="user-banner">
+        <div id="userEmailText" class="user-email-text">Candidate Profile Linked</div>
+        <div id="tierBadge" class="user-sync-badge">Ready</div>
+      </div>
+
       <div class="form-group">
         <label>Job Portal</label>
         <select id="portalSelect">
@@ -295,38 +594,36 @@
         </div>
       </div>
 
-      <div class="form-group" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; margin-top: 4px;">
-        <label style="font-size: 11px; font-weight: 800; color: #1e293b; text-transform: none; margin-bottom: 6px;">How would you like to provide your resume?</label>
+      <div class="form-group" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; margin-top: 4px;">
+        <label style="font-size: 11px; font-weight: 700; color: #1e293b; text-transform: none; margin-bottom: 6px;">Resume Source</label>
         
         <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;">
-          <!-- Choice 1: Proceed with pre-existing resume on LinkedIn -->
-          <label id="choiceLabelPreExisting" style="display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px; border-radius: 8px; border: 1.5px solid #3b82f6; background: #eff6ff; cursor: pointer; transition: all 0.15s ease;">
+          <label id="choiceLabelPreExisting" style="display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 8px; border: 1.5px solid #3b82f6; background: #eff6ff; cursor: pointer; transition: all 0.15s ease;">
             <input type="radio" name="resumeSourceChoice" id="radioResumePreExisting" value="pre_existing" checked style="width: auto; margin-top: 2px;" />
             <div>
-              <div style="font-size: 11px; font-weight: 700; color: #1e40af;">Proceed with resume already on LinkedIn</div>
-              <div style="font-size: 9.5px; color: #475569; margin-top: 1px;">Selects your saved resume card on LinkedIn by filename</div>
+              <div style="font-size: 11.5px; font-weight: 700; color: #1e40af;">Proceed with resume saved on portal</div>
+              <div style="font-size: 10px; color: #475569; margin-top: 1px;">Uses your existing verified resume card</div>
             </div>
           </label>
 
-          <!-- Choice 2: Upload new resume file -->
-          <label id="choiceLabelUpload" style="display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; cursor: pointer; transition: all 0.15s ease;">
+          <label id="choiceLabelUpload" style="display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; cursor: pointer; transition: all 0.15s ease;">
             <input type="radio" name="resumeSourceChoice" id="radioResumeUpload" value="upload" style="width: auto; margin-top: 2px;" />
             <div>
-              <div style="font-size: 11px; font-weight: 700; color: #334155;">Upload new resume file</div>
-              <div style="font-size: 9.5px; color: #64748b; margin-top: 1px;">Extracts experience & contact details locally (0 API tokens)</div>
+              <div style="font-size: 11.5px; font-weight: 700; color: #334155;">Upload new resume file</div>
+              <div style="font-size: 10px; color: #64748b; margin-top: 1px;">Extracts experience locally (0 tokens)</div>
             </div>
           </label>
         </div>
 
         <div id="preExistingBox">
-          <label style="font-size: 9.5px; font-weight: 700; color: #475569; text-transform: uppercase;">Saved Resume Filename on LinkedIn:</label>
-          <input id="resumeNameInput" type="text" placeholder="e.g. Candidate_Resume.pdf" title="Exact filename of resume already saved in LinkedIn" style="margin-top: 2px;" />
+          <label style="font-size: 10px; font-weight: 700; color: #475569; text-transform: uppercase;">Saved Resume Filename:</label>
+          <input id="resumeNameInput" type="text" placeholder="e.g. Candidate_Resume.pdf" style="margin-top: 2px;" />
         </div>
 
         <div id="uploadResumeBox" style="display: none;">
-          <label style="font-size: 9.5px; font-weight: 700; color: #475569; text-transform: uppercase;">Choose File (.pdf, .docx):</label>
-          <input id="resumeFileInput" type="file" accept=".pdf,.docx,.txt" style="font-size: 10px; padding: 5px; margin-top: 2px;" />
-          <div id="uploadExtractNotice" style="font-size: 9.5px; color: #059669; margin-top: 4px; font-weight: 700; display: none;">✓ Extracted locally with zero API token cost</div>
+          <label style="font-size: 10px; font-weight: 700; color: #475569; text-transform: uppercase;">Choose File (.pdf, .docx):</label>
+          <input id="resumeFileInput" type="file" accept=".pdf,.docx,.txt" style="font-size: 11px; padding: 6px; margin-top: 2px;" />
+          <div id="uploadExtractNotice" style="font-size: 10px; color: #059669; margin-top: 4px; font-weight: 700; display: none;">✓ Extracted locally with zero API token cost</div>
         </div>
       </div>
 
@@ -338,23 +635,105 @@
         </select>
       </div>
 
-      <button id="startBtn" class="btn btn-primary" style="background: linear-gradient(135deg, #4f46e5, #7c3aed); margin-top: 6px;">
+      <!-- Screening Questionnaire & Auto-Fill Answers Section -->
+      <div style="background: #ffffff; border: 1.5px solid #e0e7ff; border-radius: 12px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(99, 102, 241, 0.08);">
+        <div id="toggleQuestionnaireBtn" style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="width: 24px; height: 24px; border-radius: 6px; background: #ede9fe; color: #6d28d9; display: flex; align-items: center; justify-content: center; font-size: 13px;">📋</div>
+            <div>
+              <div style="font-size: 12px; font-weight: 800; color: #1e1b4b;">Screening Questionnaire</div>
+              <div style="font-size: 10px; color: #64748b;">Answers for job portal questions</div>
+            </div>
+          </div>
+          <span id="questionnaireChevron" style="font-size: 10.5px; font-weight: 700; color: #4f46e5; background: #eff6ff; padding: 3px 8px; border-radius: 6px; border: 1px solid #dbeafe;">▼ View & Edit</span>
+        </div>
+
+        <div id="questionnaireContent" style="display: none; margin-top: 12px; border-top: 1px dashed #cbd5e1; padding-top: 10px;">
+          <div class="form-group" style="margin-bottom: 8px;">
+            <label style="font-size: 10px;">Candidate Archetype</label>
+            <select id="qCandidateType">
+              <option value="student_intern">🎓 Student / Intern (0 Yrs Exp)</option>
+              <option value="fresher">🚀 Fresher (Recent Graduate / 0 Yrs)</option>
+              <option value="experienced" selected>💼 Experienced Professional</option>
+            </select>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label style="font-size: 10px;">Experience (Yrs)</label>
+              <input id="qExperience" type="number" min="0" max="40" value="3" />
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label style="font-size: 10px;">Notice Period</label>
+              <select id="qNoticePeriod">
+                <option value="0">Immediate (0 days)</option>
+                <option value="15">15 Days</option>
+                <option value="30" selected>30 Days (1 Mo)</option>
+                <option value="60">60 Days (2 Mo)</option>
+                <option value="90">90 Days (3 Mo)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label style="font-size: 10px;">Current CTC (₹)</label>
+              <input id="qCurrentCtc" type="text" value="1000000" placeholder="1000000" />
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label style="font-size: 10px;">Expected CTC (₹)</label>
+              <input id="qDesiredSalary" type="text" value="1400000" placeholder="1400000" />
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label style="font-size: 10px;">Work Authorized</label>
+              <select id="qAuthorized">
+                <option value="Yes" selected>Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label style="font-size: 10px;">Require Visa</label>
+              <select id="qVisa">
+                <option value="No" selected>No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label style="font-size: 10px;">Willing to Relocate</label>
+              <select id="qRelocate">
+                <option value="Yes" selected>Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label style="font-size: 10px;">Phone Number</label>
+              <input id="qPhone" type="text" value="9876543210" placeholder="+91 98765 43210" />
+            </div>
+          </div>
+
+          <button id="saveQuestionnaireBtn" type="button" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #c7d2fe; background: #e0e7ff; color: #3730a3; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;">
+            💾 Save Questionnaire Answers
+          </button>
+          <div id="qSaveNotice" style="font-size: 10px; color: #059669; text-align: center; margin-top: 5px; font-weight: 700; display: none;">✓ Questionnaire answers updated & saved to storage!</div>
+        </div>
+      </div>
+
+      <button id="startBtn" class="btn-primary">
         <span>🚀 Start Auto-Apply Now</span>
       </button>
-    </div>
 
-    <!-- Controls -->
-    <button id="stopBtn" class="btn btn-danger" style="display: none;">
-      <span>⏹ Stop Automation</span>
-    </button>
-    
-    <button id="openDashboardBtn" class="btn" style="background: #f1f5f9; color: #475569; margin-top: 8px;">
-      <span>Open JobMerge Dashboard</span>
-      <span>→</span>
-    </button>
-
-    <div class="info-footer">
-      JobMerge autonomously navigates, fills verified details, tailors resumes, and applies in your active browser session.
+      <div class="jm-footer-link-row">
+        <button id="openDashboardIdleBtn" class="jm-link-btn">
+          <span>Open JobMerge Dashboard</span>
+          <span>→</span>
+        </button>
+      </div>
     </div>
   </div>
 

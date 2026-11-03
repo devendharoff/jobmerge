@@ -1774,16 +1774,6 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#f8f9fa] text-gray-900 flex flex-col font-sans">
       
-      {/* Silent Sync Authentication Element for Chrome Extension */}
-      <div 
-        id="jobmerge-sync-auth" 
-        data-token="jobmerge_vip_token_2026" 
-        data-api-url={typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000'}
-        data-gemini-key={(typeof process !== 'undefined' && (process.env.NEXT_PUBLIC_GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY)) || (typeof import.meta !== 'undefined' && (import.meta as any).env ? (import.meta as any).env.VITE_GEMINI_API_KEY : '') || ''}
-        data-user-email={userProfile?.email || ''}
-        style={{ display: 'none' }} 
-      />
-      
       {/* Universal feedback toast notice */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 bg-slate-900 text-white px-5 py-3.5 rounded-2xl text-[11px] font-bold shadow-glow-indigo border border-slate-800 z-50 flex items-center gap-2.5 animate-slide-in">
@@ -3664,13 +3654,24 @@ export default function App() {
         data-first-name={userProfile?.name?.split(' ')[0] || 'Candidate'}
         data-last-name={userProfile?.name?.split(' ').slice(1).join(' ') || 'Applicant'}
         data-phone={userProfile?.phone || '9876543210'}
+        data-phone-country-code="+91"
         data-city={userProfile?.location || 'Bengaluru, India'}
+        data-candidate-type="experienced"
         data-experience={String(userProfile?.experienceYears || 3)}
-        data-salary={userProfile?.desiredSalary || '1200000'}
+        data-salary={userProfile?.desiredSalary || '1400000'}
+        data-current-ctc="1000000"
+        data-notice-period="30"
+        data-legally-authorized="Yes"
         data-visa="No"
+        data-willing-to-relocate="Yes"
+        data-comfortable-commute="Yes"
+        data-education-level="Bachelor's Degree"
+        data-graduation-year="2026"
+        data-english-proficiency="Professional"
         data-website={userProfile?.portfolio || ''}
         data-linkedin={userProfile?.linkedin || ''}
         data-resume-strategy="single_master"
+        data-popup-dismiss-action="discard"
       />
     </div>
   );
