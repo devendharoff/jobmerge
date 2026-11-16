@@ -72,7 +72,7 @@ export function PortfoliosManager({
 
   return (
     <div className={`flex-1 flex flex-col min-h-0 overflow-y-auto transition-colors duration-200 relative ${
-      isDark ? 'bg-[#0a0d14] text-slate-100' : 'bg-[#fafafa] text-slate-900'
+      isDark ? 'bg-[#0a0d14] text-slate-100' : 'bg-[#f8f9fa] text-slate-900'
     }`}>
       {/* Background Radial Glow Matching Reference Image */}
       <div className={`absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[450px] blur-3xl pointer-events-none transition-opacity duration-300 ${
@@ -83,27 +83,45 @@ export function PortfoliosManager({
 
       {/* Main Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8 relative z-10">
-        {/* Tool Ecosystem Strip (Matching Reference Image) */}
-        <div className={`flex items-center justify-center gap-6 sm:gap-10 text-xs font-bold py-1 opacity-90 overflow-x-auto transition-colors ${
-          isDark ? 'text-slate-400' : 'text-slate-500'
-        }`}>
-          <span className={`flex items-center gap-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+        {/* Tool Ecosystem Strip (Matching JobMerge System) */}
+        <div className="flex items-center justify-center gap-4 sm:gap-6 text-xs font-bold overflow-x-auto py-1">
+          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border shadow-2xs transition-colors ${
+            isDark 
+              ? 'bg-slate-900/80 border-slate-800 text-slate-300' 
+              : 'bg-white border-gray-200/80 text-gray-700'
+          }`}>
             <span className="w-2 h-2 rounded-full bg-indigo-500"></span>
             <span>CURSOR</span>
           </span>
-          <span className={`flex items-center gap-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border shadow-2xs transition-colors ${
+            isDark 
+              ? 'bg-slate-900/80 border-slate-800 text-slate-300' 
+              : 'bg-white border-gray-200/80 text-gray-700'
+          }`}>
             <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span>bolt.new</span>
           </span>
-          <span className={`flex items-center gap-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border shadow-2xs transition-colors ${
+            isDark 
+              ? 'bg-slate-900/80 border-slate-800 text-slate-300' 
+              : 'bg-white border-gray-200/80 text-gray-700'
+          }`}>
             <span className="w-2 h-2 rounded-full bg-pink-500"></span>
             <span>Lovable</span>
           </span>
-          <span className={`flex items-center gap-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border shadow-2xs transition-colors ${
+            isDark 
+              ? 'bg-slate-900/80 border-slate-800 text-slate-300' 
+              : 'bg-white border-gray-200/80 text-gray-700'
+          }`}>
             <span className="w-2 h-2 rounded-full bg-cyan-500"></span>
             <span>v0.dev</span>
           </span>
-          <span className={`flex items-center gap-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border shadow-2xs transition-colors ${
+            isDark 
+              ? 'bg-slate-900/80 border-slate-800 text-slate-300' 
+              : 'bg-white border-gray-200/80 text-gray-700'
+          }`}>
             <span className="w-2 h-2 rounded-full bg-violet-500"></span>
             <span>Claude 3.7</span>
           </span>
@@ -143,21 +161,21 @@ export function PortfoliosManager({
           </p>
         </div>
 
-        {/* Filter Bar (Matching Reference Image) */}
+        {/* Filter Bar (Matching JobMerge Page Style) */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-2">
           {/* Left Pill Group: Featured | Newest | Free */}
-          <div className={`flex items-center gap-1 p-1.5 rounded-full border shadow-inner transition-colors ${
+          <div className={`flex items-center gap-1.5 p-1.5 rounded-2xl border transition-colors ${
             isDark 
               ? 'bg-[#131722] border-slate-800' 
-              : 'bg-white border-slate-200/90 shadow-xs'
+              : 'bg-white border-gray-200/90 shadow-xs'
           }`}>
             <button
               type="button"
               onClick={() => setFilterMode('featured')}
-              className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+              className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 filterMode === 'featured'
-                  ? isDark ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-900 text-white shadow-xs'
-                  : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
+                  ? isDark ? 'bg-slate-800 text-white shadow-sm' : 'bg-[#3f37c9] text-white shadow-xs'
+                  : isDark ? 'text-slate-400 hover:text-white' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
               }`}
             >
               Featured
@@ -165,10 +183,10 @@ export function PortfoliosManager({
             <button
               type="button"
               onClick={() => setFilterMode('newest')}
-              className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+              className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 filterMode === 'newest'
-                  ? isDark ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-900 text-white shadow-xs'
-                  : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
+                  ? isDark ? 'bg-slate-800 text-white shadow-sm' : 'bg-[#3f37c9] text-white shadow-xs'
+                  : isDark ? 'text-slate-400 hover:text-white' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
               }`}
             >
               Newest
@@ -176,10 +194,10 @@ export function PortfoliosManager({
             <button
               type="button"
               onClick={() => setFilterMode('all')}
-              className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+              className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 filterMode === 'all'
-                  ? isDark ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-900 text-white shadow-xs'
-                  : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
+                  ? isDark ? 'bg-slate-800 text-white shadow-sm' : 'bg-[#3f37c9] text-white shadow-xs'
+                  : isDark ? 'text-slate-400 hover:text-white' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
               }`}
             >
               Free
@@ -189,17 +207,17 @@ export function PortfoliosManager({
           {/* Center Search Input */}
           <div className="relative w-full md:max-w-xs">
             <Search className={`w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 ${
-              isDark ? 'text-slate-500' : 'text-slate-400'
+              isDark ? 'text-slate-500' : 'text-gray-400'
             }`} />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search portfolios..."
-              className={`w-full pl-9 pr-3 py-1.5 text-xs rounded-full border transition-colors focus:outline-none focus:border-indigo-500 ${
+              className={`w-full pl-9 pr-3 py-2 text-xs rounded-xl border transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/10 ${
                 isDark 
-                  ? 'bg-[#131722] border-slate-800 text-white placeholder-slate-500' 
-                  : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400 shadow-xs'
+                  ? 'bg-[#131722] border-slate-800 text-white placeholder-slate-500 focus:border-indigo-500' 
+                  : 'bg-white border-gray-200 text-gray-900 placeholder-gray-400 shadow-xs focus:border-[#4f46e5]'
               }`}
             />
           </div>
@@ -210,10 +228,10 @@ export function PortfoliosManager({
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               aria-label="Filter templates by category"
-              className={`appearance-none border text-xs font-bold px-4 py-2 pr-9 rounded-full cursor-pointer focus:outline-none focus:border-indigo-500 transition-all ${
+              className={`appearance-none border text-xs font-bold px-4 py-2 pr-9 rounded-xl cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all ${
                 isDark 
-                  ? 'bg-[#131722] hover:bg-slate-800 border-slate-800 text-white' 
-                  : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800 shadow-xs'
+                  ? 'bg-[#131722] hover:bg-slate-800 border-slate-800 text-white focus:border-indigo-500' 
+                  : 'bg-white hover:bg-gray-50 border-gray-200 text-gray-800 shadow-xs focus:border-[#4f46e5]'
               }`}
             >
               <option value="All">All Categories ({PORTFOLIO_TEMPLATES.length})</option>
@@ -225,7 +243,7 @@ export function PortfoliosManager({
               })}
             </select>
             <ChevronDown className={`w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none ${
-              isDark ? 'text-slate-400' : 'text-slate-500'
+              isDark ? 'text-slate-400' : 'text-gray-400'
             }`} />
           </div>
         </div>

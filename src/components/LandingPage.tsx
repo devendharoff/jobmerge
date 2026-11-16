@@ -74,26 +74,8 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
     if (isSignedIn) {
       onSearch(sanitizedSearch, sanitizedLoc);
       onNavigate('Dashboard');
-      return;
-    }
-
-    if (onAuthRequired) {
-      onAuthRequired(null, "Sign in or create a free account to search and automate applications across all platforms.");
-    } else {
-      onNavigate('SignUp');
-    }
-  };
-
-  const handlePopularSearch = (term: string) => {
-    const sanitizedTerm = sanitizeInput(term).trim();
-    setSearchQuery(sanitizedTerm);
-    if (isSignedIn) {
-      onSearch(sanitizedTerm, '');
-      onNavigate('Dashboard');
-      return;
-    }
-    if (onAuthRequired) {
-      onAuthRequired(null, `Sign in or create a free account to search for ${sanitizedTerm} roles.`);
+    } else if (onAuthRequired) {
+      onAuthRequired(null, "Sign in or create your free account to access AI job search and career tools.");
     } else {
       onNavigate('SignUp');
     }
@@ -1028,6 +1010,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
       {/* AI Portfolio Prompt Library Showcase Segment */}
       <PortfoliosShowcaseSection 
         onExploreAll={() => onNavigate('Portfolios')} 
+        theme="light"
         isSignedIn={isSignedIn}
         onAuthRequired={(msg) => {
           if (onAuthRequired) {

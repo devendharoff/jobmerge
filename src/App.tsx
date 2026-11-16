@@ -174,7 +174,7 @@ export default function App() {
         if (saved === 'light' || saved === 'dark') return saved;
       }
     } catch (_) {}
-    return 'dark';
+    return 'light';
   });
 
   const handleTogglePortfolioTheme = () => {
