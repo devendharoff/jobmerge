@@ -1023,19 +1023,19 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
         }}
       />
 
-      {/* Pricing Section (Free vs Pro vs Enterprise) */}
+      {/* Pricing Section (Plans Will Be Revealed Soon) */}
       <section id="pricing-section" className="py-20 bg-white border-t border-gray-100">
         <div className="max-w-7xl mx-auto px-6 space-y-12">
           {/* Header */}
           <div className="text-center space-y-3 max-w-2xl mx-auto">
-            <span className="px-3.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-black uppercase tracking-wider border border-emerald-200">
-              100% Free VIP Access
+            <span className="px-3.5 py-1 rounded-full bg-indigo-50 text-[#4f46e5] text-xs font-black uppercase tracking-wider border border-indigo-200">
+              ✨ Early Access Phase • Launch Special
             </span>
             <h2 className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight font-display">
-              All features unlocked for every job seeker
+              Plans Will Be Revealed Soon
             </h2>
             <p className="text-sm font-semibold text-gray-500 leading-relaxed">
-              No credit card required. Enjoy unlimited auto-applications, AI ATS resume scoring, resume downloads, and full suite tools completely free.
+              We are currently welcoming early adopters with full feature access unlocked. Official subscription tiers, recruiter plans, and enterprise packages will be revealed soon!
             </p>
           </div>
 
@@ -1048,16 +1048,16 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 <div className="flex justify-between items-start">
                   <div>
                     <h3 className="text-xl font-black text-gray-900 font-display">Free Starter</h3>
-                    <p className="text-xs font-bold text-gray-400 mt-1">Full core features unlocked</p>
+                    <p className="text-xs font-bold text-gray-400 mt-1">Core job search & application tools</p>
                   </div>
                   <span className="px-3 py-1 bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase rounded-full">
-                    100% Free
+                    Active
                   </span>
                 </div>
 
-                <div className="flex items-baseline gap-1">
-                  <span className="text-4xl font-black text-gray-900 font-display">₹0</span>
-                  <span className="text-xs font-bold text-emerald-600 font-black">/ forever</span>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-3xl font-black text-gray-900 font-display">Free</span>
+                  <span className="text-xs font-bold text-emerald-600 font-black">/ Early Access</span>
                 </div>
 
                 <div className="space-y-3 pt-4 border-t border-gray-200/80 text-xs font-bold text-gray-700">
@@ -1067,7 +1067,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   </div>
                   <div className="flex items-center gap-2.5">
                     <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[3]" />
-                    <span>🚀 <strong>Unlimited Auto Applications</strong> (LinkedIn + Indeed Bot)</span>
+                    <span>🚀 <strong>Auto Applications</strong> (LinkedIn + Indeed Bot)</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[3]" />
@@ -1092,7 +1092,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             {/* Plan 2: Pro Plan (Highlighted / Most Popular) */}
             <div className="bg-white border-2 border-[#4f46e5] rounded-3xl p-8 flex flex-col justify-between space-y-6 relative shadow-xl shadow-indigo-500/10 scale-105 z-10">
               <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-[#4f46e5] to-indigo-600 text-white text-[10px] font-black uppercase tracking-wider rounded-full shadow-sm">
-                🔥 Popular Candidate Choice
+                🔥 Most Anticipated
               </div>
 
               <div className="space-y-4 pt-2">
@@ -1101,14 +1101,14 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                     <h3 className="text-xl font-black text-gray-900 font-display">Job Hunter Pro</h3>
                     <p className="text-xs font-bold text-[#4f46e5] mt-1">Accelerate your job search 10x</p>
                   </div>
-                  <span className="px-3 py-1 bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-black uppercase rounded-full">
-                    Free VIP
+                  <span className="px-3 py-1 bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-black uppercase rounded-full">
+                    Coming Soon
                   </span>
                 </div>
 
-                <div className="flex items-baseline gap-1">
-                  <span className="text-4xl font-black text-gray-900 font-display">₹0</span>
-                  <span className="text-xs font-bold text-emerald-600 font-black">/ 100% Free</span>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-2xl font-black text-gray-900 font-display">Revealing Soon</span>
+                  <span className="text-xs font-bold text-indigo-600 font-black">• Launch Perks</span>
                 </div>
 
                 <div className="space-y-3 pt-4 border-t border-gray-100 text-xs font-bold text-gray-800">
@@ -1122,15 +1122,15 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   </div>
                   <div className="flex items-center gap-2.5">
                     <Check className="w-4 h-4 text-[#4f46e5] shrink-0 stroke-[3]" />
-                    <span>🚀 <strong>Unlimited Auto-Applying Jobs</strong> (LinkedIn + Indeed Bot)</span>
+                    <span>🚀 <strong>Multi-Portal Auto-Applying</strong> (LinkedIn + Indeed Bot)</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <Check className="w-4 h-4 text-[#4f46e5] shrink-0 stroke-[3]" />
-                    <span>⚡ Unlimited Job Searches & Salary Insights</span>
+                    <span>⚡ Priority Job Alerts & Salary Insights</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <Check className="w-4 h-4 text-[#4f46e5] shrink-0 stroke-[3]" />
-                    <span>🎯 Direct Recruiter Referral & Instant Email Alerts</span>
+                    <span>🎯 Direct Recruiter Referral Alerts</span>
                   </div>
                 </div>
               </div>
@@ -1140,7 +1140,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 onClick={() => onNavigate('SignUp')}
                 className="w-full py-3.5 bg-[#4f46e5] hover:bg-[#3f37c9] text-white rounded-2xl text-xs font-black shadow-md shadow-[#4f46e5]/20 transition-all cursor-pointer text-center active:scale-98"
               >
-                Access Pro Free →
+                Join Pro Early Access →
               </button>
             </div>
 
@@ -1157,9 +1157,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   </span>
                 </div>
 
-                <div className="flex items-baseline gap-1">
-                  <span className="text-4xl font-black text-gray-900 font-display">₹0</span>
-                  <span className="text-xs font-bold text-emerald-600 font-black">/ 100% Free VIP</span>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-2xl font-black text-gray-900 font-display">Revealing Soon</span>
+                  <span className="text-xs font-bold text-purple-600 font-black">• VIP Access</span>
                 </div>
 
                 <div className="space-y-3 pt-4 border-t border-gray-200/80 text-xs font-bold text-gray-700">
@@ -1169,7 +1169,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   </div>
                   <div className="flex items-center gap-2.5">
                     <Check className="w-4 h-4 text-purple-600 shrink-0 stroke-[3]" />
-                    <span>📊 <strong>Fully AI-enabled custom reports after applying jobs</strong></span>
+                    <span>📊 <strong>AI-Enabled Custom Application Reports</strong></span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <Check className="w-4 h-4 text-purple-600 shrink-0 stroke-[3]" />
@@ -1181,7 +1181,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   </div>
                   <div className="flex items-center gap-2.5">
                     <Check className="w-4 h-4 text-purple-600 shrink-0 stroke-[3]" />
-                    <span>✍️ Custom AI Cover Letters for top companies</span>
+                    <span>✍️ Custom AI Cover Letters for top tech firms</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <Check className="w-4 h-4 text-purple-600 shrink-0 stroke-[3]" />
@@ -1195,7 +1195,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 onClick={() => onNavigate('SignUp')}
                 className="w-full py-3.5 bg-gray-900 hover:bg-black text-white rounded-2xl text-xs font-black transition-all cursor-pointer shadow-xs text-center"
               >
-                Access VIP Accelerator Free
+                Claim Early VIP Spot
               </button>
             </div>
 
