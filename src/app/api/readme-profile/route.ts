@@ -1,10 +1,24 @@
 import { NextResponse } from 'next/server';
+import { auth } from '@clerk/nextjs/server';
 import { checkRateLimit, RATE_LIMIT_PROFILES } from '@/src/utils/rateLimiter';
 
 export async function GET(request: Request) {
   try {
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0] || '127.0.0.1';
-    const rateCheck = checkRateLimit(`readme:${ip}`, RATE_LIMIT_PROFILES.ai);
+    
+    // Identify authenticated caller to grant authorized quota and prevent IP spoofing
+    let callerId = ip;
+    let isAuthed = false;
+    try {
+      const session = await auth();
+      if (session?.userId) {
+        callerId = `usr:${session.userId}`;
+        isAuthed = true;
+      }
+    } catch (_) {}
+
+    const rateProfile = isAuthed ? RATE_LIMIT_PROFILES.api : RATE_LIMIT_PROFILES.ai;
+    const rateCheck = checkRateLimit(`readme:${callerId}`, rateProfile);
     if (!rateCheck.success) {
       return NextResponse.json(
         { ok: false, error: 'Rate limit exceeded. Please wait a moment.' },

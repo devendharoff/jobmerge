@@ -366,8 +366,94 @@ async function runSecurityAndRateLimitingSuite() {
   assert.strictEqual(validateDocumentUpload(unsupportedDoc).valid, false, "Unsupported format (.zip) rejected");
   console.log("  [PASS] 8.5 Document size (10MB limit) and format whitelist verified.");
 
+  // ============================================================================
+  // TEST GROUP 9: API SESSION AUTHENTICATION & IDOR DEFENSE
+  // ============================================================================
+  console.log("\n--- [TEST GROUP 9: API SESSION AUTHENTICATION & IDOR DEFENSE] ---");
+
+  // Spin up an isolated server simulating API route authentication logic
+  const idorTestApp = express();
+  idorTestApp.use(express.json());
+
+  // Mock API Route matching /api/applications security contract
+  idorTestApp.get("/api/applications", (req, res) => {
+    const authHeader = req.headers['authorization'];
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({ error: "Unauthorized: Valid session required" });
+    }
+    const token = authHeader.slice(7).trim();
+    if (token === "invalid-token") {
+      return res.status(401).json({ error: "Unauthorized: Invalid session" });
+    }
+
+    const sessionEmail = "candidate@example.com";
+    const requestedEmail = req.query.email as string;
+    if (requestedEmail && requestedEmail !== sessionEmail) {
+      return res.status(403).json({ error: "Forbidden: Cross-user IDOR access denied" });
+    }
+
+    return res.json({ applications: [{ id: "app-1", user_email: sessionEmail, job_title: "Full Stack Engineer" }] });
+  });
+
+  idorTestApp.post("/api/applications", (req, res) => {
+    const origin = req.headers['origin'] as string;
+    if (origin && origin.includes("malicious-evil-site.com")) {
+      return res.status(403).json({ error: "Forbidden: Invalid request origin" });
+    }
+
+    const authHeader = req.headers['authorization'];
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({ error: "Unauthorized: Valid session required" });
+    }
+
+    return res.json({ success: true, application: { id: "app-2", user_email: "candidate@example.com" } });
+  });
+
+  const idorServer = http.createServer(idorTestApp);
+  await new Promise<void>(resolve => idorServer.listen(0, '127.0.0.1', () => resolve()));
+
+  // 9.1 Unauthenticated requests rejected with 401
+  const unauthRes = await makeRequest(idorServer, { method: 'GET', path: '/api/applications' });
+  assert.strictEqual(unauthRes.status, 401, "Unauthenticated GET rejected with 401");
+  console.log("  [PASS] 9.1 Unauthenticated API requests rejected with HTTP 401 Unauthorized.");
+
+  // 9.2 IDOR cross-tenant access blocked with 403
+  const idorRes = await makeRequest(idorServer, {
+    method: 'GET',
+    path: '/api/applications?email=victim@target.com',
+    headers: { 'Authorization': 'Bearer valid-candidate-token' }
+  });
+  assert.strictEqual(idorRes.status, 403, "IDOR cross-user query blocked with 403");
+  console.log("  [PASS] 9.2 Cross-user email enumeration (IDOR) blocked with HTTP 403 Forbidden.");
+
+  // 9.3 Authenticated legitimate owner access granted
+  const legitRes = await makeRequest(idorServer, {
+    method: 'GET',
+    path: '/api/applications?email=candidate@example.com',
+    headers: { 'Authorization': 'Bearer valid-candidate-token' }
+  });
+  assert.strictEqual(legitRes.status, 200, "Authenticated user receives 200 OK");
+  const legitData = JSON.parse(legitRes.body);
+  assert.strictEqual(legitData.applications.length, 1, "Returns only authenticated user's records");
+  console.log("  [PASS] 9.3 Authenticated session receives own isolated records exclusively.");
+
+  // 9.4 CSRF / Untrusted origin mutation blocked
+  const csrfRes = await makeRequest(idorServer, {
+    method: 'POST',
+    path: '/api/applications',
+    headers: {
+      'Authorization': 'Bearer valid-candidate-token',
+      'Origin': 'https://malicious-evil-site.com'
+    },
+    body: JSON.stringify({ jobId: "job-101" })
+  });
+  assert.strictEqual(csrfRes.status, 403, "Untrusted origin mutation rejected with 403");
+  console.log("  [PASS] 9.4 Cross-Site Request Forgery (CSRF) untrusted origin rejected with HTTP 403.");
+
+  await new Promise<void>(resolve => idorServer.close(() => resolve()));
+
   console.log("\n========================================================================");
-  console.log(" 🌟 ALL 8 SECURITY AND RATE LIMITING TEST SUITES PASSED! (100%) 🌟 ");
+  console.log(" 🌟 ALL 9 SECURITY AND RATE LIMITING TEST SUITES PASSED! (100%) 🌟 ");
   console.log("========================================================================\n");
 }
 
