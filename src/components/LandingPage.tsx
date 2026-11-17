@@ -370,14 +370,14 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   <h3 className="text-sm font-extrabold text-gray-900 font-display">Auto-Apply Sources</h3>
                   <p className="text-[11px] text-gray-400 font-medium">Supported portals for seamless 1-click browser auto-application</p>
                 </div>
-                <button onClick={() => handleFeatureClick(undefined, 'Dashboard')} className="text-[#353df6] text-xs font-extrabold flex items-center gap-0.5 hover:underline cursor-pointer">
+                <button onClick={() => handleFeatureClick(undefined, 'Dashboard')} className="text-[#4f46e5] text-xs font-extrabold flex items-center gap-0.5 hover:underline cursor-pointer">
                   View portals <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
                 {/* LinkedIn */}
                 <div className="flex flex-col items-center gap-1.5">
-                  <div className="w-14 h-14 bg-white border border-gray-200 hover:border-[#353df6]/30 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer">
+                  <div className="w-14 h-14 bg-white border border-gray-200 hover:border-[#4f46e5]/40 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer">
                     <img 
                       alt="LinkedIn" 
                       className="w-8 h-8 object-contain" 
@@ -389,7 +389,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 </div>
                 {/* Indeed */}
                 <div className="flex flex-col items-center gap-1.5">
-                  <div className="w-14 h-14 bg-white border border-gray-200 hover:border-[#353df6]/30 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer">
+                  <div className="w-14 h-14 bg-white border border-gray-200 hover:border-[#4f46e5]/40 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer">
                     <img 
                       alt="Indeed" 
                       className="w-8 h-8 object-contain" 
@@ -401,7 +401,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 </div>
                 {/* Glassdoor */}
                 <div className="flex flex-col items-center gap-1.5">
-                  <div className="w-14 h-14 bg-white border border-gray-200 hover:border-[#353df6]/30 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer">
+                  <div className="w-14 h-14 bg-white border border-gray-200 hover:border-[#4f46e5]/40 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer">
                     <img 
                       alt="Glassdoor" 
                       className="w-8 h-8 object-contain" 
@@ -413,7 +413,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 </div>
                 {/* ZipRecruiter */}
                 <div className="flex flex-col items-center gap-1.5">
-                  <div className="w-14 h-14 bg-white border border-gray-200 hover:border-[#353df6]/30 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer">
+                  <div className="w-14 h-14 bg-white border border-gray-200 hover:border-[#4f46e5]/40 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer">
                     <img 
                       alt="ZipRecruiter" 
                       className="w-8 h-8 object-contain" 
@@ -425,14 +425,14 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 </div>
                 {/* Monster */}
                 <div className="flex flex-col items-center gap-1.5">
-                  <div className="w-14 h-14 bg-white border border-gray-200 hover:border-[#353df6]/30 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer">
+                  <div className="w-14 h-14 bg-white border border-gray-200 hover:border-[#4f46e5]/40 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer">
                     <img alt="Monster" className="w-8 h-8 object-contain" src="https://cdn.simpleicons.org/monster/8A2BE2" />
                   </div>
                   <span className="text-[10px] font-extrabold text-gray-500">Monster</span>
                 </div>
                 {/* More */}
                 <div className="flex flex-col items-center gap-1.5">
-                  <div className="w-14 h-14 bg-blue-50/50 border border-blue-100 hover:border-[#353df6]/30 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer text-[#353df6] font-black text-lg">
+                  <div className="w-14 h-14 bg-indigo-50/50 border border-indigo-100 hover:border-[#4f46e5]/40 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer text-[#4f46e5] font-black text-lg">
                     •••
                   </div>
                   <span className="text-[10px] font-extrabold text-gray-500">+ 50 more</span>
@@ -479,7 +479,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                     </div>
                   </div>
                 </div>
-                <button onClick={() => handleFeatureClick(undefined, 'Dashboard')} className="mt-6 text-[#353df6] text-xs font-extrabold flex items-center gap-0.5 hover:underline cursor-pointer text-left">
+                <button onClick={() => handleFeatureClick(undefined, 'Dashboard')} className="mt-6 text-[#4f46e5] text-xs font-extrabold flex items-center gap-0.5 hover:underline cursor-pointer text-left">
                   Explore all trends <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -505,17 +505,17 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   <svg className="w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 30">
                     <defs>
                       <linearGradient id="chart-grad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#353df6" stopOpacity="0.15" />
-                        <stop offset="100%" stopColor="#353df6" stopOpacity="0" />
+                        <stop offset="0%" stopColor="#4f46e5" stopOpacity="0.18" />
+                        <stop offset="100%" stopColor="#4f46e5" stopOpacity="0" />
                       </linearGradient>
                     </defs>
-                    <path d="M 0 25 Q 15 20 30 22 T 60 15 T 80 18 T 100 5" fill="none" stroke="#353df6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M 0 25 Q 15 20 30 22 T 60 15 T 80 18 T 100 5" fill="none" stroke="#4f46e5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                     <path d="M 0 25 Q 15 20 30 22 T 60 15 T 80 18 T 100 5 L 100 30 L 0 30 Z" fill="url(#chart-grad)" />
-                    <circle cx="100" cy="5" r="3" fill="#353df6" />
-                    <circle cx="80" cy="18" r="2" fill="#353df6" />
-                    <circle cx="60" cy="15" r="2" fill="#353df6" />
-                    <circle cx="30" cy="22" r="2" fill="#353df6" />
-                    <circle cx="0" cy="25" r="2" fill="#353df6" />
+                    <circle cx="100" cy="5" r="3" fill="#4f46e5" />
+                    <circle cx="80" cy="18" r="2" fill="#4f46e5" />
+                    <circle cx="60" cy="15" r="2" fill="#4f46e5" />
+                    <circle cx="30" cy="22" r="2" fill="#4f46e5" />
+                    <circle cx="0" cy="25" r="2" fill="#4f46e5" />
                   </svg>
                 </div>
 
@@ -539,7 +539,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
       <section className="py-8 max-w-7xl mx-auto px-6">
         <div className="bg-white rounded-3xl py-6 px-8 border border-gray-200/80 shadow-lg shadow-gray-250/10 grid grid-cols-2 md:grid-cols-5 gap-6 md:gap-4 divide-y md:divide-y-0 md:divide-x divide-gray-100">
           <div className="flex items-center gap-3.5 w-full justify-start md:justify-center p-2 md:p-0">
-            <div className="w-11 h-11 bg-[#353df6]/10 rounded-full flex items-center justify-center text-[#353df6] shrink-0">
+            <div className="w-11 h-11 bg-[#4f46e5]/10 rounded-full flex items-center justify-center text-[#4f46e5] shrink-0">
               <Briefcase className="w-5.5 h-5.5 stroke-[2.2]" />
             </div>
             <div>
@@ -931,79 +931,86 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
         </div>
       </section>
 
-      {/* Why JobMerge Features Section */}
-      <section className="py-20 bg-[#f8f9fa] border-t border-gray-100">
+      {/* How JobMerge Works: 3-Step Guided Workflow */}
+      <section className="py-20 bg-white border-t border-gray-100">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16 space-y-2">
-            <h2 className="text-3xl font-extrabold font-display text-gray-900 leading-tight">Why JobMerge?</h2>
-            <p className="text-gray-500 max-w-md mx-auto font-semibold text-sm">The tools you need to land your next big role, all in one place.</p>
+          <div className="text-center mb-16 space-y-3">
+            <span className="px-3.5 py-1 rounded-full bg-indigo-50 text-[#4f46e5] text-xs font-black uppercase tracking-wider border border-indigo-100">
+              ⚡ Streamlined Workflow
+            </span>
+            <h2 className="text-3xl md:text-4xl font-black font-display text-gray-900 tracking-tight leading-tight">
+              How JobMerge Lands You Interviews
+            </h2>
+            <p className="text-gray-500 max-w-xl mx-auto font-semibold text-sm leading-relaxed">
+              From crafting your ATS-optimized resume to automating submissions across 50+ job portals in 3 straightforward steps.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Feature 1 */}
-            <div className="bg-white p-7 rounded-3xl border border-gray-200/80 shadow-md hover:-translate-y-1 transition-transform duration-300">
-              <div className="w-10 h-10 bg-blue-50 text-[#3b82f6] rounded-xl flex items-center justify-center mb-5 border border-blue-100">
-                <Search className="w-5 h-5 stroke-[2.5]" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+            {/* Step 1 */}
+            <div className="bg-gradient-to-b from-gray-50/80 to-white p-8 rounded-3xl border border-gray-200/80 shadow-xs hover:shadow-lg hover:border-indigo-200 transition-all duration-300 flex flex-col justify-between relative group">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="w-12 h-12 bg-indigo-50 text-[#4f46e5] rounded-2xl flex items-center justify-center border border-indigo-100 font-black text-lg group-hover:scale-105 transition-transform">
+                    01
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-wider bg-indigo-100/70 text-indigo-700 px-2.5 py-1 rounded-full">
+                    Resume Tailoring
+                  </span>
+                </div>
+                <h3 className="text-xl font-black font-display text-gray-900">Build Your ATS Resume</h3>
+                <p className="text-xs text-gray-500 font-semibold leading-relaxed">
+                  Choose from 9 recruiter-tested single-column templates. Our AI scans target job descriptions and aligns your skills, experience, and keywords for a guaranteed 95%+ ATS pass rate.
+                </p>
               </div>
-              <h3 className="text-sm font-extrabold font-display text-gray-900 mb-2">One Search. Everywhere.</h3>
-              <p className="text-gray-400 text-xs leading-relaxed font-semibold">
-                Search once and get results from 50+ job platforms.
-              </p>
+              <div className="pt-6 border-t border-gray-100/80 flex items-center justify-between text-xs font-bold text-gray-400">
+                <span>Workday • Greenhouse • Lever Safe</span>
+                <Check className="w-4 h-4 text-emerald-600 stroke-[3]" />
+              </div>
             </div>
 
-            {/* Feature 2 */}
-            <div className="bg-white p-7 rounded-3xl border border-gray-200/80 shadow-md hover:-translate-y-1 transition-transform duration-300">
-              <div className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center mb-5 border border-emerald-100">
-                <SlidersHorizontal className="w-5 h-5 stroke-[2.5]" />
+            {/* Step 2 */}
+            <div className="bg-gradient-to-b from-gray-50/80 to-white p-8 rounded-3xl border border-gray-200/80 shadow-xs hover:shadow-lg hover:border-indigo-200 transition-all duration-300 flex flex-col justify-between relative group">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="w-12 h-12 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center border border-purple-100 font-black text-lg group-hover:scale-105 transition-transform">
+                    02
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-wider bg-purple-100/70 text-purple-700 px-2.5 py-1 rounded-full">
+                    Smart Aggregator
+                  </span>
+                </div>
+                <h3 className="text-xl font-black font-display text-gray-900">Explore 50+ Live Portals</h3>
+                <p className="text-xs text-gray-500 font-semibold leading-relaxed">
+                  Search millions of openings aggregated across LinkedIn, Indeed, Glassdoor, ZipRecruiter, and remote job boards in a single unified feed with zero duplicate postings.
+                </p>
               </div>
-              <h3 className="text-sm font-extrabold font-display text-gray-900 mb-2">Smart Filters</h3>
-              <p className="text-gray-400 text-xs leading-relaxed font-semibold">
-                Filter by salary, experience, skills, location and more.
-              </p>
+              <div className="pt-6 border-t border-gray-100/80 flex items-center justify-between text-xs font-bold text-gray-400">
+                <span>Real-Time Deduped Feed</span>
+                <Check className="w-4 h-4 text-emerald-600 stroke-[3]" />
+              </div>
             </div>
 
-            {/* Feature 3 */}
-            <div className="bg-white p-7 rounded-3xl border border-gray-200/80 shadow-md hover:-translate-y-1 transition-transform duration-300">
-              <div className="w-10 h-10 bg-blue-50 text-blue-500 rounded-xl flex items-center justify-center mb-5 border border-blue-100">
-                <Sparkles className="w-5 h-5 stroke-[2.5]" />
+            {/* Step 3 */}
+            <div className="bg-gradient-to-b from-gray-50/80 to-white p-8 rounded-3xl border border-gray-200/80 shadow-xs hover:shadow-lg hover:border-indigo-200 transition-all duration-300 flex flex-col justify-between relative group">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center border border-emerald-100 font-black text-lg group-hover:scale-105 transition-transform">
+                    03
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-100/70 text-emerald-700 px-2.5 py-1 rounded-full">
+                    Auto-Apply
+                  </span>
+                </div>
+                <h3 className="text-xl font-black font-display text-gray-900">1-Click Auto Application</h3>
+                <p className="text-xs text-gray-500 font-semibold leading-relaxed">
+                  Activate our browser auto-apply extension to submit 50+ customized applications directly into career portals while tracking real-time status in your Kanban pipeline board.
+                </p>
               </div>
-              <h3 className="text-sm font-extrabold font-display text-gray-900 mb-2">AI Match Score</h3>
-              <p className="text-gray-400 text-xs leading-relaxed font-semibold">
-                Get AI-powered match score and job recommendations.
-              </p>
-            </div>
-
-            {/* Feature 4 */}
-            <div className="bg-white p-7 rounded-3xl border border-gray-200/80 shadow-md hover:-translate-y-1 transition-transform duration-300">
-              <div className="w-10 h-10 bg-orange-50 text-orange-500 rounded-xl flex items-center justify-center mb-5 border border-orange-100">
-                <Bell className="w-5 h-5 stroke-[2.5]" />
+              <div className="pt-6 border-t border-gray-100/80 flex items-center justify-between text-xs font-bold text-gray-400">
+                <span>Kanban Pipeline Tracking</span>
+                <Check className="w-4 h-4 text-emerald-600 stroke-[3]" />
               </div>
-              <h3 className="text-sm font-extrabold font-display text-gray-900 mb-2">Real-time Alerts</h3>
-              <p className="text-gray-400 text-xs leading-relaxed font-semibold">
-                Get instant alerts for new jobs that match your profile.
-              </p>
-            </div>
-
-            {/* Feature 5 */}
-            <div className="bg-white p-7 rounded-3xl border border-gray-200/80 shadow-md hover:-translate-y-1 transition-transform duration-300">
-              <div className="w-10 h-10 bg-rose-50 text-rose-500 rounded-xl flex items-center justify-center mb-5 border border-rose-100">
-                <Bookmark className="w-5 h-5 stroke-[2.5]" />
-              </div>
-              <h3 className="text-sm font-extrabold font-display text-gray-900 mb-2">Save & Track</h3>
-              <p className="text-gray-400 text-xs leading-relaxed font-semibold">
-                Save jobs and track your applications in one place.
-              </p>
-            </div>
-
-            {/* Feature 6 */}
-            <div className="bg-white p-7 rounded-3xl border border-gray-200/80 shadow-md hover:-translate-y-1 transition-transform duration-300">
-              <div className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center mb-5 border border-indigo-100">
-                <TrendingUp className="w-5 h-5 stroke-[2.5]" />
-              </div>
-              <h3 className="text-sm font-extrabold font-display text-gray-900 mb-2">Insights & Trends</h3>
-              <p className="text-gray-400 text-xs leading-relaxed font-semibold">
-                Explore salary trends, top skills and in-demand roles.
-              </p>
             </div>
           </div>
         </div>
@@ -1204,25 +1211,26 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
       </section>
 
       {/* CTA Conversion Banner */}
-      <section className="py-12 bg-[#f8f9fa]">
+      <section className="py-16 bg-[#f8f9fa]">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="bg-[#353df6] rounded-[24px] p-10 md:p-14 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden shadow-2xl shadow-[#353df6]/25">
+          <div className="bg-gradient-to-r from-[#3730a3] via-[#4f46e5] to-indigo-600 rounded-[28px] p-10 md:p-14 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden shadow-2xl shadow-indigo-500/20">
             {/* Background design glow */}
-            <div className="absolute top-0 right-0 w-72 h-72 bg-white/10 blur-[80px] rounded-full"></div>
+            <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 blur-[80px] rounded-full pointer-events-none" />
+            <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-900/30 blur-[60px] rounded-full pointer-events-none" />
 
             <div className="relative z-10 flex flex-col md:flex-row items-center gap-6 text-center md:text-left">
               {/* Stacked candidate avatars */}
               <div className="flex items-center -space-x-3 shrink-0">
-                <img alt="User portrait" className="w-12 h-12 rounded-full border-4 border-[#353df6] object-cover" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&h=80&q=80" />
-                <img alt="User portrait" className="w-12 h-12 rounded-full border-4 border-[#353df6] object-cover" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&h=80&q=80" />
-                <img alt="User portrait" className="w-12 h-12 rounded-full border-4 border-[#353df6] object-cover" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&h=80&q=80" />
+                <img alt="User portrait" className="w-12 h-12 rounded-full border-3 border-white/80 object-cover shadow-sm" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&h=80&q=80" />
+                <img alt="User portrait" className="w-12 h-12 rounded-full border-3 border-white/80 object-cover shadow-sm" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&h=80&q=80" />
+                <img alt="User portrait" className="w-12 h-12 rounded-full border-3 border-white/80 object-cover shadow-sm" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&h=80&q=80" />
               </div>
-              <div className="space-y-1">
-                <h2 className="text-2xl md:text-[28px] font-extrabold text-white font-display tracking-tight leading-tight">
-                  Ready to find your dream job?
+              <div className="space-y-1.5">
+                <h2 className="text-2xl md:text-3xl font-black text-white font-display tracking-tight leading-tight">
+                  Ready to accelerate your job search?
                 </h2>
-                <p className="text-white/80 text-sm font-semibold">
-                  Join thousands of job seekers finding the right opportunities every day.
+                <p className="text-white/80 text-xs sm:text-sm font-semibold max-w-lg leading-relaxed">
+                  Join thousands of candidates landing verified engineering, design, and analytics roles with JobMerge.
                 </p>
               </div>
             </div>
@@ -1231,19 +1239,19 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <button 
                 type="button"
                 onClick={() => onNavigate('SignUp')}
-                className="w-full md:w-auto px-8 py-3.5 bg-white text-[#353df6] hover:bg-gray-50 rounded-xl font-bold text-sm hover:shadow-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-98"
+                className="w-full md:w-auto px-8 py-3.5 bg-white text-indigo-700 hover:bg-slate-50 rounded-xl font-black text-xs sm:text-sm hover:shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
                 id="cta-signup-btn"
               >
-                Get Started Free
+                <span>Get Started Free</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
               <div className="flex items-center gap-4 text-white/90 text-xs font-bold mt-1">
-                <div className="flex items-center gap-1">
-                  <Check className="w-4 h-4 text-emerald-400 stroke-[3]" />
-                  <span>Free forever</span>
+                <div className="flex items-center gap-1.5">
+                  <Check className="w-4 h-4 text-emerald-300 stroke-[3]" />
+                  <span>Early Access Active</span>
                 </div>
-                <div className="flex items-center gap-1">
-                  <Check className="w-4 h-4 text-emerald-400 stroke-[3]" />
+                <div className="flex items-center gap-1.5">
+                  <Check className="w-4 h-4 text-emerald-300 stroke-[3]" />
                   <span>No credit card required</span>
                 </div>
               </div>
@@ -1272,13 +1280,13 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 Simplifying the job search by aggregating the world's best opportunities into one powerful interface.
               </p>
               <div className="flex gap-3">
-                <button onClick={() => setActiveModal('security')} className="w-8 h-8 bg-gray-50 text-gray-400 rounded-lg flex items-center justify-center hover:bg-[#353df6] hover:text-white transition-all border border-gray-100 cursor-pointer" title="Security Center">
+                <button onClick={() => setActiveModal('security')} className="w-8 h-8 bg-gray-50 text-gray-400 rounded-lg flex items-center justify-center hover:bg-[#4f46e5] hover:text-white transition-all border border-gray-100 cursor-pointer" title="Security Center">
                   <ShieldCheck className="w-4 h-4" />
                 </button>
-                <button onClick={() => setActiveModal('contact')} className="w-8 h-8 bg-gray-50 text-gray-400 rounded-lg flex items-center justify-center hover:bg-[#353df6] hover:text-white transition-all border border-gray-100 cursor-pointer" title="Contact Us">
+                <button onClick={() => setActiveModal('contact')} className="w-8 h-8 bg-gray-50 text-gray-400 rounded-lg flex items-center justify-center hover:bg-[#4f46e5] hover:text-white transition-all border border-gray-100 cursor-pointer" title="Contact Us">
                   <MessageSquare className="w-4 h-4" />
                 </button>
-                <button onClick={() => setActiveModal('contact')} className="w-8 h-8 bg-gray-50 text-gray-400 rounded-lg flex items-center justify-center hover:bg-[#353df6] hover:text-white transition-all border border-gray-100 cursor-pointer" title="Support Mail">
+                <button onClick={() => setActiveModal('contact')} className="w-8 h-8 bg-gray-50 text-gray-400 rounded-lg flex items-center justify-center hover:bg-[#4f46e5] hover:text-white transition-all border border-gray-100 cursor-pointer" title="Support Mail">
                   <Mail className="w-4 h-4" />
                 </button>
               </div>
@@ -1287,24 +1295,24 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             <div className="md:col-span-2 space-y-3">
               <h4 className="font-black text-gray-900 text-xs uppercase tracking-wider">Product</h4>
               <ul className="space-y-2">
-                <li><button type="button" onClick={() => handleFeatureClick('Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">Find Jobs</button></li>
-                <li><button type="button" onClick={() => handleFeatureClick('Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">Salaries</button></li>
-                <li><button type="button" onClick={() => handleFeatureClick('Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">AI Matching</button></li>
-                <li><button type="button" onClick={() => onNavigate('Portfolios')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer flex items-center gap-1.5"><span>Portfolio Prompts</span><span className="text-[9px] bg-indigo-50 text-indigo-600 px-1 py-0.2 rounded font-black uppercase">New</span></button></li>
-                <li><button type="button" onClick={() => setActiveModal('security')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">Security Shield</button></li>
+                <li><button type="button" onClick={() => handleFeatureClick('Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] cursor-pointer">Find Jobs</button></li>
+                <li><button type="button" onClick={() => handleFeatureClick('Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] cursor-pointer">Salaries</button></li>
+                <li><button type="button" onClick={() => handleFeatureClick('Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] cursor-pointer">AI Matching</button></li>
+                <li><button type="button" onClick={() => onNavigate('Portfolios')} className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] cursor-pointer flex items-center gap-1.5"><span>Portfolio Prompts</span><span className="text-[9px] bg-indigo-50 text-indigo-600 px-1 py-0.2 rounded font-black uppercase">New</span></button></li>
+                <li><button type="button" onClick={() => setActiveModal('security')} className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] cursor-pointer">Security Shield</button></li>
               </ul>
             </div>
 
             <div className="md:col-span-2 space-y-3">
               <h4 className="font-black text-gray-900 text-xs uppercase tracking-wider">Company & Legal</h4>
               <ul className="space-y-2">
-                <li><button type="button" onClick={() => handleFeatureClick('feature-superpowers')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">About Us</button></li>
-                <li><button type="button" onClick={() => handleFeatureClick(undefined, 'Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">Careers</button></li>
-                <li><button type="button" onClick={() => setActiveModal('employers')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">For Employers</button></li>
-                <li><Link href="/privacy" className="text-gray-400 text-xs font-bold hover:text-[#353df6] transition-colors block">Privacy Policy</Link></li>
-                <li><Link href="/terms" className="text-gray-400 text-xs font-bold hover:text-[#353df6] transition-colors block">Terms of Service</Link></li>
-                <li><Link href="/refund-policy" className="text-gray-400 text-xs font-bold hover:text-[#353df6] transition-colors block">Refund Policy</Link></li>
-                <li><Link href="/contact" className="text-gray-400 text-xs font-bold hover:text-[#353df6] transition-colors block">Contact Support</Link></li>
+                <li><button type="button" onClick={() => handleFeatureClick('feature-superpowers')} className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] cursor-pointer">About Us</button></li>
+                <li><button type="button" onClick={() => handleFeatureClick(undefined, 'Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] cursor-pointer">Careers</button></li>
+                <li><button type="button" onClick={() => setActiveModal('employers')} className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] cursor-pointer">For Employers</button></li>
+                <li><Link href="/privacy" className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] transition-colors block">Privacy Policy</Link></li>
+                <li><Link href="/terms" className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] transition-colors block">Terms of Service</Link></li>
+                <li><Link href="/refund-policy" className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] transition-colors block">Refund Policy</Link></li>
+                <li><Link href="/contact" className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] transition-colors block">Contact Support</Link></li>
               </ul>
             </div>
 
@@ -1342,7 +1350,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                     id="footer-newsletter-email"
                     name="newsletterEmail"
                     aria-label="Email address for weekly newsletter"
-                    className="flex-1 bg-gray-50 border border-gray-200/80 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#353df6] text-xs font-semibold text-gray-800 placeholder-gray-400 shadow-inner" 
+                    className="flex-1 bg-gray-50 border border-gray-200/80 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#4f46e5] text-xs font-semibold text-gray-800 placeholder-gray-400 shadow-inner" 
                     placeholder="Enter your email" 
                     type="email" 
                     value={emailInput}
@@ -1352,7 +1360,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   <button 
                     type="submit"
                     disabled={isSubscribing}
-                    className="px-4 py-2.5 bg-[#353df6] text-white rounded-xl font-bold text-xs hover:bg-[#252ccb] disabled:opacity-75 shadow-md shadow-[#353df6]/10 active:scale-[0.98] transition-all flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-2.5 bg-[#4f46e5] text-white rounded-xl font-bold text-xs hover:bg-[#3f37c9] disabled:opacity-75 shadow-md shadow-[#4f46e5]/10 active:scale-[0.98] transition-all flex items-center gap-1.5 cursor-pointer"
                   >
                     {isSubscribing ? (
                       <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -1371,11 +1379,11 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
           <div className="pt-6 border-t border-gray-100 flex flex-col md:flex-row justify-between items-center gap-3">
             <p className="text-gray-400 text-[11px] font-bold">© 2026 JobMerge Inc. All rights reserved.</p>
             <div className="flex flex-wrap justify-center gap-5 text-[11px] font-bold text-gray-400 items-center">
-              <Link href="/privacy" className="hover:text-[#353df6] transition-colors cursor-pointer">Privacy Policy</Link>
-              <Link href="/terms" className="hover:text-[#353df6] transition-colors cursor-pointer">Terms of Service</Link>
-              <Link href="/refund-policy" className="hover:text-[#353df6] transition-colors cursor-pointer">Refund Policy</Link>
-              <Link href="/cookies" className="hover:text-[#353df6] transition-colors cursor-pointer">Cookie Settings</Link>
-              <Link href="/contact" className="hover:text-[#353df6] transition-colors cursor-pointer">Contact Support</Link>
+              <Link href="/privacy" className="hover:text-[#4f46e5] transition-colors cursor-pointer">Privacy Policy</Link>
+              <Link href="/terms" className="hover:text-[#4f46e5] transition-colors cursor-pointer">Terms of Service</Link>
+              <Link href="/refund-policy" className="hover:text-[#4f46e5] transition-colors cursor-pointer">Refund Policy</Link>
+              <Link href="/cookies" className="hover:text-[#4f46e5] transition-colors cursor-pointer">Cookie Settings</Link>
+              <Link href="/contact" className="hover:text-[#4f46e5] transition-colors cursor-pointer">Contact Support</Link>
               <span className="text-gray-200">|</span>
               <button onClick={() => setActiveModal('security')} className="hover:text-emerald-600 text-emerald-600 font-extrabold transition-colors cursor-pointer uppercase tracking-wider text-[10px] flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" /> Security Shield
