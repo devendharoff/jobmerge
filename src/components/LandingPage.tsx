@@ -158,40 +158,21 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <span className="font-extrabold text-xl sm:text-2xl text-slate-900 tracking-tight font-display font-black">JobMerge</span>
             </button>
 
-            {/* Live Status Indicator (Desktop) */}
-            <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50/90 border border-emerald-200/70 text-[11px] font-semibold text-emerald-700">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              <span>Live Job Sync</span>
-            </div>
-
             {/* Desktop Menu Navigation */}
-            <div className="hidden md:flex items-center gap-1 lg:gap-2 text-[13px] font-semibold text-slate-600">
+            <div className="hidden md:flex items-center gap-1.5 lg:gap-2.5 text-[13px] font-semibold text-slate-600">
               <button 
                 onClick={() => {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }} 
-                className="px-3 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer"
               >
                 Home
               </button>
               <button 
                 onClick={() => {
-                  document.getElementById('job-listings-section')?.scrollIntoView({ behavior: 'smooth' });
-                }} 
-                className="px-3 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5 group"
-                id="nav-jobs"
-              >
-                <Briefcase className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 transition-colors" />
-                <span>Jobs</span>
-              </button>
-              <button 
-                onClick={() => {
                   document.getElementById('resume-templates-showcase')?.scrollIntoView({ behavior: 'smooth' });
                 }} 
-                className="px-3 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5 group text-slate-700"
+                className="px-3.5 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5 group text-slate-700"
                 id="nav-resume-templates"
               >
                 <FileText className="w-3.5 h-3.5 text-indigo-500 group-hover:text-indigo-600 transition-colors" />
@@ -200,7 +181,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               </button>
               <button 
                 onClick={() => onNavigate('CareerPaths')} 
-                className="px-3 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5 group"
+                className="px-3.5 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5 group"
                 id="nav-career-paths"
               >
                 <Compass className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 transition-colors" />
@@ -208,7 +189,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               </button>
               <button 
                 onClick={() => onNavigate('Portfolios')} 
-                className="px-3 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5 group"
+                className="px-3.5 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5 group"
                 id="nav-portfolios"
               >
                 <Sparkles className="w-3.5 h-3.5 text-indigo-500 group-hover:rotate-12 transition-transform" />
@@ -217,7 +198,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               </button>
               <button 
                 onClick={() => handleFeatureClick('pricing-section')} 
-                className="px-3 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5"
+                className="px-3.5 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5"
               >
                 <span>Pricing</span>
                 <span className="text-[10px] font-bold bg-amber-50 text-amber-700 px-1.5 py-0.2 rounded border border-amber-200/70">Soon</span>
@@ -289,21 +270,6 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   </div>
                   <span>Home</span>
                 </span>
-              </button>
-              <button 
-                onClick={() => {
-                  setIsMobileNavOpen(false);
-                  document.getElementById('job-listings-section')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="w-full text-left py-2.5 px-3 rounded-xl hover:bg-slate-50 text-sm font-semibold text-slate-700 hover:text-indigo-600 flex items-center justify-between cursor-pointer transition-colors"
-              >
-                <span className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
-                    <Briefcase className="w-4 h-4" />
-                  </div>
-                  <span>Explore Jobs</span>
-                </span>
-                <span className="text-[10px] bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-full font-bold text-emerald-700">Live</span>
               </button>
               <button 
                 onClick={() => {
