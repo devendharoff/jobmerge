@@ -269,11 +269,11 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   
-  // User Authentication States - Pre-authenticated by default to eliminate redundant sign-in barriers
+  // User Authentication States - Secure by default (requires active Clerk or verified session)
   const { isLoaded, isSignedIn, user } = useUser();
   const { getToken, signOut } = useAuth();
   const [supabaseClient, setSupabaseClient] = useState(supabase);
-  const [isLoggedIn, setIsLoggedIn] = useState(true);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userProfile, setUserProfile] = useState<UserProfile>(() => {
     try {
       const saved = typeof window !== 'undefined' ? localStorage.getItem('jobmerge_user_profile') : null;
@@ -3738,26 +3738,6 @@ export default function App() {
                   }`}
                 >
                   <span>Continue with Email</span>
-                </button>
-
-                <button 
-                  type="button"
-                  onClick={() => {
-                    setShowAuthModal(false);
-                    if (isPortfolioAuth) {
-                      setActiveScreen('Portfolios');
-                    } else {
-                      setActiveDashboardTab('JobStudio');
-                      setActiveScreen('Dashboard');
-                    }
-                  }}
-                  className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer text-center border ${
-                    isDarkModal 
-                      ? 'bg-slate-900 hover:bg-slate-800 text-slate-300 border-slate-700' 
-                      : 'bg-indigo-50/70 hover:bg-indigo-100/80 text-[#3f37c9] border-indigo-200/80'
-                  }`}
-                >
-                  {isPortfolioAuth ? 'Continue exploring portfolio templates as guest' : 'Try Resume Builder as Guest (Instant Access)'}
                 </button>
 
                 <p className={`text-[10px] text-center tracking-wide ${

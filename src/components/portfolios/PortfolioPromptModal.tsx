@@ -490,7 +490,7 @@ export function PortfolioPromptModal({
                   {!isSignedIn && (
                     <span className="text-[11px] text-amber-500 font-semibold flex items-center gap-1">
                       <Lock className="w-3 h-3" />
-                      Guest Preview
+                      Sign In Required
                     </span>
                   )}
                   <button

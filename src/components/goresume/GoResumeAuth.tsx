@@ -57,17 +57,6 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
     }, 600);
   };
 
-  const handleDemoLogin = () => {
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      onSuccess({
-        name: 'Alexander Wright',
-        email: 'alexander.wright@example.com'
-      });
-    }, 400);
-  };
-
   return (
     <div className="min-h-screen w-full flex bg-[#f8fafc] text-slate-800 font-sans">
       
@@ -326,16 +315,6 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
-            </button>
-
-            {/* Instant Demo Login shortcut */}
-            <button
-              type="button"
-              onClick={handleDemoLogin}
-              className="w-full py-2 bg-indigo-50 hover:bg-indigo-100 text-[#4f46e5] font-bold text-xs rounded-xl border border-indigo-200 transition-all flex items-center justify-center gap-1.5"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Instant Guest Login (1-Click)</span>
             </button>
 
           </form>
