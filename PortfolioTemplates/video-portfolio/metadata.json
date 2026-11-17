@@ -1,0 +1,19 @@
+{
+  "name": "Devender Gopagoni - Creative Video & Motion Director",
+  "slug": "video-portfolio",
+  "sourceId": "portfolio-26",
+  "sourcePlatform": "GitHub - devendharoff",
+  "category": "Video & Motion",
+  "isFree": true,
+  "boltUrl": null,
+  "previewVideo": "/portfolios/video-portfolio/hero-bg-video.mp4",
+  "previewPoster": "/portfolios/video-portfolio/avatar-logo.jpg",
+  "tags": [
+    "Portfolio",
+    "Devender",
+    "Video Director",
+    "Cinema",
+    "GSAP",
+    "Background Video"
+  ]
+}

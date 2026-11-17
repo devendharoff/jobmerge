@@ -23,6 +23,12 @@ const View_writer_portfolio_landing_page_elias_ward = dynamic(() => import('./vi
 const View_ai_designer_portfolio_vortex_studio = dynamic(() => import('./views/View_ai_designer_portfolio_vortex_studio'), { ssr: false });
 const View_portfolio_cosmic = dynamic(() => import('./views/View_portfolio_cosmic'), { ssr: false });
 const View_3d_creator_portfolio_jack = dynamic(() => import('./views/View_3d_creator_portfolio_jack'), { ssr: false });
+const View_devendhar_portfolio_animated = dynamic(() => import('./views/View_devendhar_portfolio_animated'), { ssr: false });
+const View_devendhar_portfolio_cinematic = dynamic(() => import('./views/View_devendhar_portfolio_cinematic'), { ssr: false });
+const View_devendhar_portfolio_minimal = dynamic(() => import('./views/View_devendhar_portfolio_minimal'), { ssr: false });
+const View_devendhar_portfolio_3d = dynamic(() => import('./views/View_devendhar_portfolio_3d'), { ssr: false });
+const View_maatoori_akshit_portfolio = dynamic(() => import('./views/View_maatoori_akshit_portfolio'), { ssr: false });
+const View_video_portfolio = dynamic(() => import('./views/View_video_portfolio'), { ssr: false });
 
 interface PreviewPageProps {
   params: Promise<{ slug: string }>;
@@ -72,6 +78,18 @@ export default function PreviewPage({ params }: PreviewPageProps) {
       return <View_portfolio_cosmic />;
     case '3d-creator-portfolio-jack':
       return <View_3d_creator_portfolio_jack />;
+    case 'devendhar-portfolio-animated':
+      return <View_devendhar_portfolio_animated />;
+    case 'devendhar-portfolio-cinematic':
+      return <View_devendhar_portfolio_cinematic />;
+    case 'devendhar-portfolio-minimal':
+      return <View_devendhar_portfolio_minimal />;
+    case 'devendhar-portfolio-3d':
+      return <View_devendhar_portfolio_3d />;
+    case 'maatoori-akshit-portfolio':
+      return <View_maatoori_akshit_portfolio />;
+    case 'video-portfolio':
+      return <View_video_portfolio />;
     default:
       return (
         <div className="flex flex-col items-center justify-center min-h-screen p-8 text-center bg-slate-900 text-white font-sans">
