@@ -35,11 +35,11 @@ export function PortfoliosManager({
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [filterMode, setFilterMode] = useState<'featured' | 'newest' | 'all'>('featured');
   const [activeModalPortfolio, setActiveModalPortfolio] = useState<PortfolioTemplate | null>(null);
-  const [modalInitialTab, setModalInitialTab] = useState<'preview' | 'code' | 'prompt'>('preview');
+  const [modalInitialTab, setModalInitialTab] = useState<'preview' | 'prompt'>('preview');
 
   const isDark = theme === 'dark';
 
-  const handleOpenModal = (portfolio: PortfolioTemplate, tab: 'preview' | 'code' | 'prompt' = 'preview') => {
+  const handleOpenModal = (portfolio: PortfolioTemplate, tab: 'preview' | 'prompt' = 'preview') => {
     setActiveModalPortfolio(portfolio);
     setModalInitialTab(tab);
   };
@@ -157,7 +157,7 @@ export function PortfoliosManager({
           <p className={`text-xs sm:text-sm max-w-xl mx-auto leading-relaxed transition-colors ${
             isDark ? 'text-slate-400' : 'text-slate-600'
           }`}>
-            Browse real interactive designs → Sign in → Copy AI prompt & source code → Paste into Cursor or Bolt → Ship your portfolio fast.
+            Browse real interactive designs → Sign in → Copy AI prompt → Paste into Cursor or Bolt → Ship your portfolio fast.
           </p>
         </div>
 

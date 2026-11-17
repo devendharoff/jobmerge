@@ -6,7 +6,7 @@ import {
   X, AlertCircle, BookmarkCheck, Heart, UserCheck, ShieldCheck, Clock, Lock,
   ChevronDown, ExternalLink, PanelLeftClose, PanelLeftOpen, Sidebar,
   Bell, Mic, TrendingUp, Zap, Target, LayoutDashboard, ChevronLeft,
-  MoreHorizontal, MessageSquare, Video, Filter, Grid, List, Menu, Users, Layers, Bot, Sun, Moon
+  MoreHorizontal, MessageSquare, Video, Filter, Grid, List, Menu, Users, Layers, Bot, Sun, Moon, Code2
 } from 'lucide-react';
 import { 
   ActiveScreen, Job, UserProfile, JobApplication, SalaryInsight, UserPlanTier 
@@ -26,6 +26,7 @@ const ResumeStudio = lazy(() => import('./components/ResumeStudio'));
 const AutoApplyBot = lazy(() => import('./components/AutoApplyBot'));
 import CareerPathsManager from './components/career-paths/CareerPathsManager';
 import PortfoliosManager from './components/portfolios/PortfoliosManager';
+import ReadmeStudio from './components/readme-studio/ReadmeStudio';
 import CoverLetterGenerator from './components/CoverLetterGenerator';
 import UserProfileManager from './components/UserProfileManager';
 import DeterministicResumeScanner from './components/DeterministicResumeScanner';
@@ -162,7 +163,7 @@ export function getPlatformInfo(job: Job) {
 
 export default function App() {
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>('Landing');
-  const [activeDashboardTab, setActiveDashboardTab] = useState<'Dashboard' | 'FindJobs' | 'Salaries' | 'JobStudio' | 'Applications' | 'Saved' | 'AutoApply' | 'Profile' | 'ResumeScoreChecker' | 'DeterministicExtractor' | 'CareerPaths' | 'Portfolios' | 'Admin'>('Dashboard');
+  const [activeDashboardTab, setActiveDashboardTab] = useState<'Dashboard' | 'FindJobs' | 'Salaries' | 'JobStudio' | 'Applications' | 'Saved' | 'AutoApply' | 'Profile' | 'ResumeScoreChecker' | 'DeterministicExtractor' | 'CareerPaths' | 'Portfolios' | 'ReadmeStudio' | 'Admin'>('Dashboard');
   const [activeFilterCategory, setActiveFilterCategory] = useState<string>('Recommended');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   
@@ -1882,6 +1883,14 @@ export default function App() {
                 <span className="text-[10px] font-black bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full uppercase">New</span>
               </button>
               <button 
+                onClick={() => setActiveScreen('ReadmeStudio')}
+                className="hover:text-indigo-600 transition-colors cursor-pointer flex items-center gap-1"
+              >
+                <Code2 className="w-3.5 h-3.5 text-indigo-500" />
+                <span>README Studio</span>
+                <span className="text-[10px] font-black bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full uppercase">Skins</span>
+              </button>
+              <button 
                 onClick={() => {
                   setActiveScreen('Landing');
                   setTimeout(() => {
@@ -2010,6 +2019,16 @@ export default function App() {
                 <span className="text-[10px] font-black bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full uppercase">New</span>
               </button>
               <button 
+                onClick={() => setActiveScreen('ReadmeStudio')}
+                className={`transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  portfolioTheme === 'dark' ? 'hover:text-indigo-400' : 'hover:text-indigo-600'
+                }`}
+              >
+                <Code2 className="w-3.5 h-3.5 text-indigo-500" />
+                <span>README Studio</span>
+                <span className="text-[10px] font-black bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full uppercase">Skins</span>
+              </button>
+              <button 
                 onClick={() => {
                   setActiveScreen('Landing');
                   setTimeout(() => {
@@ -2103,11 +2122,33 @@ export default function App() {
               onNavigateHome={() => setActiveScreen('Landing')} 
               isSignedIn={Boolean(isSignedIn || isLoggedIn)}
               onAuthRequired={(msg) => triggerAuthModal(
-                "Sign in to Unlock Code & Prompts", 
-                msg || "Create a free account or sign in to copy AI prompts, inspect component source code, and copy templates."
+                "Sign in to Unlock Prompts", 
+                msg || "Create a free account or sign in to copy AI prompts and explore templates."
               )}
             />
           </main>
+        </div>
+      )}
+
+      {activeScreen === 'ReadmeStudio' && (
+        <div className="flex-1 flex flex-col min-h-screen">
+          <ReadmeStudio 
+            initialUserData={{
+              name: userProfile.name,
+              email: userProfile.email,
+              title: userProfile.role,
+              skills: userProfile.skills,
+              bio: userProfile.resumeText?.slice(0, 150) || '',
+              portfolio: userProfile.portfolio,
+              linkedin: userProfile.linkedin,
+              github: userProfile.github
+            }}
+            onNavigateHome={() => setActiveScreen('Landing')}
+            onOpenResumeBuilder={() => {
+              setActiveScreen('Dashboard');
+              setActiveDashboardTab('JobStudio');
+            }}
+          />
         </div>
       )}
 
@@ -2268,6 +2309,28 @@ export default function App() {
             </button>
 
             <button
+              onClick={() => { setActiveDashboardTab('Portfolios'); setIsMobileMenuOpen(false); }}
+              className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
+                activeDashboardTab === 'Portfolios' ? 'text-[#4f46e5] font-black' : 'text-slate-400 hover:text-slate-700 font-medium'
+              }`}
+            >
+              <Sparkles className="w-5 h-5 shrink-0" />
+              <span className="text-[10px] tracking-tight mt-0.5">Portfolios</span>
+              {activeDashboardTab === 'Portfolios' && <span className="w-1 h-1 rounded-full bg-[#4f46e5] mt-0.5" />}
+            </button>
+
+            <button
+              onClick={() => { setActiveDashboardTab('ReadmeStudio'); setIsMobileMenuOpen(false); }}
+              className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
+                activeDashboardTab === 'ReadmeStudio' ? 'text-[#4f46e5] font-black' : 'text-slate-400 hover:text-slate-700 font-medium'
+              }`}
+            >
+              <Code2 className="w-5 h-5 shrink-0" />
+              <span className="text-[10px] tracking-tight mt-0.5">README</span>
+              {activeDashboardTab === 'ReadmeStudio' && <span className="w-1 h-1 rounded-full bg-[#4f46e5] mt-0.5" />}
+            </button>
+
+            <button
               onClick={() => { setActiveDashboardTab('Applications'); setIsMobileMenuOpen(false); }}
               className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] relative ${
                 activeDashboardTab === 'Applications' ? 'text-[#4f46e5] font-black' : 'text-slate-400 hover:text-slate-700 font-medium'
@@ -2366,6 +2429,30 @@ export default function App() {
                           {applications.length > 99 ? '99+' : applications.length}
                         </span>
                       )}
+                    </button>
+
+                    <button
+                      onClick={() => setActiveDashboardTab('Portfolios')}
+                      className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
+                        activeDashboardTab === 'Portfolios'
+                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] shadow-xs'
+                          : 'text-gray-400 hover:text-gray-800 hover:bg-gray-50'
+                      }`}
+                      title="Portfolio Prompt Library (22 Templates)"
+                    >
+                      <Sparkles className="w-5 h-5 text-[#4f46e5]" />
+                    </button>
+
+                    <button
+                      onClick={() => setActiveDashboardTab('ReadmeStudio')}
+                      className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
+                        activeDashboardTab === 'ReadmeStudio'
+                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] shadow-xs'
+                          : 'text-gray-400 hover:text-gray-800 hover:bg-gray-50'
+                      }`}
+                      title="GitHub README Studio (69 Skins)"
+                    >
+                      <Code2 className="w-5 h-5 text-[#4f46e5]" />
                     </button>
                   </nav>
                 </div>
@@ -2476,6 +2563,36 @@ export default function App() {
                       </span>
                     </button>
 
+                    <button
+                      onClick={() => setActiveDashboardTab('Portfolios')}
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                        activeDashboardTab === 'Portfolios'
+                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
+                          : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <Sparkles className="w-4 h-4 text-[#4f46e5]" />
+                        <span>Portfolios</span>
+                      </div>
+                      <span className="px-2 py-0.5 bg-indigo-50 text-[#4f46e5] border border-indigo-100 rounded-full text-[10px] font-black">22 Tpls</span>
+                    </button>
+
+                    <button
+                      onClick={() => setActiveDashboardTab('ReadmeStudio')}
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                        activeDashboardTab === 'ReadmeStudio'
+                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
+                          : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <Code2 className="w-4 h-4 text-[#4f46e5]" />
+                        <span>README Studio</span>
+                      </div>
+                      <span className="px-2 py-0.5 bg-indigo-50 text-[#4f46e5] border border-indigo-100 rounded-full text-[10px] font-black">69 Skins</span>
+                    </button>
+
                     {/* VIP Unlimited Plan Widget Card */}
                     <div className="my-3 p-3.5 bg-gradient-to-br from-indigo-50/90 via-indigo-50/50 to-indigo-100/60 border border-indigo-100 rounded-2xl space-y-2.5 shadow-xs">
                       <div className="flex items-center justify-between">
@@ -2564,6 +2681,7 @@ export default function App() {
                   onNavigateToApplications={() => setActiveDashboardTab('Applications')}
                   onNavigateToResumeStudio={() => setActiveDashboardTab('JobStudio')}
                   onNavigateToAutoApply={() => setActiveDashboardTab('AutoApply')}
+                  onNavigateToPortfolios={() => setActiveDashboardTab('Portfolios')}
                   onNavigateToRoadmap={() => setActiveDashboardTab('CareerPaths')}
                   onNavigateToProfile={() => setActiveDashboardTab('Profile')}
                   onNavigateToSaved={() => setActiveDashboardTab('Saved')}
@@ -2640,7 +2758,34 @@ export default function App() {
               {activeDashboardTab === 'Portfolios' && (
                 <ErrorBoundary sectionName="Portfolio Hub" onNavigateHome={() => setActiveDashboardTab('Dashboard')}>
                   <div className="flex-1 flex flex-col min-h-0 lg:overflow-hidden h-full">
-                    <PortfoliosManager isSignedIn={true} />
+                    <PortfoliosManager 
+                      theme={portfolioTheme}
+                      onToggleTheme={handleTogglePortfolioTheme}
+                      onNavigateHome={() => setActiveDashboardTab('Dashboard')}
+                      isSignedIn={true} 
+                    />
+                  </div>
+                </ErrorBoundary>
+              )}
+
+              {/* GitHub README Studio View */}
+              {activeDashboardTab === 'ReadmeStudio' && (
+                <ErrorBoundary sectionName="README Studio" onNavigateHome={() => setActiveDashboardTab('Dashboard')}>
+                  <div className="flex-1 flex flex-col min-h-0 lg:overflow-hidden h-full">
+                    <ReadmeStudio 
+                      initialUserData={{
+                        name: userProfile.name,
+                        email: userProfile.email,
+                        title: userProfile.role,
+                        skills: userProfile.skills,
+                        bio: userProfile.resumeText?.slice(0, 150) || '',
+                        portfolio: userProfile.portfolio,
+                        linkedin: userProfile.linkedin,
+                        github: userProfile.github
+                      }}
+                      onNavigateHome={() => setActiveDashboardTab('Dashboard')}
+                      onOpenResumeBuilder={() => setActiveDashboardTab('JobStudio')}
+                    />
                   </div>
                 </ErrorBoundary>
               )}
@@ -3482,10 +3627,10 @@ export default function App() {
                       </div>
                       <div className="leading-tight">
                         <span className={`text-xs font-semibold block ${isDarkModal ? 'text-slate-200' : 'text-slate-900'}`}>
-                          Component Source Code
+                          All 22 Portfolio Templates
                         </span>
                         <span className={`text-[11px] leading-normal block mt-0.5 ${isDarkModal ? 'text-slate-400' : 'text-slate-500'}`}>
-                          Clean React, TypeScript & Tailwind CSS components ready to paste.
+                          Explore curated templates crafted for creators, developers & pros.
                         </span>
                       </div>
                     </div>

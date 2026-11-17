@@ -4,7 +4,6 @@ import {
   Copy, 
   Check, 
   Sparkles, 
-  Code2, 
   Eye,
   Monitor, 
   Tablet, 
@@ -20,7 +19,7 @@ import { PortfolioTemplate } from '../../data/portfoliosData';
 
 interface PortfolioPromptModalProps {
   portfolio: PortfolioTemplate | null;
-  initialTab?: 'preview' | 'code' | 'prompt';
+  initialTab?: 'preview' | 'prompt';
   theme?: 'dark' | 'light';
   isSignedIn?: boolean;
   onClose: () => void;
@@ -35,10 +34,9 @@ export function PortfolioPromptModal({
   onClose,
   onAuthRequired 
 }: PortfolioPromptModalProps) {
-  const [activeTab, setActiveTab] = useState<'preview' | 'code' | 'prompt'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'preview' | 'prompt'>(initialTab);
   const [viewport, setViewport] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [copiedPrompt, setCopiedPrompt] = useState(false);
-  const [copiedCode, setCopiedCode] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [iframeLoading, setIframeLoading] = useState(true);
   const [iframeTimedOut, setIframeTimedOut] = useState(false);
@@ -111,18 +109,6 @@ export function PortfolioPromptModal({
     setTimeout(() => setCopiedPrompt(false), 2200);
   };
 
-  const handleCopyCode = () => {
-    if (!isSignedIn) {
-      if (onAuthRequired) {
-        onAuthRequired("Sign in or create your free account to copy component source code.");
-      }
-      return;
-    }
-    navigator.clipboard.writeText(portfolio.code);
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 2200);
-  };
-
   const handleCopyUrl = () => {
     const url = typeof window !== 'undefined' 
       ? `${window.location.origin}/?tab=Portfolios&template=${portfolio.slug}`
@@ -132,7 +118,7 @@ export function PortfolioPromptModal({
     setTimeout(() => setCopiedLink(false), 2200);
   };
 
-  const handleTabChange = (tab: 'preview' | 'code' | 'prompt') => {
+  const handleTabChange = (tab: 'preview' | 'prompt') => {
     setActiveTab(tab);
   };
 
@@ -216,7 +202,7 @@ export function PortfolioPromptModal({
               <button
                 type="button"
                 onClick={() => handleTabChange('preview')}
-                className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
+                className={`px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
                   activeTab === 'preview' 
                     ? 'bg-indigo-600 text-white font-bold shadow-2xs' 
                     : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
@@ -228,21 +214,8 @@ export function PortfolioPromptModal({
 
               <button
                 type="button"
-                onClick={() => handleTabChange('code')}
-                className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === 'code' 
-                    ? 'bg-indigo-600 text-white font-bold shadow-2xs' 
-                    : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Code2 className="w-3.5 h-3.5" />
-                <span>View Code</span>
-              </button>
-
-              <button
-                type="button"
                 onClick={() => handleTabChange('prompt')}
-                className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
+                className={`px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
                   activeTab === 'prompt' 
                     ? 'bg-indigo-600 text-white font-bold shadow-2xs' 
                     : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
@@ -498,46 +471,7 @@ export function PortfolioPromptModal({
             </div>
           )}
 
-          {/* TAB 2: Source Code View (Decoupled & Accessible to Guests) */}
-          {activeTab === 'code' && (
-            <div className="w-full h-full max-w-6xl p-4 sm:p-6 overflow-y-auto space-y-4">
-              <div className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs px-4 py-3 rounded-xl sticky top-0 z-10 backdrop-blur-md border ${
-                isDark 
-                  ? 'text-slate-400 bg-slate-900/90 border-slate-800' 
-                  : 'text-slate-600 bg-white/90 border-slate-200 shadow-2xs'
-              }`}>
-                <div className="flex items-center gap-2 truncate">
-                  <Code2 className="w-4 h-4 text-indigo-500 shrink-0" />
-                  <span className="font-mono text-indigo-500 font-bold truncate">
-                    /components/templates/{portfolio.slug}/PortfolioHero.tsx
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-                  {!isSignedIn && (
-                    <span className="text-[11px] text-amber-500 font-semibold flex items-center gap-1">
-                      <Lock className="w-3 h-3" />
-                      Guest Preview
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={handleCopyCode}
-                    className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer shrink-0"
-                  >
-                    {copiedCode ? <Check className="w-3.5 h-3.5 text-white" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedCode ? 'Code Copied!' : isSignedIn ? 'Copy Code' : 'Sign In to Copy Code'}</span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="relative rounded-2xl border border-slate-800 bg-[#0a0d14] text-slate-100 p-5 font-mono text-xs overflow-x-auto shadow-2xl leading-relaxed select-all">
-                <pre className="whitespace-pre-wrap">{portfolio.code}</pre>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: Full AI Agent Prompt (Decoupled & Accessible to Guests) */}
+          {/* TAB 2: Full AI Agent Prompt */}
           {activeTab === 'prompt' && (
             <div className="w-full h-full max-w-6xl p-4 sm:p-6 overflow-y-auto space-y-4">
               <div className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs px-4 py-3 rounded-xl sticky top-0 z-10 backdrop-blur-md border ${
@@ -588,17 +522,6 @@ export function PortfolioPromptModal({
             <span>Live interactive template preview • Scroll and interact directly with components</span>
           </div>
           <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => handleTabChange('code')}
-              className={`hover:underline transition-colors cursor-pointer font-bold flex items-center gap-1 ${
-                isDark ? 'text-indigo-400' : 'text-indigo-600'
-              }`}
-            >
-              <Code2 className="w-3 h-3 text-indigo-400" />
-              <span>View Code</span>
-            </button>
-            <span>•</span>
             <button
               type="button"
               onClick={() => handleTabChange('prompt')}

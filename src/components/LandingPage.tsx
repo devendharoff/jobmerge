@@ -1014,7 +1014,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
         isSignedIn={isSignedIn}
         onAuthRequired={(msg) => {
           if (onAuthRequired) {
-            onAuthRequired(null, msg || "Sign in or create your free account to copy prompts and view component code.");
+            onAuthRequired(null, msg || "Sign in or create your free account to copy AI prompts and explore templates.");
           } else {
             onNavigate('SignIn');
           }

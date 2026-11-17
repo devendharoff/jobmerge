@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import { 
   Copy, 
   Check, 
-  Code2, 
   Eye, 
   Heart,
   Lock
@@ -13,7 +12,7 @@ interface PortfolioCardProps {
   portfolio: PortfolioTemplate;
   theme?: 'dark' | 'light';
   isSignedIn?: boolean;
-  onOpenModal: (portfolio: PortfolioTemplate, initialTab?: 'preview' | 'code' | 'prompt') => void;
+  onOpenModal: (portfolio: PortfolioTemplate, initialTab?: 'preview' | 'prompt') => void;
   onAuthRequired?: (message?: string) => void;
 }
 
@@ -65,11 +64,6 @@ export function PortfolioCard({
       setLikesCount((prev) => prev + 1);
       setIsLiked(true);
     }
-  };
-
-  const handleViewCode = (e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    onOpenModal(portfolio, 'code');
   };
 
   const handleCopyPrompt = (e?: React.MouseEvent) => {
@@ -126,8 +120,19 @@ export function PortfolioCard({
       </div>
 
       {/* Media Area: Pure Video/Thumbnail WITHOUT ANY BADGES */}
-      <div className="relative aspect-[16/10] w-full bg-slate-950 overflow-hidden">
-        {portfolio.videoPreview ? (
+      <div className={`relative aspect-[16/10] w-full overflow-hidden ${
+        isDark ? 'bg-slate-900' : 'bg-slate-100'
+      }`}>
+        {/* Underlying static thumbnail image (instant load & fallback) */}
+        <img
+          src={portfolio.thumbnail}
+          alt={portfolio.name}
+          loading="lazy"
+          className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+        />
+
+        {/* Video preview overlaid and looped continuously */}
+        {portfolio.videoPreview && (
           <video
             ref={videoRef}
             src={portfolio.videoPreview}
@@ -137,26 +142,19 @@ export function PortfolioCard({
             muted
             playsInline
             preload="auto"
-            className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-          />
-        ) : (
-          <img
-            src={portfolio.thumbnail}
-            alt={portfolio.name}
-            loading="lazy"
-            className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+            className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105 z-10"
           />
         )}
 
-        {/* Hover Action Overlay */}
-        <div className="absolute inset-0 bg-slate-950/65 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-3 backdrop-blur-[2px]">
+        {/* Hover Action Overlay: Exactly 2 clean, balanced buttons (Preview & Prompt) */}
+        <div className="absolute inset-0 z-20 bg-slate-950/65 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3 p-4 backdrop-blur-[2px]">
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onOpenModal(portfolio, 'preview');
             }}
-            className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs shadow-lg flex items-center gap-1.5 transform translate-y-1 group-hover:translate-y-0 transition-all cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs shadow-lg flex items-center gap-1.5 transform translate-y-1 group-hover:translate-y-0 transition-all cursor-pointer active:scale-95"
           >
             <Eye className="w-3.5 h-3.5 text-indigo-600" />
             <span>Preview</span>
@@ -164,21 +162,11 @@ export function PortfolioCard({
 
           <button
             type="button"
-            onClick={handleViewCode}
-            className="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-900 text-white font-bold text-xs shadow-lg flex items-center gap-1.5 transform translate-y-1 group-hover:translate-y-0 transition-all cursor-pointer border border-slate-700"
-          >
-            {!isSignedIn && <Lock className="w-3 h-3 text-amber-400" />}
-            <Code2 className="w-3.5 h-3.5 text-indigo-400" />
-            <span>Code</span>
-          </button>
-
-          <button
-            type="button"
             onClick={handleCopyPrompt}
-            className={`px-3 py-1.5 rounded-xl font-bold text-xs shadow-lg flex items-center gap-1.5 transform translate-y-1 group-hover:translate-y-0 transition-all cursor-pointer ${
+            className={`px-4 py-2 rounded-xl font-bold text-xs shadow-lg flex items-center gap-1.5 transform translate-y-1 group-hover:translate-y-0 transition-all cursor-pointer active:scale-95 ${
               copiedPrompt
-                ? 'bg-emerald-600 text-white'
-                : 'bg-indigo-600 hover:bg-indigo-500 text-white'
+                ? 'bg-emerald-600 text-white shadow-emerald-600/30'
+                : 'bg-[#4f46e5] hover:bg-[#4338ca] text-white shadow-indigo-600/30'
             }`}
           >
             {copiedPrompt ? (

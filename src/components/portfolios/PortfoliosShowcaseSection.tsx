@@ -26,11 +26,11 @@ export function PortfoliosShowcaseSection({
 }: PortfoliosShowcaseSectionProps) {
   const [filterMode, setFilterMode] = useState<'featured' | 'newest' | 'all'>('featured');
   const [activeModalPortfolio, setActiveModalPortfolio] = useState<PortfolioTemplate | null>(null);
-  const [modalInitialTab, setModalInitialTab] = useState<'preview' | 'code' | 'prompt'>('preview');
+  const [modalInitialTab, setModalInitialTab] = useState<'preview' | 'prompt'>('preview');
 
   const isDark = theme === 'dark';
 
-  const handleOpenModal = (portfolio: PortfolioTemplate, tab: 'preview' | 'code' | 'prompt' = 'preview') => {
+  const handleOpenModal = (portfolio: PortfolioTemplate, tab: 'preview' | 'prompt' = 'preview') => {
     setActiveModalPortfolio(portfolio);
     setModalInitialTab(tab);
   };
@@ -130,7 +130,7 @@ export function PortfoliosShowcaseSection({
             <p className={`text-sm font-semibold leading-relaxed transition-colors ${
               isDark ? 'text-slate-400' : 'text-gray-500'
             }`}>
-              Every design is strictly a portfolio template. Browse the interactive website preview, sign in to copy its production prompt or view full component code, and build your own with Cursor or Bolt.
+              Every design is strictly a portfolio template. Browse the interactive website preview, sign in to copy its production prompt, and build your own with Cursor or Bolt.
             </p>
           </div>
 
@@ -237,7 +237,7 @@ export function PortfoliosShowcaseSection({
                 Want to build your own portfolio website?
               </h4>
               <p className={`text-xs sm:text-sm font-medium ${isDark ? 'text-slate-400' : 'text-gray-500'}`}>
-                Browse all 22 portfolio templates with real interactive previews, copyable prompts, and full component code.
+                Browse all 22 portfolio templates with real interactive previews and copyable prompts.
               </p>
             </div>
           </div>

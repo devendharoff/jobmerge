@@ -18,6 +18,7 @@ interface UnifiedDashboardHubProps {
   onNavigateToResumeStudio: () => void;
   onNavigateToAutoApply: () => void;
   onNavigateToRoadmap: () => void;
+  onNavigateToPortfolios?: () => void;
   onNavigateToProfile?: () => void;
   onNavigateToSaved?: () => void;
   onNavigateToScoreChecker?: () => void;
@@ -30,6 +31,7 @@ export default function UnifiedDashboardHub({
   onNavigateToResumeStudio,
   onNavigateToAutoApply,
   onNavigateToRoadmap,
+  onNavigateToPortfolios,
   onNavigateToProfile,
   onNavigateToSaved,
   onNavigateToScoreChecker,
@@ -181,7 +183,7 @@ export default function UnifiedDashboardHub({
           <span className="text-xs text-slate-500 font-medium">Select a feature to get started</span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
           
           {/* CARD 1: CREATE YOUR RESUME */}
           <div 
@@ -346,6 +348,62 @@ export default function UnifiedDashboardHub({
                 className="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md group-hover:shadow-lg transition-all active:scale-98"
               >
                 <span>Explore Roadmap Mind Map</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </button>
+            </div>
+          </div>
+
+          {/* CARD 4: PORTFOLIO PROMPTS */}
+          <div 
+            onClick={onNavigateToPortfolios}
+            className="group bg-white rounded-3xl border-2 border-slate-200/90 hover:border-violet-600 p-6 sm:p-7 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between cursor-pointer relative overflow-hidden transform hover:-translate-y-1"
+          >
+            {/* Top Accent Gradient Bar */}
+            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600" />
+
+            <div>
+              <div className="flex items-center justify-between mb-5">
+                <div className="w-14 h-14 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-violet-600 group-hover:text-white transition-all duration-300 shadow-xs">
+                  <Sparkles className="w-7 h-7" />
+                </div>
+                <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-violet-100 text-violet-800">
+                  22 Templates
+                </span>
+              </div>
+
+              <h3 className="text-xl font-black text-slate-900 tracking-tight group-hover:text-violet-600 transition-colors">
+                Portfolio Prompts
+              </h3>
+              <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Browse 22 interactive portfolio websites. Copy production prompts ready for Cursor, Bolt.new, v0 & Claude.
+              </p>
+
+              {/* Feature Highlights */}
+              <div className="mt-5 space-y-2 text-xs text-slate-600 font-medium">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <span>22 Handcrafted creator & engineer designs</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <span>Interactive desktop, tablet & mobile previews</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <span>1-Click production prompts for AI coding</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-6 mt-6 border-t border-slate-100">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onNavigateToPortfolios?.();
+                }}
+                className="w-full py-3 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md group-hover:shadow-lg transition-all active:scale-98"
+              >
+                <span>Browse Portfolios</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
             </div>
