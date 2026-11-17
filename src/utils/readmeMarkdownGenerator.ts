@@ -17,6 +17,7 @@ const SKILL_LOGOS: Record<string, string> = {
   python: 'python',
   go: 'go',
   rust: 'rust',
+  c: 'c',
   java: 'openjdk',
   cplusplus: 'cplusplus',
   'c++': 'cplusplus',
@@ -37,6 +38,10 @@ const SKILL_LOGOS: Record<string, string> = {
   github: 'github',
   figma: 'figma',
   linux: 'linux',
+  html: 'html5',
+  css: 'css3',
+  shell: 'gnubash',
+  bash: 'gnubash',
 };
 
 export function generateSkillBadge(skillName: string, theme: ReadmeTheme): string {
@@ -55,28 +60,54 @@ export function generateReadmeMarkdown(
   template: ReadmeTemplate,
   theme: ReadmeTheme
 ): string {
+  // If we have a pre-generated template markdown from the user sync, we can apply dynamic theme replacements:
+  const rawPreTemplate = profile.markdownMap?.[template.id] || template.markdown;
+  if (rawPreTemplate && rawPreTemplate.length > 50) {
+    // Replace theme query params to support instantaneous 1-click theme changing
+    let dynamicMarkdown = rawPreTemplate.replace(/theme=[a-zA-Z0-9_\-]+/g, `theme=${theme.id}`);
+    return dynamicMarkdown;
+  }
+
   const parts: string[] = [];
   const themeHex = theme.color.replace('#', '');
   const bgHex = theme.bgDark.replace('#', '');
   const username = profile.username || 'developer';
   const name = profile.fullName || username;
   const isTerminal = template.id.includes('terminal') || template.category === 'open-source';
-  const isRecruiter = template.category === 'recruiter' || template.id === 'case-file';
-  const isCreative = template.category === 'creative';
 
-  // 1. HEADER SECTION
+  // 1. HEADER HERO BANNER & IDENTITY
   if (profile.enabledSections.header) {
     if (isTerminal) {
       parts.push(`\`\`\`bash
 $ whoami
-# > ${name} | ${profile.title || 'Full Stack Engineer'}
+# > ${name} | ${profile.title || 'Software Engineer'}
 # > Location: ${profile.location || 'Remote'}
-# > Status: Building ambitious software
+# > Public Repos: ${profile.totalRepos || 0} | Stars: ${profile.totalStars || 0}
 \`\`\`\n`);
     } else {
       parts.push(`<div align="center">\n`);
-      parts.push(`  <img src="https://capsule-render.vercel.app/api?type=waving&color=${themeHex}&height=200&section=header&text=${encodeURIComponent(name)}&fontSize=42&fontAlignY=38&desc=${encodeURIComponent(profile.title || 'Full Stack Software Engineer')}&descAlignY=58&descAlign=50" alt="${sanitize(name)} Banner" width="100%" />\n`);
-      parts.push(`  \n  <p align="center">`);
+      parts.push(`  <img src="https://capsule-render.vercel.app/api?type=waving&color=${themeHex}&height=200&section=header&text=${encodeURIComponent(name)}&fontSize=42&fontAlignY=38&desc=${encodeURIComponent(profile.title || 'Full Stack Engineer')}&descAlignY=58&descAlign=50" alt="${sanitize(name)} Banner" width="100%" />\n`);
+      parts.push(`  <h1>${name}</h1>`);
+      parts.push(`  <p><strong>${profile.title || 'Building in public with modern software systems'}</strong></p>`);
+      if (profile.location || profile.company) {
+        const metaLine = [
+          profile.location ? `📍 ${profile.location}` : null,
+          profile.company ? `🏢 ${profile.company}` : null
+        ].filter(Boolean).join(' · ');
+        parts.push(`  <p><sub>${metaLine}</sub></p>`);
+      }
+
+      // Quick 4-box stat table (GitSkins signature layout)
+      parts.push(`\n  <table width="100%">`);
+      parts.push(`    <tr>`);
+      parts.push(`      <td width="25%" align="center"><strong>${(profile.followers || 0).toLocaleString()}</strong><br /><sub>Followers</sub></td>`);
+      parts.push(`      <td width="25%" align="center"><strong>${(profile.totalRepos || 0).toLocaleString()}</strong><br /><sub>Repositories</sub></td>`);
+      parts.push(`      <td width="25%" align="center"><strong>${(profile.totalStars || 0).toLocaleString()}</strong><br /><sub>Stars</sub></td>`);
+      parts.push(`      <td width="25%" align="center"><strong>${(profile.totalContributions || 0).toLocaleString()}</strong><br /><sub>Contributions</sub></td>`);
+      parts.push(`    </tr>`);
+      parts.push(`  </table>\n`);
+
+      parts.push(`  <p align="center">`);
       parts.push(`    <a href="https://github.com/${encodeURIComponent(username)}">`);
       parts.push(`      <img src="https://img.shields.io/github/followers/${encodeURIComponent(username)}?label=Followers&style=for-the-badge&color=${themeHex}&labelColor=161b22" alt="Followers" />`);
       parts.push(`    </a>`);
@@ -90,7 +121,7 @@ $ whoami
     }
   }
 
-  // 2. ABOUT SECTION
+  // 2. ABOUT & CAREER FOCUS
   if (profile.enabledSections.about) {
     if (isTerminal) {
       parts.push(`### 🖥️ \`cat /etc/bio.txt\``);
@@ -103,19 +134,19 @@ $ whoami
     }
 
     const bullets: string[] = [];
-    if (profile.company) bullets.push(`- 💼 **Current Role:** ${profile.company}`);
-    if (profile.location) bullets.push(`- 📍 **Based In:** ${profile.location}`);
+    if (profile.company) bullets.push(`- 💼 **Current Organization:** ${profile.company}`);
+    if (profile.location) bullets.push(`- 📍 **Location:** ${profile.location}`);
     if (profile.currentFocus) bullets.push(`- 🔭 **Current Focus:** ${profile.currentFocus}`);
     if (profile.learning) bullets.push(`- 🌱 **Currently Exploring:** ${profile.learning}`);
-    if (profile.socials.portfolio) bullets.push(`- 🌐 **Portfolio & Case Studies:** [${profile.socials.portfolio}](${profile.socials.portfolio})`);
-    if (profile.socials.email) bullets.push(`- 📬 **Reach Me At:** [${profile.socials.email}](mailto:${profile.socials.email})`);
+    if (profile.socials.portfolio) bullets.push(`- 🌐 **Portfolio & Web:** [${profile.socials.portfolio}](${profile.socials.portfolio})`);
+    if (profile.socials.email) bullets.push(`- 📬 **Get In Touch:** [${profile.socials.email}](mailto:${profile.socials.email})`);
 
     if (bullets.length > 0) {
       parts.push(bullets.join('\n') + '\n');
     }
   }
 
-  // 3. SKILLS / TECH STACK SECTION
+  // 3. SKILLS / TECH STACK
   if (profile.enabledSections.skills && profile.skills.length > 0) {
     if (isTerminal) {
       parts.push(`### ⚡ \`cat /usr/bin/tech-stack.sh\``);
@@ -127,10 +158,10 @@ $ whoami
     parts.push(`<p align="${isTerminal ? 'left' : 'center'}">\n  ${badges.join('\n  ')}\n</p>\n`);
   }
 
-  // 4. STATS & STREAK SECTION
+  // 4. STATS TELEMETRY & ACTIVITY
   if (profile.enabledSections.stats) {
     if (isTerminal) {
-      parts.push(`### 📊 \`sysinfo --github-metrics\``);
+      parts.push(`### 📊 \`sysinfo --github-telemetry\``);
     } else {
       parts.push(`## 📈 GitHub Telemetry & Velocity\n`);
     }
@@ -167,28 +198,47 @@ $ whoami
     }
   }
 
-  // 5. FEATURED PROJECTS SECTION
+  // 5. FEATURED / PINNED REPOSITORIES
   if (profile.enabledSections.projects && profile.projects.length > 0) {
     if (isTerminal) {
-      parts.push(`### 🚀 \`git log --branches --projects\``);
+      parts.push(`### 🚀 \`git log --branches --pinned\``);
     } else {
-      parts.push(`## 🚀 Featured Deployments & Projects\n`);
+      parts.push(`## 🚀 Featured Deployments & Pinned Repos\n`);
     }
 
-    for (const proj of profile.projects) {
-      const projTitle = proj.url ? `### [${sanitize(proj.name)}](${proj.url})` : `### ${sanitize(proj.name)}`;
-      parts.push(`${projTitle}`);
-      if (proj.description) {
-        parts.push(`${proj.description}\n`);
+    parts.push(`<table width="100%">`);
+    for (let i = 0; i < profile.projects.length; i += 2) {
+      const p1 = profile.projects[i];
+      const p2 = profile.projects[i + 1];
+
+      parts.push(`  <tr>`);
+      parts.push(`    <td width="50%" valign="top">`);
+      parts.push(`      <h3><a href="${p1.url}">${sanitize(p1.name)}</a></h3>`);
+      if (p1.description) parts.push(`      <p>${sanitize(p1.description)}</p>`);
+      if (p1.stars !== undefined) parts.push(`      <p>⭐ <b>${p1.stars.toLocaleString()}</b> stars</p>`);
+      if (p1.tech && p1.tech.length > 0) {
+        parts.push(`      <p><code>${p1.tech.join('</code> · <code>')}</code></p>`);
       }
-      if (proj.tech && proj.tech.length > 0) {
-        const techBadges = proj.tech.map(t => `\`${t}\``).join(' • ');
-        parts.push(`**Stack:** ${techBadges}\n`);
+      parts.push(`    </td>`);
+
+      if (p2) {
+        parts.push(`    <td width="50%" valign="top">`);
+        parts.push(`      <h3><a href="${p2.url}">${sanitize(p2.name)}</a></h3>`);
+        if (p2.description) parts.push(`      <p>${sanitize(p2.description)}</p>`);
+        if (p2.stars !== undefined) parts.push(`      <p>⭐ <b>${p2.stars.toLocaleString()}</b> stars</p>`);
+        if (p2.tech && p2.tech.length > 0) {
+          parts.push(`      <p><code>${p2.tech.join('</code> · <code>')}</code></p>`);
+        }
+        parts.push(`    </td>`);
+      } else {
+        parts.push(`    <td width="50%"></td>`);
       }
+      parts.push(`  </tr>`);
     }
+    parts.push(`</table>\n`);
   }
 
-  // 6. ARCHITECTURE DIAGRAM SECTION
+  // 6. ARCHITECTURE DIAGRAM (Mermaid)
   if (profile.enabledSections.architecture && profile.architectureDiagram?.enabled) {
     parts.push(`## 🏛️ System Architecture: \`${sanitize(profile.architectureDiagram.repoName || 'Primary Repository')}\`\n`);
     if (profile.architectureDiagram.explanation) {
@@ -203,7 +253,7 @@ ${profile.architectureDiagram.mermaidSyntax || `graph TD
 \`\`\`\n`);
   }
 
-  // 7. HIGHLIGHTS & ACHIEVEMENTS SECTION
+  // 7. HIGHLIGHTS & IMPACT
   if (profile.enabledSections.highlights && profile.achievements && profile.achievements.length > 0) {
     parts.push(`## 🏆 Key Milestones & Impact\n`);
     profile.achievements.forEach(ach => {

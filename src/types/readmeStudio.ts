@@ -46,6 +46,7 @@ export interface ReadmeTemplate {
   structure?: string;
   tone?: string;
   motionStyle?: string;
+  markdown?: string;
 }
 
 export interface ReadmeProjectItem {
@@ -67,6 +68,12 @@ export interface ReadmeArchitectureDiagram {
   mermaidSyntax: string;
 }
 
+export interface ReadmeLanguageStat {
+  name: string;
+  color: string;
+  percentage: number;
+}
+
 export interface ReadmeProfileData {
   username: string;
   fullName: string;
@@ -75,12 +82,19 @@ export interface ReadmeProfileData {
   company: string;
   location: string;
   avatarUrl: string;
+  followers?: number;
+  following?: number;
+  totalContributions?: number;
+  totalStars?: number;
+  totalRepos?: number;
+  languages?: ReadmeLanguageStat[];
   skills: string[];
   currentFocus: string;
   learning: string;
   achievements: string[];
   projects: ReadmeProjectItem[];
   architectureDiagram?: ReadmeArchitectureDiagram;
+  markdownMap?: Record<string, string>;
   socials: {
     github?: string;
     linkedin?: string;
