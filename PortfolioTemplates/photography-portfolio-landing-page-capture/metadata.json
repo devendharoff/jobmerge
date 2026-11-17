@@ -1,0 +1,25 @@
+{
+  "name": "Photography Portfolio Landing Page - Capture",
+  "slug": "photography-portfolio-landing-page-capture",
+  "category": "Portfolio",
+  "author": "Capture Studio",
+  "role": "Photography Portfolio Landing Page",
+  "description": "A breathtaking high-fashion, editorial, and event photography portfolio with interactive polaroid collage, circular image gallery, client proofing FAQ, and contact booking.",
+  "thumbnail": "https://cdn.jiro.build/thumbnails/templates/photography-portfolio-landing-page-capture-3a213e41.webp",
+  "videoPreview": "https://cdn.jiro.build/hover-videos/templates/photography-portfolio-landing-page-capture-000c2537.mp4",
+  "dependencies": [],
+  "sectionsCount": 11,
+  "components": [
+    "HeaderHero",
+    "AboutLogos",
+    "SelectedWorks",
+    "Services",
+    "WhyPolaroid",
+    "FAQ",
+    "Testimonials",
+    "InteractiveGrid",
+    "ContactBooking",
+    "MarqueeStatement",
+    "Footer"
+  ]
+}

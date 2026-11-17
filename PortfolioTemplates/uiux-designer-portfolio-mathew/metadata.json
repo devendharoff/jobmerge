@@ -1,0 +1,20 @@
+{
+  "name": "Uiux Designer Portfolio Mathew",
+  "slug": "uiux-designer-portfolio-mathew",
+  "category": "Portfolio",
+  "sectionsCount": 12,
+  "components": [
+    "Section01_HeaderHero",
+    "Section02_About",
+    "Section03_Content",
+    "Section04_Services",
+    "Section05_Works",
+    "Section06_Marquee",
+    "Section07_Testimonials",
+    "Section08_Works",
+    "Section09_Works",
+    "Section10_Footer",
+    "Section11_Footer",
+    "Section12_Footer"
+  ]
+}

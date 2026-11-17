@@ -134,7 +134,7 @@ export function PortfolioPromptModal({
     }
   };
 
-  const previewUrl = `https://jiro.build/preview/template/portfolio/${portfolio.slug}`;
+  const previewUrl = `/preview/template/portfolio/${portfolio.slug}`;
 
   return (
     <div 

@@ -1,0 +1,19 @@
+{
+  "name": "Ugc Creator Portfolio Landing Page Jake",
+  "slug": "ugc-creator-portfolio-landing-page-jake",
+  "category": "Portfolio",
+  "sectionsCount": 11,
+  "components": [
+    "Section01_HeaderHero",
+    "Section02_Testimonials",
+    "Section03_Testimonials",
+    "Section04_Works",
+    "Section05_Services",
+    "Section06_About",
+    "Section07_Testimonials",
+    "Section08_Works",
+    "Section09_About",
+    "Section10_About",
+    "Section11_Footer"
+  ]
+}

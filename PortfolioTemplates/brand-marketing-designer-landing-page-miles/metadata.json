@@ -1,0 +1,17 @@
+{
+  "name": "Brand Marketing Designer Landing Page Miles",
+  "slug": "brand-marketing-designer-landing-page-miles",
+  "category": "Portfolio",
+  "sectionsCount": 9,
+  "components": [
+    "Section01_HeaderHero",
+    "Section02_About",
+    "Section03_Services",
+    "Section04_Works",
+    "Section05_Works",
+    "Section06_Works",
+    "Section07_Testimonials",
+    "Section08_Works",
+    "Section09_Footer"
+  ]
+}

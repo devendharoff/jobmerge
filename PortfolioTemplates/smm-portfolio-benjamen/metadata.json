@@ -1,0 +1,19 @@
+{
+  "name": "Smm Portfolio Benjamen",
+  "slug": "smm-portfolio-benjamen",
+  "category": "Portfolio",
+  "sectionsCount": 11,
+  "components": [
+    "Section01_HeaderHero",
+    "Section02_About",
+    "Section03_Pricing",
+    "Section04_Works",
+    "Section05_Works",
+    "Section06_Marquee",
+    "Section07_Testimonials",
+    "Section08_Content",
+    "Section09_About",
+    "Section10_Works",
+    "Section11_Footer"
+  ]
+}

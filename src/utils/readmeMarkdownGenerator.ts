@@ -55,19 +55,93 @@ export function generateSkillBadge(skillName: string, theme: ReadmeTheme): strin
   return `![${cleanName}](https://img.shields.io/badge/${encodeURIComponent(cleanName)}-${badgeBg}?style=for-the-badge${logoParam}&labelColor=${hex}&color=${badgeBg})`;
 }
 
+export function customizeTemplateMarkdown(
+  rawMarkdown: string,
+  profile: ReadmeProfileData,
+  theme: ReadmeTheme
+): string {
+  if (!rawMarkdown) return '';
+  const currentUsername = profile.username || 'antfu';
+  const currentName = profile.fullName || currentUsername;
+  const currentAvatar = profile.avatarUrl || `https://github.com/${currentUsername}.png`;
+  const currentTheme = theme.id || 'aurora';
+
+  let result = rawMarkdown;
+
+  // Replace theme parameter across all API URLs
+  result = result.replace(/theme=[a-zA-Z0-9_\-]+/g, `theme=${encodeURIComponent(currentTheme)}`);
+
+  // Replace username in query parameters
+  result = result.replace(/username=[a-zA-Z0-9_\-]+/g, `username=${encodeURIComponent(currentUsername)}`);
+  
+  // Replace avatar in query parameters
+  result = result.replace(/avatar=https%3A%2F%2F[^\s&"']+/g, `avatar=${encodeURIComponent(currentAvatar)}`);
+  
+  // Replace GitHub links and mentions
+  result = result.replace(/https:\/\/github\.com\/antfu/g, `https://github.com/${currentUsername}`);
+  result = result.replace(/github\.com\/antfu/g, `github.com/${currentUsername}`);
+  result = result.replace(/@antfu/g, `@${currentUsername}`);
+
+  // Replace sample name
+  result = result.replace(/Anthony%20Fu/g, encodeURIComponent(currentName));
+  result = result.replace(/Anthony Fu/g, currentName);
+
+  // If user has custom title or bio
+  if (profile.title && profile.title !== 'Frontend or full-stack engineer') {
+    result = result.replace(/Frontend or full-stack engineer/g, profile.title);
+  }
+  if (profile.bio && profile.bio !== 'A ship in harbor is safe, but that is not what ships are built for.') {
+    result = result.replace(/A ship in harbor is safe, but that is not what ships are built for\./g, profile.bio);
+  }
+  if (profile.location && profile.location !== 'Gifu, Japan') {
+    result = result.replace(/Gifu, Japan/g, profile.location);
+  }
+  if (profile.company && profile.company !== '@vercel | @nuxt') {
+    result = result.replace(/@vercel \| @nuxt/g, profile.company);
+  }
+
+  // Replace website
+  if (profile.socials.portfolio && profile.socials.portfolio !== 'https://antfu.me') {
+    result = result.replace(/https:\/\/antfu\.me/g, profile.socials.portfolio);
+    result = result.replace(/antfu\.me/g, profile.socials.portfolio.replace(/^https?:\/\//, ''));
+  }
+
+  // Replace numbers in tables if changed from antfu default
+  if (profile.followers && profile.followers !== 40761) {
+    result = result.replace(/40,761/g, profile.followers.toLocaleString());
+  }
+  if (profile.totalStars && profile.totalStars !== 66816 && profile.totalStars !== 66817 && profile.totalStars !== 66818) {
+    result = result.replace(/66,817/g, profile.totalStars.toLocaleString());
+    result = result.replace(/66,818/g, profile.totalStars.toLocaleString());
+    result = result.replace(/66817/g, String(profile.totalStars));
+    result = result.replace(/66818/g, String(profile.totalStars));
+  }
+  if (profile.totalContributions && profile.totalContributions !== 3984) {
+    result = result.replace(/3,984/g, profile.totalContributions.toLocaleString());
+  }
+  if (profile.totalRepos && profile.totalRepos !== 258) {
+    result = result.replace(/>258</g, `>${profile.totalRepos.toLocaleString()}<`);
+  }
+
+  return result;
+}
+
 export function generateReadmeMarkdown(
   profile: ReadmeProfileData,
   template: ReadmeTemplate,
   theme: ReadmeTheme
 ): string {
-  // If we have a pre-generated template markdown from the user sync, we can apply dynamic theme replacements:
-  const rawPreTemplate = profile.markdownMap?.[template.id] || template.markdown;
-  if (rawPreTemplate && rawPreTemplate.length > 50) {
-    // Replace theme query params to support instantaneous 1-click theme changing
-    let dynamicMarkdown = rawPreTemplate.replace(/theme=[a-zA-Z0-9_\-]+/g, `theme=${theme.id}`);
-    return dynamicMarkdown;
+  // 1. If user has customized pre-rendered markdown from the live sync
+  if (profile.markdownMap?.[template.id]) {
+    return customizeTemplateMarkdown(profile.markdownMap[template.id], profile, theme);
   }
 
+  // 2. If the template has complete raw markdown stored
+  if (template.markdown && template.markdown.length > 50) {
+    return customizeTemplateMarkdown(template.markdown, profile, theme);
+  }
+
+  // 3. Complete standalone fallback generator
   const parts: string[] = [];
   const themeHex = theme.color.replace('#', '');
   const bgHex = theme.bgDark.replace('#', '');
@@ -75,7 +149,7 @@ export function generateReadmeMarkdown(
   const name = profile.fullName || username;
   const isTerminal = template.id.includes('terminal') || template.category === 'open-source';
 
-  // 1. HEADER HERO BANNER & IDENTITY
+  // Header
   if (profile.enabledSections.header) {
     if (isTerminal) {
       parts.push(`\`\`\`bash
@@ -97,7 +171,6 @@ $ whoami
         parts.push(`  <p><sub>${metaLine}</sub></p>`);
       }
 
-      // Quick 4-box stat table (GitSkins signature layout)
       parts.push(`\n  <table width="100%">`);
       parts.push(`    <tr>`);
       parts.push(`      <td width="25%" align="center"><strong>${(profile.followers || 0).toLocaleString()}</strong><br /><sub>Followers</sub></td>`);
@@ -121,91 +194,41 @@ $ whoami
     }
   }
 
-  // 2. ABOUT & CAREER FOCUS
+  // About
   if (profile.enabledSections.about) {
-    if (isTerminal) {
-      parts.push(`### 🖥️ \`cat /etc/bio.txt\``);
-    } else {
-      parts.push(`## 💫 About Me`);
-    }
-
-    if (profile.bio) {
-      parts.push(`> ${profile.bio}\n`);
-    }
-
+    parts.push(`## 💫 About Me`);
+    if (profile.bio) parts.push(`> ${profile.bio}\n`);
     const bullets: string[] = [];
     if (profile.company) bullets.push(`- 💼 **Current Organization:** ${profile.company}`);
     if (profile.location) bullets.push(`- 📍 **Location:** ${profile.location}`);
     if (profile.currentFocus) bullets.push(`- 🔭 **Current Focus:** ${profile.currentFocus}`);
     if (profile.learning) bullets.push(`- 🌱 **Currently Exploring:** ${profile.learning}`);
     if (profile.socials.portfolio) bullets.push(`- 🌐 **Portfolio & Web:** [${profile.socials.portfolio}](${profile.socials.portfolio})`);
-    if (profile.socials.email) bullets.push(`- 📬 **Get In Touch:** [${profile.socials.email}](mailto:${profile.socials.email})`);
-
-    if (bullets.length > 0) {
-      parts.push(bullets.join('\n') + '\n');
-    }
+    if (bullets.length > 0) parts.push(bullets.join('\n') + '\n');
   }
 
-  // 3. SKILLS / TECH STACK
+  // Skills
   if (profile.enabledSections.skills && profile.skills.length > 0) {
-    if (isTerminal) {
-      parts.push(`### ⚡ \`cat /usr/bin/tech-stack.sh\``);
-    } else {
-      parts.push(`## 🛠️ Tech Stack & Proficiencies\n`);
-    }
-
+    parts.push(`## 🛠️ Tech Stack & Proficiencies\n`);
     const badges = profile.skills.map(s => generateSkillBadge(s, theme));
-    parts.push(`<p align="${isTerminal ? 'left' : 'center'}">\n  ${badges.join('\n  ')}\n</p>\n`);
+    parts.push(`<p align="center">\n  ${badges.join('\n  ')}\n</p>\n`);
   }
 
-  // 4. STATS TELEMETRY & ACTIVITY
+  // Telemetry & Stats
   if (profile.enabledSections.stats) {
-    if (isTerminal) {
-      parts.push(`### 📊 \`sysinfo --github-telemetry\``);
-    } else {
-      parts.push(`## 📈 GitHub Telemetry & Velocity\n`);
-    }
-
-    const statsCards: string[] = [];
+    parts.push(`## 📈 GitHub Telemetry & Velocity\n`);
     const statsThemeParam = theme.statsTheme || 'tokyonight';
-
-    if (profile.statsConfig.showStatsCard) {
-      statsCards.push(
-        `<img src="https://github-readme-stats.vercel.app/api?username=${encodeURIComponent(username)}&show_icons=true&theme=${statsThemeParam}&hide_border=true&title_color=${themeHex}&icon_color=${themeHex}&text_color=e6edf3&bg_color=${bgHex}" height="175" alt="${username}'s GitHub stats" />`
-      );
-    }
-
-    if (profile.statsConfig.showStreak) {
-      statsCards.push(
-        `<img src="https://github-readme-streak-stats.herokuapp.com/?user=${encodeURIComponent(username)}&theme=${statsThemeParam}&hide_border=true&ring=${themeHex}&fire=${themeHex}&currStreakLabel=${themeHex}&background=${bgHex}" height="175" alt="${username}'s GitHub streak" />`
-      );
-    }
-
-    if (profile.statsConfig.showTopLanguages) {
-      statsCards.push(
-        `<img src="https://github-readme-stats.vercel.app/api/top-langs/?username=${encodeURIComponent(username)}&layout=compact&theme=${statsThemeParam}&hide_border=true&title_color=${themeHex}&text_color=e6edf3&bg_color=${bgHex}" height="175" alt="Top Languages" />`
-      );
-    }
-
-    if (statsCards.length > 0) {
-      parts.push(`<div align="center">\n  ${statsCards.join('\n  &nbsp;&nbsp;\n  ')}\n</div>\n`);
-    }
-
-    if (profile.statsConfig.showHeatmap) {
-      parts.push(
-        `<div align="center">\n  <img src="https://github-readme-activity-graph.vercel.app/graph?username=${encodeURIComponent(username)}&theme=react-dark&color=${themeHex}&line=${themeHex}&point=${themeHex}&area=true&hide_border=true" width="100%" alt="Contribution Graph" />\n</div>\n`
-      );
-    }
+    const statsCards: string[] = [
+      `<img src="https://github-readme-stats.vercel.app/api?username=${encodeURIComponent(username)}&show_icons=true&theme=${statsThemeParam}&hide_border=true&title_color=${themeHex}&icon_color=${themeHex}&text_color=e6edf3&bg_color=${bgHex}" height="175" alt="${username}'s GitHub stats" />`,
+      `<img src="https://github-readme-streak-stats.herokuapp.com/?user=${encodeURIComponent(username)}&theme=${statsThemeParam}&hide_border=true&ring=${themeHex}&fire=${themeHex}&currStreakLabel=${themeHex}&background=${bgHex}" height="175" alt="${username}'s GitHub streak" />`,
+      `<img src="https://github-readme-stats.vercel.app/api/top-langs/?username=${encodeURIComponent(username)}&layout=compact&theme=${statsThemeParam}&hide_border=true&title_color=${themeHex}&text_color=e6edf3&bg_color=${bgHex}" height="175" alt="Top Languages" />`
+    ];
+    parts.push(`<div align="center">\n  ${statsCards.join('\n  &nbsp;&nbsp;\n  ')}\n</div>\n`);
   }
 
-  // 5. FEATURED / PINNED REPOSITORIES
+  // Pinned Projects
   if (profile.enabledSections.projects && profile.projects.length > 0) {
-    if (isTerminal) {
-      parts.push(`### 🚀 \`git log --branches --pinned\``);
-    } else {
-      parts.push(`## 🚀 Featured Deployments & Pinned Repos\n`);
-    }
-
+    parts.push(`## 🚀 Featured Deployments & Pinned Repos\n`);
     parts.push(`<table width="100%">`);
     for (let i = 0; i < profile.projects.length; i += 2) {
       const p1 = profile.projects[i];
@@ -216,9 +239,6 @@ $ whoami
       parts.push(`      <h3><a href="${p1.url}">${sanitize(p1.name)}</a></h3>`);
       if (p1.description) parts.push(`      <p>${sanitize(p1.description)}</p>`);
       if (p1.stars !== undefined) parts.push(`      <p>⭐ <b>${p1.stars.toLocaleString()}</b> stars</p>`);
-      if (p1.tech && p1.tech.length > 0) {
-        parts.push(`      <p><code>${p1.tech.join('</code> · <code>')}</code></p>`);
-      }
       parts.push(`    </td>`);
 
       if (p2) {
@@ -226,9 +246,6 @@ $ whoami
         parts.push(`      <h3><a href="${p2.url}">${sanitize(p2.name)}</a></h3>`);
         if (p2.description) parts.push(`      <p>${sanitize(p2.description)}</p>`);
         if (p2.stars !== undefined) parts.push(`      <p>⭐ <b>${p2.stars.toLocaleString()}</b> stars</p>`);
-        if (p2.tech && p2.tech.length > 0) {
-          parts.push(`      <p><code>${p2.tech.join('</code> · <code>')}</code></p>`);
-        }
         parts.push(`    </td>`);
       } else {
         parts.push(`    <td width="50%"></td>`);
@@ -238,58 +255,48 @@ $ whoami
     parts.push(`</table>\n`);
   }
 
-  // 6. ARCHITECTURE DIAGRAM (Mermaid)
-  if (profile.enabledSections.architecture && profile.architectureDiagram?.enabled) {
-    parts.push(`## 🏛️ System Architecture: \`${sanitize(profile.architectureDiagram.repoName || 'Primary Repository')}\`\n`);
-    if (profile.architectureDiagram.explanation) {
-      parts.push(`> ${profile.architectureDiagram.explanation}\n`);
-    }
-    parts.push(`\`\`\`mermaid
-${profile.architectureDiagram.mermaidSyntax || `graph TD
-  Client[Web Client] --> Gateway[API Gateway / Edge Router]
-  Gateway --> Service[Core Application Microservice]
-  Service --> Cache[(Redis Cache)]
-  Service --> DB[(PostgreSQL Main)]`}
-\`\`\`\n`);
-  }
-
-  // 7. HIGHLIGHTS & IMPACT
-  if (profile.enabledSections.highlights && profile.achievements && profile.achievements.length > 0) {
-    parts.push(`## 🏆 Key Milestones & Impact\n`);
-    profile.achievements.forEach(ach => {
-      parts.push(`- ⭐ ${ach}`);
-    });
-    parts.push('');
-  }
-
-  // 8. CONNECT / SOCIALS FOOTER
+  // Connect
   if (profile.enabledSections.connect) {
     parts.push(`\n---\n`);
     parts.push(`<div align="center">\n  <h3>🤝 Let's Connect & Collaborate</h3>\n  <p>`);
-    
     const socialLinks: string[] = [];
-    if (profile.socials.github) {
-      socialLinks.push(`<a href="${profile.socials.github}" target="_blank"><img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" /></a>`);
-    }
-    if (profile.socials.linkedin) {
-      socialLinks.push(`<a href="${profile.socials.linkedin}" target="_blank"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>`);
-    }
-    if (profile.socials.portfolio) {
-      socialLinks.push(`<a href="${profile.socials.portfolio}" target="_blank"><img src="https://img.shields.io/badge/Portfolio-${themeHex}?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Portfolio" /></a>`);
-    }
-    if (profile.socials.twitter) {
-      socialLinks.push(`<a href="${profile.socials.twitter}" target="_blank"><img src="https://img.shields.io/badge/X-000000?style=for-the-badge&logo=x&logoColor=white" alt="Twitter" /></a>`);
-    }
-    if (profile.socials.email) {
-      socialLinks.push(`<a href="mailto:${profile.socials.email}"><img src="https://img.shields.io/badge/Email-${themeHex}?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" /></a>`);
-    }
-
+    if (profile.socials.github) socialLinks.push(`<a href="${profile.socials.github}"><img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" /></a>`);
+    if (profile.socials.linkedin) socialLinks.push(`<a href="${profile.socials.linkedin}"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>`);
+    if (profile.socials.portfolio) socialLinks.push(`<a href="${profile.socials.portfolio}"><img src="https://img.shields.io/badge/Portfolio-${themeHex}?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Portfolio" /></a>`);
     parts.push(`    ${socialLinks.join('\n    ')}`);
-    parts.push(`  </p>`);
-    parts.push(`  <br/>`);
-    parts.push(`  <sub>Crafted with <a href="https://jobmerge.com">JobMerge README Studio</a> • Template: <b>${template.label}</b> • Skin: <b>${theme.name}</b></sub>`);
-    parts.push(`</div>`);
+    parts.push(`  </p>\n</div>`);
   }
 
   return parts.join('\n\n');
+}
+
+export function renderReadmeToHtml(markdown: string): string {
+  if (!markdown) return '';
+
+  let html = markdown;
+
+  // Preserve and convert code fences
+  html = html.replace(/```([a-zA-Z0-9_\-]+)?\n([\s\S]*?)```/g, (_match, _lang, code) => {
+    return `<pre class="p-3 bg-slate-950 rounded-lg overflow-x-auto my-3 font-mono text-xs text-slate-300"><code>${code.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></pre>`;
+  });
+
+  // Convert markdown headers
+  html = html.replace(/^### (.*$)/gim, '<h3 class="text-base font-bold text-white mt-4 mb-2">$1</h3>');
+  html = html.replace(/^## (.*$)/gim, '<h2 class="text-xl font-bold text-white border-b border-slate-800 pb-2 mt-6 mb-3">$1</h2>');
+  html = html.replace(/^# (.*$)/gim, '<h1 class="text-2xl font-black text-white mt-4 mb-3">$1</h1>');
+
+  // Convert markdown bold and italic
+  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '<em>$1</em>');
+
+  // Convert markdown links [text](url) (ignoring ![alt](url))
+  html = html.replace(/(?<!\!)\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer" class="text-emerald-400 hover:underline">$1</a>');
+
+  // Convert markdown images ![alt](url)
+  html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" class="inline-block rounded max-w-full my-1" />');
+
+  // Convert horizontal rules
+  html = html.replace(/^---$/gim, '<hr class="border-slate-800 my-6" />');
+
+  return html;
 }

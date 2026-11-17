@@ -1,40 +1,30 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
-  Sparkles, 
-  Github, 
+  Play, 
+  Search, 
+  ExternalLink, 
   FileText, 
-  Download, 
-  Copy, 
   Check, 
-  Palette, 
-  Layers, 
-  Code2, 
-  RefreshCw, 
-  Sliders, 
-  User, 
-  Plus, 
-  Trash2, 
-  ExternalLink,
-  ChevronDown,
-  ChevronRight,
-  Info,
-  CheckCircle2,
+  Copy, 
+  Download, 
+  ChevronDown, 
+  BookOpen, 
+  Github, 
+  MessageSquare, 
+  X, 
+  Sparkles, 
+  Star, 
+  Users, 
+  GitFork,
   ArrowRight,
-  Search,
-  BookOpen,
-  Star,
-  Users,
-  GitPullRequest,
-  HelpCircle,
-  Flame,
-  Zap,
-  Briefcase
+  Bookmark,
+  RefreshCw,
+  Info
 } from 'lucide-react';
-import { ReadmeProfileData, ReadmeTemplate, ReadmeTheme, ReadmeSectionId } from '../../types/readmeStudio';
-import { README_THEMES, getThemeById } from '../../data/readmeThemes';
+import { ReadmeProfileData, ReadmeTemplate, ReadmeTheme } from '../../types/readmeStudio';
 import { README_TEMPLATES, getTemplateById } from '../../data/readmeTemplates';
-import { ReadmePreview } from './ReadmePreview';
-import { ReadmeTemplateModal } from './ReadmeTemplateModal';
+import { README_THEMES, getThemeById } from '../../data/readmeThemes';
+import { generateReadmeMarkdown, renderReadmeToHtml } from '../../utils/readmeMarkdownGenerator';
 
 interface ReadmeStudioProps {
   initialUserData?: {
@@ -52,89 +42,73 @@ interface ReadmeStudioProps {
 }
 
 export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuilder }: ReadmeStudioProps) {
-  const [selectedTheme, setSelectedTheme] = useState<ReadmeTheme>(() => getThemeById('github-dark'));
-  const [selectedTemplate, setSelectedTemplate] = useState<ReadmeTemplate>(() => getTemplateById('showcase') || README_TEMPLATES[0]);
-  const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
-  const [isFetchingGitHub, setIsFetchingGitHub] = useState(false);
-  const [fetchSuccess, setFetchSuccess] = useState<string | null>(null);
-  const [fetchError, setFetchError] = useState<string | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [inputUsername, setInputUsername] = useState<string>(
-    initialUserData?.github?.replace(/https?:\/\/github\.com\/?/, '') || 'octocat'
-  );
-  const [activeTab, setActiveTab] = useState<'profile' | 'sections' | 'skills' | 'projects' | 'architecture'>('profile');
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-
-  // Profile Data State
+  // Default Sample User: Anthony Fu (as shown in the official reference screenshot)
   const [profile, setProfile] = useState<ReadmeProfileData>(() => ({
-    username: initialUserData?.github?.replace(/https?:\/\/github\.com\/?/, '') || 'octocat',
-    fullName: initialUserData?.name || 'The Octocat',
-    title: initialUserData?.title || 'Full Stack Engineer & Open Source Creator',
-    bio: initialUserData?.bio || 'Building useful developer tools and shipping in public. Passionate about performant web systems and clean architectures.',
-    company: 'GitHub / Independent',
-    location: 'San Francisco, CA',
-    avatarUrl: 'https://avatars.githubusercontent.com/u/583231?v=4',
-    followers: 12450,
-    following: 9,
-    totalContributions: 3820,
-    totalStars: 42100,
-    totalRepos: 18,
+    username: initialUserData?.github?.replace(/https?:\/\/github\.com\/?/, '') || 'antfu',
+    fullName: initialUserData?.name || 'Anthony Fu',
+    title: initialUserData?.title || 'Frontend or full-stack engineer',
+    bio: initialUserData?.bio || 'A ship in harbor is safe, but that is not what ships are built for.',
+    company: '@vercel | @nuxt',
+    location: 'Gifu, Japan',
+    avatarUrl: 'https://avatars.githubusercontent.com/u/11247099?v=4',
+    followers: 40761,
+    following: 38,
+    totalContributions: 3984,
+    totalStars: 66816,
+    totalRepos: 258,
     languages: [
-      { name: 'TypeScript', color: '#3178c6', percentage: 54 },
-      { name: 'Ruby', color: '#701516', percentage: 22 },
-      { name: 'Python', color: '#3572A5', percentage: 14 },
-      { name: 'Go', color: '#00ADD8', percentage: 10 }
+      { name: 'TypeScript', color: '#3178c6', percentage: 72 },
+      { name: 'JavaScript', color: '#f7df1e', percentage: 14 },
+      { name: 'Vue', color: '#41b883', percentage: 9 },
+      { name: 'Markdown', color: '#083fa1', percentage: 5 }
     ],
     skills: initialUserData?.skills?.length ? initialUserData.skills : [
-      'TypeScript', 'React', 'Next.js', 'Node.js', 'Python', 'TailwindCSS', 
-      'PostgreSQL', 'Docker', 'AWS', 'Redis', 'GraphQL', 'Git'
+      'TypeScript', 'JavaScript', 'Vue', 'Next.js', 'Vite', 'Nuxt', 'Node.js', 'TailwindCSS'
     ],
-    currentFocus: 'Full-stack platforms, cloud microservices and high-contrast UI systems',
-    learning: 'Rust, WebAssembly & Autonomous Agents',
+    currentFocus: 'Vite ecosystem, unplugin tooling, and elegant developer experience',
+    learning: 'WebAssembly, Rust & Performance Compiler Optimizations',
     achievements: [
-      'Architected distributed event streaming platform handling 10M+ daily events',
-      'Creator of multiple open-source utilities with 2,500+ GitHub stars',
-      'Reduced median bundle size by 40% using code splitting and modern bundling'
+      'Core team member of Vue, Vite, and Nuxt',
+      'Over 66,000 GitHub stars across open source projects',
+      'Top 0.01% global GitHub contributor with 4K+ contributions annually'
     ],
     projects: [
       {
         id: '1',
-        name: 'Spoon-Knife',
-        description: 'This repo is for forking, experimenting, and mastering GitHub workflows.',
-        url: 'https://github.com/octocat/Spoon-Knife',
-        stars: 12500,
-        forks: 142000,
-        language: 'HTML',
-        tech: ['HTML', 'Git', 'Workflow']
+        name: 'vite',
+        description: 'Next generation frontend tooling. It is fast!',
+        url: 'https://github.com/vitejs/vite',
+        stars: 71200,
+        forks: 6200,
+        language: 'TypeScript',
+        tech: ['TypeScript', 'Rollup', 'ESBuild']
       },
       {
         id: '2',
-        name: 'Hello-World',
-        description: 'First public demo repository for onboarding, testing, and contribution graphs.',
-        url: 'https://github.com/octocat/Hello-World',
-        stars: 2500,
-        forks: 1800,
-        language: 'Markdown',
-        tech: ['Markdown', 'OpenSource']
+        name: 'slidev',
+        description: 'Presentation slides for developers powered by Vite & Vue.',
+        url: 'https://github.com/slidevjs/slidev',
+        stars: 32400,
+        forks: 1400,
+        language: 'TypeScript',
+        tech: ['Vue', 'Vite', 'Markdown']
       }
     ],
     architectureDiagram: {
       enabled: true,
-      repoName: 'Spoon-Knife Architecture',
-      explanation: 'High-level deployment model across edge CDN and distributed services.',
+      repoName: 'Slidev Reactive Compiler',
+      explanation: 'Live hot module replacement and markdown-to-slide AST transformer.',
       mermaidSyntax: `graph LR
-  Client[Web Client] --> Edge[Edge CDN / Proxy]
-  Edge --> Gateway[API Gateway]
-  Gateway --> Service[Core Microservice]
-  Service --> Cache[(Redis Cache)]
-  Service --> DB[(PostgreSQL)]`
+  Markdown[Slide Markdown] --> Parser[Unified AST Parser]
+  Parser --> HMR[Vite HMR Engine]
+  HMR --> Web[Browser Canvas]`
     },
     socials: {
-      github: initialUserData?.github || 'https://github.com/octocat',
-      linkedin: initialUserData?.linkedin || 'https://linkedin.com/in/octocat',
-      portfolio: initialUserData?.portfolio || 'https://jobmerge.com',
-      email: initialUserData?.email || 'octocat@github.com',
-      twitter: 'https://twitter.com/octocat'
+      github: 'https://github.com/antfu',
+      linkedin: 'https://linkedin.com/in/antfu',
+      portfolio: 'https://antfu.me',
+      email: 'anthonyfu117@hotmail.com',
+      twitter: 'https://twitter.com/antfu7'
     },
     enabledSections: {
       header: true,
@@ -156,778 +130,680 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
     }
   }));
 
-  // Automatic Data Fetch on User Query
-  const fetchGitHubDetails = async (targetUsername: string) => {
-    const cleanUser = (targetUsername || '').trim();
-    if (!cleanUser) return;
+  // Selected Template & Theme
+  const [selectedTemplate, setSelectedTemplate] = useState<ReadmeTemplate>(() => 
+    README_TEMPLATES.find(t => t.id === 'showcase') || README_TEMPLATES[0]
+  );
+  const [selectedTheme, setSelectedTheme] = useState<ReadmeTheme>(() => 
+    getThemeById('aurora')
+  );
 
-    setIsFetchingGitHub(true);
-    setFetchError(null);
-    setFetchSuccess(null);
+  // Filter States
+  const [activeFilter, setActiveFilter] = useState<string>('free');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [usernameInput, setUsernameInput] = useState<string>('antfu');
+  const [isFetching, setIsFetching] = useState<boolean>(false);
+  const [fetchNotice, setFetchNotice] = useState<string | null>(null);
+  const [previewTab, setPreviewTab] = useState<'preview' | 'code'>('preview');
+  const [copied, setCopied] = useState<boolean>(false);
+  const [savedTemplates, setSavedTemplates] = useState<Record<string, boolean>>({});
+  const [showFeedback, setShowFeedback] = useState<boolean>(true);
+
+  // Fetch Public GitHub Data
+  const handleFetchProfile = async (targetUser: string) => {
+    const cleanUser = targetUser.trim().replace(/^@+/, '');
+    if (!cleanUser) return;
+    setIsFetching(true);
+    setFetchNotice(null);
 
     try {
-      // 1. Try GitSkins onboarding API first (provides rich pre-calculated stats + templates)
-      const res = await fetch(`https://www.gitskins.com/api/onboarding/templates?username=${encodeURIComponent(cleanUser)}`);
+      // 1. Call our Next.js backend proxy route (bypasses browser CORS & aggregates full profile stats)
+      const res = await fetch(`/api/readme-profile?username=${encodeURIComponent(cleanUser)}`);
       if (res.ok) {
         const data = await res.json();
         if (data.ok && data.profile) {
           const p = data.profile;
-
-          // Build markdown map for fast 1-click template changing
-          const mdMap: Record<string, string> = {};
-          if (Array.isArray(data.templates)) {
-            data.templates.forEach((t: any) => {
-              if (t.id && t.markdown) {
-                mdMap[t.id] = t.markdown;
-              }
-            });
-          }
-
-          // Build project items from pinned repos
-          const pinned: any[] = (p.pinnedRepos || []).map((repo: any, idx: number) => ({
-            id: String(idx + 1),
-            name: repo.name,
-            description: repo.description || 'Open source repository.',
-            url: repo.url,
-            stars: repo.stars,
-            forks: repo.forks,
-            language: repo.language,
-            tech: [repo.language].filter(Boolean)
-          }));
+          const mdMap = data.markdownMap || {};
 
           setProfile(prev => ({
             ...prev,
-            username: cleanUser,
-            fullName: p.name || cleanUser,
-            bio: p.bio || prev.bio,
+            username: p.username || cleanUser,
+            fullName: p.fullName || cleanUser,
+            title: p.bio ? (p.bio.length > 55 ? 'Software Engineer' : p.bio) : prev.title,
+            bio: p.bio || `Developer building and shipping software with ${p.languages?.[0]?.name || 'modern tools'}.`,
             company: p.company || prev.company,
             location: p.location || prev.location,
             avatarUrl: p.avatarUrl || `https://github.com/${cleanUser}.png`,
-            followers: p.followers || prev.followers,
-            following: p.following || prev.following,
-            totalContributions: p.totalContributions || prev.totalContributions,
-            totalStars: p.totalStars || prev.totalStars,
-            totalRepos: p.totalRepos || prev.totalRepos,
-            languages: p.languages || prev.languages,
-            projects: pinned.length > 0 ? pinned : prev.projects,
+            followers: p.followers ?? prev.followers,
+            totalContributions: p.totalContributions ?? prev.totalContributions,
+            totalStars: p.totalStars ?? prev.totalStars,
+            totalRepos: p.totalRepos ?? prev.totalRepos,
+            languages: p.languages?.length ? p.languages : prev.languages,
+            skills: p.languages?.length ? p.languages.map((l: any) => l.name) : prev.skills,
+            projects: p.pinnedRepos?.length ? p.pinnedRepos : prev.projects,
             markdownMap: mdMap,
             socials: {
               ...prev.socials,
               github: `https://github.com/${cleanUser}`,
+              portfolio: p.socials?.portfolio || prev.socials.portfolio
             }
           }));
 
-          setFetchSuccess(`Successfully synced all GitHub data for @${cleanUser}!`);
-          setTimeout(() => setFetchSuccess(null), 4000);
-          setIsFetchingGitHub(false);
+          setFetchNotice(`✓ Synced @${cleanUser} (${p.totalRepos} repos, ${(p.totalStars || 0).toLocaleString()} stars)`);
+          setTimeout(() => setFetchNotice(null), 4000);
+          setIsFetching(false);
           return;
         }
       }
 
-      // 2. Fallback to public GitHub REST API
+      // 2. Direct GitHub API Fallback
       const ghRes = await fetch(`https://api.github.com/users/${encodeURIComponent(cleanUser)}`);
-      if (!ghRes.ok) {
-        throw new Error(`GitHub user "${cleanUser}" not found (${ghRes.status})`);
-      }
-      const ghUser = await ghRes.json();
-
-      let repoProjects: any[] = [];
-      try {
-        const repoRes = await fetch(`https://api.github.com/users/${encodeURIComponent(cleanUser)}/repos?sort=updated&per_page=6`);
-        if (repoRes.ok) {
-          const reposData = await repoRes.json();
-          if (Array.isArray(reposData)) {
-            repoProjects = reposData.map((r: any) => ({
-              id: String(r.id),
-              name: r.name,
-              description: r.description || 'Open source project repository.',
-              url: r.html_url,
-              stars: r.stargazers_count,
-              forks: r.forks_count,
-              language: r.language,
-              tech: [r.language].filter(Boolean)
-            }));
+      if (ghRes.ok) {
+        const u = await ghRes.json();
+        setProfile(prev => ({
+          ...prev,
+          username: u.login,
+          fullName: u.name || u.login,
+          bio: u.bio || prev.bio,
+          company: u.company || prev.company,
+          location: u.location || prev.location,
+          avatarUrl: u.avatar_url,
+          followers: u.followers,
+          totalRepos: u.public_repos,
+          socials: {
+            ...prev.socials,
+            github: u.html_url,
+            portfolio: u.blog || prev.socials.portfolio
           }
-        }
-      } catch (e) {}
-
-      setProfile(prev => ({
-        ...prev,
-        username: ghUser.login,
-        fullName: ghUser.name || ghUser.login,
-        bio: ghUser.bio || prev.bio,
-        company: ghUser.company || prev.company,
-        location: ghUser.location || prev.location,
-        avatarUrl: ghUser.avatar_url || prev.avatarUrl,
-        followers: ghUser.followers || prev.followers,
-        following: ghUser.following || prev.following,
-        totalRepos: ghUser.public_repos || prev.totalRepos,
-        socials: {
-          ...prev.socials,
-          github: ghUser.html_url,
-          portfolio: ghUser.blog || prev.socials.portfolio,
-          twitter: ghUser.twitter_username ? `https://twitter.com/${ghUser.twitter_username}` : prev.socials.twitter
-        },
-        projects: repoProjects.length > 0 ? repoProjects : prev.projects
-      }));
-
-      setFetchSuccess(`Synced @${ghUser.login} from GitHub.`);
-      setTimeout(() => setFetchSuccess(null), 4000);
-    } catch (err: any) {
-      setFetchError(err.message || 'Failed to sync GitHub profile.');
-      setTimeout(() => setFetchError(null), 4000);
-    } finally {
-      setIsFetchingGitHub(false);
-    }
-  };
-
-  // Section toggle helper
-  const toggleSection = (sectionId: ReadmeSectionId) => {
-    setProfile(prev => ({
-      ...prev,
-      enabledSections: {
-        ...prev.enabledSections,
-        [sectionId]: !prev.enabledSections[sectionId]
+        }));
+        setFetchNotice(`✓ Synced @${cleanUser} from GitHub`);
+        setTimeout(() => setFetchNotice(null), 4000);
+      } else {
+        setFetchNotice(`User @${cleanUser} not found`);
+        setTimeout(() => setFetchNotice(null), 4000);
       }
-    }));
+    } catch (err) {
+      console.error(err);
+      setFetchNotice(`Could not fetch @${cleanUser}`);
+      setTimeout(() => setFetchNotice(null), 4000);
+    } finally {
+      setIsFetching(false);
+    }
   };
 
-  // FAQ data
-  const faqs = [
-    {
-      q: 'Is README Studio completely free to use?',
-      a: 'Yes. Preview every README template and theme skin with full live telemetry for free, without needing any credit card or subscription.'
-    },
-    {
-      q: 'Do I need to authenticate or give GitHub permissions to preview?',
-      a: 'No! You can type any public GitHub username (or click any example like torvalds or shadcn) to preview their real repositories, languages, and contribution velocity instantly.'
-    },
-    {
-      q: 'How does 1-click theme changing work?',
-      a: 'All 20 color themes (Dracula, Neon Cyberpunk, Matrix, GitHub Dark, Aurora, Hellfire, etc.) are synchronized with your SVGs, shields badges, and stats telemetry cards. Clicking any theme re-renders the preview instantly.'
-    },
-    {
-      q: 'Can I export this README and publish it to my profile?',
-      a: 'Yes! Simply click "Copy Markdown" to copy the full GitHub Flavored Markdown to your clipboard, or click "Download" to save a README.md file ready to commit to your special username/username profile repo.'
-    },
-    {
-      q: 'Do the stats and activity metrics stay up to date on GitHub?',
-      a: 'Yes. The telemetry cards in your generated README are dynamic SVG services that automatically recalculate and refresh in real-time as you push new commits, earn stars, and gain followers.'
+  // Toggle Save
+  const toggleSaveTemplate = (templateId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSavedTemplates(prev => ({ ...prev, [templateId]: !prev[templateId] }));
+  };
+
+  // Filter templates list
+  const filteredTemplates = useMemo(() => {
+    return README_TEMPLATES.filter(tmpl => {
+      const matchSearch = 
+        tmpl.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        tmpl.description.toLowerCase().includes(searchQuery.toLowerCase());
+      
+      if (!matchSearch) return false;
+
+      if (activeFilter === 'free') return tmpl.pricing === 'free';
+      if (activeFilter === 'pro') return tmpl.pricing === 'paid';
+      if (activeFilter === 'creative') return tmpl.category === 'creative';
+      if (activeFilter === 'technical') return tmpl.category === 'technical';
+      if (activeFilter === 'recruiter') return tmpl.category === 'recruiter';
+      if (activeFilter === 'open-source') return tmpl.category === 'open-source';
+      if (activeFilter === 'saved') return !!savedTemplates[tmpl.id];
+
+      return true;
+    });
+  }, [searchQuery, activeFilter, savedTemplates]);
+
+  // Markdown generation
+  const activeMarkdown = useMemo(() => {
+    return generateReadmeMarkdown(profile, selectedTemplate, selectedTheme);
+  }, [profile, selectedTemplate, selectedTheme]);
+
+  const handleCopyMarkdown = async () => {
+    try {
+      await navigator.clipboard.writeText(activeMarkdown);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (e) {
+      console.error(e);
     }
-  ];
+  };
 
-  const categories = [
-    { id: 'all', label: 'All Templates', count: README_TEMPLATES.length },
-    { id: 'creative', label: 'Creative & Holo', count: README_TEMPLATES.filter(t => t.category === 'creative').length },
-    { id: 'technical', label: 'Technical & Architecture', count: README_TEMPLATES.filter(t => t.category === 'technical').length },
-    { id: 'recruiter', label: 'Recruiter-Ready', count: README_TEMPLATES.filter(t => t.category === 'recruiter').length },
-    { id: 'open-source', label: 'Open Source & OSS', count: README_TEMPLATES.filter(t => t.category === 'open-source').length },
-  ];
-
-  const filteredTemplates = README_TEMPLATES.filter(t => 
-    selectedCategory === 'all' || t.category === selectedCategory
-  );
+  const handleDownloadReadme = () => {
+    const blob = new Blob([activeMarkdown], { type: 'text/markdown;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'README.md';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
-    <div className="min-h-screen bg-[#070b12] text-slate-100 flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
-      {/* Top Navigation Bar */}
-      <nav className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#0d131f]/95 backdrop-blur-md px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          {onNavigateHome && (
-            <button 
-              onClick={onNavigateHome}
-              className="text-xs text-slate-400 hover:text-white px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition-colors cursor-pointer"
-            >
-              ← Back to JobMerge
-            </button>
-          )}
-          <div className="flex items-center gap-2.5">
-            <span 
-              className="p-2 rounded-xl text-white shadow-lg transition-all"
-              style={{ 
-                backgroundColor: selectedTheme.color,
-                boxShadow: `0 0 16px ${selectedTheme.glowColor}`
-              }}
-            >
-              <Sparkles className="w-4 h-4" />
-            </span>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold text-white tracking-tight">GitHub README Studio</h1>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  {README_TEMPLATES.length} Live Skins
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-400">
-                Active Skin: <strong className="text-white">{selectedTemplate.label}</strong> · Theme: <strong style={{ color: selectedTheme.color }}>{selectedTheme.name}</strong>
-              </p>
+    <div className="min-h-screen bg-[#f2f0ed] text-[#121413] flex flex-col font-sans selection:bg-[#15803d]/20 selection:text-[#15803d]">
+      {/* Top Banner Navigation */}
+      {onNavigateHome && (
+        <div className="bg-[#e9e6e1] border-b border-[#d8d4cd] px-6 py-2 flex items-center justify-between text-xs">
+          <button 
+            onClick={onNavigateHome}
+            className="text-slate-600 hover:text-slate-900 font-medium flex items-center gap-1 cursor-pointer"
+          >
+            ← Back to JobMerge
+          </button>
+          <span className="text-slate-500 font-mono">JobMerge README Studio</span>
+        </div>
+      )}
+
+      {/* Main Container */}
+      <div className="max-w-[1340px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
+        
+        {/* HERO SECTION */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-2">
+          {/* Left Title & Tagline */}
+          <div className="lg:col-span-7 space-y-2.5">
+            <h1 className="text-4xl sm:text-[46px] font-bold tracking-tight text-[#121413] leading-[1.12]">
+              Your next README starts here.
+            </h1>
+            <p className="text-[15px] text-[#5e635f] font-normal">
+              Choose a look. Make it yours with your GitHub profile.
+            </p>
+            <div className="pt-1">
+              <button 
+                type="button"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#e7f4eb] text-[#15803d] border border-[#15803d]/30 hover:bg-[#d8eedf] transition-colors cursor-pointer"
+              >
+                <Play className="w-3 h-3 fill-current" />
+                <span>How it works · 2 min</span>
+              </button>
             </div>
           </div>
-        </div>
 
-        {/* Right Top Actions */}
-        <div className="flex items-center gap-2">
-          {onOpenResumeBuilder && (
-            <button
-              onClick={onOpenResumeBuilder}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all cursor-pointer"
-            >
-              <FileText className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Import Resume</span>
-            </button>
-          )}
-          <button
-            onClick={() => setIsTemplateModalOpen(true)}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/30 transition-all cursor-pointer"
-          >
-            <Layers className="w-3.5 h-3.5" />
-            <span>Browse All {README_TEMPLATES.length} Skins</span>
-          </button>
-        </div>
-      </nav>
-
-      {/* Notifications Toast */}
-      {fetchSuccess && (
-        <div className="bg-emerald-500/15 border-b border-emerald-500/30 px-6 py-2.5 text-xs text-emerald-300 flex items-center justify-center gap-2 animate-in fade-in">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>{fetchSuccess}</span>
-        </div>
-      )}
-      {fetchError && (
-        <div className="bg-rose-500/15 border-b border-rose-500/30 px-6 py-2.5 text-xs text-rose-300 flex items-center justify-center gap-2 animate-in fade-in">
-          <Info className="w-4 h-4 text-rose-400" />
-          <span>{fetchError}</span>
-        </div>
-      )}
-
-      {/* MASTER HERO & USERNAME INPUT STAGE */}
-      <section className="relative overflow-hidden border-b border-slate-800/80 bg-gradient-to-b from-[#0b1220] via-[#090d16] to-[#070b12] py-10 px-6 text-center">
-        {/* Ambient Glow Backdrop */}
-        <div 
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] opacity-20 pointer-events-none rounded-full blur-3xl transition-all duration-700"
-          style={{ background: `radial-gradient(circle, ${selectedTheme.color}, transparent 70%)` }}
-        />
-
-        <div className="relative max-w-4xl mx-auto space-y-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-slate-800/80 border border-slate-700/60 text-slate-300">
-            <Zap className="w-3.5 h-3.5 text-amber-400" />
-            <span>From one username. To your complete GitHub personal brand.</span>
-          </div>
-
-          <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
-            Turn your GitHub profile into a <br className="hidden sm:inline" />
-            <span 
-              className="bg-clip-text text-transparent bg-gradient-to-r transition-all duration-500"
-              style={{ backgroundImage: `linear-gradient(to right, #ffffff, ${selectedTheme.color})` }}
-            >
-              unified, recruiter-ready skin
-            </span>
-          </h2>
-
-          <p className="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
-            Type any public GitHub username to fetch real repositories, languages, stars, and contribution velocity — then transform it into any of our 69+ curated templates with 1 click.
-          </p>
-
-          {/* Big Sleek Search Bar */}
-          <div className="max-w-xl mx-auto pt-2">
-            <form 
-              onSubmit={(e) => {
-                e.preventDefault();
-                fetchGitHubDetails(inputUsername);
-              }}
-              className="relative flex items-center p-1.5 rounded-2xl bg-slate-900/90 border border-slate-700/80 shadow-2xl focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 transition-all"
-            >
-              <div className="pl-4 pr-2 text-slate-500 flex items-center gap-2 font-mono text-sm">
-                <Github className="w-4 h-4 text-slate-400" />
-                <span>github.com/</span>
-              </div>
+          {/* Right Input Widget */}
+          <div className="lg:col-span-5 space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold text-[#121413] block">
+                GitHub username
+              </label>
+              {fetchNotice && (
+                <span className="text-[11px] font-semibold text-[#15803d] flex items-center gap-1 animate-fade-in">
+                  {fetchNotice}
+                </span>
+              )}
+            </div>
+            <div className="bg-white border border-[#10271a]/20 rounded-2xl p-1.5 flex items-center shadow-xs focus-within:border-[#15803d] focus-within:ring-2 focus-within:ring-[#15803d]/20 transition-all">
+              <span className="text-[#15803d] font-bold pl-3 pr-2 text-sm select-none">@</span>
               <input 
                 type="text"
-                value={inputUsername}
-                onChange={(e) => setInputUsername(e.target.value)}
-                placeholder="username"
-                className="flex-1 bg-transparent py-2 px-1 text-sm text-white placeholder-slate-500 focus:outline-none font-mono font-medium"
+                value={usernameInput}
+                onChange={(e) => setUsernameInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleFetchProfile(usernameInput);
+                }}
+                placeholder="your-username"
+                className="flex-1 bg-transparent py-2 px-1 text-sm text-[#121413] placeholder-[#9ca3af] focus:outline-none font-mono"
               />
               <button
-                type="submit"
-                disabled={isFetchingGitHub}
-                className="px-5 py-2.5 rounded-xl font-bold text-xs text-white shadow-lg transition-all flex items-center gap-1.5 disabled:opacity-50 cursor-pointer hover:brightness-110"
-                style={{ 
-                  backgroundColor: selectedTheme.color,
-                  boxShadow: `0 4px 16px ${selectedTheme.glowColor}`
-                }}
+                type="button"
+                onClick={() => handleFetchProfile(usernameInput)}
+                disabled={isFetching}
+                className="bg-[#15803d] hover:bg-[#126e34] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5 shrink-0"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${isFetchingGitHub ? 'animate-spin' : ''}`} />
-                <span>{isFetchingGitHub ? 'Transforming…' : 'Transform'}</span>
+                {isFetching ? <RefreshCw className="w-3 h-3 animate-spin" /> : null}
+                <span>{isFetching ? 'Syncing...' : 'Personalize previews'}</span>
               </button>
-            </form>
-
-            {/* Quick Example User Pills */}
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-3 text-xs text-slate-400">
-              <span className="text-[11px] text-slate-500">Quick explore:</span>
-              {['octocat', 'torvalds', 'shadcn', 'gaearon'].map((user) => (
-                <button
-                  key={user}
-                  type="button"
-                  onClick={() => {
-                    setInputUsername(user);
-                    fetchGitHubDetails(user);
-                  }}
-                  className={`px-2.5 py-1 rounded-lg border text-xs font-mono transition-all cursor-pointer ${
-                    profile.username.toLowerCase() === user.toLowerCase()
-                      ? 'bg-slate-800 text-white border-indigo-500'
-                      : 'bg-slate-900/60 text-slate-400 border-slate-800 hover:text-white hover:border-slate-700'
-                  }`}
-                >
-                  @{user}
-                </button>
-              ))}
             </div>
+            <p className="text-[11.5px] text-[#5e635f]">
+              Uses public GitHub profile data. No sign-in required to preview.
+            </p>
           </div>
         </div>
-      </section>
 
-      {/* 1-CLICK THEME DNA BAR */}
-      <section className="border-b border-slate-800 bg-[#080d17] py-3.5 px-6 overflow-x-auto scrollbar-none">
-        <div className="max-w-7xl mx-auto flex items-center gap-3">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-400 shrink-0 uppercase tracking-wider">
-            <Palette className="w-3.5 h-3.5 text-indigo-400" />
-            <span>Themes (20 Skins):</span>
-          </div>
-
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-            {README_THEMES.map((th) => {
-              const isSelected = selectedTheme.id === th.id;
-              return (
-                <button
-                  key={th.id}
-                  onClick={() => setSelectedTheme(th)}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                    isSelected 
-                      ? 'bg-slate-800 text-white shadow-md ring-1 ring-white/20' 
-                      : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-slate-800/80'
-                  }`}
-                  style={isSelected ? { borderColor: th.color } : {}}
+        {/* PROFILE STRIP CARD */}
+        <div className="bg-white border border-[#10271a]/12 rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-xs">
+          <div className="flex items-center gap-3.5">
+            <img 
+              src={profile.avatarUrl} 
+              alt={profile.fullName} 
+              className="w-11 h-11 rounded-full object-cover bg-slate-200 border border-slate-200"
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = 'https://avatars.githubusercontent.com/u/11247099?v=4';
+              }}
+            />
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-sm text-[#121413]">
+                  Sample profile · {profile.fullName}
+                </span>
+              </div>
+              <div className="text-xs text-[#5e635f] flex items-center gap-1.5 mt-0.5">
+                <span>@{profile.username}</span>
+                <span>·</span>
+                <span>{profile.location || 'Remote'}</span>
+                <span>·</span>
+                <a 
+                  href={profile.socials.github || `https://github.com/${profile.username}`} 
+                  target="_blank" 
+                  rel="noreferrer" 
+                  className="text-[#15803d] font-bold hover:underline flex items-center gap-0.5"
                 >
-                  <span 
-                    className="w-2.5 h-2.5 rounded-full shrink-0 shadow-sm transition-transform"
-                    style={{ 
-                      backgroundColor: th.color,
-                      transform: isSelected ? 'scale(1.25)' : 'scale(1)'
-                    }} 
-                  />
-                  <span>{th.name}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* HORIZONTAL TEMPLATE SELECTOR CAROUSEL (1-Click Change) */}
-      <section className="border-b border-slate-800/80 bg-[#0a101d] py-4 px-6">
-        <div className="max-w-7xl mx-auto space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-indigo-400" />
-                Featured Templates
-              </span>
-              <span className="text-xs text-slate-500">
-                Click any card to preview with your live GitHub data
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              {categories.map((c) => (
-                <button
-                  key={c.id}
-                  onClick={() => setSelectedCategory(c.id)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                    selectedCategory === c.id 
-                      ? 'bg-indigo-600 text-white shadow-xs' 
-                      : 'text-slate-400 hover:text-white bg-slate-900 border border-slate-800'
-                  }`}
-                >
-                  {c.label}
-                </button>
-              ))}
+                  GitHub <ExternalLink className="w-2.5 h-2.5" />
+                </a>
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 pt-1">
-            {filteredTemplates.slice(0, 6).map((tmpl) => {
-              const isSelected = selectedTemplate.id === tmpl.id;
-              return (
-                <div
-                  key={tmpl.id}
-                  onClick={() => setSelectedTemplate(tmpl)}
-                  className={`p-3 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
-                    isSelected
-                      ? 'bg-slate-800/90 border-indigo-500 ring-1 ring-indigo-500 shadow-lg'
-                      : 'bg-slate-900/60 border-slate-800 hover:border-slate-700 hover:bg-slate-800/50'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-[10px] font-mono uppercase text-slate-500">
-                        {tmpl.category}
-                      </span>
-                      {isSelected && (
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                      )}
-                    </div>
-                    <h4 className="text-xs font-bold text-white truncate">{tmpl.label}</h4>
-                    <p className="text-[11px] text-slate-400 line-clamp-2 mt-1 leading-tight">
-                      {tmpl.description}
-                    </p>
-                  </div>
-                  <div className="mt-2 pt-2 border-t border-slate-800 text-[10px] font-semibold text-indigo-400 flex items-center justify-between">
-                    <span>{isSelected ? 'Active' : 'Select'}</span>
-                    <span>→</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* MAIN WORKSPACE: STUDIO CONTROLS + PREVIEW STAGE */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col lg:flex-row gap-6">
-        {/* Left Side: Modular Section Controls */}
-        <aside className="w-full lg:w-[380px] xl:w-[420px] shrink-0 flex flex-col rounded-2xl border border-slate-800 bg-[#0d131f] shadow-xl overflow-hidden">
-          <div className="p-3.5 border-b border-slate-800 bg-slate-900/60 flex items-center justify-between">
-            <span className="text-xs font-bold text-white flex items-center gap-1.5 uppercase tracking-wider">
-              <Sliders className="w-3.5 h-3.5 text-indigo-400" />
-              Customize Sections
-            </span>
-            <span className="text-[11px] text-slate-500 font-mono">Live Sync</span>
+          <div className="flex items-center gap-6 sm:gap-10 text-xs font-semibold text-[#121413]">
+            <div>
+              <span className="font-black text-sm">{profile.totalRepos ?? 258}</span>{' '}
+              <span className="text-[#5e635f] font-normal">repositories</span>
+            </div>
+            <div>
+              <span className="font-black text-sm">{((profile.followers || 40800) / 1000).toFixed(1)}K</span>{' '}
+              <span className="text-[#5e635f] font-normal">followers</span>
+            </div>
+            <div>
+              <span className="font-black text-sm">{((profile.totalContributions || 4000) / 1000).toFixed(0)}K</span>{' '}
+              <span className="text-[#5e635f] font-normal">contributions</span>
+            </div>
           </div>
 
-          <div className="p-2 border-b border-slate-800/80 flex items-center gap-1 overflow-x-auto scrollbar-none bg-[#090d16]">
-            {[
-              { id: 'profile', label: 'Identity' },
-              { id: 'sections', label: 'Toggles' },
-              { id: 'skills', label: 'Skills' },
-              { id: 'projects', label: 'Projects' },
-              { id: 'architecture', label: 'Architecture' }
-            ].map(tab => (
+          <div className="flex items-center gap-3">
+            <span className="text-xs text-[#5e635f]">Add to your README</span>
+            {onOpenResumeBuilder && (
               <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
-                  activeTab === tab.id 
-                    ? 'bg-slate-800 text-white font-semibold' 
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
+                onClick={onOpenResumeBuilder}
+                className="px-3.5 py-1.5 bg-[#f6faf7] hover:bg-[#eaf4ec] border border-[#15803d]/30 text-[#15803d] rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1"
               >
-                {tab.label}
+                <span>+ Import resume</span>
               </button>
-            ))}
+            )}
           </div>
+        </div>
 
-          <div className="flex-1 overflow-y-auto p-5 space-y-4 custom-scrollbar max-h-[620px]">
-            {/* Identity Tab */}
-            {activeTab === 'profile' && (
-              <div className="space-y-3.5 text-xs">
-                <div>
-                  <label className="font-semibold text-slate-300 block mb-1">Full Name</label>
-                  <input 
-                    type="text" 
-                    value={profile.fullName} 
-                    onChange={e => setProfile(p => ({ ...p, fullName: e.target.value }))}
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700/80 rounded-xl text-white focus:outline-none focus:border-indigo-500"
-                  />
-                </div>
+        {/* DUAL WORKSPACE: TEMPLATES DRAWER (LEFT) + LIVE PREVIEW MOCKUP (RIGHT) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-                <div>
-                  <label className="font-semibold text-slate-300 block mb-1">Professional Title</label>
-                  <input 
-                    type="text" 
-                    value={profile.title} 
-                    onChange={e => setProfile(p => ({ ...p, title: e.target.value }))}
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700/80 rounded-xl text-white focus:outline-none focus:border-indigo-500"
-                  />
-                </div>
+          {/* LEFT COLUMN: TEMPLATES CATALOG */}
+          <div className="lg:col-span-5 bg-white border border-[#10271a]/12 rounded-3xl p-5 shadow-xs space-y-4">
+            
+            {/* Header */}
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold tracking-tight text-[#121413]">Templates</h2>
+              <span className="text-xs text-[#5e635f]">
+                {filteredTemplates.length} of {README_TEMPLATES.length} · <span className="text-[#15803d] font-bold hover:underline cursor-pointer">Share your README</span>
+              </span>
+            </div>
 
-                <div>
-                  <label className="font-semibold text-slate-300 block mb-1">Bio Summary</label>
-                  <textarea 
-                    rows={3}
-                    value={profile.bio} 
-                    onChange={e => setProfile(p => ({ ...p, bio: e.target.value }))}
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700/80 rounded-xl text-white focus:outline-none focus:border-indigo-500 leading-relaxed"
-                  />
-                </div>
+            {/* Search Input */}
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input 
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search templates..."
+                className="w-full pl-9 pr-3 py-2 bg-[#f6faf7] border border-[#10271a]/12 rounded-xl text-xs text-[#121413] placeholder-slate-400 focus:outline-none focus:border-[#15803d]"
+              />
+            </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="font-semibold text-slate-300 block mb-1">Company</label>
-                    <input 
-                      type="text" 
-                      value={profile.company} 
-                      onChange={e => setProfile(p => ({ ...p, company: e.target.value }))}
-                      className="w-full px-3 py-2 bg-slate-900 border border-slate-700/80 rounded-xl text-white focus:outline-none focus:border-indigo-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="font-semibold text-slate-300 block mb-1">Location</label>
-                    <input 
-                      type="text" 
-                      value={profile.location} 
-                      onChange={e => setProfile(p => ({ ...p, location: e.target.value }))}
-                      className="w-full px-3 py-2 bg-slate-900 border border-slate-700/80 rounded-xl text-white focus:outline-none focus:border-indigo-500"
-                    />
-                  </div>
-                </div>
+            {/* Filter Pills: Row 1 */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[
+                { id: 'all', label: 'All templates' },
+                { id: 'free', label: 'Free templates' },
+                { id: 'pro', label: 'Pro templates' },
+                { id: 'creative', label: 'Animated' },
+                { id: 'recruiter', label: 'Hiring' },
+              ].map(f => (
+                <button
+                  key={f.id}
+                  onClick={() => setActiveFilter(f.id)}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                    activeFilter === f.id
+                      ? 'bg-[#15803d] text-white shadow-xs'
+                      : 'bg-[#f4f2ee] text-[#5e635f] hover:text-[#121413] hover:bg-[#eae7e1]'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
 
-                <div>
-                  <label className="font-semibold text-slate-300 block mb-1">Current Focus</label>
-                  <input 
-                    type="text" 
-                    value={profile.currentFocus} 
-                    onChange={e => setProfile(p => ({ ...p, currentFocus: e.target.value }))}
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700/80 rounded-xl text-white focus:outline-none focus:border-indigo-500"
-                  />
-                </div>
-              </div>
-            )}
+            {/* Filter Pills: Row 2 */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[
+                { id: 'open-source', label: 'Open source' },
+                { id: 'creative', label: 'Creative' },
+                { id: 'technical', label: 'Technical' },
+                { id: 'recruiter', label: 'Reference' },
+                { id: 'all', label: 'Community' },
+                { id: 'saved', label: 'Saved' },
+              ].map((f, i) => (
+                <button
+                  key={i}
+                  onClick={() => setActiveFilter(f.id)}
+                  className="px-2.5 py-1 rounded-full text-xs font-medium bg-[#f4f2ee] text-[#5e635f] hover:text-[#121413] hover:bg-[#eae7e1] transition-all cursor-pointer"
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
 
-            {/* Section Toggles Tab */}
-            {activeTab === 'sections' && (
-              <div className="space-y-2.5">
-                {[
-                  { id: 'header', label: 'Header Hero Banner', desc: 'Avatar, name, 4-stat metrics' },
-                  { id: 'about', label: 'About & Career Focus', desc: 'Personal bio and current goals' },
-                  { id: 'skills', label: 'Tech Stack Badges', desc: 'Theme-colored shields.io badges' },
-                  { id: 'stats', label: 'GitHub Telemetry & Stats', desc: 'Streak, languages, velocity' },
-                  { id: 'projects', label: 'Featured Repositories', desc: 'Pinned repos, stars, language tags' },
-                  { id: 'architecture', label: 'Mermaid System Diagram', desc: 'Architecture flowchart' },
-                  { id: 'connect', label: 'Social & Recruiter Links', desc: 'LinkedIn, GitHub, Email, Portfolio' }
-                ].map(sec => {
-                  const isEnabled = profile.enabledSections[sec.id as ReadmeSectionId];
-                  return (
-                    <div 
-                      key={sec.id}
-                      onClick={() => toggleSection(sec.id as ReadmeSectionId)}
-                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
-                        isEnabled 
-                          ? 'bg-slate-900/90 border-slate-700' 
-                          : 'bg-slate-950/40 border-slate-800/60 opacity-60'
+            {/* Filter Pills: Row 3 (Themes & Palette dots) */}
+            <div className="flex items-center justify-between pt-1 border-t border-[#f0ede8]">
+              <div className="flex items-center gap-1.5">
+                {['Dark', 'Light', 'Terminal', 'Warm'].map(style => (
+                  <button 
+                    key={style}
+                    className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#f4f2ee] text-[#5e635f] hover:text-black cursor-pointer"
+                  >
+                    {style}
+                  </button>
+                ))}
+                {/* 4 Theme Color Dots */}
+                <div className="flex items-center gap-1 pl-1.5">
+                  {[
+                    { id: 'aurora', color: '#15803d' },
+                    { id: 'neon', color: '#38bdf8' },
+                    { id: 'dracula', color: '#a855f7' },
+                    { id: 'satan', color: '#ef4444' }
+                  ].map(c => (
+                    <button
+                      key={c.id}
+                      onClick={() => setSelectedTheme(getThemeById(c.id))}
+                      style={{ backgroundColor: c.color }}
+                      className={`w-3.5 h-3.5 rounded-full transition-transform cursor-pointer ${
+                        selectedTheme.id === c.id ? 'ring-2 ring-offset-1 ring-slate-800 scale-125' : ''
                       }`}
-                    >
-                      <div>
-                        <h5 className="text-xs font-semibold text-white">{sec.label}</h5>
-                        <p className="text-[11px] text-slate-400">{sec.desc}</p>
-                      </div>
-                      <div className={`w-8 h-4.5 rounded-full p-0.5 transition-colors ${
-                        isEnabled ? 'bg-indigo-600' : 'bg-slate-700'
-                      }`}>
-                        <div className={`w-3.5 h-3.5 rounded-full bg-white transition-transform ${
-                          isEnabled ? 'translate-x-3.5' : 'translate-x-0'
-                        }`} />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* Skills Tab */}
-            {activeTab === 'skills' && (
-              <div className="space-y-3">
-                <p className="text-xs text-slate-400">Add or manage tech stack badges:</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {profile.skills.map(skill => (
-                    <span 
-                      key={skill}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-slate-900 border border-slate-700 text-slate-200"
-                    >
-                      <span>{skill}</span>
-                      <button 
-                        onClick={() => setProfile(p => ({ ...p, skills: p.skills.filter(s => s !== skill) }))}
-                        className="text-slate-500 hover:text-rose-400 transition-colors"
-                      >
-                        ×
-                      </button>
-                    </span>
+                    />
                   ))}
                 </div>
+              </div>
 
-                <div className="pt-2 border-t border-slate-800">
-                  <span className="text-[11px] text-slate-500 font-mono block mb-1.5">Quick add:</span>
-                  <div className="flex flex-wrap gap-1">
-                    {['Go', 'Rust', 'Kubernetes', 'AWS', 'PostgreSQL', 'Redis', 'Python', 'TailwindCSS'].map(s => (
+              {/* Sort dropdown */}
+              <div className="text-[11px] text-[#5e635f] flex items-center gap-1">
+                <span>Sort</span>
+                <span className="font-bold text-[#121413]">Featured ▾</span>
+              </div>
+            </div>
+
+            {/* Green Callout Box */}
+            <div className="bg-[#159650]/8 border border-dashed border-[#159650]/40 rounded-xl p-3 text-xs text-[#121413] leading-relaxed">
+              <span className="font-bold text-[#15803d]">Find templates like my current README</span>{' '}
+              <span className="text-[#5e635f]">Enter your GitHub username above and we'll read your profile README.</span>
+            </div>
+
+            {/* Templates Cards Grid (2-columns) */}
+            <div className="grid grid-cols-2 gap-3 max-h-[580px] overflow-y-auto pr-1 custom-scrollbar">
+              {filteredTemplates.map(tmpl => {
+                const isSelected = selectedTemplate.id === tmpl.id;
+                const isSaved = !!savedTemplates[tmpl.id];
+
+                return (
+                  <div
+                    key={tmpl.id}
+                    onClick={() => setSelectedTemplate(tmpl)}
+                    className={`rounded-2xl border transition-all cursor-pointer overflow-hidden flex flex-col justify-between group ${
+                      isSelected 
+                        ? 'border-[#15803d] ring-2 ring-[#15803d]/30 shadow-md bg-[#faf8f5]' 
+                        : 'border-[#10271a]/12 hover:border-slate-400 bg-white'
+                    }`}
+                  >
+                    {/* Template Thumbnail Preview */}
+                    <div className="relative h-28 bg-[#0d1117] overflow-hidden flex items-center justify-center">
+                      {tmpl.previewAsset ? (
+                        <img 
+                          src={tmpl.previewAsset.startsWith('http') ? tmpl.previewAsset : `https://www.gitskins.com${tmpl.previewAsset}`} 
+                          alt={tmpl.label}
+                          className="w-full h-full object-cover object-top opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
+                          onError={(e) => {
+                            (e.target as HTMLElement).style.display = 'none';
+                          }}
+                        />
+                      ) : null}
+
+                      {/* Save Button */}
                       <button
-                        key={s}
-                        disabled={profile.skills.includes(s)}
-                        onClick={() => {
-                          if (!profile.skills.includes(s)) {
-                            setProfile(p => ({ ...p, skills: [...p.skills, s] }));
-                          }
-                        }}
-                        className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 disabled:opacity-30"
+                        onClick={(e) => toggleSaveTemplate(tmpl.id, e)}
+                        className={`absolute top-2 right-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold transition-all z-10 cursor-pointer shadow-xs ${
+                          isSaved 
+                            ? 'bg-[#15803d] text-white' 
+                            : 'bg-black/70 hover:bg-black/90 text-white backdrop-blur-xs'
+                        }`}
                       >
-                        + {s}
+                        {isSaved ? 'Saved' : 'Save'}
                       </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
 
-            {/* Projects Tab */}
-            {activeTab === 'projects' && (
-              <div className="space-y-3">
-                {profile.projects.map((proj, idx) => (
-                  <div key={proj.id} className="p-3 rounded-xl border border-slate-800 bg-slate-900/60 space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-white">Repo #{idx + 1}: {proj.name}</span>
-                      <span className="text-[11px] text-amber-400">⭐ {proj.stars || 0}</span>
+                      {/* Fallback styling if image is loading or fails */}
+                      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#111827] to-[#0d1117] p-2.5 flex flex-col justify-between">
+                        <div className="space-y-1 opacity-70">
+                          <div className="h-2 w-12 bg-slate-700 rounded" />
+                          <div className="h-1.5 w-full bg-slate-800 rounded" />
+                        </div>
+                        <div className="text-[9px] font-mono text-slate-500">
+                          {tmpl.id}
+                        </div>
+                      </div>
                     </div>
-                    <input 
-                      type="text"
-                      value={proj.name}
-                      onChange={e => {
-                        const val = e.target.value;
-                        setProfile(p => ({
-                          ...p,
-                          projects: p.projects.map(item => item.id === proj.id ? { ...item, name: val } : item)
-                        }));
-                      }}
-                      className="w-full px-2.5 py-1 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white"
-                    />
-                    <textarea 
-                      rows={2}
-                      value={proj.description}
-                      onChange={e => {
-                        const val = e.target.value;
-                        setProfile(p => ({
-                          ...p,
-                          projects: p.projects.map(item => item.id === proj.id ? { ...item, description: val } : item)
-                        }));
-                      }}
-                      className="w-full px-2.5 py-1 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white"
-                    />
+
+                    {/* Metadata */}
+                    <div className="p-3 space-y-1">
+                      <h4 className="text-xs font-bold text-[#121413] group-hover:text-[#15803d] transition-colors truncate">
+                        {tmpl.label}
+                      </h4>
+                      <p className="text-[11px] text-[#5e635f] line-clamp-1 leading-snug">
+                        {tmpl.description}
+                      </p>
+                      <div className="flex items-center gap-1.5 pt-1 text-[10px] text-slate-500 flex-wrap">
+                        <span className={`px-1.5 py-0.5 rounded font-bold ${tmpl.pricing === 'paid' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-[#e7f4eb] text-[#15803d]'}`}>
+                          {tmpl.pricing === 'paid' ? 'Pro' : 'Free'}
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-[#f4f2ee] text-[#5e635f] font-medium truncate max-w-[65px]">
+                          {tmpl.category}
+                        </span>
+                        {tmpl.saves !== undefined && tmpl.saves > 0 && (
+                          <span className="px-1.5 py-0.5 rounded bg-[#f4f2ee] text-[#5e635f] font-mono">
+                            {tmpl.saves}
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                ))}
-              </div>
-            )}
-
-            {/* Architecture Diagram Tab */}
-            {activeTab === 'architecture' && (
-              <div className="space-y-3 text-xs">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                  <span className="font-semibold text-white">Include Architecture Diagram</span>
-                  <input 
-                    type="checkbox"
-                    checked={profile.architectureDiagram?.enabled ?? true}
-                    onChange={e => setProfile(p => ({
-                      ...p,
-                      architectureDiagram: {
-                        ...(p.architectureDiagram || { repoName: '', explanation: '', mermaidSyntax: '' }),
-                        enabled: e.target.checked
-                      }
-                    }))}
-                    className="w-4 h-4 accent-indigo-600 rounded cursor-pointer"
-                  />
-                </div>
-                <div>
-                  <label className="text-slate-300 block mb-1">Service / Repo Name</label>
-                  <input 
-                    type="text"
-                    value={profile.architectureDiagram?.repoName || ''}
-                    onChange={e => setProfile(p => ({
-                      ...p,
-                      architectureDiagram: {
-                        ...(p.architectureDiagram || { enabled: true, explanation: '', mermaidSyntax: '' }),
-                        repoName: e.target.value
-                      }
-                    }))}
-                    className="w-full px-3 py-1.5 bg-slate-900 border border-slate-700/80 rounded-xl text-white"
-                  />
-                </div>
-                <div>
-                  <label className="text-slate-300 block mb-1">Mermaid Syntax</label>
-                  <textarea 
-                    rows={5}
-                    value={profile.architectureDiagram?.mermaidSyntax || ''}
-                    onChange={e => setProfile(p => ({
-                      ...p,
-                      architectureDiagram: {
-                        ...(p.architectureDiagram || { enabled: true, repoName: '', explanation: '' }),
-                        mermaidSyntax: e.target.value
-                      }
-                    }))}
-                    className="w-full px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl font-mono text-slate-300"
-                  />
-                </div>
-              </div>
-            )}
+                );
+              })}
+            </div>
           </div>
-        </aside>
 
-        {/* Right Side: The Master Preview Frame */}
-        <div className="flex-1 min-h-[700px] flex flex-col">
-          <ReadmePreview 
-            profile={profile}
-            template={selectedTemplate}
-            theme={selectedTheme}
-          />
+          {/* RIGHT COLUMN: MAIN STAGE & LIVE PREVIEW MOCKUP */}
+          <div className="lg:col-span-7 bg-white border border-[#10271a]/12 rounded-3xl p-6 shadow-xs space-y-5">
+            
+            {/* Header Stage */}
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-2xl font-bold tracking-tight text-[#121413]">
+                    {selectedTemplate.label}
+                  </h3>
+                  <button
+                    onClick={(e) => toggleSaveTemplate(selectedTemplate.id, e)}
+                    className="px-2.5 py-0.5 rounded-full text-xs font-bold border border-slate-300 hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer"
+                  >
+                    {savedTemplates[selectedTemplate.id] ? 'Saved' : 'Save'}
+                  </button>
+                </div>
+                <p className="text-sm font-semibold text-[#5e635f] mt-0.5">
+                  {selectedTemplate.description}
+                </p>
+                <div className="flex items-center gap-3 text-xs mt-1">
+                  <span className="text-[#15803d] font-bold hover:underline cursor-pointer">
+                    Template details
+                  </span>
+                  <span>·</span>
+                  <span className="text-[#15803d] font-bold hover:underline cursor-pointer">
+                    Want a free one? Recruiter-ready →
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-400 mt-1">
+                  Sample preview · personalize with your GitHub username above
+                </p>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-col items-end gap-1.5">
+                <span className="text-[11px] text-[#5e635f] font-mono">
+                  {selectedTemplate.pricing === 'paid' ? 'Pro · Sample profile' : 'Free · Sample profile'}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handleCopyMarkdown}
+                    className="px-3.5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-800 transition-all cursor-pointer flex items-center gap-1.5"
+                  >
+                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copied ? 'Copied!' : 'Copy Code'}</span>
+                  </button>
+                  <button
+                    onClick={handleDownloadReadme}
+                    className="bg-[#15803d] hover:bg-[#126e34] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-md cursor-pointer flex items-center gap-1"
+                  >
+                    <span>Use this template →</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* THE MOCKUP FRAME (DARK GITHUB WINDOW #0d1117) */}
+            <div className="rounded-2xl border border-slate-800 bg-[#0d1117] overflow-hidden shadow-2xl">
+              
+              {/* Window Header */}
+              <div className="px-4 py-3 bg-[#161b22] border-b border-slate-800/80 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  {/* macOS 3 dots */}
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-3 h-3 rounded-full bg-[#ff5f56]" />
+                    <span className="w-3 h-3 rounded-full bg-[#ffbd2e]" />
+                    <span className="w-3 h-3 rounded-full bg-[#27c93f]" />
+                  </div>
+                  {/* Repo title */}
+                  <div className="flex items-center gap-2 text-xs font-mono text-slate-300 pl-2">
+                    <Github className="w-3.5 h-3.5 text-slate-400" />
+                    <img 
+                      src={profile.avatarUrl} 
+                      alt="" 
+                      className="w-4 h-4 rounded-full object-cover" 
+                    />
+                    <span>{profile.username}</span>
+                    <span className="text-slate-600">/</span>
+                    <span className="font-semibold text-white">README.md</span>
+                  </div>
+                </div>
+
+                {/* Preview / Code switch */}
+                <div className="flex items-center gap-3 text-xs font-semibold">
+                  <div className="flex items-center bg-slate-900 rounded-lg p-0.5 border border-slate-800">
+                    <button
+                      onClick={() => setPreviewTab('preview')}
+                      className={`px-3 py-1 rounded text-xs transition-colors cursor-pointer ${
+                        previewTab === 'preview' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      Preview
+                    </button>
+                    <button
+                      onClick={() => setPreviewTab('code')}
+                      className={`px-3 py-1 rounded text-xs transition-colors cursor-pointer ${
+                        previewTab === 'code' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      Code
+                    </button>
+                  </div>
+                  <span className="text-slate-500 font-mono tracking-widest cursor-pointer hover:text-white">···</span>
+                </div>
+              </div>
+
+              {/* Window Content */}
+              <div className="p-6 sm:p-8 space-y-7 max-h-[660px] overflow-y-auto custom-scrollbar font-sans text-slate-200">
+                {previewTab === 'code' ? (
+                  <pre className="font-mono text-xs leading-relaxed text-slate-300 p-4 rounded-xl bg-slate-950 border border-slate-800/80 overflow-x-auto whitespace-pre-wrap">
+                    <code>{activeMarkdown}</code>
+                  </pre>
+                ) : (
+                  <div 
+                    className="space-y-6 text-slate-200 leading-relaxed [&_img]:max-w-full [&_img]:rounded-xl [&_picture]:block [&_table]:w-full [&_table]:border-collapse [&_table]:my-3 [&_td]:border [&_td]:border-slate-800 [&_td]:p-3.5 [&_td]:bg-slate-900/30 [&_h1]:text-2xl [&_h1]:font-black [&_h1]:text-white [&_h1]:my-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:border-b [&_h2]:border-slate-800 [&_h2]:pb-2 [&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-white [&_h3]:my-2 [&_a]:text-emerald-400 [&_a]:hover:underline [&_p]:my-2 [&_hr]:border-slate-800 [&_hr]:my-6 [&_sub]:text-slate-400 [&_blockquote]:border-l-4 [&_blockquote]:border-slate-700 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-slate-400"
+                    dangerouslySetInnerHTML={{ __html: renderReadmeToHtml(activeMarkdown) }}
+                  />
+                )}
+              </div>
+            </div>
+          </div>
         </div>
-      </main>
 
-      {/* QUESTIONS, ANSWERED (FAQ SECTION) */}
-      <section className="border-t border-slate-800 bg-[#060a12] py-14 px-6">
-        <div className="max-w-4xl mx-auto space-y-6">
-          <div className="text-center space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-indigo-400">FAQ</span>
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-white">Questions, answered</h3>
-            <p className="text-xs sm:text-sm text-slate-400">
-              Everything you need to know about GitHub README skins, live data sync, and dynamic templates.
+        {/* QUESTIONS, ANSWERED (ACCORDION FAQ) */}
+        <div className="bg-white border border-[#10271a]/12 rounded-3xl p-6 sm:p-10 shadow-xs space-y-6 mt-8">
+          <div className="text-center space-y-1.5">
+            <h3 className="text-2xl font-bold tracking-tight text-[#121413]">
+              Questions, answered
+            </h3>
+            <p className="text-xs sm:text-sm text-[#5e635f]">
+              Everything you need to know about customizing and previewing your GitHub profile README.
             </p>
           </div>
 
-          <div className="space-y-3 pt-4">
-            {faqs.map((faq, idx) => {
-              const isOpen = openFaqIndex === idx;
-              return (
-                <div 
-                  key={idx}
-                  className={`rounded-2xl border transition-all overflow-hidden ${
-                    isOpen 
-                      ? 'bg-slate-900/90 border-slate-700' 
-                      : 'bg-slate-900/40 border-slate-800/80 hover:border-slate-700'
-                  }`}
-                >
-                  <button
-                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 cursor-pointer"
-                  >
-                    <span className="text-sm font-bold text-white">{faq.q}</span>
-                    <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
-                  </button>
-                  {isOpen && (
-                    <div className="px-5 pb-5 text-xs text-slate-400 leading-relaxed border-t border-slate-800/60 pt-3">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+          <div className="max-w-3xl mx-auto space-y-3 pt-4">
+            {[
+              {
+                q: 'Is JobMerge README Studio free?',
+                a: 'Yes. Preview every README and portfolio template for free, with no credit card required. Personalize any template with your real GitHub data instantly.'
+              },
+              {
+                q: 'Do I need to sign in to try it?',
+                a: 'No. Type any public GitHub username to preview. You can copy the code or export the full README without signing in.'
+              },
+              {
+                q: 'Does it change my GitHub profile automatically?',
+                a: 'No. It generates clean, optimized GitHub Flavored Markdown (GFM) that you can paste directly into your special username/username profile repository.'
+              },
+              {
+                q: 'Do the stats and telemetry stay up to date?',
+                a: 'Yes. Stat cards in your README are live dynamic SVG images that automatically refresh as your contributions and stars grow.'
+              }
+            ].map((faq, idx) => (
+              <details 
+                key={idx} 
+                className="group border border-[#10271a]/10 rounded-2xl p-4 sm:p-5 transition-all open:bg-[#f6faf7]"
+              >
+                <summary className="font-bold text-sm text-[#121413] flex items-center justify-between cursor-pointer list-none select-none">
+                  <span>{faq.q}</span>
+                  <ChevronDown className="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="text-xs text-[#5e635f] mt-3 leading-relaxed border-t border-[#10271a]/8 pt-3">
+                  {faq.a}
+                </p>
+              </details>
+            ))}
           </div>
         </div>
-      </section>
 
-      {/* Template Catalog Modal */}
-      <ReadmeTemplateModal 
-        isOpen={isTemplateModalOpen}
-        onClose={() => setIsTemplateModalOpen(false)}
-        selectedTemplateId={selectedTemplate.id}
-        onSelectTemplate={(tmpl) => setSelectedTemplate(tmpl)}
-        currentTheme={selectedTheme}
-      />
+      </div>
+
+      {/* FLOATING FEEDBACK PILL */}
+      {showFeedback && (
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-white border border-[#10271a]/20 shadow-xl rounded-full pl-4 pr-3 py-2 text-xs font-bold text-[#121413] hover:shadow-2xl transition-all">
+          <MessageSquare className="w-3.5 h-3.5 text-[#15803d]" />
+          <span>Feedback</span>
+          <button 
+            type="button"
+            onClick={() => setShowFeedback(false)}
+            className="w-4 h-4 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 ml-1 cursor-pointer"
+          >
+            <X className="w-3 h-3" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

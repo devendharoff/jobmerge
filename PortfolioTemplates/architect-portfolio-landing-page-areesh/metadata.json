@@ -1,0 +1,19 @@
+{
+  "name": "Architect Portfolio Landing Page Areesh",
+  "slug": "architect-portfolio-landing-page-areesh",
+  "category": "Portfolio",
+  "sectionsCount": 11,
+  "components": [
+    "Section01_HeaderHero",
+    "Section02_About",
+    "Section03_Works",
+    "Section04_Services",
+    "Section05_Services",
+    "Section06_Works",
+    "Section07_Testimonials",
+    "Section08_Content",
+    "Section09_FAQ",
+    "Section10_Works",
+    "Section11_Footer"
+  ]
+}

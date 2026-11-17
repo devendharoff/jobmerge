@@ -1,0 +1,18 @@
+{
+  "name": "Accountant Portfolio Landing Page Dymas",
+  "slug": "accountant-portfolio-landing-page-dymas",
+  "category": "Portfolio",
+  "sectionsCount": 10,
+  "components": [
+    "Section01_HeaderHero",
+    "Section02_Testimonials",
+    "Section03_Works",
+    "Section04_Pricing",
+    "Section05_Services",
+    "Section06_Content",
+    "Section07_Testimonials",
+    "Section08_Works",
+    "Section09_Pricing",
+    "Section10_Footer"
+  ]
+}

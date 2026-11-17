@@ -206,9 +206,9 @@ export function PortfoliosShowcaseSection({
 
         {/* Cards Grid: Every card shows "Portfolio" title */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {displayedPortfolios.map((portfolio) => (
+          {displayedPortfolios.map((portfolio, idx) => (
             <PortfolioCard
-              key={portfolio.id}
+              key={portfolio.id || portfolio.slug || `portfolio-${idx}`}
               portfolio={portfolio}
               theme={theme}
               isSignedIn={isSignedIn}

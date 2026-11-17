@@ -1,0 +1,18 @@
+{
+  "name": "Motion Artist Portfolio Landing Page Matteo",
+  "slug": "motion-artist-portfolio-landing-page-matteo",
+  "category": "Portfolio",
+  "sectionsCount": 10,
+  "components": [
+    "Section01_HeaderHero",
+    "Section02_About",
+    "Section03_Services",
+    "Section04_Testimonials",
+    "Section05_Content",
+    "Section06_Testimonials",
+    "Section07_Works",
+    "Section08_Testimonials",
+    "Section09_Works",
+    "Section10_Footer"
+  ]
+}
