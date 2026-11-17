@@ -1,12 +1,22 @@
 import { NextResponse } from 'next/server';
+import { checkRateLimit, RATE_LIMIT_PROFILES } from '@/src/utils/rateLimiter';
 
 export async function GET(request: Request) {
   try {
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0] || '127.0.0.1';
+    const rateCheck = checkRateLimit(`readme:${ip}`, RATE_LIMIT_PROFILES.ai);
+    if (!rateCheck.success) {
+      return NextResponse.json(
+        { ok: false, error: 'Rate limit exceeded. Please wait a moment.' },
+        { status: 429, headers: { 'Retry-After': String(rateCheck.retryAfterSeconds) } }
+      );
+    }
+
     const { searchParams } = new URL(request.url);
     const username = searchParams.get('username')?.trim();
 
-    if (!username) {
-      return NextResponse.json({ ok: false, error: 'Username parameter is required' }, { status: 400 });
+    if (!username || !/^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/.test(username)) {
+      return NextResponse.json({ ok: false, error: 'A valid alphanumeric GitHub username is required' }, { status: 400 });
     }
 
     // 1. Try Onboarding API first (extracts complete computed stats, languages, pinned repos, and 78 personalized template markdowns)

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { 
   Sun, Search, MapPin, SlidersHorizontal, ArrowRight, Check, 
   Briefcase, Bolt, Users, ShieldCheck, Heart, Sparkles, 
@@ -9,6 +10,7 @@ import { ActiveScreen, Job } from '../types';
 import { sanitizeInput, sanitizeUrl, isValidEmail, checkRateLimit } from '../utils/security';
 import { PortfoliosShowcaseSection } from './portfolios/PortfoliosShowcaseSection';
 import { GORESUME_TEMPLATES_CATALOG, GoResumeTemplate } from '../data/goresumeTemplates';
+import SupportChatWidget from './SupportChatWidget';
 
 interface LandingPageProps {
   onNavigate: (screen: ActiveScreen) => void;
@@ -1294,12 +1296,15 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             </div>
 
             <div className="md:col-span-2 space-y-3">
-              <h4 className="font-black text-gray-900 text-xs uppercase tracking-wider">Company</h4>
+              <h4 className="font-black text-gray-900 text-xs uppercase tracking-wider">Company & Legal</h4>
               <ul className="space-y-2">
                 <li><button type="button" onClick={() => handleFeatureClick('feature-superpowers')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">About Us</button></li>
                 <li><button type="button" onClick={() => handleFeatureClick(undefined, 'Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">Careers</button></li>
                 <li><button type="button" onClick={() => setActiveModal('employers')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">For Employers</button></li>
-                <li><button type="button" onClick={() => setActiveModal('contact')} className="text-gray-400 text-xs font-bold hover:text-[#353df6] cursor-pointer">Contact Support</button></li>
+                <li><Link href="/privacy" className="text-gray-400 text-xs font-bold hover:text-[#353df6] transition-colors block">Privacy Policy</Link></li>
+                <li><Link href="/terms" className="text-gray-400 text-xs font-bold hover:text-[#353df6] transition-colors block">Terms of Service</Link></li>
+                <li><Link href="/refund-policy" className="text-gray-400 text-xs font-bold hover:text-[#353df6] transition-colors block">Refund Policy</Link></li>
+                <li><Link href="/contact" className="text-gray-400 text-xs font-bold hover:text-[#353df6] transition-colors block">Contact Support</Link></li>
               </ul>
             </div>
 
@@ -1366,10 +1371,11 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
           <div className="pt-6 border-t border-gray-100 flex flex-col md:flex-row justify-between items-center gap-3">
             <p className="text-gray-400 text-[11px] font-bold">© 2026 JobMerge Inc. All rights reserved.</p>
             <div className="flex flex-wrap justify-center gap-5 text-[11px] font-bold text-gray-400 items-center">
-              <button onClick={() => setActiveModal('privacy')} className="hover:text-[#353df6] transition-colors cursor-pointer">Privacy Policy</button>
-              <button onClick={() => setActiveModal('terms')} className="hover:text-[#353df6] transition-colors cursor-pointer">Terms of Service</button>
-              <button onClick={() => setActiveModal('cookies')} className="hover:text-[#353df6] transition-colors cursor-pointer">Cookie Settings</button>
-              <button onClick={() => setActiveModal('contact')} className="hover:text-[#353df6] transition-colors cursor-pointer">Contact Support</button>
+              <Link href="/privacy" className="hover:text-[#353df6] transition-colors cursor-pointer">Privacy Policy</Link>
+              <Link href="/terms" className="hover:text-[#353df6] transition-colors cursor-pointer">Terms of Service</Link>
+              <Link href="/refund-policy" className="hover:text-[#353df6] transition-colors cursor-pointer">Refund Policy</Link>
+              <Link href="/cookies" className="hover:text-[#353df6] transition-colors cursor-pointer">Cookie Settings</Link>
+              <Link href="/contact" className="hover:text-[#353df6] transition-colors cursor-pointer">Contact Support</Link>
               <span className="text-gray-200">|</span>
               <button onClick={() => setActiveModal('security')} className="hover:text-emerald-600 text-emerald-600 font-extrabold transition-colors cursor-pointer uppercase tracking-wider text-[10px] flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" /> Security Shield
@@ -1410,8 +1416,12 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <h4 className="font-bold text-gray-900 text-sm">3. Compliance Standards</h4>
               <p>We comply with GDPR and CCPA standards. You maintain the right to delete, export, or modify your stored credentials and resume data at any time through your Account Settings.</p>
             </div>
-            <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-end">
-              <button onClick={() => setActiveModal(null)} className="px-6 py-2.5 bg-gray-900 text-white rounded-xl font-bold text-xs hover:bg-gray-800 transition-colors">
+            <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-between items-center">
+              <Link href="/privacy" className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                <span>View Full Privacy Document</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+              <button onClick={() => setActiveModal(null)} className="px-6 py-2 bg-gray-900 text-white rounded-xl font-bold text-xs hover:bg-gray-800 transition-colors cursor-pointer">
                 Close Policy
               </button>
             </div>
@@ -1445,8 +1455,12 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <h4 className="font-bold text-gray-900 text-sm">3. Prohibited Activities</h4>
               <p>Scraping JobMerge proprietary APIs, brute-forcing authorization gateways, or distributing malicious payloads through candidate uploads will result in immediate permanent account termination.</p>
             </div>
-            <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-end">
-              <button onClick={() => setActiveModal(null)} className="px-6 py-2.5 bg-gray-900 text-white rounded-xl font-bold text-xs hover:bg-gray-800 transition-colors">
+            <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-between items-center">
+              <Link href="/terms" className="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1">
+                <span>View Full Terms of Service</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+              <button onClick={() => setActiveModal(null)} className="px-6 py-2 bg-gray-900 text-white rounded-xl font-bold text-xs hover:bg-gray-800 transition-colors cursor-pointer">
                 I Understand & Agree
               </button>
             </div>
@@ -1511,7 +1525,11 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 />
               </div>
             </div>
-            <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-end gap-2">
+            <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-between items-center gap-2">
+              <Link href="/cookies" className="text-xs font-bold text-amber-700 hover:text-amber-900 flex items-center gap-1">
+                <span>View Full Cookie Policy</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
               <button 
                 onClick={() => { setCookieSaved(true); setTimeout(() => setActiveModal(null), 1200); }} 
                 className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs transition-colors shadow-md shadow-indigo-600/10 cursor-pointer"
@@ -1700,6 +1718,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
           </div>
         </div>
       )}
+
+      {/* Floating Support Chat & Help Desk Widget */}
+      <SupportChatWidget />
     </div>
   );
 }
