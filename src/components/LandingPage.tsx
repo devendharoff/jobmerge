@@ -4,7 +4,8 @@ import {
   Sun, Search, MapPin, SlidersHorizontal, ArrowRight, Check, 
   Briefcase, Bolt, Users, ShieldCheck, Heart, Sparkles, 
   TrendingUp, Bookmark, MessageSquare, ArrowUpRight, Mail, Send, Globe, ChevronDown, Bell,
-  FileText, Cpu, BarChart3, Layers, Bot, CheckCircle2, DollarSign, Activity, FileSpreadsheet, Play, Lock, Laptop, Building2, Menu, X, Key, ExternalLink, ShieldAlert, Compass, Eye, Filter
+  FileText, Cpu, BarChart3, Layers, Bot, CheckCircle2, DollarSign, Activity, FileSpreadsheet, Play, Lock, Laptop, Building2, Menu, X, Key, ExternalLink, ShieldAlert, Compass, Eye, Filter,
+  LayoutDashboard, Home as HomeIcon
 } from 'lucide-react';
 import { ActiveScreen, Job } from '../types';
 import { sanitizeInput, sanitizeUrl, isValidEmail, checkRateLimit } from '../utils/security';
@@ -139,85 +140,127 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
   return (
     <div className="min-h-screen bg-[#f8f9fa] text-gray-900 font-sans selection:bg-[#4f46e5]/10 selection:text-[#4f46e5] bg-grid-pattern animate-fade-in">
       {/* Top Navbar */}
-      <nav className="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-gray-100/80 transition-all duration-300">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-          <div className="flex items-center gap-10">
+      <nav className="bg-white/85 backdrop-blur-xl sticky top-0 z-50 border-b border-slate-200/80 shadow-[0_2px_15px_-3px_rgba(15,23,42,0.04)] transition-all duration-300">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex justify-between items-center">
+          <div className="flex items-center gap-8 lg:gap-10">
             {/* Logo */}
             <button 
               type="button"
               onClick={() => onNavigate('Landing')}
-              className="flex items-center gap-2 cursor-pointer focus:outline-none group"
+              className="flex items-center gap-2.5 cursor-pointer focus:outline-none group"
               id="navbar-logo"
             >
               <img 
                 src="/jobmerge-icon.svg" 
                 alt="JobMerge Logo" 
-                className="h-8 md:h-9 w-auto object-contain group-hover:scale-105 transition-transform" 
+                className="h-8 sm:h-9 w-auto object-contain group-hover:scale-105 transition-transform" 
               />
-              <span className="font-extrabold text-xl text-gray-900 tracking-tight font-display font-black">JobMerge</span>
+              <span className="font-extrabold text-xl sm:text-2xl text-slate-900 tracking-tight font-display font-black">JobMerge</span>
             </button>
 
-            {/* Menu items */}
-            <div className="hidden md:flex items-center gap-7 text-[13px] font-bold text-gray-600">
+            {/* Live Status Indicator (Desktop) */}
+            <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50/90 border border-emerald-200/70 text-[11px] font-semibold text-emerald-700">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <span>Live Job Sync</span>
+            </div>
+
+            {/* Desktop Menu Navigation */}
+            <div className="hidden md:flex items-center gap-1 lg:gap-2 text-[13px] font-semibold text-slate-600">
               <button 
                 onClick={() => {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }} 
-                className="hover:text-[#4f46e5] transition-colors cursor-pointer"
+                className="px-3 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer"
               >
                 Home
               </button>
               <button 
                 onClick={() => {
+                  document.getElementById('job-listings-section')?.scrollIntoView({ behavior: 'smooth' });
+                }} 
+                className="px-3 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5 group"
+                id="nav-jobs"
+              >
+                <Briefcase className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 transition-colors" />
+                <span>Jobs</span>
+              </button>
+              <button 
+                onClick={() => {
                   document.getElementById('resume-templates-showcase')?.scrollIntoView({ behavior: 'smooth' });
                 }} 
-                className="hover:text-[#4f46e5] transition-colors cursor-pointer flex items-center gap-1.5 text-indigo-600 font-extrabold"
+                className="px-3 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5 group text-slate-700"
                 id="nav-resume-templates"
               >
-                <FileText className="w-4 h-4 text-[#4f46e5]" />
+                <FileText className="w-3.5 h-3.5 text-indigo-500 group-hover:text-indigo-600 transition-colors" />
                 <span>Resume</span>
+                <span className="text-[10px] font-bold bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded border border-slate-200/80">ATS</span>
               </button>
               <button 
                 onClick={() => onNavigate('CareerPaths')} 
-                className="hover:text-[#4f46e5] transition-colors cursor-pointer flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5 group"
                 id="nav-career-paths"
               >
-                <Compass className="w-4 h-4 text-[#4f46e5]" />
+                <Compass className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 transition-colors" />
                 <span>Career Paths</span>
               </button>
               <button 
                 onClick={() => onNavigate('Portfolios')} 
-                className="hover:text-[#4f46e5] transition-colors cursor-pointer flex items-center gap-1.5 group"
+                className="px-3 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5 group"
                 id="nav-portfolios"
               >
-                <Sparkles className="w-4 h-4 text-[#4f46e5] group-hover:rotate-12 transition-transform" />
+                <Sparkles className="w-3.5 h-3.5 text-indigo-500 group-hover:rotate-12 transition-transform" />
                 <span>Portfolios</span>
-                <span className="text-[10px] font-black bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full uppercase tracking-wider">New</span>
+                <span className="text-[10px] font-black bg-indigo-50 text-indigo-700 px-1.5 py-0.2 rounded-full border border-indigo-200/70 uppercase tracking-wider">New</span>
               </button>
-              <button onClick={() => handleFeatureClick('pricing-section')} className="hover:text-[#4f46e5] transition-colors cursor-pointer">Pricing</button>
+              <button 
+                onClick={() => handleFeatureClick('pricing-section')} 
+                className="px-3 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5"
+              >
+                <span>Pricing</span>
+                <span className="text-[10px] font-bold bg-amber-50 text-amber-700 px-1.5 py-0.2 rounded border border-amber-200/70">Soon</span>
+              </button>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-4">
-            <button 
-              onClick={() => onNavigate('SignIn')}
-              className="hidden sm:block px-4 py-2 text-gray-600 font-bold text-[13px] hover:text-[#4f46e5] transition-colors cursor-pointer"
-              id="btn-signin-nav"
-            >
-              Sign in
-            </button>
-            <button 
-              onClick={() => onNavigate('SignUp')}
-              className="px-4 sm:px-5 py-2 sm:py-2.5 bg-[#3f37c9] hover:bg-[#4f46e5] text-white rounded-xl font-bold text-xs sm:text-[13px] hover:shadow-lg hover:shadow-[#4f46e5]/20 active:scale-[0.98] transition-all cursor-pointer"
-              id="btn-signup-nav"
-            >
-              Get Started Free
-            </button>
+          {/* Right Action Buttons */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {isSignedIn ? (
+              <button 
+                onClick={() => onNavigate('Dashboard')}
+                className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white rounded-xl font-bold text-xs sm:text-[13px] shadow-sm hover:shadow-md hover:shadow-indigo-600/25 active:scale-[0.98] transition-all cursor-pointer"
+                id="btn-dashboard-nav"
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                <span>Dashboard</span>
+                <ArrowRight className="w-3.5 h-3.5 opacity-80" />
+              </button>
+            ) : (
+              <>
+                <button 
+                  onClick={() => onNavigate('SignIn')}
+                  className="hidden sm:inline-flex items-center px-3.5 py-2 text-slate-600 font-bold text-[13px] hover:text-indigo-600 hover:bg-slate-50 rounded-xl transition-all cursor-pointer"
+                  id="btn-signin-nav"
+                >
+                  Sign in
+                </button>
+                <button 
+                  onClick={() => onNavigate('SignUp')}
+                  className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs sm:text-[13px] shadow-md shadow-indigo-600/20 hover:shadow-lg hover:shadow-indigo-600/30 active:scale-[0.98] transition-all cursor-pointer"
+                  id="btn-signup-nav"
+                >
+                  <span>Get Started Free</span>
+                  <ArrowRight className="w-3.5 h-3.5 opacity-85" />
+                </button>
+              </>
+            )}
 
             {/* Mobile Nav Hamburger Toggle Button */}
             <button
               onClick={() => setIsMobileNavOpen(!isMobileNavOpen)}
-              className="md:hidden p-2 text-gray-700 hover:text-gray-900 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer"
+              className="md:hidden p-2 text-slate-700 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
               aria-label="Toggle Menu"
             >
               {isMobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -225,59 +268,126 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
           </div>
         </div>
 
-        {/* Mobile Slide-Down Dropdown Menu */}
+        {/* Mobile Slide-Down Drawer & Backdrop */}
         {isMobileNavOpen && (
-          <div className="md:hidden bg-white border-b border-gray-100 px-6 py-4 space-y-3 animate-fade-in shadow-lg">
-            <button 
-              onClick={() => {
-                setIsMobileNavOpen(false);
-                document.getElementById('resume-templates-showcase')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-              className="w-full text-left py-2 text-sm font-black text-[#4f46e5] hover:text-[#3f37c9] flex items-center justify-between cursor-pointer"
-            >
-              <span className="flex items-center gap-2">
-                <FileText className="w-4 h-4 text-[#4f46e5]" />
-                <span>Resume Templates</span>
-              </span>
-              <span className="text-[10px] bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full font-black text-[#4f46e5]">ATS Ready</span>
-            </button>
-            <button 
-              onClick={() => { onNavigate('CareerPaths'); setIsMobileNavOpen(false); }}
-              className="w-full text-left py-2 text-sm font-bold text-gray-700 hover:text-[#4f46e5] flex items-center justify-between cursor-pointer"
-              id="mobile-nav-career-paths"
-            >
-              <span className="flex items-center gap-2">
-                <Compass className="w-4 h-4 text-gray-500" />
-                <span>Career Paths</span>
-              </span>
-              <span className="text-[10px] bg-gray-50 border border-gray-200 px-2 py-0.5 rounded-full font-bold text-gray-600">Roadmaps</span>
-            </button>
-            <button 
-              onClick={() => { onNavigate('Portfolios'); setIsMobileNavOpen(false); }}
-              className="w-full text-left py-2 text-sm font-bold text-gray-700 hover:text-[#4f46e5] flex items-center justify-between cursor-pointer"
-              id="mobile-nav-portfolios"
-            >
-              <span className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-indigo-500" />
-                <span>Portfolios</span>
-              </span>
-              <span className="text-[10px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-black uppercase">New</span>
-            </button>
-            <button 
-              onClick={() => { handleFeatureClick('pricing-section'); setIsMobileNavOpen(false); }}
-              className="w-full text-left py-2 text-sm font-bold text-gray-700 hover:text-[#4f46e5] flex items-center justify-between cursor-pointer"
-            >
-              <span>Pricing</span>
-            </button>
-            <div className="pt-2 border-t border-gray-100 flex flex-col gap-2">
+          <>
+            <div 
+              className="fixed inset-0 top-[61px] bg-slate-950/25 backdrop-blur-xs z-40 md:hidden"
+              onClick={() => setIsMobileNavOpen(false)}
+            />
+            <div className="relative z-50 md:hidden bg-white border-b border-slate-200/80 px-5 py-4 space-y-1.5 shadow-xl animate-fade-in">
               <button 
-                onClick={() => { onNavigate(isSignedIn ? 'Dashboard' : 'SignIn'); setIsMobileNavOpen(false); }}
-                className="w-full py-2.5 text-center text-sm font-bold text-gray-700 hover:text-[#4f46e5] border border-gray-200 rounded-xl cursor-pointer"
+                onClick={() => {
+                  setIsMobileNavOpen(false);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="w-full text-left py-2.5 px-3 rounded-xl hover:bg-slate-50 text-sm font-semibold text-slate-700 hover:text-indigo-600 flex items-center justify-between cursor-pointer transition-colors"
               >
-                {isSignedIn ? 'Dashboard' : 'Sign in'}
+                <span className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
+                    <HomeIcon className="w-4 h-4" />
+                  </div>
+                  <span>Home</span>
+                </span>
               </button>
+              <button 
+                onClick={() => {
+                  setIsMobileNavOpen(false);
+                  document.getElementById('job-listings-section')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="w-full text-left py-2.5 px-3 rounded-xl hover:bg-slate-50 text-sm font-semibold text-slate-700 hover:text-indigo-600 flex items-center justify-between cursor-pointer transition-colors"
+              >
+                <span className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
+                    <Briefcase className="w-4 h-4" />
+                  </div>
+                  <span>Explore Jobs</span>
+                </span>
+                <span className="text-[10px] bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-full font-bold text-emerald-700">Live</span>
+              </button>
+              <button 
+                onClick={() => {
+                  setIsMobileNavOpen(false);
+                  document.getElementById('resume-templates-showcase')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="w-full text-left py-2.5 px-3 rounded-xl hover:bg-slate-50 text-sm font-semibold text-slate-700 hover:text-indigo-600 flex items-center justify-between cursor-pointer transition-colors"
+              >
+                <span className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
+                    <FileText className="w-4 h-4" />
+                  </div>
+                  <span>Resume Templates</span>
+                </span>
+                <span className="text-[10px] bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full font-bold text-slate-700">ATS Ready</span>
+              </button>
+              <button 
+                onClick={() => { onNavigate('CareerPaths'); setIsMobileNavOpen(false); }}
+                className="w-full text-left py-2.5 px-3 rounded-xl hover:bg-slate-50 text-sm font-semibold text-slate-700 hover:text-indigo-600 flex items-center justify-between cursor-pointer transition-colors"
+                id="mobile-nav-career-paths"
+              >
+                <span className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
+                    <Compass className="w-4 h-4" />
+                  </div>
+                  <span>Career Paths</span>
+                </span>
+                <span className="text-[10px] bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full font-bold text-slate-600">Roadmaps</span>
+              </button>
+              <button 
+                onClick={() => { onNavigate('Portfolios'); setIsMobileNavOpen(false); }}
+                className="w-full text-left py-2.5 px-3 rounded-xl hover:bg-slate-50 text-sm font-semibold text-slate-700 hover:text-indigo-600 flex items-center justify-between cursor-pointer transition-colors"
+                id="mobile-nav-portfolios"
+              >
+                <span className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                  <span>Portfolios</span>
+                </span>
+                <span className="text-[10px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-black uppercase">New</span>
+              </button>
+              <button 
+                onClick={() => { handleFeatureClick('pricing-section'); setIsMobileNavOpen(false); }}
+                className="w-full text-left py-2.5 px-3 rounded-xl hover:bg-slate-50 text-sm font-semibold text-slate-700 hover:text-indigo-600 flex items-center justify-between cursor-pointer transition-colors"
+              >
+                <span className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600">
+                    <DollarSign className="w-4 h-4" />
+                  </div>
+                  <span>Pricing & Plans</span>
+                </span>
+                <span className="text-[10px] bg-amber-50 border border-amber-200/60 px-2 py-0.5 rounded-full font-bold text-amber-700">Soon</span>
+              </button>
+
+              <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
+                {isSignedIn ? (
+                  <button 
+                    onClick={() => { onNavigate('Dashboard'); setIsMobileNavOpen(false); }}
+                    className="w-full py-2.5 text-center text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                  >
+                    <LayoutDashboard className="w-4 h-4" />
+                    <span>Go to Dashboard</span>
+                  </button>
+                ) : (
+                  <>
+                    <button 
+                      onClick={() => { onNavigate('SignIn'); setIsMobileNavOpen(false); }}
+                      className="w-full py-2.5 text-center text-sm font-bold text-slate-700 hover:text-indigo-600 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors"
+                    >
+                      Sign in
+                    </button>
+                    <button 
+                      onClick={() => { onNavigate('SignUp'); setIsMobileNavOpen(false); }}
+                      className="w-full py-2.5 text-center text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md shadow-indigo-600/20 flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+                    >
+                      <span>Get Started Free</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
-          </div>
+          </>
         )}
       </nav>
 
