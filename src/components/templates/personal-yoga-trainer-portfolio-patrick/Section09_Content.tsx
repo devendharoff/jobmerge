@@ -77,7 +77,7 @@ let d = [{
   },
   category: "Wellness",
   date: "18 Sep, 2026",
-  image: "/images/male_yogi_pranayama.jpg",
+  image: "https://images.unsplash.com/photo-1599447421416-3414500d18a5?auto=format&fit=crop&w=800&q=80",
   title: "How Yoga Helped Me Reduce Stress and Sleep Better",
   link: "#"
 }, {
@@ -88,7 +88,7 @@ let d = [{
   },
   category: "Mindfulness",
   date: "12 Sep, 2026",
-  image: "/images/male_yogi_morning.jpg",
+  image: "https://images.unsplash.com/photo-1545205597-3d9d02c29597?auto=format&fit=crop&w=800&q=80",
   title: "A Complete Beginner’s Guide to Yoga at Home",
   link: "#"
 }, {
@@ -99,7 +99,7 @@ let d = [{
   },
   category: "Flexibility",
   date: "08 Sep, 2026",
-  image: "/images/male_yogi_vinyasa.jpg",
+  image: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80",
   title: "5 Simple Yoga Poses for a Healthier and Happier You",
   link: "#"
 }];

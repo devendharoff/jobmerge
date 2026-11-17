@@ -762,7 +762,7 @@ export default function App() {
           transition={{ duration: 1.2, delay: 0.3, ease: "easeOut" }}
           className="absolute bottom-[2%] md:bottom-[5%] left-[2%] md:left-[10%] z-0 pointer-events-none"
         >
-          <span className="font-marker text-[18vw] md:text-[12vw] lg:text-[140px] xl:text-[180px] text-zinc-900 block leading-none whitespace-nowrap">Maatoori Akshith</span>
+          <span className="font-marker text-[16vw] md:text-[12vw] lg:text-[140px] xl:text-[180px] text-zinc-900 block leading-none truncate max-w-[95vw]">Maatoori Akshith</span>
         </motion.div>
 
         <div className="relative w-full max-w-7xl mx-auto h-full flex items-center justify-center pointer-events-none">
@@ -1150,7 +1150,7 @@ export default function App() {
             whileInView={{ opacity: 1, letterSpacing: "-0.02em", y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.9, ease: "circOut" }}
-            className="text-7xl md:text-[8rem] lg:text-[10rem] font-sans font-black text-dark tracking-tighter uppercase mb-4 text-center relative pointer-events-none"
+            className="text-4xl sm:text-6xl md:text-[7rem] lg:text-[9rem] font-sans font-black text-dark tracking-tighter uppercase mb-4 text-center relative pointer-events-none"
           >
             My <span className="text-primary italic font-serif  tracking-normal">WORKS</span>
           </motion.h2>

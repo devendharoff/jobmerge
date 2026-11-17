@@ -73,27 +73,27 @@ let p = [{
     number: "01",
     title: "Explore Our Offerings",
     description: "Browse class styles, schedules, and membership tiers to find the perfect fit for your lifestyle.",
-    image: "/images/male_yogi_morning.jpg"
+    image: "https://images.unsplash.com/photo-1545205597-3d9d02c29597?auto=format&fit=crop&w=800&q=80"
   }, {
     number: "02",
     title: "Book Your Session",
     description: "Pick a time that works for you and schedule your session in just a few simple steps.",
-    image: "/images/male_yogi_benefits.jpg"
+    image: "https://images.unsplash.com/photo-1575052814086-f385e2e2ad1b?auto=format&fit=crop&w=800&q=80"
   }, {
     number: "03",
     title: "Arrive & Settle In",
     description: "Step into our tranquil studio or join online with everything prepared for your comfort and focus.",
-    image: "/images/male_yogi_yin.jpg"
+    image: "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=800&q=80"
   }, {
     number: "04",
     title: "Practice Mindfully",
     description: "Flow through guided postures with expert instructors tailored to your body and breath rhythm.",
-    image: "/images/male_yogi_vinyasa.jpg"
+    image: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80"
   }, {
     number: "05",
     title: "Reflect & Grow",
     description: "Gain mental clarity, track physical progress, and celebrate your daily well-being milestones.",
-    image: "/images/male_yogi_restorative.jpg"
+    image: "https://images.unsplash.com/photo-1552196563-552467389814?auto=format&fit=crop&w=800&q=80"
   }],
   h = [10, -10, 20, -20, 0];
 function Comp_U({

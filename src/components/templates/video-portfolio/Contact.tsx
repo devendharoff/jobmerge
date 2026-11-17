@@ -1,137 +1,71 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import React, { useRef } from "react";
+import { ArrowUpRight, Mail, Sparkles, Send } from "lucide-react";
 
-// Real contact info — kept in sync with what's already in `SiteFooter`.
-// If any of these change, update them in both places.
 const PORTFOLIO_URL = "https://devendhargopagoni.netlify.app/";
 const EMAIL_ADDRESS = "devendhargopagoni@gmail.com";
 
-const ArrowUpRight = () => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M7 17 17 7" />
-    <path d="M7 7h10v10" />
-  </svg>
-);
-
-const Contact = () => {
-  const sectionRef = useRef(null);
-  const eyebrowRef = useRef(null);
-  const headlineRef = useRef(null);
-  const emailRef = useRef(null);
-  const ctaRef = useRef(null);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    gsap.registerPlugin(ScrollTrigger);
-
-    const ctx = gsap.context(() => {
-      const eyebrowChars = eyebrowRef.current?.querySelectorAll(".ct-char") ?? [];
-      const headlineChars = headlineRef.current?.querySelectorAll(".ct-char") ?? [];
-
-      gsap.from(eyebrowChars, {
-        opacity: 0,
-        y: 40,
-        duration: 1.0,
-        stagger: { amount: 0.4, from: "start" },
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: eyebrowRef.current,
-          start: "top 90%",
-          toggleActions: "play none none reverse",
-        },
-      });
-
-      gsap.from(headlineChars, {
-        opacity: 0,
-        y: 200,
-        duration: 1.4,
-        stagger: { amount: 0.6, from: "start" },
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: headlineRef.current,
-          start: "top 85%",
-          toggleActions: "play none none reverse",
-        },
-      });
-
-      gsap.from([emailRef.current, ctaRef.current], {
-        autoAlpha: 0,
-        y: 50,
-        duration: 1,
-        stagger: 0.15,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: emailRef.current,
-          start: "top 95%",
-          toggleActions: "play none none reverse",
-        },
-      });
-    }, sectionRef.current);
-
-    return () => ctx.revert();
-  }, []);
-
-  const splitChars = (text) =>
-    text.split("").map((char, i) => (
-      <span key={i} className="ct-char" style={{ display: "inline-block" }}>
-        {char === " " ? "\u00A0" : char}
-      </span>
-    ));
+export default function Contact() {
+  const sectionRef = useRef<HTMLDivElement>(null);
 
   return (
-    <section id="contact-section" ref={sectionRef}>
-      <div id="ct-eyebrow" ref={eyebrowRef}>
-        {splitChars("have a project in mind?")}
-      </div>
+    <section
+      id="contact-section"
+      ref={sectionRef}
+      className="relative w-full bg-black text-white py-24 sm:py-36 px-4 sm:px-8 md:px-12 lg:px-20 overflow-hidden border-t border-white/10"
+    >
+      {/* Background ambient lighting */}
+      <div className="absolute bottom-0 right-1/4 w-[500px] h-[350px] bg-yellow-500/10 blur-[180px] rounded-full pointer-events-none" />
 
-      <h2 id="ct-headline" ref={headlineRef}>
-        {splitChars("let's talk.")}
-      </h2>
+      <div className="max-w-5xl mx-auto flex flex-col items-center text-center space-y-8">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 text-xs font-mono tracking-[0.3em] uppercase">
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>HAVE A PROJECT IN MIND?</span>
+        </div>
 
-      <a
-        id="ct-email"
-        href={`mailto:${EMAIL_ADDRESS}`}
-        ref={emailRef}
-        aria-label="Email Devender"
-      >
-        devendhargopagoni@gmail.com
-      </a>
+        <h2 className="text-4xl sm:text-6xl md:text-8xl lg:text-[7.5rem] font-black uppercase tracking-tight text-white leading-none">
+          LET'S <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-yellow-200">TALK.</span>
+        </h2>
 
-      <div id="ct-actions" ref={ctaRef}>
-        <a
-          id="ct-btn"
-          href={PORTFOLIO_URL}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <span>VIEW PORTFOLIO</span>
-          <ArrowUpRight />
-        </a>
-        <a
-          id="ct-btn-secondary"
-          href="https://nomoredms.vercel.app/"
-          target="_blank"
-          rel="noreferrer"
-        >
-          <span>CHECK NOMOREDMS</span>
-          <ArrowUpRight />
-        </a>
+        <p className="text-sm sm:text-base md:text-lg text-zinc-400 max-w-xl leading-relaxed">
+          Whether you need a high-converting web application, a modern SaaS dashboard, or a complete digital redesign, I'm ready to bring your vision to life.
+        </p>
+
+        {/* Email CTA */}
+        <div className="pt-4">
+          <a
+            href={`mailto:${EMAIL_ADDRESS}`}
+            className="group inline-flex items-center gap-3 text-lg sm:text-2xl md:text-3xl font-extrabold text-white hover:text-yellow-400 transition-colors border-b-2 border-white/20 hover:border-yellow-400 pb-2"
+          >
+            <Mail className="w-6 h-6 text-yellow-400 group-hover:scale-110 transition-transform" />
+            <span className="font-mono">{EMAIL_ADDRESS}</span>
+          </a>
+        </div>
+
+        {/* Quick action buttons */}
+        <div className="flex flex-wrap items-center justify-center gap-4 pt-6">
+          <a
+            href={PORTFOLIO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="px-6 sm:px-8 py-3.5 rounded-full bg-yellow-400 hover:bg-yellow-300 text-black font-extrabold text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer"
+          >
+            <span>VIEW PORTFOLIO</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </a>
+
+          <a
+            href="https://nomoredms.vercel.app/"
+            target="_blank"
+            rel="noreferrer"
+            className="px-6 sm:px-8 py-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white border border-white/20 hover:border-white/40 font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer"
+          >
+            <span>CHECK NOMOREDMS</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </a>
+        </div>
       </div>
     </section>
   );
-};
-
-export default Contact;
+}
