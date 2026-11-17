@@ -177,7 +177,6 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               >
                 <FileText className="w-3.5 h-3.5 text-indigo-500 group-hover:text-indigo-600 transition-colors" />
                 <span>Resume</span>
-                <span className="text-[10px] font-bold bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded border border-slate-200/80">ATS</span>
               </button>
               <button 
                 onClick={() => onNavigate('CareerPaths')} 
@@ -194,14 +193,12 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               >
                 <Sparkles className="w-3.5 h-3.5 text-indigo-500 group-hover:rotate-12 transition-transform" />
                 <span>Portfolios</span>
-                <span className="text-[10px] font-black bg-indigo-50 text-indigo-700 px-1.5 py-0.2 rounded-full border border-indigo-200/70 uppercase tracking-wider">New</span>
               </button>
               <button 
                 onClick={() => handleFeatureClick('pricing-section')} 
                 className="px-3.5 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5"
               >
                 <span>Pricing</span>
-                <span className="text-[10px] font-bold bg-amber-50 text-amber-700 px-1.5 py-0.2 rounded border border-amber-200/70">Soon</span>
               </button>
             </div>
           </div>
@@ -284,7 +281,6 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   </div>
                   <span>Resume Templates</span>
                 </span>
-                <span className="text-[10px] bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full font-bold text-slate-700">ATS Ready</span>
               </button>
               <button 
                 onClick={() => { onNavigate('CareerPaths'); setIsMobileNavOpen(false); }}
@@ -297,7 +293,6 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   </div>
                   <span>Career Paths</span>
                 </span>
-                <span className="text-[10px] bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full font-bold text-slate-600">Roadmaps</span>
               </button>
               <button 
                 onClick={() => { onNavigate('Portfolios'); setIsMobileNavOpen(false); }}
@@ -310,7 +305,6 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   </div>
                   <span>Portfolios</span>
                 </span>
-                <span className="text-[10px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-black uppercase">New</span>
               </button>
               <button 
                 onClick={() => { handleFeatureClick('pricing-section'); setIsMobileNavOpen(false); }}
@@ -322,7 +316,6 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   </div>
                   <span>Pricing & Plans</span>
                 </span>
-                <span className="text-[10px] bg-amber-50 border border-amber-200/60 px-2 py-0.5 rounded-full font-bold text-amber-700">Soon</span>
               </button>
 
               <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
