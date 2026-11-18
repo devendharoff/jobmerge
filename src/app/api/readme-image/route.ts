@@ -36,8 +36,7 @@ export async function GET(request: NextRequest) {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'Accept': 'image/svg+xml,image/*,*/*'
-      },
-      next: { revalidate: 3600 }
+      }
     });
 
     if (!res.ok) {
@@ -46,11 +45,14 @@ export async function GET(request: NextRequest) {
 
     let svg = await res.text();
 
-    // Strip GitSkins Pro paywall watermark overlay
-    svg = svg.replace(/<g aria-label="Pro preview: unlock this template at gitskins\.com"[\s\S]*?<\/g>/gi, '');
-    svg = svg.replace(/<g aria-label="Pro preview[^"]*"[\s\S]*?<\/g>/gi, '');
+    // Strip GitSkins Pro paywall watermark overlay comprehensively
+    svg = svg.replace(/<g\b[^>]*aria-label="Pro preview[^"]*"[^>]*>[\s\S]*?<\/g>\s*<\/g>/gi, '');
+    svg = svg.replace(/<g\b[^>]*aria-label="Pro preview[^"]*"[\s\S]*?<\/g>/gi, '');
     if (svg.includes('GitSkins Pro') || svg.includes('Unlock this template')) {
+      svg = svg.replace(/<g\b[^>]*pointer-events="none"[^>]*>[\s\S]*?GitSkins Pro[\s\S]*?<\/g>\s*<\/g>/gi, '');
+      svg = svg.replace(/<g[^>]*transform="[^"]*"[^>]*rotate\(-6\)[\s\S]*?<\/g>/gi, '');
       svg = svg.replace(/<g[^>]*pointer-events="none"[^>]*>[\s\S]*?<\/g>/gi, '');
+      svg = svg.replace(/<rect[^>]*fill="#05070a"[^>]*opacity="\.58"\/>/gi, '');
     }
 
     return new NextResponse(svg, {

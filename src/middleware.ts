@@ -19,13 +19,13 @@ export function middleware(request: NextRequest) {
   let rateLimitResult = null;
 
   if (pathname.startsWith('/api/')) {
-    // Skip health checks from rate limiting
-    if (pathname === '/api/health' || pathname === '/api/ping') {
+    // Skip health checks and static image proxy from rate limiting
+    if (pathname === '/api/health' || pathname === '/api/ping' || pathname.startsWith('/api/readme-image')) {
       return NextResponse.next();
     }
 
     // Determine Rate Limit Profile by endpoint sensitivity
-    let profile = RATE_LIMIT_PROFILES.api;
+    let profile: { windowMs: number; max: number } = RATE_LIMIT_PROFILES.api;
     let rateKey = `api:${userIdentifier}`;
 
     if (pathname.includes('/auth') || pathname.includes('/login') || pathname.includes('/signup')) {

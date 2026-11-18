@@ -314,39 +314,48 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
   };
 
   return (
-    <div className="min-h-screen bg-[#f2f0ed] text-[#121413] flex flex-col font-sans selection:bg-[#15803d]/20 selection:text-[#15803d]">
+    <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col font-sans selection:bg-indigo-500/20 selection:text-indigo-600">
       {/* Top Banner Navigation */}
       {onNavigateHome && (
-        <div className="bg-[#e9e6e1] border-b border-[#d8d4cd] px-6 py-2 flex items-center justify-between text-xs">
+        <div className="bg-white border-b border-slate-200/80 px-6 py-3 flex items-center justify-between text-xs shadow-2xs">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+              <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse" />
+              Workspace • README Studio
+            </span>
+          </div>
           <button 
             onClick={onNavigateHome}
-            className="text-slate-600 hover:text-slate-900 font-medium flex items-center gap-1 cursor-pointer"
+            className="text-slate-500 hover:text-indigo-600 font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
           >
-            ← Back to JobMerge
+            ← Back to Dashboard
           </button>
-          <span className="text-slate-500 font-mono">JobMerge README Studio</span>
         </div>
       )}
 
       {/* Main Container */}
-      <div className="max-w-[1340px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
+      <div className="max-w-[1340px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
         
         {/* HERO SECTION */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-2">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-2">
           {/* Left Title & Tagline */}
-          <div className="lg:col-span-7 space-y-2.5">
-            <h1 className="text-4xl sm:text-[46px] font-bold tracking-tight text-[#121413] leading-[1.12]">
-              Your next README starts here.
+          <div className="lg:col-span-7 space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+              <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+              <span>JobMerge Developer Studio</span>
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 leading-tight">
+              Design your signature GitHub README.
             </h1>
-            <p className="text-[15px] text-[#5e635f] font-normal">
-              Choose a look. Make it yours with your GitHub profile.
+            <p className="text-sm text-slate-600 font-normal max-w-xl">
+              Choose from 78 production-ready themes, sync your real public repos and telemetry in one click, and export clean Markdown.
             </p>
             <div className="pt-1">
               <button 
                 type="button"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#e7f4eb] text-[#15803d] border border-[#15803d]/30 hover:bg-[#d8eedf] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/60 hover:bg-indigo-100 transition-colors cursor-pointer"
               >
-                <Play className="w-3 h-3 fill-current" />
+                <Play className="w-3 h-3 fill-current text-indigo-600" />
                 <span>How it works · 2 min</span>
               </button>
             </div>
@@ -355,17 +364,17 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
           {/* Right Input Widget */}
           <div className="lg:col-span-5 space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-[#121413] block">
-                GitHub username
+              <label className="text-xs font-bold text-slate-800 block">
+                Sync GitHub Profile
               </label>
               {fetchNotice && (
-                <span className="text-[11px] font-semibold text-[#15803d] flex items-center gap-1 animate-fade-in">
+                <span className="text-[11px] font-bold text-indigo-600 flex items-center gap-1 animate-fade-in">
                   {fetchNotice}
                 </span>
               )}
             </div>
-            <div className="bg-white border border-[#10271a]/20 rounded-2xl p-1.5 flex items-center shadow-xs focus-within:border-[#15803d] focus-within:ring-2 focus-within:ring-[#15803d]/20 transition-all">
-              <span className="text-[#15803d] font-bold pl-3 pr-2 text-sm select-none">@</span>
+            <div className="bg-white border border-slate-200 rounded-2xl p-1.5 flex items-center shadow-xs focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 transition-all">
+              <span className="text-indigo-600 font-bold pl-3 pr-2 text-sm select-none font-mono">@</span>
               <input 
                 type="text"
                 value={usernameInput}
@@ -373,44 +382,50 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleFetchProfile(usernameInput);
                 }}
-                placeholder="your-username"
-                className="flex-1 bg-transparent py-2 px-1 text-sm text-[#121413] placeholder-[#9ca3af] focus:outline-none font-mono"
+                placeholder="your-github-username"
+                className="flex-1 bg-transparent py-2 px-1 text-sm text-slate-900 placeholder-slate-400 focus:outline-none font-mono"
               />
               <button
                 type="button"
                 onClick={() => handleFetchProfile(usernameInput)}
                 disabled={isFetching}
-                className="bg-[#15803d] hover:bg-[#126e34] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5 shrink-0"
+                className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5 shrink-0"
               >
-                {isFetching ? <RefreshCw className="w-3 h-3 animate-spin" /> : null}
-                <span>{isFetching ? 'Syncing...' : 'Personalize previews'}</span>
+                {isFetching ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                <span>{isFetching ? 'Syncing...' : 'Personalize'}</span>
               </button>
             </div>
-            <p className="text-[11.5px] text-[#5e635f]">
-              Uses public GitHub profile data. No sign-in required to preview.
+            <p className="text-[11.5px] text-slate-500">
+              Uses public GitHub API telemetry. 100% free with instant live preview.
             </p>
           </div>
         </div>
 
         {/* PROFILE STRIP CARD */}
-        <div className="bg-white border border-[#10271a]/12 rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-xs">
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-xs">
           <div className="flex items-center gap-3.5">
-            <img 
-              src={profile.avatarUrl} 
-              alt={profile.fullName} 
-              className="w-11 h-11 rounded-full object-cover bg-slate-200 border border-slate-200"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = 'https://avatars.githubusercontent.com/u/11247099?v=4';
-              }}
-            />
+            <div className="relative">
+              <img 
+                src={profile.avatarUrl} 
+                alt={profile.fullName} 
+                className="w-12 h-12 rounded-full object-cover bg-slate-100 border-2 border-indigo-100 shadow-2xs"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = 'https://avatars.githubusercontent.com/u/11247099?v=4';
+                }}
+              />
+              <span className="w-3 h-3 rounded-full bg-emerald-500 border-2 border-white absolute bottom-0 right-0 shadow-2xs" />
+            </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-bold text-sm text-[#121413]">
-                  Sample profile · {profile.fullName}
+                <span className="font-black text-sm text-slate-900">
+                  {profile.fullName}
+                </span>
+                <span className="text-[11px] font-semibold text-slate-500 font-mono">
+                  @{profile.username}
                 </span>
               </div>
-              <div className="text-xs text-[#5e635f] flex items-center gap-1.5 mt-0.5">
-                <span>@{profile.username}</span>
+              <div className="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
+                <span>{profile.title || 'Developer'}</span>
                 <span>·</span>
                 <span>{profile.location || 'Remote'}</span>
                 <span>·</span>
@@ -418,7 +433,7 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                   href={profile.socials.github || `https://github.com/${profile.username}`} 
                   target="_blank" 
                   rel="noreferrer" 
-                  className="text-[#15803d] font-bold hover:underline flex items-center gap-0.5"
+                  className="text-indigo-600 font-bold hover:underline inline-flex items-center gap-0.5"
                 >
                   GitHub <ExternalLink className="w-2.5 h-2.5" />
                 </a>
@@ -426,29 +441,31 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
             </div>
           </div>
 
-          <div className="flex items-center gap-6 sm:gap-10 text-xs font-semibold text-[#121413]">
+          <div className="flex items-center gap-6 sm:gap-8 text-xs text-slate-700 bg-slate-50 px-4 py-2 rounded-xl border border-slate-200/60">
             <div>
-              <span className="font-black text-sm">{profile.totalRepos ?? 258}</span>{' '}
-              <span className="text-[#5e635f] font-normal">repositories</span>
+              <span className="font-black text-sm text-slate-900">{profile.totalRepos ?? 258}</span>{' '}
+              <span className="text-slate-500 font-medium">repos</span>
             </div>
+            <div className="w-px h-4 bg-slate-200" />
             <div>
-              <span className="font-black text-sm">{((profile.followers || 40800) / 1000).toFixed(1)}K</span>{' '}
-              <span className="text-[#5e635f] font-normal">followers</span>
+              <span className="font-black text-sm text-slate-900">{((profile.followers || 40800) / 1000).toFixed(1)}K</span>{' '}
+              <span className="text-slate-500 font-medium">followers</span>
             </div>
+            <div className="w-px h-4 bg-slate-200" />
             <div>
-              <span className="font-black text-sm">{((profile.totalContributions || 4000) / 1000).toFixed(0)}K</span>{' '}
-              <span className="text-[#5e635f] font-normal">contributions</span>
+              <span className="font-black text-sm text-slate-900">{((profile.totalContributions || 4000) / 1000).toFixed(0)}K</span>{' '}
+              <span className="text-slate-500 font-medium">commits</span>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-xs text-[#5e635f]">Add to your README</span>
             {onOpenResumeBuilder && (
               <button
                 onClick={onOpenResumeBuilder}
-                className="px-3.5 py-1.5 bg-[#f6faf7] hover:bg-[#eaf4ec] border border-[#15803d]/30 text-[#15803d] rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1"
+                className="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-indigo-700 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs"
               >
-                <span>+ Import resume</span>
+                <FileText className="w-3.5 h-3.5" />
+                <span>Open Resume Studio</span>
               </button>
             )}
           </div>
@@ -458,13 +475,13 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
           {/* LEFT COLUMN: TEMPLATES CATALOG */}
-          <div className="lg:col-span-5 bg-white border border-[#10271a]/12 rounded-3xl p-5 shadow-xs space-y-4">
+          <div className="lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs space-y-4">
             
             {/* Header */}
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold tracking-tight text-[#121413]">Templates</h2>
-              <span className="text-xs text-[#5e635f]">
-                {filteredTemplates.length} of {README_TEMPLATES.length} · <span className="text-[#15803d] font-bold hover:underline cursor-pointer">Share your README</span>
+              <h2 className="text-lg font-black tracking-tight text-slate-900">Templates</h2>
+              <span className="text-xs text-slate-500 font-medium">
+                {filteredTemplates.length} of {README_TEMPLATES.length} · <span className="text-indigo-600 font-bold hover:underline cursor-pointer">All Free</span>
               </span>
             </div>
 
@@ -475,8 +492,8 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search templates..."
-                className="w-full pl-9 pr-3 py-2 bg-[#f6faf7] border border-[#10271a]/12 rounded-xl text-xs text-[#121413] placeholder-slate-400 focus:outline-none focus:border-[#15803d]"
+                placeholder="Search by name, role or tech..."
+                className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all font-medium"
               />
             </div>
 
@@ -492,10 +509,10 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                 <button
                   key={f.id}
                   onClick={() => setActiveFilter(f.id)}
-                  className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
                     activeFilter === f.id
-                      ? 'bg-[#15803d] text-white shadow-xs'
-                      : 'bg-[#f4f2ee] text-[#5e635f] hover:text-[#121413] hover:bg-[#eae7e1]'
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200'
                   }`}
                 >
                   {f.label}
@@ -516,10 +533,10 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                 <button
                   key={f.id}
                   onClick={() => setActiveFilter(f.id)}
-                  className={`px-2.5 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     activeFilter === f.id
-                      ? 'bg-[#15803d] text-white shadow-xs font-semibold'
-                      : 'bg-[#f4f2ee] text-[#5e635f] hover:text-[#121413] hover:bg-[#eae7e1]'
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200'
                   }`}
                 >
                   {f.label}
@@ -528,25 +545,25 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
             </div>
 
             {/* Filter Pills: Row 3 (Themes & Palette dots) */}
-            <div className="flex items-center justify-between pt-1 border-t border-[#f0ede8] gap-2 flex-wrap sm:flex-nowrap">
+            <div className="flex items-center justify-between pt-1 border-t border-slate-100 gap-2 flex-wrap sm:flex-nowrap">
               <div className="flex items-center gap-1.5 flex-wrap sm:flex-nowrap">
                 {/* Dark / Light Toggle */}
                 <button
                   onClick={() => setColorMode('dark')}
-                  className={`px-2 py-0.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
                     colorMode === 'dark'
-                      ? 'bg-[#121413] text-white font-bold shadow-xs'
-                      : 'bg-[#f4f2ee] text-[#5e635f] hover:text-black'
+                      ? 'bg-slate-900 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   Dark
                 </button>
                 <button
                   onClick={() => setColorMode('light')}
-                  className={`px-2 py-0.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
                     colorMode === 'light'
-                      ? 'bg-[#121413] text-white font-bold shadow-xs'
-                      : 'bg-[#f4f2ee] text-[#5e635f] hover:text-black'
+                      ? 'bg-slate-900 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   Light
@@ -555,20 +572,20 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                 {/* Terminal / Warm Quick Filters */}
                 <button
                   onClick={() => setActiveFilter(activeFilter === 'terminal' ? 'all' : 'terminal')}
-                  className={`px-2 py-0.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
                     activeFilter === 'terminal'
-                      ? 'bg-[#15803d] text-white font-bold shadow-xs'
-                      : 'bg-[#f4f2ee] text-[#5e635f] hover:text-black'
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   Terminal
                 </button>
                 <button
                   onClick={() => setActiveFilter(activeFilter === 'warm' ? 'all' : 'warm')}
-                  className={`px-2 py-0.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
                     activeFilter === 'warm'
-                      ? 'bg-[#15803d] text-white font-bold shadow-xs'
-                      : 'bg-[#f4f2ee] text-[#5e635f] hover:text-black'
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   Warm
@@ -591,12 +608,12 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
               </div>
 
               {/* Sort dropdown */}
-              <div className="text-[11px] text-[#5e635f] flex items-center gap-1 shrink-0 ml-auto sm:ml-0">
+              <div className="text-[11px] text-slate-500 flex items-center gap-1 shrink-0 ml-auto sm:ml-0">
                 <span>Sort</span>
                 <select
                   value={sortOption}
                   onChange={(e) => setSortOption(e.target.value as any)}
-                  className="bg-transparent font-bold text-[#121413] border-none focus:outline-none cursor-pointer text-[11px] p-0 pr-1 hover:text-[#15803d]"
+                  className="bg-transparent font-bold text-slate-900 border-none focus:outline-none cursor-pointer text-[11px] p-0 pr-1 hover:text-indigo-600"
                 >
                   <option value="featured">Featured</option>
                   <option value="saves">Most saved</option>
@@ -605,10 +622,10 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
               </div>
             </div>
 
-            {/* Green Callout Box */}
-            <div className="bg-[#159650]/8 border border-dashed border-[#159650]/40 rounded-xl p-3 text-xs text-[#121413] leading-relaxed">
-              <span className="font-bold text-[#15803d]">Find templates like my current README</span>{' '}
-              <span className="text-[#5e635f]">Enter your GitHub username above and we'll read your profile README.</span>
+            {/* Callout Box */}
+            <div className="bg-indigo-50/70 border border-dashed border-indigo-200/90 rounded-xl p-3 text-xs leading-relaxed">
+              <span className="font-bold text-indigo-700">Find templates like my current README</span>{' '}
+              <span className="text-slate-600">Enter your GitHub username above and we'll read your profile telemetry.</span>
             </div>
 
             {/* Templates Cards Grid (2-columns) */}
@@ -623,15 +640,15 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                     onClick={() => setSelectedTemplate(tmpl)}
                     className={`rounded-2xl border transition-all cursor-pointer overflow-hidden flex flex-col justify-between group ${
                       isSelected 
-                        ? 'border-[#15803d] ring-2 ring-[#15803d]/30 shadow-md bg-[#faf8f5]' 
-                        : 'border-[#10271a]/12 hover:border-slate-400 bg-white'
+                        ? 'border-indigo-600 ring-2 ring-indigo-500/25 shadow-md bg-indigo-50/15' 
+                        : 'border-slate-200/90 hover:border-indigo-300 bg-white hover:shadow-xs'
                     }`}
                   >
                     {/* Template Thumbnail Preview */}
                     <div className="relative h-28 bg-[#0d1117] overflow-hidden flex items-center justify-center">
                       {/* Active Preview Badge */}
                       {isSelected && (
-                        <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-black tracking-wide uppercase bg-[#15803d] text-white shadow-md z-10 flex items-center gap-1">
+                        <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-black tracking-wide uppercase bg-indigo-600 text-white shadow-md z-10 flex items-center gap-1">
                           <Check className="w-2.5 h-2.5" />
                           <span>Active</span>
                         </div>
@@ -640,7 +657,7 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                       <div className="absolute inset-0 bg-gradient-to-b from-[#161b22] to-[#0d1117] p-2.5 flex flex-col justify-between select-none">
                         <div className="space-y-1">
                           <div className="flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
                             <span className="text-[10px] font-bold text-slate-300 uppercase tracking-wider">{tmpl.category}</span>
                           </div>
                           <div className="h-1.5 w-full bg-slate-800 rounded mt-2" />
@@ -648,7 +665,7 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                         </div>
                         <div className="flex items-center justify-between text-[9px] font-mono text-slate-400">
                           <span className="truncate">{tmpl.id}</span>
-                          {tmpl.animated && <span className="text-emerald-400 font-sans">⚡ animated</span>}
+                          {tmpl.animated && <span className="text-indigo-400 font-sans">⚡ animated</span>}
                         </div>
                       </div>
 
@@ -668,7 +685,7 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                         onClick={(e) => toggleSaveTemplate(tmpl.id, e)}
                         className={`absolute top-2 right-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold transition-all z-10 cursor-pointer shadow-xs ${
                           isSaved 
-                            ? 'bg-[#15803d] text-white' 
+                            ? 'bg-indigo-600 text-white' 
                             : 'bg-black/70 hover:bg-black/90 text-white backdrop-blur-xs'
                         }`}
                       >
@@ -678,21 +695,21 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
 
                     {/* Metadata */}
                     <div className="p-3 space-y-1">
-                      <h4 className="text-xs font-bold text-[#121413] group-hover:text-[#15803d] transition-colors truncate">
+                      <h4 className="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors truncate">
                         {tmpl.label}
                       </h4>
-                      <p className="text-[11px] text-[#5e635f] line-clamp-1 leading-snug">
+                      <p className="text-[11px] text-slate-500 line-clamp-1 leading-snug">
                         {tmpl.description}
                       </p>
                       <div className="flex items-center gap-1.5 pt-1 text-[10px] text-slate-500 flex-wrap">
-                        <span className={`px-1.5 py-0.5 rounded font-bold ${tmpl.pricing === 'paid' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-[#e7f4eb] text-[#15803d]'}`}>
+                        <span className={`px-1.5 py-0.5 rounded font-bold ${tmpl.pricing === 'paid' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
                           {tmpl.pricing === 'paid' ? 'Pro' : 'Free'}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded bg-[#f4f2ee] text-[#5e635f] font-medium truncate max-w-[65px]">
+                        <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium truncate max-w-[65px]">
                           {tmpl.category}
                         </span>
                         {tmpl.saves !== undefined && tmpl.saves > 0 && (
-                          <span className="px-1.5 py-0.5 rounded bg-[#f4f2ee] text-[#5e635f] font-mono">
+                          <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono">
                             {tmpl.saves}
                           </span>
                         )}
@@ -705,13 +722,13 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
           </div>
 
           {/* RIGHT COLUMN: MAIN STAGE & LIVE PREVIEW MOCKUP */}
-          <div className="lg:col-span-7 bg-white border border-[#10271a]/12 rounded-3xl p-6 shadow-xs space-y-5">
+          <div className="lg:col-span-7 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs space-y-5">
             
             {/* Header Stage */}
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-2xl font-bold tracking-tight text-[#121413]">
+                  <h3 className="text-2xl font-black tracking-tight text-slate-900">
                     {selectedTemplate.label}
                   </h3>
                   <button
@@ -721,27 +738,27 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                     {savedTemplates[selectedTemplate.id] ? 'Saved' : 'Save'}
                   </button>
                 </div>
-                <p className="text-sm font-semibold text-[#5e635f] mt-0.5">
+                <p className="text-sm font-semibold text-slate-500 mt-0.5">
                   {selectedTemplate.description}
                 </p>
                 <div className="flex items-center gap-3 text-xs mt-1">
-                  <span className="text-[#15803d] font-bold hover:underline cursor-pointer">
+                  <span className="text-indigo-600 font-bold hover:underline cursor-pointer">
                     Template details
                   </span>
                   <span>·</span>
-                  <span className="text-[#15803d] font-bold hover:underline cursor-pointer">
+                  <span className="text-indigo-600 font-bold hover:underline cursor-pointer">
                     100% Free · Instant code export →
                   </span>
                 </div>
-                <p className="text-[11px] text-[#15803d] font-semibold mt-1 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#15803d] shrink-0" />
+                <p className="text-[11px] text-indigo-700 font-semibold mt-1 flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-indigo-600 shrink-0" />
                   <span>Previewing template <strong>{selectedTemplate.label}</strong> · Personalized for <strong>@{profile.username}</strong></span>
                 </p>
               </div>
 
               {/* Action Buttons */}
               <div className="flex flex-col items-end gap-1.5">
-                <span className="text-[11px] text-[#5e635f] font-mono">
+                <span className="text-[11px] text-slate-500 font-mono">
                   {selectedTemplate.pricing === 'paid' ? 'Pro · Sample profile' : 'Free · Sample profile'}
                 </span>
                 <div className="flex items-center gap-2">
@@ -754,7 +771,7 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                   </button>
                   <button
                     onClick={handleDownloadReadme}
-                    className="bg-[#15803d] hover:bg-[#126e34] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-md cursor-pointer flex items-center gap-1"
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer flex items-center gap-1"
                   >
                     <span>Use this template →</span>
                   </button>
@@ -795,7 +812,7 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                     <span>{profile.username}</span>
                     <span className="opacity-40">/</span>
                     <span className={`font-semibold ${colorMode === 'dark' ? 'text-white' : 'text-slate-900'}`}>README.md</span>
-                    <span className="hidden sm:inline-block text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 font-sans font-bold border border-emerald-500/20">
+                    <span className="hidden sm:inline-block text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 font-sans font-bold border border-indigo-500/20">
                       {selectedTemplate.label}
                     </span>
                   </div>
@@ -852,7 +869,7 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                   </pre>
                 ) : (
                   <div 
-                    className={`space-y-6 leading-relaxed [&_img]:max-w-full [&_img]:rounded-xl [&_picture]:block [&_table]:w-full [&_table]:border-collapse [&_table]:my-3 [&_td]:border [&_td]:p-3.5 [&_h1]:text-2xl [&_h1]:font-black [&_h1]:my-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:border-b [&_h2]:pb-2 [&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:text-base [&_h3]:font-bold [&_h3]:my-2 [&_a]:text-emerald-500 [&_a]:hover:underline [&_p]:my-2 [&_blockquote]:border-l-4 [&_blockquote]:pl-4 [&_blockquote]:italic ${
+                    className={`space-y-6 leading-relaxed [&_img]:max-w-full [&_img]:rounded-xl [&_picture]:block [&_table]:w-full [&_table]:border-collapse [&_table]:my-3 [&_td]:border [&_td]:p-3.5 [&_h1]:text-2xl [&_h1]:font-black [&_h1]:my-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:border-b [&_h2]:pb-2 [&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:text-base [&_h3]:font-bold [&_h3]:my-2 [&_a]:text-indigo-500 [&_a]:hover:underline [&_p]:my-2 [&_blockquote]:border-l-4 [&_blockquote]:pl-4 [&_blockquote]:italic ${
                       colorMode === 'dark'
                         ? 'text-slate-200 [&_td]:border-slate-800 [&_td]:bg-slate-900/30 [&_h1]:text-white [&_h2]:text-white [&_h2]:border-slate-800 [&_h3]:text-white [&_hr]:border-slate-800 [&_blockquote]:border-slate-700 [&_blockquote]:text-slate-400'
                         : 'text-slate-800 [&_td]:border-slate-200 [&_td]:bg-slate-50/60 [&_h1]:text-slate-950 [&_h2]:text-slate-900 [&_h2]:border-slate-200 [&_h3]:text-slate-900 [&_hr]:border-slate-200 [&_blockquote]:border-slate-300 [&_blockquote]:text-slate-600'
@@ -866,12 +883,12 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
         </div>
 
         {/* QUESTIONS, ANSWERED (ACCORDION FAQ) */}
-        <div className="bg-white border border-[#10271a]/12 rounded-3xl p-6 sm:p-10 shadow-xs space-y-6 mt-8">
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-10 shadow-xs space-y-6 mt-8">
           <div className="text-center space-y-1.5">
-            <h3 className="text-2xl font-bold tracking-tight text-[#121413]">
+            <h3 className="text-2xl font-black tracking-tight text-slate-900">
               Questions, answered
             </h3>
-            <p className="text-xs sm:text-sm text-[#5e635f]">
+            <p className="text-xs sm:text-sm text-slate-500">
               Everything you need to know about customizing and previewing your GitHub profile README.
             </p>
           </div>
@@ -897,13 +914,13 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
             ].map((faq, idx) => (
               <details 
                 key={idx} 
-                className="group border border-[#10271a]/10 rounded-2xl p-4 sm:p-5 transition-all open:bg-[#f6faf7]"
+                className="group border border-slate-200/80 rounded-xl p-4 sm:p-5 hover:border-indigo-200 open:bg-indigo-50/20 open:border-indigo-200 transition-all"
               >
-                <summary className="font-bold text-sm text-[#121413] flex items-center justify-between cursor-pointer list-none select-none">
+                <summary className="font-bold text-sm text-slate-900 flex items-center justify-between cursor-pointer list-none select-none">
                   <span>{faq.q}</span>
                   <ChevronDown className="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" />
                 </summary>
-                <p className="text-xs text-[#5e635f] mt-3 leading-relaxed border-t border-[#10271a]/8 pt-3">
+                <p className="text-xs text-slate-600 mt-3 leading-relaxed border-t border-slate-100 pt-3">
                   {faq.a}
                 </p>
               </details>
@@ -915,8 +932,8 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
 
       {/* FLOATING FEEDBACK PILL */}
       {showFeedback && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-white border border-[#10271a]/20 shadow-xl rounded-full pl-4 pr-3 py-2 text-xs font-bold text-[#121413] hover:shadow-2xl transition-all">
-          <MessageSquare className="w-3.5 h-3.5 text-[#15803d]" />
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-white border border-slate-200 shadow-xl rounded-full pl-4 pr-3 py-2 text-xs font-bold text-slate-800 hover:shadow-2xl hover:border-indigo-300 transition-all cursor-pointer">
+          <MessageSquare className="w-3.5 h-3.5 text-indigo-600" />
           <span>Feedback</span>
           <button 
             type="button"
