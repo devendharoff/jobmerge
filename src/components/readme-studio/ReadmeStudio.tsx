@@ -141,6 +141,8 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
   // Filter States
   const [activeFilter, setActiveFilter] = useState<string>('free');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [colorMode, setColorMode] = useState<'dark' | 'light'>('dark');
+  const [sortOption, setSortOption] = useState<'featured' | 'saves' | 'alpha'>('featured');
   const [usernameInput, setUsernameInput] = useState<string>('antfu');
   const [isFetching, setIsFetching] = useState<boolean>(false);
   const [fetchNotice, setFetchNotice] = useState<string | null>(null);
@@ -237,26 +239,40 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
     setSavedTemplates(prev => ({ ...prev, [templateId]: !prev[templateId] }));
   };
 
-  // Filter templates list
+  // Filter & sort templates list
   const filteredTemplates = useMemo(() => {
-    return README_TEMPLATES.filter(tmpl => {
+    let list = README_TEMPLATES.filter(tmpl => {
       const matchSearch = 
         tmpl.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        tmpl.description.toLowerCase().includes(searchQuery.toLowerCase());
+        tmpl.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        tmpl.category.toLowerCase().includes(searchQuery.toLowerCase());
       
       if (!matchSearch) return false;
 
       if (activeFilter === 'free') return tmpl.pricing === 'free';
       if (activeFilter === 'pro') return tmpl.pricing === 'paid';
+      if (activeFilter === 'animated') return !!tmpl.animated || tmpl.category === 'creative';
+      if (activeFilter === 'hiring') return tmpl.category === 'recruiter' || tmpl.id.includes('recruiter');
+      if (activeFilter === 'open-source') return tmpl.category === 'open-source' || tmpl.id.includes('oss');
       if (activeFilter === 'creative') return tmpl.category === 'creative';
       if (activeFilter === 'technical') return tmpl.category === 'technical';
-      if (activeFilter === 'recruiter') return tmpl.category === 'recruiter';
-      if (activeFilter === 'open-source') return tmpl.category === 'open-source';
+      if (activeFilter === 'reference') return tmpl.category === 'reference' || tmpl.category === 'recruiter';
+      if (activeFilter === 'community') return tmpl.source === 'community' || tmpl.id.startsWith('community-');
+      if (activeFilter === 'terminal') return tmpl.id.includes('terminal') || tmpl.id.includes('neofetch') || tmpl.category === 'open-source';
+      if (activeFilter === 'warm') return ['sunset', 'summer', 'autumn', 'satan', 'hellfire'].includes(tmpl.theme || '');
       if (activeFilter === 'saved') return !!savedTemplates[tmpl.id];
 
       return true;
     });
-  }, [searchQuery, activeFilter, savedTemplates]);
+
+    if (sortOption === 'saves') {
+      list = [...list].sort((a, b) => (b.saves || 0) - (a.saves || 0));
+    } else if (sortOption === 'alpha') {
+      list = [...list].sort((a, b) => a.label.localeCompare(b.label));
+    }
+
+    return list;
+  }, [searchQuery, activeFilter, savedTemplates, sortOption]);
 
   // Markdown generation
   const activeMarkdown = useMemo(() => {
@@ -456,8 +472,8 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                 { id: 'all', label: 'All templates' },
                 { id: 'free', label: 'Free templates' },
                 { id: 'pro', label: 'Pro templates' },
-                { id: 'creative', label: 'Animated' },
-                { id: 'recruiter', label: 'Hiring' },
+                { id: 'animated', label: 'Animated' },
+                { id: 'hiring', label: 'Hiring' },
               ].map(f => (
                 <button
                   key={f.id}
@@ -479,14 +495,18 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                 { id: 'open-source', label: 'Open source' },
                 { id: 'creative', label: 'Creative' },
                 { id: 'technical', label: 'Technical' },
-                { id: 'recruiter', label: 'Reference' },
-                { id: 'all', label: 'Community' },
+                { id: 'reference', label: 'Reference' },
+                { id: 'community', label: 'Community' },
                 { id: 'saved', label: 'Saved' },
-              ].map((f, i) => (
+              ].map(f => (
                 <button
-                  key={i}
+                  key={f.id}
                   onClick={() => setActiveFilter(f.id)}
-                  className="px-2.5 py-1 rounded-full text-xs font-medium bg-[#f4f2ee] text-[#5e635f] hover:text-[#121413] hover:bg-[#eae7e1] transition-all cursor-pointer"
+                  className={`px-2.5 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                    activeFilter === f.id
+                      ? 'bg-[#15803d] text-white shadow-xs font-semibold'
+                      : 'bg-[#f4f2ee] text-[#5e635f] hover:text-[#121413] hover:bg-[#eae7e1]'
+                  }`}
                 >
                   {f.label}
                 </button>
@@ -494,30 +514,62 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
             </div>
 
             {/* Filter Pills: Row 3 (Themes & Palette dots) */}
-            <div className="flex items-center justify-between pt-1 border-t border-[#f0ede8]">
-              <div className="flex items-center gap-1.5">
-                {['Dark', 'Light', 'Terminal', 'Warm'].map(style => (
-                  <button 
-                    key={style}
-                    className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#f4f2ee] text-[#5e635f] hover:text-black cursor-pointer"
-                  >
-                    {style}
-                  </button>
-                ))}
-                {/* 4 Theme Color Dots */}
-                <div className="flex items-center gap-1 pl-1.5">
-                  {[
-                    { id: 'aurora', color: '#15803d' },
-                    { id: 'neon', color: '#38bdf8' },
-                    { id: 'dracula', color: '#a855f7' },
-                    { id: 'satan', color: '#ef4444' }
-                  ].map(c => (
+            <div className="flex items-center justify-between pt-1 border-t border-[#f0ede8] gap-2 flex-wrap sm:flex-nowrap">
+              <div className="flex items-center gap-1.5 flex-wrap sm:flex-nowrap">
+                {/* Dark / Light Toggle */}
+                <button
+                  onClick={() => setColorMode('dark')}
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                    colorMode === 'dark'
+                      ? 'bg-[#121413] text-white font-bold shadow-xs'
+                      : 'bg-[#f4f2ee] text-[#5e635f] hover:text-black'
+                  }`}
+                >
+                  Dark
+                </button>
+                <button
+                  onClick={() => setColorMode('light')}
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                    colorMode === 'light'
+                      ? 'bg-[#121413] text-white font-bold shadow-xs'
+                      : 'bg-[#f4f2ee] text-[#5e635f] hover:text-black'
+                  }`}
+                >
+                  Light
+                </button>
+
+                {/* Terminal / Warm Quick Filters */}
+                <button
+                  onClick={() => setActiveFilter(activeFilter === 'terminal' ? 'all' : 'terminal')}
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                    activeFilter === 'terminal'
+                      ? 'bg-[#15803d] text-white font-bold shadow-xs'
+                      : 'bg-[#f4f2ee] text-[#5e635f] hover:text-black'
+                  }`}
+                >
+                  Terminal
+                </button>
+                <button
+                  onClick={() => setActiveFilter(activeFilter === 'warm' ? 'all' : 'warm')}
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                    activeFilter === 'warm'
+                      ? 'bg-[#15803d] text-white font-bold shadow-xs'
+                      : 'bg-[#f4f2ee] text-[#5e635f] hover:text-black'
+                  }`}
+                >
+                  Warm
+                </button>
+
+                {/* 20 Theme Color Palette Dots */}
+                <div className="flex items-center gap-1 pl-1 max-w-[140px] sm:max-w-[200px] overflow-x-auto py-1 custom-scrollbar">
+                  {README_THEMES.map(t => (
                     <button
-                      key={c.id}
-                      onClick={() => setSelectedTheme(getThemeById(c.id))}
-                      style={{ backgroundColor: c.color }}
-                      className={`w-3.5 h-3.5 rounded-full transition-transform cursor-pointer ${
-                        selectedTheme.id === c.id ? 'ring-2 ring-offset-1 ring-slate-800 scale-125' : ''
+                      key={t.id}
+                      title={`${t.name} (${t.category})`}
+                      onClick={() => setSelectedTheme(t)}
+                      style={{ backgroundColor: t.color }}
+                      className={`w-3.5 h-3.5 rounded-full shrink-0 transition-transform cursor-pointer ${
+                        selectedTheme.id === t.id ? 'ring-2 ring-offset-1 ring-slate-800 scale-125' : 'opacity-80 hover:opacity-100 hover:scale-110'
                       }`}
                     />
                   ))}
@@ -525,9 +577,17 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
               </div>
 
               {/* Sort dropdown */}
-              <div className="text-[11px] text-[#5e635f] flex items-center gap-1">
+              <div className="text-[11px] text-[#5e635f] flex items-center gap-1 shrink-0 ml-auto sm:ml-0">
                 <span>Sort</span>
-                <span className="font-bold text-[#121413]">Featured ▾</span>
+                <select
+                  value={sortOption}
+                  onChange={(e) => setSortOption(e.target.value as any)}
+                  className="bg-transparent font-bold text-[#121413] border-none focus:outline-none cursor-pointer text-[11px] p-0 pr-1 hover:text-[#15803d]"
+                >
+                  <option value="featured">Featured</option>
+                  <option value="saves">Most saved</option>
+                  <option value="alpha">Alphabetical</option>
+                </select>
               </div>
             </div>
 
@@ -555,16 +615,32 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                   >
                     {/* Template Thumbnail Preview */}
                     <div className="relative h-28 bg-[#0d1117] overflow-hidden flex items-center justify-center">
-                      {tmpl.previewAsset ? (
+                      {/* Fallback card underneath if image is loading, blocked or offline */}
+                      <div className="absolute inset-0 bg-gradient-to-b from-[#161b22] to-[#0d1117] p-2.5 flex flex-col justify-between select-none">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            <span className="text-[10px] font-bold text-slate-300 uppercase tracking-wider">{tmpl.category}</span>
+                          </div>
+                          <div className="h-1.5 w-full bg-slate-800 rounded mt-2" />
+                          <div className="h-1.5 w-3/4 bg-slate-800/60 rounded" />
+                        </div>
+                        <div className="flex items-center justify-between text-[9px] font-mono text-slate-400">
+                          <span className="truncate">{tmpl.id}</span>
+                          {tmpl.animated && <span className="text-emerald-400 font-sans">⚡ animated</span>}
+                        </div>
+                      </div>
+
+                      {tmpl.previewAsset && (
                         <img 
                           src={tmpl.previewAsset.startsWith('http') ? tmpl.previewAsset : `https://www.gitskins.com${tmpl.previewAsset}`} 
                           alt={tmpl.label}
-                          className="w-full h-full object-cover object-top opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
+                          className="absolute inset-0 w-full h-full object-cover object-top opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
                           onError={(e) => {
-                            (e.target as HTMLElement).style.display = 'none';
+                            (e.currentTarget as HTMLElement).style.display = 'none';
                           }}
                         />
-                      ) : null}
+                      )}
 
                       {/* Save Button */}
                       <button
@@ -577,17 +653,6 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                       >
                         {isSaved ? 'Saved' : 'Save'}
                       </button>
-
-                      {/* Fallback styling if image is loading or fails */}
-                      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#111827] to-[#0d1117] p-2.5 flex flex-col justify-between">
-                        <div className="space-y-1 opacity-70">
-                          <div className="h-2 w-12 bg-slate-700 rounded" />
-                          <div className="h-1.5 w-full bg-slate-800 rounded" />
-                        </div>
-                        <div className="text-[9px] font-mono text-slate-500">
-                          {tmpl.id}
-                        </div>
-                      </div>
                     </div>
 
                     {/* Metadata */}
@@ -675,11 +740,19 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
               </div>
             </div>
 
-            {/* THE MOCKUP FRAME (DARK GITHUB WINDOW #0d1117) */}
-            <div className="rounded-2xl border border-slate-800 bg-[#0d1117] overflow-hidden shadow-2xl">
+            {/* THE MOCKUP FRAME (DYNAMIC LIGHT / DARK GITHUB WINDOW) */}
+            <div className={`rounded-2xl border overflow-hidden shadow-2xl transition-colors duration-200 ${
+              colorMode === 'dark'
+                ? 'border-slate-800 bg-[#0d1117] text-slate-200'
+                : 'border-slate-300 bg-white text-slate-900'
+            }`}>
               
               {/* Window Header */}
-              <div className="px-4 py-3 bg-[#161b22] border-b border-slate-800/80 flex items-center justify-between">
+              <div className={`px-4 py-3 border-b flex items-center justify-between ${
+                colorMode === 'dark'
+                  ? 'bg-[#161b22] border-slate-800/80'
+                  : 'bg-[#f6f8fa] border-slate-200'
+              }`}>
                 <div className="flex items-center gap-3">
                   {/* macOS 3 dots */}
                   <div className="flex items-center gap-1.5">
@@ -688,26 +761,34 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                     <span className="w-3 h-3 rounded-full bg-[#27c93f]" />
                   </div>
                   {/* Repo title */}
-                  <div className="flex items-center gap-2 text-xs font-mono text-slate-300 pl-2">
-                    <Github className="w-3.5 h-3.5 text-slate-400" />
+                  <div className={`flex items-center gap-2 text-xs font-mono pl-2 ${
+                    colorMode === 'dark' ? 'text-slate-300' : 'text-slate-700'
+                  }`}>
+                    <Github className="w-3.5 h-3.5 opacity-70" />
                     <img 
                       src={profile.avatarUrl} 
                       alt="" 
                       className="w-4 h-4 rounded-full object-cover" 
                     />
                     <span>{profile.username}</span>
-                    <span className="text-slate-600">/</span>
-                    <span className="font-semibold text-white">README.md</span>
+                    <span className="opacity-40">/</span>
+                    <span className={`font-semibold ${colorMode === 'dark' ? 'text-white' : 'text-slate-900'}`}>README.md</span>
                   </div>
                 </div>
 
                 {/* Preview / Code switch */}
                 <div className="flex items-center gap-3 text-xs font-semibold">
-                  <div className="flex items-center bg-slate-900 rounded-lg p-0.5 border border-slate-800">
+                  <div className={`flex items-center rounded-lg p-0.5 border ${
+                    colorMode === 'dark'
+                      ? 'bg-slate-900 border-slate-800'
+                      : 'bg-slate-100 border-slate-200'
+                  }`}>
                     <button
                       onClick={() => setPreviewTab('preview')}
                       className={`px-3 py-1 rounded text-xs transition-colors cursor-pointer ${
-                        previewTab === 'preview' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'
+                        previewTab === 'preview' 
+                          ? (colorMode === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-slate-900 shadow-xs') 
+                          : (colorMode === 'dark' ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900')
                       }`}
                     >
                       Preview
@@ -715,26 +796,40 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                     <button
                       onClick={() => setPreviewTab('code')}
                       className={`px-3 py-1 rounded text-xs transition-colors cursor-pointer ${
-                        previewTab === 'code' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'
+                        previewTab === 'code' 
+                          ? (colorMode === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-slate-900 shadow-xs') 
+                          : (colorMode === 'dark' ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900')
                       }`}
                     >
                       Code
                     </button>
                   </div>
-                  <span className="text-slate-500 font-mono tracking-widest cursor-pointer hover:text-white">···</span>
+                  <span className={`font-mono tracking-widest cursor-pointer ${
+                    colorMode === 'dark' ? 'text-slate-500 hover:text-white' : 'text-slate-400 hover:text-slate-900'
+                  }`}>···</span>
                 </div>
               </div>
 
               {/* Window Content */}
-              <div className="p-6 sm:p-8 space-y-7 max-h-[660px] overflow-y-auto custom-scrollbar font-sans text-slate-200">
+              <div className={`p-6 sm:p-8 space-y-7 max-h-[660px] overflow-y-auto custom-scrollbar font-sans ${
+                colorMode === 'dark' ? 'text-slate-200' : 'text-slate-800'
+              }`}>
                 {previewTab === 'code' ? (
-                  <pre className="font-mono text-xs leading-relaxed text-slate-300 p-4 rounded-xl bg-slate-950 border border-slate-800/80 overflow-x-auto whitespace-pre-wrap">
+                  <pre className={`font-mono text-xs leading-relaxed p-4 rounded-xl border overflow-x-auto whitespace-pre-wrap ${
+                    colorMode === 'dark' 
+                      ? 'bg-slate-950 border-slate-800/80 text-slate-300' 
+                      : 'bg-slate-50 border-slate-200 text-slate-800'
+                  }`}>
                     <code>{activeMarkdown}</code>
                   </pre>
                 ) : (
                   <div 
-                    className="space-y-6 text-slate-200 leading-relaxed [&_img]:max-w-full [&_img]:rounded-xl [&_picture]:block [&_table]:w-full [&_table]:border-collapse [&_table]:my-3 [&_td]:border [&_td]:border-slate-800 [&_td]:p-3.5 [&_td]:bg-slate-900/30 [&_h1]:text-2xl [&_h1]:font-black [&_h1]:text-white [&_h1]:my-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:border-b [&_h2]:border-slate-800 [&_h2]:pb-2 [&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-white [&_h3]:my-2 [&_a]:text-emerald-400 [&_a]:hover:underline [&_p]:my-2 [&_hr]:border-slate-800 [&_hr]:my-6 [&_sub]:text-slate-400 [&_blockquote]:border-l-4 [&_blockquote]:border-slate-700 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-slate-400"
-                    dangerouslySetInnerHTML={{ __html: renderReadmeToHtml(activeMarkdown) }}
+                    className={`space-y-6 leading-relaxed [&_img]:max-w-full [&_img]:rounded-xl [&_picture]:block [&_table]:w-full [&_table]:border-collapse [&_table]:my-3 [&_td]:border [&_td]:p-3.5 [&_h1]:text-2xl [&_h1]:font-black [&_h1]:my-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:border-b [&_h2]:pb-2 [&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:text-base [&_h3]:font-bold [&_h3]:my-2 [&_a]:text-emerald-500 [&_a]:hover:underline [&_p]:my-2 [&_blockquote]:border-l-4 [&_blockquote]:pl-4 [&_blockquote]:italic ${
+                      colorMode === 'dark'
+                        ? 'text-slate-200 [&_td]:border-slate-800 [&_td]:bg-slate-900/30 [&_h1]:text-white [&_h2]:text-white [&_h2]:border-slate-800 [&_h3]:text-white [&_hr]:border-slate-800 [&_blockquote]:border-slate-700 [&_blockquote]:text-slate-400'
+                        : 'text-slate-800 [&_td]:border-slate-200 [&_td]:bg-slate-50/60 [&_h1]:text-slate-950 [&_h2]:text-slate-900 [&_h2]:border-slate-200 [&_h3]:text-slate-900 [&_hr]:border-slate-200 [&_blockquote]:border-slate-300 [&_blockquote]:text-slate-600'
+                    }`}
+                    dangerouslySetInnerHTML={{ __html: renderReadmeToHtml(activeMarkdown, colorMode === 'dark') }}
                   />
                 )}
               </div>

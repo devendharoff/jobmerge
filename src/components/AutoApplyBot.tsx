@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
-  Sparkles, Square
+  Sparkles, Square, Lock, Bell, CheckCircle2, ShieldCheck, Zap, ArrowRight, FileText, Check
 } from 'lucide-react';
 import { JobApplication, UserProfile, PLAN_LIMITS } from '../types';
 import AutoApplyTemplateSelectorModal from './dashboard/AutoApplyTemplateSelectorModal';
@@ -28,13 +28,34 @@ interface AutoApplyBotProps {
   userProfile?: UserProfile;
   onSyncApplications: (newApps: JobApplication[]) => void;
   onOpenPricing?: () => void;
+  onNavigateToResumeStudio?: () => void;
 }
 
 export default function AutoApplyBot({ 
   userProfile, 
   onSyncApplications, 
-  onOpenPricing 
+  onOpenPricing,
+  onNavigateToResumeStudio
 }: AutoApplyBotProps) {
+  // Waitlist Notification State
+  const [isWaitlistNotified, setIsWaitlistNotified] = useState<boolean>(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        return localStorage.getItem('jobmerge_autoapply_waitlist') === 'true';
+      }
+    } catch (_) {}
+    return false;
+  });
+
+  const handleJoinWaitlist = () => {
+    try {
+      localStorage.setItem('jobmerge_autoapply_waitlist', 'true');
+      setIsWaitlistNotified(true);
+      showToast("🎉 You're on the early-access waitlist!");
+    } catch (_) {
+      setIsWaitlistNotified(true);
+    }
+  };
   // Target Portal Selection State
   const [targetPortal, setTargetPortal] = useState<TargetPortal>(() => {
     try {
@@ -709,7 +730,7 @@ export default function AutoApplyBot({
   };
 
   return (
-    <div className="space-y-4 sm:space-y-6 text-left font-sans bg-[#f8fafc] min-h-screen pb-28 sm:pb-24 lg:pb-20">
+    <div className="space-y-4 sm:space-y-6 text-left font-sans bg-[#f8fafc] min-h-screen pb-28 sm:pb-24 lg:pb-20 relative overflow-hidden">
       
       {/* Toast Notice */}
       {toastNotice && (
@@ -719,69 +740,175 @@ export default function AutoApplyBot({
         </div>
       )}
 
-      {/* Floating Active Automation Command Pill (Bottom-Right on desktop, centered above bottom nav on mobile) */}
-      {isBotRunning && (
-        <aside 
-          aria-label="Active Automation Status"
-          className="fixed bottom-20 left-3 right-3 sm:bottom-6 sm:left-auto sm:right-6 z-40 bg-slate-900/95 backdrop-blur-md text-white p-3 sm:px-5 sm:py-3.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center justify-between sm:justify-start gap-3 sm:gap-4 animate-slide-in"
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="relative flex h-3 w-3 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+      {/* FROSTED GLASS LOCKED TEASER OVERLAY */}
+      <div className="absolute inset-0 z-30 backdrop-blur-[6px] bg-slate-950/45 flex items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div className="w-full max-w-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl my-auto transition-all animate-fade-in text-center">
+          
+          {/* Lock Icon with Glowing Ping */}
+          <div className="relative inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 mb-4 sm:mb-5">
+            <Lock className="w-7 h-7 sm:w-8 sm:h-8" />
+            <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-amber-500"></span>
             </span>
-            <div className="min-w-0">
-              <div className="text-xs font-black flex items-center gap-1.5 sm:gap-2">
-                <span className="truncate">{targetPortal} Active</span>
-                <span className="text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">
-                  {stats.applied}/{totalApplicationsLimit}
-                </span>
+          </div>
+
+          {/* Status Badge */}
+          <div className="flex items-center justify-center gap-2 mb-3">
+            <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
+              Available Soon • v1.1 Rollout
+            </span>
+          </div>
+
+          {/* Heading & Subtitle */}
+          <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+            Autonomous Auto-Apply Bot
+          </h2>
+          <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-lg mx-auto leading-relaxed">
+            Our companion browser extension is completing Google Chrome Web Store review and multi-portal compliance certification. Direct automated submissions will unlock in our upcoming update.
+          </p>
+
+          {/* Highlights 3-Card Grid */}
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex flex-col justify-between">
+              <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold text-xs mb-1.5">
+                <Zap className="w-4 h-4 shrink-0" />
+                <span>Multi-Portal Sync</span>
               </div>
-              <p className="text-[11px] text-slate-400 font-medium truncate max-w-[170px] sm:max-w-[220px]">
-                {currentJobProcessing?.title ? `${currentJobProcessing.title} • ${currentJobProcessing.company}` : rawLogs[0] || 'Executing in browser...'}
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
+                Automated form filling across LinkedIn Easy Apply, Internshala, and Naukri.
+              </p>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex flex-col justify-between">
+              <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-xs mb-1.5">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>Deterministic ATS</span>
+              </div>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
+                Zero hallucination. Uses your approved master profile and real project data.
+              </p>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex flex-col justify-between">
+              <div className="flex items-center gap-2 text-sky-600 dark:text-sky-400 font-bold text-xs mb-1.5">
+                <ShieldCheck className="w-4 h-4 shrink-0" />
+                <span>Anti-Ban Safety</span>
+              </div>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
+                Human-cadence scrolling, jitter delays, and strict hourly rate limit protections.
               </p>
             </div>
           </div>
 
-          <button
-            onClick={handleStopBot}
-            className="px-3 sm:px-3.5 py-1.5 sm:py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-black rounded-xl shadow-md flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
-          >
-            <Square className="w-3.5 h-3.5 fill-white" />
-            <span>Stop</span>
-          </button>
-        </aside>
-      )}
+          {/* Action CTAs */}
+          <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button
+              onClick={handleJoinWaitlist}
+              disabled={isWaitlistNotified}
+              className={`w-full sm:w-auto px-5 py-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                isWaitlistNotified
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300'
+                  : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-md hover:shadow-lg active:scale-98'
+              }`}
+            >
+              {isWaitlistNotified ? (
+                <>
+                  <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <span>You're on Early Access Waitlist</span>
+                </>
+              ) : (
+                <>
+                  <Bell className="w-4 h-4" />
+                  <span>Notify Me When Live</span>
+                </>
+              )}
+            </button>
 
-      {/* UNIFIED CLEAN DASHBOARD (Zero fake data) */}
-      <AutoApplySimpleDashboard
-        isBotRunning={isBotRunning}
-        isPaused={isPaused}
-        engineState={engineState}
-        targetPortal={targetPortal}
-        stats={stats}
-        totalLimit={totalApplicationsLimit}
-        currentJob={currentJobProcessing}
-        targetJobTitles={targetJobTitles}
-        targetLocations={targetLocations}
-        persona={persona}
-        liveFeed={liveFeed}
-        recentApplications={historyJobs}
-        isExtensionConnected={isExtensionConnected}
-        extensionVersion={extensionVersion}
-        botStartTime={botStartTime}
-        onStart={handleLaunchAutomation}
-        onPause={handlePauseBot}
-        onResume={handleResumeBot}
-        onStop={handleStopBot}
-        onOpenConfigDrawer={() => setIsSetupModalOpen(true)}
-        onOpenScreeningModal={() => setIsScreeningModalOpen(true)}
-        onOpenExtensionHelp={() => setShowDisconnectHelp(true)}
-        onSelectApplication={setSelectedApplication}
-        onUpdatePersona={updatePersona}
-        activeTemplate={activeAtsTemplate}
-        onOpenTemplateModal={() => setIsTemplateModalOpen(true)}
-      />
+            {onNavigateToResumeStudio && (
+              <button
+                onClick={onNavigateToResumeStudio}
+                className="w-full sm:w-auto px-5 py-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition-all cursor-pointer active:scale-98"
+              >
+                <FileText className="w-4 h-4 text-[#4f46e5]" />
+                <span>Build ATS Resume Now</span>
+                <ArrowRight className="w-4 h-4 ml-0.5 text-slate-400" />
+              </button>
+            )}
+          </div>
+
+          <p className="mt-4 text-[11px] text-slate-500 dark:text-slate-400">
+            Tip: Build your ATS Resume now in Resume Studio so your credentials are 100% submission-ready.
+          </p>
+        </div>
+      </div>
+
+      {/* DASHBOARD LAYER (Subtle background preview, interactions disabled during lock) */}
+      <div className="pointer-events-none select-none opacity-80 filter blur-[0.5px]">
+        {/* Floating Active Automation Command Pill (Bottom-Right on desktop, centered above bottom nav on mobile) */}
+        {isBotRunning && (
+          <aside 
+            aria-label="Active Automation Status"
+            className="fixed bottom-20 left-3 right-3 sm:bottom-6 sm:left-auto sm:right-6 z-40 bg-slate-900/95 backdrop-blur-md text-white p-3 sm:px-5 sm:py-3.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center justify-between sm:justify-start gap-3 sm:gap-4 animate-slide-in"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="relative flex h-3 w-3 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-black flex items-center gap-1.5 sm:gap-2">
+                  <span className="truncate">{targetPortal} Active</span>
+                  <span className="text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">
+                    {stats.applied}/{totalApplicationsLimit}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-400 font-medium truncate max-w-[170px] sm:max-w-[220px]">
+                  {currentJobProcessing?.title ? `${currentJobProcessing.title} • ${currentJobProcessing.company}` : rawLogs[0] || 'Executing in browser...'}
+                </p>
+              </div>
+            </div>
+
+            <button
+              onClick={handleStopBot}
+              className="px-3 sm:px-3.5 py-1.5 sm:py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-black rounded-xl shadow-md flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
+            >
+              <Square className="w-3.5 h-3.5 fill-white" />
+              <span>Stop</span>
+            </button>
+          </aside>
+        )}
+
+        {/* UNIFIED CLEAN DASHBOARD (Zero fake data) */}
+        <AutoApplySimpleDashboard
+          isBotRunning={isBotRunning}
+          isPaused={isPaused}
+          engineState={engineState}
+          targetPortal={targetPortal}
+          stats={stats}
+          totalLimit={totalApplicationsLimit}
+          currentJob={currentJobProcessing}
+          targetJobTitles={targetJobTitles}
+          targetLocations={targetLocations}
+          persona={persona}
+          liveFeed={liveFeed}
+          recentApplications={historyJobs}
+          isExtensionConnected={isExtensionConnected}
+          extensionVersion={extensionVersion}
+          botStartTime={botStartTime}
+          onStart={handleLaunchAutomation}
+          onPause={handlePauseBot}
+          onResume={handleResumeBot}
+          onStop={handleStopBot}
+          onOpenConfigDrawer={() => setIsSetupModalOpen(true)}
+          onOpenScreeningModal={() => setIsScreeningModalOpen(true)}
+          onOpenExtensionHelp={() => setShowDisconnectHelp(true)}
+          onSelectApplication={setSelectedApplication}
+          onUpdatePersona={updatePersona}
+          activeTemplate={activeAtsTemplate}
+          onOpenTemplateModal={() => setIsTemplateModalOpen(true)}
+        />
+      </div>
 
       {/* CENTERED, PROPERLY SIZED, ENGAGING SETUP MODAL */}
       <AutoApplySetupModal

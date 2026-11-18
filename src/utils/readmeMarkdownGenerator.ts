@@ -65,28 +65,61 @@ export function customizeTemplateMarkdown(
   const currentName = profile.fullName || currentUsername;
   const currentAvatar = profile.avatarUrl || `https://github.com/${currentUsername}.png`;
   const currentTheme = theme.id || 'aurora';
+  const themeHex = (theme.color || '#2dd4bf').replace('#', '');
+  const statsTheme = theme.statsTheme || 'tokyonight';
 
   let result = rawMarkdown;
 
-  // Replace theme parameter across all API URLs
+  // 1. Replace theme parameter across all API URLs
   result = result.replace(/theme=[a-zA-Z0-9_\-]+/g, `theme=${encodeURIComponent(currentTheme)}`);
 
-  // Replace username in query parameters
-  result = result.replace(/username=[a-zA-Z0-9_\-]+/g, `username=${encodeURIComponent(currentUsername)}`);
-  
-  // Replace avatar in query parameters
+  // 2. Replace username parameters in query strings: username=..., user=..., id=...
+  result = result.replace(/([?&])username=[a-zA-Z0-9_\-]+/g, `$1username=${encodeURIComponent(currentUsername)}`);
+  result = result.replace(/([?&])user=[a-zA-Z0-9_\-]+/g, `$1user=${encodeURIComponent(currentUsername)}`);
+  result = result.replace(/([?&])id=[a-zA-Z0-9_\-]+(?=&|$)/g, `$1id=${encodeURIComponent(currentUsername)}`);
+
+  // 3. Replace GitHub user URLs in API parameters
+  result = result.replace(/api\.github\.com\/users\/[a-zA-Z0-9_\-]+/g, `api.github.com/users/${encodeURIComponent(currentUsername)}`);
+
+  // 4. Replace avatar in query parameters
   result = result.replace(/avatar=https%3A%2F%2F[^\s&"']+/g, `avatar=${encodeURIComponent(currentAvatar)}`);
-  
-  // Replace GitHub links and mentions
+  result = result.replace(/avatar=https:\/\/[^\s&"']+/g, `avatar=${encodeURIComponent(currentAvatar)}`);
+
+  // 5. Replace repos query parameter with user's actual repos if available
+  if (profile.projects && profile.projects.length > 0) {
+    const reposList = profile.projects.slice(0, 4).map(p => `${currentUsername}/${p.name}`).join(',');
+    result = result.replace(/repos=[a-zA-Z0-9_\-%\/,]+/g, `repos=${encodeURIComponent(reposList)}`);
+  } else {
+    // Or at least replace the repo author prefix
+    result = result.replace(/repos=antfu%2F/g, `repos=${encodeURIComponent(currentUsername)}%2F`);
+    result = result.replace(/repos=antfu\//g, `repos=${currentUsername}/`);
+    result = result.replace(/,antfu%2F/g, `,${encodeURIComponent(currentUsername)}%2F`);
+    result = result.replace(/,antfu\//g, `,${currentUsername}/`);
+  }
+
+  // 6. Replace GitHub links and mentions
   result = result.replace(/https:\/\/github\.com\/antfu/g, `https://github.com/${currentUsername}`);
   result = result.replace(/github\.com\/antfu/g, `github.com/${currentUsername}`);
   result = result.replace(/@antfu/g, `@${currentUsername}`);
 
-  // Replace sample name
+  // Replace shields.io followers badge
+  result = result.replace(/img\.shields\.io\/github\/followers\/[a-zA-Z0-9_\-]+/g, `img.shields.io/github/followers/${currentUsername}`);
+
+  // Replace capsule-render color
+  result = result.replace(/capsule-render\.vercel\.app\/api\?([^"'\s]+)/g, (match, query) => {
+    return `capsule-render.vercel.app/api?${query.replace(/color=[a-zA-Z0-9]+/g, `color=${themeHex}`)}`;
+  });
+
+  // Replace stats card theme
+  result = result.replace(/github-readme-stats[^\s"']*\/api\?([^"'\s]+)/g, (match, query) => {
+    return match.replace(/theme=[a-zA-Z0-9_\-]+/g, `theme=${statsTheme}`);
+  });
+
+  // 7. Replace sample name
   result = result.replace(/Anthony%20Fu/g, encodeURIComponent(currentName));
   result = result.replace(/Anthony Fu/g, currentName);
 
-  // If user has custom title or bio
+  // 8. If user has custom title or bio
   if (profile.title && profile.title !== 'Frontend or full-stack engineer') {
     result = result.replace(/Frontend or full-stack engineer/g, profile.title);
   }
@@ -106,9 +139,10 @@ export function customizeTemplateMarkdown(
     result = result.replace(/antfu\.me/g, profile.socials.portfolio.replace(/^https?:\/\//, ''));
   }
 
-  // Replace numbers in tables if changed from antfu default
+  // 9. Replace numbers in tables if changed from antfu default
   if (profile.followers && profile.followers !== 40761) {
     result = result.replace(/40,761/g, profile.followers.toLocaleString());
+    result = result.replace(/40761/g, String(profile.followers));
   }
   if (profile.totalStars && profile.totalStars !== 66816 && profile.totalStars !== 66817 && profile.totalStars !== 66818) {
     result = result.replace(/66,817/g, profile.totalStars.toLocaleString());
@@ -118,9 +152,11 @@ export function customizeTemplateMarkdown(
   }
   if (profile.totalContributions && profile.totalContributions !== 3984) {
     result = result.replace(/3,984/g, profile.totalContributions.toLocaleString());
+    result = result.replace(/3984/g, String(profile.totalContributions));
   }
   if (profile.totalRepos && profile.totalRepos !== 258) {
     result = result.replace(/>258</g, `>${profile.totalRepos.toLocaleString()}<`);
+    result = result.replace(/258 public repositories/g, `${profile.totalRepos} public repositories`);
   }
 
   return result;
@@ -270,10 +306,20 @@ $ whoami
   return parts.join('\n\n');
 }
 
-export function renderReadmeToHtml(markdown: string): string {
+export function renderReadmeToHtml(markdown: string, isDark: boolean = true): string {
   if (!markdown) return '';
 
   let html = markdown;
+
+  // Handle color scheme media queries in <picture> tags so SVGs don't load the wrong mode on light/dark OS:
+  if (isDark) {
+    // In dark container, remove light source tags completely so the browser renders the dark fallback!
+    html = html.replace(/<source[^>]*media=["'][^"']*prefers-color-scheme:\s*light[^"']*["'][^>]*\/?>/gi, '');
+  } else {
+    // In light container, convert light source to media="all" so it takes precedence over dark img
+    html = html.replace(/(<source[^>]*)media=["'][^"']*prefers-color-scheme:\s*light[^"']*["']/gi, '$1media="all"');
+    html = html.replace(/<source[^>]*media=["'][^"']*prefers-color-scheme:\s*dark[^"']*["'][^>]*\/?>/gi, '');
+  }
 
   // Preserve and convert code fences
   html = html.replace(/```([a-zA-Z0-9_\-]+)?\n([\s\S]*?)```/g, (_match, _lang, code) => {

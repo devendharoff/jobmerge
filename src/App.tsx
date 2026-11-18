@@ -1993,7 +1993,7 @@ export default function App() {
             >
               <div className="relative">
                 <Bot className={`w-5 h-5 shrink-0 ${activeDashboardTab === 'AutoApply' ? 'text-[#4f46e5]' : ''}`} />
-                <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-500" title="Coming Soon" />
               </div>
               <span className="text-[10px] tracking-tight mt-0.5">Auto-Apply</span>
               {activeDashboardTab === 'AutoApply' && <span className="w-1 h-1 rounded-full bg-[#4f46e5] mt-0.5" />}
@@ -2210,7 +2210,7 @@ export default function App() {
                         <Bot className="w-4 h-4 text-[#4f46e5]" />
                         <span>Auto Apply</span>
                       </div>
-                      <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[10px] font-black">Active</span>
+                      <span className="px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-[10px] font-black">Soon</span>
                     </button>
 
                     <button
@@ -2457,6 +2457,7 @@ export default function App() {
                     userProfile={userProfile}
                     onOpenPricing={() => { setIsOnboardingPlanSelection(false); setShowPricingModal(true); }}
                     onSyncApplications={() => {}}
+                    onNavigateToResumeStudio={() => setActiveDashboardTab('JobStudio')}
                   />
                 </ErrorBoundary>
               )}
