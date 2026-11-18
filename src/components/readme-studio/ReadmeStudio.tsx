@@ -130,12 +130,12 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
     }
   }));
 
-  // Selected Template & Theme
+  // Selected Template & Theme (Default to 100% clean, free and unwatermarked)
   const [selectedTemplate, setSelectedTemplate] = useState<ReadmeTemplate>(() => 
-    README_TEMPLATES.find(t => t.id === 'showcase') || README_TEMPLATES[0]
+    README_TEMPLATES.find(t => t.id === 'everything-hub') || README_TEMPLATES[0]
   );
   const [selectedTheme, setSelectedTheme] = useState<ReadmeTheme>(() => 
-    getThemeById('aurora')
+    getThemeById('neon')
   );
 
   // Filter States
@@ -249,8 +249,8 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
       
       if (!matchSearch) return false;
 
-      if (activeFilter === 'free') return tmpl.pricing === 'free';
-      if (activeFilter === 'pro') return tmpl.pricing === 'paid';
+      if (activeFilter === 'free') return true;
+      if (activeFilter === 'featured' || activeFilter === 'pro') return (tmpl.saves || 0) >= 10 || tmpl.category === 'recruiter';
       if (activeFilter === 'animated') return !!tmpl.animated || tmpl.category === 'creative';
       if (activeFilter === 'hiring') return tmpl.category === 'recruiter' || tmpl.id.includes('recruiter');
       if (activeFilter === 'open-source') return tmpl.category === 'open-source' || tmpl.id.includes('oss');
@@ -273,6 +273,13 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
 
     return list;
   }, [searchQuery, activeFilter, savedTemplates, sortOption]);
+
+  // When activeFilter changes, automatically select the first matching template if current is not in the list
+  useEffect(() => {
+    if (filteredTemplates.length > 0 && !filteredTemplates.some(t => t.id === selectedTemplate.id)) {
+      setSelectedTemplate(filteredTemplates[0]);
+    }
+  }, [activeFilter, filteredTemplates, selectedTemplate.id]);
 
   // Markdown generation
   const activeMarkdown = useMemo(() => {
@@ -471,7 +478,7 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
               {[
                 { id: 'all', label: 'All templates' },
                 { id: 'free', label: 'Free templates' },
-                { id: 'pro', label: 'Pro templates' },
+                { id: 'featured', label: 'Featured' },
                 { id: 'animated', label: 'Animated' },
                 { id: 'hiring', label: 'Hiring' },
               ].map(f => (
@@ -709,7 +716,7 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                   </span>
                   <span>·</span>
                   <span className="text-[#15803d] font-bold hover:underline cursor-pointer">
-                    Want a free one? Recruiter-ready →
+                    100% Free · Instant code export →
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400 mt-1">

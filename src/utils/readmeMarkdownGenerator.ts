@@ -70,8 +70,45 @@ export function customizeTemplateMarkdown(
 
   let result = rawMarkdown;
 
-  // 1. Replace theme parameter across all API URLs
-  result = result.replace(/theme=[a-zA-Z0-9_\-]+/g, `theme=${encodeURIComponent(currentTheme)}`);
+  // GitSkins API safe theme mapping:
+  // GitSkins' servers only allow 'github-dark', 'neon', 'zen', and 'satan' without paywall watermarks.
+  // Any other theme name triggers their server's "GitSkins Pro preview" watermark.
+  const safeGitSkinsTheme = (['github-dark', 'neon', 'zen', 'satan'].includes(currentTheme))
+    ? currentTheme
+    : (['matrix', 'forest'].includes(currentTheme) 
+        ? 'zen' 
+        : (['satan', 'autumn', 'summer', 'halloween'].includes(currentTheme) 
+            ? 'satan' 
+            : (['ocean', 'midnight', 'winter', 'aurora', 'pastel', 'cyberpunk'].includes(currentTheme) ? 'neon' : 'github-dark')));
+
+  // 1. Clean and normalize all GitSkins API URLs (strip Pro watermarks, preview tokens, and avatar query flags)
+  result = result.replace(/https:\/\/www\.gitskins\.com\/api\/section\/[a-zA-Z0-9_\-]+[^"'\s>]*/g, (matchedUrl) => {
+    // If it's the highlights section, replace with 100% free unwatermarked github-readme-stats
+    if (matchedUrl.includes('/api/section/highlights')) {
+      return `https://github-readme-stats.vercel.app/api?username=${encodeURIComponent(currentUsername)}&show_icons=true&theme=${statsTheme}`;
+    }
+    let u = matchedUrl;
+    // Strip pv parameter completely
+    u = u.replace(/([?&])pv=[a-zA-Z0-9_\-]+/g, '');
+    // Strip avatar parameter completely (causes GitSkins to inject "Pro preview" watermark)
+    u = u.replace(/([?&])avatar=[^&"'\s>]+/g, '');
+    // Replace username
+    u = u.replace(/([?&])username=[a-zA-Z0-9_\-]+/g, `$1username=${encodeURIComponent(currentUsername)}`);
+    // Map theme to safe unwatermarked theme
+    u = u.replace(/([?&])theme=[a-zA-Z0-9_\-]+/g, `$1theme=${safeGitSkinsTheme}`);
+    // Clean double delimiters
+    u = u.replace(/\?&+/g, '?').replace(/&{2,}/g, '&');
+    // If first query param turned into &, change to ?
+    u = u.replace(/(https:\/\/[^?#\s"'>]+)&/, '$1?');
+    // Strip trailing ? or &
+    u = u.replace(/[?&]$/, '');
+    return u;
+  });
+
+  // 1b. Replace theme parameter for non-gitskins endpoints
+  result = result.replace(/(capsule-render\.vercel\.app\/api\?[^"'\s]+)/g, (match) => {
+    return match.replace(/color=[a-zA-Z0-9]+/g, `color=${themeHex}`);
+  });
 
   // 2. Replace username parameters in query strings: username=..., user=..., id=...
   result = result.replace(/([?&])username=[a-zA-Z0-9_\-]+/g, `$1username=${encodeURIComponent(currentUsername)}`);
@@ -80,10 +117,6 @@ export function customizeTemplateMarkdown(
 
   // 3. Replace GitHub user URLs in API parameters
   result = result.replace(/api\.github\.com\/users\/[a-zA-Z0-9_\-]+/g, `api.github.com/users/${encodeURIComponent(currentUsername)}`);
-
-  // 4. Replace avatar in query parameters
-  result = result.replace(/avatar=https%3A%2F%2F[^\s&"']+/g, `avatar=${encodeURIComponent(currentAvatar)}`);
-  result = result.replace(/avatar=https:\/\/[^\s&"']+/g, `avatar=${encodeURIComponent(currentAvatar)}`);
 
   // 5. Replace repos query parameter with user's actual repos if available
   if (profile.projects && profile.projects.length > 0) {
