@@ -4,7 +4,7 @@ import {
   Lock, Bell, ShieldCheck, Users, Layers, TrendingUp, Check, 
   ExternalLink, Bot, ChevronRight, FileText, Sliders, Palette, Eye
 } from 'lucide-react';
-import { UserProfile, JobApplication } from '../../types';
+import { UserProfile } from '../../types';
 import AutoApplyTemplateSelectorModal from './AutoApplyTemplateSelectorModal';
 import { 
   ATS_CORE_SIX_TEMPLATES, 
@@ -14,7 +14,6 @@ import {
 
 interface UnifiedDashboardHubProps {
   userProfile: UserProfile;
-  applications?: JobApplication[];
   onNavigateToResumeStudio: () => void;
   onNavigateToAutoApply: () => void;
   onNavigateToRoadmap: () => void;
@@ -22,20 +21,17 @@ interface UnifiedDashboardHubProps {
   onNavigateToProfile?: () => void;
   onNavigateToSaved?: () => void;
   onNavigateToScoreChecker?: () => void;
-  onNavigateToApplications?: () => void;
 }
 
 export default function UnifiedDashboardHub({
   userProfile,
-  applications = [],
   onNavigateToResumeStudio,
   onNavigateToAutoApply,
   onNavigateToRoadmap,
   onNavigateToPortfolios,
   onNavigateToProfile,
   onNavigateToSaved,
-  onNavigateToScoreChecker,
-  onNavigateToApplications
+  onNavigateToScoreChecker
 }: UnifiedDashboardHubProps) {
   const [isNotified, setIsNotified] = useState(false);
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
@@ -462,102 +458,6 @@ export default function UnifiedDashboardHub({
       </div>
 
       {/* ===================================================================== */}
-      {/* RECENT APPLIED APPLICATIONS (SYNCED FROM CHROME EXTENSION & SUPABASE) */}
-      {/* ===================================================================== */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
-              <Briefcase className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base font-black text-slate-900 tracking-tight font-display">Applied Applications</h3>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-indigo-100 text-indigo-700">
-                  {applications.length} Synced
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 font-medium">
-                Live applications submitted across LinkedIn, Indeed, Naukri & Unstop via JobMerge
-              </p>
-            </div>
-          </div>
-          {onNavigateToApplications && (
-            <button
-              onClick={onNavigateToApplications}
-              className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 self-start sm:self-auto cursor-pointer shadow-xs active:scale-98"
-            >
-              <span>View Full Tracker</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
-
-        {applications.length === 0 ? (
-          <div className="py-8 text-center flex flex-col items-center justify-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400">
-              <Bot className="w-6 h-6" />
-            </div>
-            <div className="space-y-1 max-w-sm">
-              <p className="text-sm font-bold text-slate-800">No applications recorded yet</p>
-              <p className="text-xs text-slate-500">
-                Launch the Auto-Apply bot or use the JobMerge Chrome Extension on any supported job portal to automatically submit and track applications here.
-              </p>
-            </div>
-            <button
-              onClick={onNavigateToAutoApply}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
-            >
-              <Zap className="w-3.5 h-3.5" />
-              <span>Launch Auto-Apply</span>
-            </button>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="text-[11px] font-black uppercase tracking-wider text-slate-400 border-b border-slate-100">
-                  <th className="pb-2.5 px-3">Role & Company</th>
-                  <th className="pb-2.5 px-3">Platform</th>
-                  <th className="pb-2.5 px-3">Date Applied</th>
-                  <th className="pb-2.5 px-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-50 text-xs">
-                {applications.slice(0, 5).map((app, idx) => (
-                  <tr key={app.id || idx} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3 px-3">
-                      <div className="font-bold text-slate-900">{app.jobTitle}</div>
-                      <div className="text-[11px] text-slate-500">{app.company}</div>
-                    </td>
-                    <td className="py-3 px-3">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700">
-                        {app.platform || (app.notes?.includes('Indeed') ? 'Indeed' : app.notes?.includes('Naukri') ? 'Naukri' : app.notes?.includes('Unstop') ? 'Unstop' : 'LinkedIn')}
-                      </span>
-                    </td>
-                    <td className="py-3 px-3 text-slate-500 font-medium">
-                      {app.appliedDate || 'Recently'}
-                    </td>
-                    <td className="py-3 px-3">
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black ${
-                        app.status === 'Interviewing' ? 'bg-amber-100 text-amber-800' :
-                        app.status === 'Offered' ? 'bg-emerald-100 text-emerald-800' :
-                        app.status === 'Rejected' ? 'bg-rose-100 text-rose-800' :
-                        'bg-blue-100 text-blue-800'
-                      }`}>
-                        <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
-                        {app.status || 'Applied'}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* ===================================================================== */}
       {/* QUICK STATUS BAR / ACCELERATOR LINKS */}
       {/* ===================================================================== */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
@@ -600,20 +500,20 @@ export default function UnifiedDashboardHub({
           <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
         </div>
 
-        {/* Applications Tracker Link */}
+        {/* Dev Portfolios Link */}
         <div 
-          onClick={onNavigateToApplications || onNavigateToSaved}
+          onClick={onNavigateToPortfolios}
           className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-emerald-600 transition-all cursor-pointer flex items-center justify-between shadow-2xs group"
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <Briefcase className="w-5 h-5" />
+              <Palette className="w-5 h-5" />
             </div>
             <div>
               <p className="text-xs font-bold text-slate-900 group-hover:text-emerald-600 transition-colors">
-                Applications Tracker
+                Dev Portfolios
               </p>
-              <p className="text-[10px] text-slate-500">{applications.length} submitted across portals</p>
+              <p className="text-[10px] text-slate-500">28+ interactive templates & prompts</p>
             </div>
           </div>
           <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />

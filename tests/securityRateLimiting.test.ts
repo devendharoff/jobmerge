@@ -375,8 +375,8 @@ async function runSecurityAndRateLimitingSuite() {
   const idorTestApp = express();
   idorTestApp.use(express.json());
 
-  // Mock API Route matching /api/applications security contract
-  idorTestApp.get("/api/applications", (req, res) => {
+  // Mock API Route matching user session security contract
+  idorTestApp.get("/api/user/records", (req, res) => {
     const authHeader = req.headers['authorization'];
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return res.status(401).json({ error: "Unauthorized: Valid session required" });
@@ -392,10 +392,10 @@ async function runSecurityAndRateLimitingSuite() {
       return res.status(403).json({ error: "Forbidden: Cross-user IDOR access denied" });
     }
 
-    return res.json({ applications: [{ id: "app-1", user_email: sessionEmail, job_title: "Full Stack Engineer" }] });
+    return res.json({ records: [{ id: "rec-1", user_email: sessionEmail, title: "Candidate Profile Record" }] });
   });
 
-  idorTestApp.post("/api/applications", (req, res) => {
+  idorTestApp.post("/api/user/records", (req, res) => {
     const origin = req.headers['origin'] as string;
     if (origin && origin.includes("malicious-evil-site.com")) {
       return res.status(403).json({ error: "Forbidden: Invalid request origin" });
@@ -406,21 +406,21 @@ async function runSecurityAndRateLimitingSuite() {
       return res.status(401).json({ error: "Unauthorized: Valid session required" });
     }
 
-    return res.json({ success: true, application: { id: "app-2", user_email: "candidate@example.com" } });
+    return res.json({ success: true, record: { id: "rec-2", user_email: "candidate@example.com" } });
   });
 
   const idorServer = http.createServer(idorTestApp);
   await new Promise<void>(resolve => idorServer.listen(0, '127.0.0.1', () => resolve()));
 
   // 9.1 Unauthenticated requests rejected with 401
-  const unauthRes = await makeRequest(idorServer, { method: 'GET', path: '/api/applications' });
+  const unauthRes = await makeRequest(idorServer, { method: 'GET', path: '/api/user/records' });
   assert.strictEqual(unauthRes.status, 401, "Unauthenticated GET rejected with 401");
   console.log("  [PASS] 9.1 Unauthenticated API requests rejected with HTTP 401 Unauthorized.");
 
   // 9.2 IDOR cross-tenant access blocked with 403
   const idorRes = await makeRequest(idorServer, {
     method: 'GET',
-    path: '/api/applications?email=victim@target.com',
+    path: '/api/user/records?email=victim@target.com',
     headers: { 'Authorization': 'Bearer valid-candidate-token' }
   });
   assert.strictEqual(idorRes.status, 403, "IDOR cross-user query blocked with 403");
@@ -429,23 +429,23 @@ async function runSecurityAndRateLimitingSuite() {
   // 9.3 Authenticated legitimate owner access granted
   const legitRes = await makeRequest(idorServer, {
     method: 'GET',
-    path: '/api/applications?email=candidate@example.com',
+    path: '/api/user/records?email=candidate@example.com',
     headers: { 'Authorization': 'Bearer valid-candidate-token' }
   });
   assert.strictEqual(legitRes.status, 200, "Authenticated user receives 200 OK");
   const legitData = JSON.parse(legitRes.body);
-  assert.strictEqual(legitData.applications.length, 1, "Returns only authenticated user's records");
+  assert.strictEqual(legitData.records.length, 1, "Returns only authenticated user's records");
   console.log("  [PASS] 9.3 Authenticated session receives own isolated records exclusively.");
 
   // 9.4 CSRF / Untrusted origin mutation blocked
   const csrfRes = await makeRequest(idorServer, {
     method: 'POST',
-    path: '/api/applications',
+    path: '/api/user/records',
     headers: {
       'Authorization': 'Bearer valid-candidate-token',
       'Origin': 'https://malicious-evil-site.com'
     },
-    body: JSON.stringify({ jobId: "job-101" })
+    body: JSON.stringify({ recordId: "rec-101" })
   });
   assert.strictEqual(csrfRes.status, 403, "Untrusted origin mutation rejected with 403");
   console.log("  [PASS] 9.4 Cross-Site Request Forgery (CSRF) untrusted origin rejected with HTTP 403.");

@@ -9,7 +9,7 @@ import {
   MoreHorizontal, MessageSquare, Video, Filter, Grid, List, Menu, Users, Layers, Bot, Sun, Moon, Code2
 } from 'lucide-react';
 import { 
-  ActiveScreen, Job, UserProfile, JobApplication, SalaryInsight, UserPlanTier 
+  ActiveScreen, Job, UserProfile, SalaryInsight, UserPlanTier 
 } from './types';
 import AdminSignIn from './components/AdminSignIn';
 import { INITIAL_JOBS, INITIAL_SALARY_INSIGHTS, DEFAULT_USER, getRoleRealisticSpecs } from './data';
@@ -21,7 +21,6 @@ import { useUser, useAuth, SignIn as ClerkSignIn, SignUp as ClerkSignUp, SignInB
 
 // High-concurrency bundle optimization: Lazy load heavy secondary tab components
 const SalaryInsights = lazy(() => import('./components/SalaryInsights'));
-const ApplicationTracker = lazy(() => import('./components/ApplicationTracker'));
 const ResumeStudio = lazy(() => import('./components/ResumeStudio'));
 const AutoApplyBot = lazy(() => import('./components/AutoApplyBot'));
 import CareerPathsManager from './components/career-paths/CareerPathsManager';
@@ -164,7 +163,7 @@ export function getPlatformInfo(job: Job) {
 
 export default function App() {
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>('Landing');
-  const [activeDashboardTab, setActiveDashboardTab] = useState<'Dashboard' | 'FindJobs' | 'Salaries' | 'JobStudio' | 'Applications' | 'Saved' | 'AutoApply' | 'Profile' | 'ResumeScoreChecker' | 'DeterministicExtractor' | 'CareerPaths' | 'Portfolios' | 'ReadmeStudio' | 'Admin'>('Dashboard');
+  const [activeDashboardTab, setActiveDashboardTab] = useState<'Dashboard' | 'FindJobs' | 'Salaries' | 'JobStudio' | 'Saved' | 'AutoApply' | 'Profile' | 'ResumeScoreChecker' | 'DeterministicExtractor' | 'CareerPaths' | 'Portfolios' | 'ReadmeStudio' | 'Admin'>('Dashboard');
   const [activeFilterCategory, setActiveFilterCategory] = useState<string>('Recommended');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [adminTab, setAdminTab] = useState<'users' | 'portfolios'>('users');
@@ -266,7 +265,7 @@ export default function App() {
     setShowAuthModal(true);
   };
 
-  const handleTabSelect = (tab: 'FindJobs' | 'Salaries' | 'JobStudio' | 'Applications' | 'Saved' | 'AutoApply' | 'Admin') => {
+  const handleTabSelect = (tab: 'FindJobs' | 'Salaries' | 'JobStudio' | 'Saved' | 'AutoApply' | 'Admin') => {
     setActiveDashboardTab(tab === 'JobStudio' ? 'JobStudio' : tab as any);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -314,28 +313,7 @@ export default function App() {
   const [jobs, setJobs] = useState<Job[]>(INITIAL_JOBS);
   const [selectedJob, setSelectedJob] = useState<Job>(INITIAL_JOBS[0]);
   const [savedJobIds, setSavedJobIds] = useState<string[]>([]);
-
-  // Global Applications state (persisted across sessions and auto-apply extension events)
-  const [applications, setApplications] = useState<JobApplication[]>(() => {
-    try {
-      const saved = localStorage.getItem('jobmerge_auto_apply_history');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.map((a: any) => ({
-            id: a.id || a.Job_ID || `app-${Date.now()}`,
-            jobId: a.jobId || a.Job_ID || `auto-${Date.now()}`,
-            jobTitle: a.title || a.Title || a.job_title || 'Role',
-            company: a.company || a.Company || 'Employer',
-            logoUrl: a.logoUrl || a.logo_url || '',
-            appliedDate: a.appliedOn || a.applied_date || a.Date_Applied || 'Today',
-            status: a.status || a.Status || 'Applied'
-          }));
-        }
-      }
-    } catch (_) {}
-    return [];
-  });
+  const [appliedJobIds, setAppliedJobIds] = useState<string[]>([]);
 
   // Toast notices state
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -634,76 +612,6 @@ export default function App() {
           if (saved) {
             setSavedJobIds(saved.map(s => s.job_id));
           }
-          
-          // Fetch applications from Supabase
-          const { data: apps } = await supabaseClient
-            .from('applications')
-            .select('*')
-            .or(`user_email.eq.${email},user_email.is.null`)
-            .order('applied_date', { ascending: false });
-
-          // Also merge existing local applications from storage
-          let localApps: JobApplication[] = [];
-          try {
-            const saved = localStorage.getItem('jobmerge_auto_apply_history');
-            if (saved) {
-              const parsed = JSON.parse(saved);
-              if (Array.isArray(parsed)) {
-                localApps = parsed.map((a: any) => ({
-                  id: a.id || a.Job_ID || `app-${Date.now()}`,
-                  jobId: a.jobId || a.Job_ID || `auto-${Date.now()}`,
-                  jobTitle: a.title || a.Title || a.job_title || 'Role',
-                  company: a.company || a.Company || 'Employer',
-                  logoUrl: a.logoUrl || a.logo_url || '',
-                  appliedDate: a.appliedOn || a.applied_date || a.Date_Applied || 'Today',
-                  status: a.status || a.Status || 'Applied',
-                  notes: a.notes || `Applied on ${a.platform || a.Platform || 'Job Portal'}`,
-                  platform: a.platform || a.Platform || 'LinkedIn'
-                }));
-              }
-            }
-          } catch (_) {}
-
-          const map = new Map<string, JobApplication>();
-          if (apps && apps.length > 0) {
-            apps.forEach(a => {
-              const key = a.job_id || a.id;
-              map.set(key, {
-                id: a.id,
-                jobId: a.job_id || a.id,
-                jobTitle: a.job_title,
-                company: a.company,
-                logoUrl: a.logo_url || '',
-                appliedDate: a.applied_date || 'Today',
-                status: a.status || 'Applied',
-                notes: a.notes || '',
-                platform: a.notes?.includes('Indeed') ? 'Indeed' : a.notes?.includes('Naukri') ? 'Naukri' : a.notes?.includes('Unstop') ? 'Unstop' : 'LinkedIn'
-              });
-            });
-          }
-
-          localApps.forEach(la => {
-            const key = la.jobId || la.id;
-            if (!map.has(key)) {
-              map.set(key, la);
-              // Background sync unsynced local app to Supabase
-              Promise.resolve(
-                supabaseClient.from('applications').insert({
-                  id: la.id,
-                  job_id: la.jobId,
-                  job_title: la.jobTitle,
-                  company: la.company,
-                  logo_url: la.logoUrl,
-                  applied_date: new Date().toISOString().split('T')[0],
-                  status: la.status,
-                  notes: la.notes || 'Auto-applied via JobMerge Chrome Extension',
-                  user_email: email
-                })
-              ).catch(() => {});
-            }
-          });
-
-          setApplications(Array.from(map.values()));
         } catch (err) {
           console.error("Error syncing user profile:", err);
         }
@@ -721,103 +629,8 @@ export default function App() {
       setIsLoggedIn(false);
       setUserProfile(DEFAULT_USER);
       setSavedJobIds([]);
-      try {
-        const saved = localStorage.getItem('jobmerge_auto_apply_history');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setApplications(parsed.map((a: any) => ({
-              id: a.id || a.Job_ID || `app-${Date.now()}`,
-              jobId: a.jobId || a.Job_ID || `auto-${Date.now()}`,
-              jobTitle: a.title || a.Title || a.job_title || 'Role',
-              company: a.company || a.Company || 'Employer',
-              logoUrl: a.logoUrl || a.logo_url || '',
-              appliedDate: a.appliedOn || a.applied_date || a.Date_Applied || 'Today',
-              status: a.status || a.Status || 'Applied'
-            })));
-          }
-        }
-      } catch (_) {}
     }
   }, [isSignedIn, user, isLoaded, supabaseClient]);
-
-  // Bidirectional Applications Sync with Chrome Extension & Local Applied History
-  useEffect(() => {
-    const syncApplicationsList = () => {
-      let localApps: JobApplication[] = [];
-      try {
-        const raw = localStorage.getItem('jobmerge_auto_apply_history');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            localApps = parsed.map((a: any) => ({
-              id: a.id || a.Job_ID || `app-${Date.now()}`,
-              jobId: a.jobId || a.Job_ID || `auto-${Date.now()}`,
-              jobTitle: a.title || a.Title || a.job_title || 'Role',
-              company: a.company || a.Company || 'Employer',
-              logoUrl: a.logoUrl || a.logo_url || '',
-              appliedDate: a.appliedOn || a.applied_date || a.Date_Applied || 'Today',
-              status: a.status || a.Status || 'Applied',
-              notes: a.notes || `Applied on ${a.platform || a.Platform || 'Job Portal'}`,
-              platform: a.platform || a.Platform || 'LinkedIn'
-            }));
-          }
-        }
-      } catch (_) {}
-
-      const emailParam = userProfile?.email ? `?email=${encodeURIComponent(userProfile.email)}` : '';
-      fetch('/api/applications' + emailParam)
-        .then(r => r.json())
-        .then(data => {
-          const serverApps = Array.isArray(data?.applications) ? data.applications : [];
-          setApplications(prev => {
-            const map = new Map<string, JobApplication>();
-            serverApps.forEach((sa: JobApplication) => map.set(sa.jobId || sa.id, sa));
-            localApps.forEach(la => {
-              const key = la.jobId || la.id;
-              if (!map.has(key)) {
-                map.set(key, la);
-                // Persist unsaved application to backend & Supabase
-                if (userProfile?.email) {
-                  fetch('/api/applications', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ ...la, userEmail: userProfile.email })
-                  }).catch(() => {});
-                }
-              }
-            });
-            prev.forEach(pa => {
-              const key = pa.jobId || pa.id;
-              if (!map.has(key)) map.set(key, pa);
-            });
-            return Array.from(map.values());
-          });
-        })
-        .catch(() => {
-          if (localApps.length > 0) {
-            setApplications(prev => {
-              const map = new Map<string, JobApplication>();
-              localApps.forEach(la => map.set(la.jobId || la.id, la));
-              prev.forEach(pa => { if (!map.has(pa.jobId || pa.id)) map.set(pa.jobId || pa.id, pa); });
-              return Array.from(map.values());
-            });
-          }
-        });
-    };
-
-    syncApplicationsList();
-
-    window.addEventListener('JOBMERGE_JOB_APPLIED', syncApplicationsList);
-    window.addEventListener('JOBMERGE_STATE_CHANGED', syncApplicationsList);
-    window.addEventListener('focus', syncApplicationsList);
-
-    return () => {
-      window.removeEventListener('JOBMERGE_JOB_APPLIED', syncApplicationsList);
-      window.removeEventListener('JOBMERGE_STATE_CHANGED', syncApplicationsList);
-      window.removeEventListener('focus', syncApplicationsList);
-    };
-  }, []);
 
   // Auto-navigate signed-in candidate straight to Dashboard (or AdminDashboard)
   useEffect(() => {
@@ -1035,26 +848,6 @@ export default function App() {
       if (saved) {
         setSavedJobIds(saved.map(s => s.job_id));
       }
-      
-      // Fetch applications
-      const { data: apps } = await supabase
-        .from('applications')
-        .select('*')
-        .eq('user_email', email);
-        
-      if (apps) {
-        setApplications(apps.map(a => ({
-          id: a.id,
-          jobId: a.job_id,
-          jobTitle: a.job_title,
-          company: a.company,
-          logoUrl: a.logo_url || '',
-          appliedDate: a.applied_date,
-          status: a.status as any,
-          notes: a.notes || ''
-        })));
-      }
-      
     } catch (err) {
       console.error("Error syncing profile on login:", err);
     }
@@ -1097,7 +890,7 @@ export default function App() {
 
     setUserProfile(newProfile);
     setSavedJobIds([]);
-    setApplications([]);
+    setAppliedJobIds([]);
     
     setActiveScreen('Dashboard');
     setActiveDashboardTab('Dashboard');
@@ -1150,9 +943,8 @@ export default function App() {
 
   const handleApplyJob = (job: Job) => {
     // Check if already applied
-    const alreadyApplied = applications.some(app => app.jobId === job.id);
-    if (alreadyApplied) {
-      showToast("You have already applied for this job!");
+    if (appliedJobIds.includes(job.id)) {
+      showToast("You have already opened this job application!");
       return;
     }
 
@@ -1161,18 +953,7 @@ export default function App() {
     // Open external job post portal in a new secure tab immediately (popup blocker immune)
     window.open(applyUrl, '_blank', 'noopener,noreferrer');
 
-    const newApp: JobApplication = {
-      id: 'app-' + Math.random().toString(36).substring(2, 7),
-      jobId: job.id,
-      jobTitle: job.title,
-      company: job.company,
-      logoUrl: job.logoUrl,
-      appliedDate: 'Today',
-      status: 'Applied',
-      notes: `Redirected securely to hiring portal on ${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}.`
-    };
-
-    setApplications([newApp, ...applications]);
+    setAppliedJobIds(prev => [...prev, job.id]);
     
     let platform = "Company site";
     if (applyUrl.includes("linkedin.com")) platform = "LinkedIn";
@@ -1181,26 +962,7 @@ export default function App() {
     else if (applyUrl.includes("microsoft.com")) platform = "Microsoft Careers";
     else if (applyUrl.includes("stripe.com")) platform = "Stripe Careers";
 
-    showToast(`Safely opened ${platform} & logged application in pipeline!`);
-
-    // Log application in Supabase database asynchronously
-    (async () => {
-      try {
-        await supabaseClient.from('applications').insert({
-          id: newApp.id,
-          user_email: userProfile.email,
-          job_id: newApp.jobId,
-          job_title: newApp.jobTitle,
-          company: newApp.company,
-          logo_url: newApp.logoUrl,
-          applied_date: newApp.appliedDate,
-          status: newApp.status,
-          notes: newApp.notes
-        });
-      } catch (err) {
-        console.error("Error saving application in Supabase:", err);
-      }
-    })();
+    showToast(`Safely opened ${platform}!`);
   };
 
   const handleConfirmExternalRedirect = (applyUrl: string) => {
@@ -1218,18 +980,7 @@ export default function App() {
     const job = pendingRedirectJob;
     setPendingRedirectJob(null);
 
-    const newApp: JobApplication = {
-      id: 'app-' + Math.random().toString(36).substring(2, 7),
-      jobId: job.id,
-      jobTitle: job.title,
-      company: job.company,
-      logoUrl: job.logoUrl,
-      appliedDate: 'Today',
-      status: 'Applied',
-      notes: `Redirected securely to hiring portal on ${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}.`
-    };
-
-    setApplications([newApp, ...applications]);
+    setAppliedJobIds(prev => [...prev, job.id]);
     
     let platform = "Company site";
     if (applyUrl.includes("linkedin.com")) platform = "LinkedIn";
@@ -1238,82 +989,7 @@ export default function App() {
     else if (applyUrl.includes("microsoft.com")) platform = "Microsoft Careers";
     else if (applyUrl.includes("stripe.com")) platform = "Stripe Careers";
 
-    showToast(`Safely opened ${platform} & logged application in pipeline!`);
-
-    // Run database insert asynchronously in the background so window.open remains synchronous
-    (async () => {
-      try {
-        await supabaseClient.from('applications').insert({
-          id: newApp.id,
-          user_email: userProfile.email,
-          job_id: newApp.jobId,
-          job_title: newApp.jobTitle,
-          company: newApp.company,
-          logo_url: newApp.logoUrl,
-          applied_date: newApp.appliedDate,
-          status: newApp.status,
-          notes: newApp.notes
-        });
-      } catch (err) {
-        console.error("Error saving application in Supabase:", err);
-      }
-    })();
-  };
-
-  // Applications Pipeline Handlers
-  const handleUpdateAppStatus = async (id: string, status: JobApplication['status']) => {
-    setApplications(applications.map(app => app.id === id ? { ...app, status } : app));
-    showToast(`Moved application stage to ${status}`);
-    try {
-      await supabaseClient.from('applications').update({ status }).eq('id', id).eq('user_email', userProfile.email);
-    } catch (err) {
-      console.error("Error updating application status in Supabase:", err);
-    }
-  };
-
-  const handleAddManualApp = async (appData: Omit<JobApplication, 'id' | 'appliedDate'>) => {
-    const manualApp: JobApplication = {
-      ...appData,
-      id: 'app-' + Math.random().toString(36).substring(2, 7),
-      appliedDate: 'Today'
-    };
-    setApplications([manualApp, ...applications]);
-    showToast(`Added application card for ${appData.company}`);
-    try {
-      await supabaseClient.from('applications').insert({
-        id: manualApp.id,
-        user_email: userProfile.email,
-        job_id: manualApp.jobId,
-        job_title: manualApp.jobTitle,
-        company: manualApp.company,
-        logo_url: manualApp.logoUrl,
-        applied_date: manualApp.appliedDate,
-        status: manualApp.status,
-        notes: manualApp.notes
-      });
-    } catch (err) {
-      console.error("Error adding manual application in Supabase:", err);
-    }
-  };
-
-  const handleDeleteApp = async (id: string) => {
-    setApplications(applications.filter(app => app.id !== id));
-    showToast("Deleted application card.");
-    try {
-      await supabaseClient.from('applications').delete().eq('id', id).eq('user_email', userProfile.email);
-    } catch (err) {
-      console.error("Error deleting application in Supabase:", err);
-    }
-  };
-
-  const handleUpdateNotes = async (id: string, notes: string) => {
-    setApplications(applications.map(app => app.id === id ? { ...app, notes } : app));
-    showToast("Notes saved.");
-    try {
-      await supabaseClient.from('applications').update({ notes }).eq('id', id).eq('user_email', userProfile.email);
-    } catch (err) {
-      console.error("Error updating application notes in Supabase:", err);
-    }
+    showToast(`Safely opened ${platform}!`);
   };
 
   const handleUpdateJobMatches = (matches: Array<{ jobId: string; matchPercent: number; matchExplanation: string }>) => {
@@ -1589,7 +1265,7 @@ export default function App() {
   // Compute final filtered & sorted jobs list
   const filteredJobs = jobs.filter((job) => {
     if (activeFilterCategory === 'Saved Jobs' && !savedJobIds.includes(job.id)) return false;
-    if (activeFilterCategory === 'Applied Jobs' && !applications.some(app => app.jobId === job.id)) return false;
+    if (activeFilterCategory === 'Applied Jobs' && !appliedJobIds.includes(job.id)) return false;
 
     const matchesCategory = selectedCategory === 'All' || job.category === selectedCategory;
     if (!matchesCategory) return false;
@@ -2333,21 +2009,14 @@ export default function App() {
             </button>
 
             <button
-              onClick={() => { setActiveDashboardTab('Applications'); setIsMobileMenuOpen(false); }}
-              className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] relative ${
-                activeDashboardTab === 'Applications' ? 'text-[#4f46e5] font-black' : 'text-slate-400 hover:text-slate-700 font-medium'
+              onClick={() => { setActiveDashboardTab('CareerPaths'); setIsMobileMenuOpen(false); }}
+              className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
+                activeDashboardTab === 'CareerPaths' ? 'text-[#4f46e5] font-black' : 'text-slate-400 hover:text-slate-700 font-medium'
               }`}
             >
-              <div className="relative">
-                <Briefcase className="w-5 h-5 shrink-0" />
-                {applications.length > 0 && (
-                  <span className="absolute -top-1 -right-2 px-1 min-w-[14px] h-3.5 bg-indigo-600 text-white rounded-full text-[8px] font-black flex items-center justify-center">
-                    {applications.length > 99 ? '99+' : applications.length}
-                  </span>
-                )}
-              </div>
-              <span className="text-[10px] tracking-tight mt-0.5">Applications</span>
-              {activeDashboardTab === 'Applications' && <span className="w-1 h-1 rounded-full bg-[#4f46e5] mt-0.5" />}
+              <Compass className="w-5 h-5 shrink-0" />
+              <span className="text-[10px] tracking-tight mt-0.5">Roadmaps</span>
+              {activeDashboardTab === 'CareerPaths' && <span className="w-1 h-1 rounded-full bg-[#4f46e5] mt-0.5" />}
             </button>
           </nav>
 
@@ -2414,23 +2083,6 @@ export default function App() {
                       title="Auto Apply Engine"
                     >
                       <Bot className="w-5 h-5 text-[#4f46e5]" />
-                    </button>
-
-                    <button
-                      onClick={() => setActiveDashboardTab('Applications')}
-                      className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
-                        activeDashboardTab === 'Applications'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] shadow-xs'
-                          : 'text-gray-400 hover:text-gray-800 hover:bg-gray-50'
-                      }`}
-                      title={`Applications Tracker (${applications.length} Applied)`}
-                    >
-                      <Briefcase className="w-5 h-5 text-[#4f46e5]" />
-                      {applications.length > 0 && (
-                        <span className="absolute -top-1 -right-1 w-4 h-4 bg-indigo-600 text-white rounded-full text-[9px] font-black flex items-center justify-center">
-                          {applications.length > 99 ? '99+' : applications.length}
-                        </span>
-                      )}
                     </button>
 
                     <button
@@ -2549,23 +2201,6 @@ export default function App() {
                     </button>
 
                     <button
-                      onClick={() => setActiveDashboardTab('Applications')}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                        activeDashboardTab === 'Applications'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
-                          : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <Briefcase className="w-4 h-4 text-[#4f46e5]" />
-                        <span>Applications</span>
-                      </div>
-                      <span className="px-2 py-0.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full text-[10px] font-black">
-                        {applications.length}
-                      </span>
-                    </button>
-
-                    <button
                       onClick={() => setActiveDashboardTab('Portfolios')}
                       className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
                         activeDashboardTab === 'Portfolios'
@@ -2679,8 +2314,6 @@ export default function App() {
               <ErrorBoundary sectionName="Dashboard Hub" onNavigateHome={() => setActiveDashboardTab('Dashboard')}>
                 <UnifiedDashboardHub
                   userProfile={userProfile}
-                  applications={applications}
-                  onNavigateToApplications={() => setActiveDashboardTab('Applications')}
                   onNavigateToResumeStudio={() => setActiveDashboardTab('JobStudio')}
                   onNavigateToAutoApply={() => setActiveDashboardTab('AutoApply')}
                   onNavigateToPortfolios={() => setActiveDashboardTab('Portfolios')}
@@ -2804,35 +2437,13 @@ export default function App() {
                 </ErrorBoundary>
               )}
 
-              {/* Unified Applications Tracker View */}
-              {activeDashboardTab === 'Applications' && (
-                <ErrorBoundary sectionName="Application Tracker" onNavigateHome={() => setActiveDashboardTab('Dashboard')}>
-                  <div className="flex-1 flex flex-col min-h-0 lg:overflow-y-auto pb-6">
-                    <ApplicationTracker
-                      applications={applications}
-                      onUpdateStatus={handleUpdateAppStatus}
-                      onAddApplication={handleAddManualApp}
-                      onDeleteApplication={handleDeleteApp}
-                      onUpdateNotes={handleUpdateNotes}
-                      availableJobs={jobs}
-                    />
-                  </div>
-                </ErrorBoundary>
-              )}
-
               {/* LinkedIn Auto-Applier Bot View */}
               {activeDashboardTab === 'AutoApply' && (
                 <ErrorBoundary sectionName="Auto-Apply Engine" onNavigateHome={() => setActiveDashboardTab('Dashboard')}>
                   <AutoApplyBot
                     userProfile={userProfile}
                     onOpenPricing={() => { setIsOnboardingPlanSelection(false); setShowPricingModal(true); }}
-                    onSyncApplications={(newApps) => {
-                      setApplications(prev => {
-                        const existingIds = new Set(prev.map(a => a.id));
-                        const filteredNew = newApps.filter(a => !existingIds.has(a.id));
-                        return [...filteredNew, ...prev];
-                      });
-                    }}
+                    onSyncApplications={() => {}}
                   />
                 </ErrorBoundary>
               )}
@@ -2931,7 +2542,7 @@ export default function App() {
                             View details
                           </button>
                           
-                          {applications.some(app => app.jobId === job.id) ? (
+                          {appliedJobIds.includes(job.id) ? (
                             <span className="flex items-center gap-1 text-[10px] text-green-600 bg-green-50 border border-green-250 px-2.5 py-1 rounded-lg font-bold">
                               <Check className="w-3 h-3 stroke-[3]" /> Applied
                             </span>
@@ -3532,7 +3143,7 @@ export default function App() {
                 </button>
               </div>
 
-              {applications.some(app => app.jobId === selectedJobDetailModal.id) ? (
+              {appliedJobIds.includes(selectedJobDetailModal.id) ? (
                 <button disabled className="px-6 py-2.5 bg-green-50 text-green-700 border border-green-200 rounded-xl text-xs font-bold flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4" /> Already Applied
                 </button>

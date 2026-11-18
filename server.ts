@@ -637,131 +637,13 @@ app.get("/api/auto-apply/history", async (req, res) => {
   }
 });
 
-app.get("/api/applications", async (req, res) => {
-  try {
-    const filterEmail = (req.query.email as string) || (req.query.user_email as string) || '';
-    const historyFile = path.join(process.cwd(), 'data', 'applied_history.json');
-    let localHistory: any[] = [];
-    if (fs.existsSync(historyFile)) {
-      try {
-        localHistory = JSON.parse(fs.readFileSync(historyFile, 'utf8'));
-      } catch (_) {}
-    }
-
-    const combined: any[] = [];
-    if (supabase) {
-      try {
-        let query = supabase.from('applications').select('*').order('applied_date', { ascending: false });
-        if (filterEmail) {
-          query = query.or(`user_email.eq.${filterEmail},user_email.is.null`);
-        }
-        const { data: dbApps } = await query;
-        if (dbApps && dbApps.length > 0) {
-          dbApps.forEach((a: any) => {
-            combined.push({
-              id: a.id,
-              jobId: a.job_id || a.id,
-              jobTitle: a.job_title,
-              company: a.company,
-              logoUrl: a.logo_url || '',
-              appliedDate: a.applied_date || 'Today',
-              status: a.status || 'Applied',
-              notes: a.notes || '',
-              platform: a.notes?.includes('Naukri') ? 'Naukri' : a.notes?.includes('Indeed') ? 'Indeed' : a.notes?.includes('Unstop') ? 'Unstop' : a.notes?.includes('Glassdoor') ? 'Glassdoor' : 'LinkedIn',
-              userEmail: a.user_email || filterEmail || ''
-            });
-          });
-        }
-      } catch (_) {}
-    }
-
-    localHistory.forEach((lh: any) => {
-      if (!combined.some(c => c.id === lh.Job_ID || (c.jobTitle === lh.Title && c.company === lh.Company))) {
-        combined.push({
-          id: lh.Job_ID,
-          jobId: lh.Job_ID,
-          jobTitle: lh.Title,
-          company: lh.Company,
-          logoUrl: '',
-          appliedDate: lh.Date_Applied,
-          status: lh.Status || 'Applied',
-          notes: lh.notes || `Applied on ${lh.Platform || 'Job Portal'}`,
-          platform: lh.Platform || 'LinkedIn'
-        });
-      }
-    });
-
-    return res.json({ applications: combined });
-  } catch (err: any) {
-    return res.status(500).json({ error: err.message, applications: [] });
-  }
+// Application tracker API retired to minimize database storage footprint
+app.get("/api/applications", (req, res) => {
+  return res.json({ applications: [] });
 });
 
-app.post("/api/applications", async (req, res) => {
-  try {
-    const { id, jobId, jobTitle, company, logoUrl, appliedDate, status, notes, userEmail, platform } = req.body;
-    if (!jobTitle || !company) {
-      return res.status(400).json({ error: "jobTitle and company are required" });
-    }
-
-    const uniqueId = id || jobId || `app-${Date.now()}`;
-    const targetEmail = userEmail || '';
-    const portalName = platform || 'LinkedIn';
-
-    const newAppRecord: any = {
-      id: uniqueId,
-      job_id: jobId || uniqueId,
-      job_title: jobTitle,
-      company: company,
-      logo_url: logoUrl || '',
-      applied_date: appliedDate || new Date().toISOString().split('T')[0],
-      status: status || 'Applied',
-      notes: notes || `Auto-applied on ${portalName} via JobMerge Chrome Extension`
-    };
-    if (targetEmail) newAppRecord.user_email = targetEmail;
-
-    if (supabase) {
-      try {
-        if (targetEmail) {
-          const { data: prof } = await supabase.from('profiles').select('email').eq('email', targetEmail).maybeSingle();
-          if (!prof) {
-            await supabase.from('profiles').insert([{ email: targetEmail, name: 'Candidate', plan: 'VIP' }]);
-          }
-        }
-        const { error: insError } = await supabase.from('applications').insert([newAppRecord]);
-        if (insError && insError.code === '23503') {
-          delete newAppRecord.user_email;
-          await supabase.from('applications').insert([newAppRecord]);
-        }
-      } catch (sbErr) {
-        console.warn('Supabase applications insert warning:', sbErr);
-      }
-    }
-
-    try {
-      const historyFile = path.join(process.cwd(), 'data', 'applied_history.json');
-      let currentHistory: any[] = [];
-      if (fs.existsSync(historyFile)) {
-        try { currentHistory = JSON.parse(fs.readFileSync(historyFile, 'utf8')); } catch (_) {}
-      }
-      if (!currentHistory.some(h => h.Job_ID === uniqueId || (h.Title === jobTitle && h.Company === company))) {
-        currentHistory.unshift({
-          Job_ID: uniqueId,
-          Title: jobTitle,
-          Company: company,
-          Platform: portalName,
-          Date_Applied: new Date().toISOString().replace('T', ' ').substring(0, 19),
-          Status: status || 'Applied',
-          Job_Link: 'N/A'
-        });
-        fs.writeFileSync(historyFile, JSON.stringify(currentHistory, null, 2), 'utf8');
-      }
-    } catch (_) {}
-
-    return res.status(201).json({ success: true, application: newAppRecord });
-  } catch (err: any) {
-    return res.status(500).json({ error: err.message });
-  }
+app.post("/api/applications", (req, res) => {
+  return res.json({ success: true, message: "Applications tracking retired" });
 });
 
 function performMathematicalATSAnalysis(rawText: string, resumeFile?: string | null, fileName?: string | null, userSkills?: string[]) {
@@ -3859,63 +3741,10 @@ app.post("/api/auto-apply/sync", async (req, res) => {
           }
         }
 
-        // Deduplicate in Supabase before insert
-        let alreadyExists = false;
-        if (targetEmail) {
-          const { data: existingApps } = await supabase
-            .from('applications')
-            .select('id, job_id, company, job_title')
-            .eq('user_email', targetEmail)
-            .or(`id.eq.${uniqueJobId},job_id.eq.${uniqueJobId}`);
-          
-          if (existingApps && existingApps.length > 0) {
-            alreadyExists = true;
-          }
-        }
-
-        if (!alreadyExists) {
-          let platformLogo = '';
-          const p = (jobRecord.Platform || '').toLowerCase();
-          if (p.includes('linkedin')) {
-            platformLogo = 'https://upload.wikimedia.org/wikipedia/commons/c/ca/LinkedIn_logo_initials.png';
-          } else if (p.includes('indeed')) {
-            platformLogo = 'https://upload.wikimedia.org/wikipedia/commons/f/fa/Indeed_logo.png';
-          } else if (p.includes('naukri')) {
-            platformLogo = 'https://static.naukimg.com/s/4/100/i/naukri_Logo.png';
-          }
-
-          const insertPayload: any = {
-            id: uniqueJobId,
-            job_id: uniqueJobId,
-            job_title: jobRecord.Title,
-            company: jobRecord.Company,
-            applied_date: new Date().toISOString().split('T')[0],
-            status: 'Applied',
-            notes: `Auto-applied on ${jobRecord.Platform} via JobMerge Chrome Extension`
-          };
-          if (platformLogo) insertPayload.logo_url = platformLogo;
-          if (targetEmail) {
-            try {
-              const { data: prof } = await supabase.from('profiles').select('email').eq('email', targetEmail).maybeSingle();
-              if (!prof) {
-                await supabase.from('profiles').insert([{ email: targetEmail, name: 'Candidate', plan: 'VIP' }]);
-              }
-            } catch (_) {}
-            insertPayload.user_email = targetEmail;
-          }
-
-          const { error: insErr } = await supabase.from('applications').insert([insertPayload]);
-          if (insErr && insErr.code === '23503') {
-            delete insertPayload.user_email;
-            await supabase.from('applications').insert([insertPayload]);
-          } else if (insErr) {
-            console.warn('[Supabase DB Sync Insert Warning]', insErr.message);
-          } else {
-            console.log(`[Supabase DB Sync] Successfully persisted application: ${jobRecord.Title} at ${jobRecord.Company} for ${targetEmail || 'candidate'}`);
-          }
-        }
+        // Application tracking database persistence retired to keep database storage ultra-lean
+        console.log(`[Auto-Apply] Processed application: ${jobRecord.Title} at ${jobRecord.Company} for ${targetEmail || 'candidate'}`);
       } catch (dbErr) {
-        console.warn('Supabase DB auto-apply sync error:', dbErr);
+        console.warn('Auto-apply processing error:', dbErr);
       }
     }
   }
