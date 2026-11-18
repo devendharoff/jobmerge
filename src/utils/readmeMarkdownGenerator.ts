@@ -81,7 +81,11 @@ export function customizeTemplateMarkdown(
             ? 'satan' 
             : (['ocean', 'midnight', 'winter', 'aurora', 'pastel', 'cyberpunk'].includes(currentTheme) ? 'neon' : 'github-dark')));
 
-  // 1. Clean and normalize all GitSkins API URLs (strip Pro watermarks, preview tokens, and avatar query flags)
+  const hostOrigin = typeof window !== 'undefined' && window.location.origin 
+    ? window.location.origin 
+    : 'https://jobmerge.ai';
+
+  // 1. Clean and normalize all GitSkins API URLs (strip Pro watermarks and proxy via /api/readme-image)
   result = result.replace(/https:\/\/www\.gitskins\.com\/api\/section\/[a-zA-Z0-9_\-]+[^"'\s>]*/g, (matchedUrl) => {
     // If it's the highlights section, replace with 100% free unwatermarked github-readme-stats
     if (matchedUrl.includes('/api/section/highlights')) {
@@ -102,7 +106,9 @@ export function customizeTemplateMarkdown(
     u = u.replace(/(https:\/\/[^?#\s"'>]+)&/, '$1?');
     // Strip trailing ? or &
     u = u.replace(/[?&]$/, '');
-    return u;
+    
+    // Proxy URL through our /api/readme-image endpoint so GitSkins Pro paywall watermark is stripped on delivery
+    return `${hostOrigin}/api/readme-image?path=${encodeURIComponent(u)}`;
   });
 
   // 1b. Replace theme parameter for non-gitskins endpoints
@@ -343,6 +349,13 @@ export function renderReadmeToHtml(markdown: string, isDark: boolean = true): st
   if (!markdown) return '';
 
   let html = markdown;
+
+  // Route any gitskins.com asset directly through local /api/readme-image proxy so in-app preview strips the watermark
+  html = html.replace(/https:\/\/www\.gitskins\.com\/api\/section\/[a-zA-Z0-9_\-]+[^"'\s>]*/g, (url) => {
+    return `/api/readme-image?path=${encodeURIComponent(url)}`;
+  });
+  // Also normalize any absolute host URL to local relative path for faster, reliable in-app preview
+  html = html.replace(/https?:\/\/[^/]+\/api\/readme-image\?path=([^"'\s>]+)/g, '/api/readme-image?path=$1');
 
   // Handle color scheme media queries in <picture> tags so SVGs don't load the wrong mode on light/dark OS:
   if (isDark) {
