@@ -61,7 +61,9 @@ export function customizeTemplateMarkdown(
   theme: ReadmeTheme
 ): string {
   if (!rawMarkdown) return '';
-  const currentUsername = profile.username || 'antfu';
+  const currentUsername = (profile.username && profile.username.trim()) 
+    ? profile.username.trim() 
+    : (profile.fullName ? profile.fullName.toLowerCase().replace(/[^a-z0-9]/g, '') : 'developer');
   const currentName = profile.fullName || currentUsername;
   const currentAvatar = profile.avatarUrl || `https://github.com/${currentUsername}.png`;
   const currentTheme = theme.id || 'aurora';

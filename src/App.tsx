@@ -1839,6 +1839,9 @@ export default function App() {
               setActiveScreen('Dashboard');
               setActiveDashboardTab('JobStudio');
             }}
+            onUpdateGithubUsername={(newUsername) => {
+              handleUpdateProfile({ github: `https://github.com/${newUsername}` });
+            }}
           />
         </div>
       )}
@@ -2433,6 +2436,9 @@ export default function App() {
                       }}
                       onNavigateHome={() => setActiveDashboardTab('Dashboard')}
                       onOpenResumeBuilder={() => setActiveDashboardTab('JobStudio')}
+                      onUpdateGithubUsername={(newUsername) => {
+                        handleUpdateProfile({ github: `https://github.com/${newUsername}` });
+                      }}
                     />
                   </div>
                 </ErrorBoundary>

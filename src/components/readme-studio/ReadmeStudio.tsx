@@ -44,96 +44,115 @@ interface ReadmeStudioProps {
   };
   onNavigateHome?: () => void;
   onOpenResumeBuilder?: () => void;
+  onUpdateGithubUsername?: (username: string) => void;
 }
 
-export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuilder }: ReadmeStudioProps) {
-  // Default Sample User: Anthony Fu (as shown in the official reference screenshot)
-  const [profile, setProfile] = useState<ReadmeProfileData>(() => ({
-    username: initialUserData?.github?.replace(/https?:\/\/github\.com\/?/, '') || 'antfu',
-    fullName: initialUserData?.name || 'Anthony Fu',
-    title: initialUserData?.title || 'Frontend or full-stack engineer',
-    bio: initialUserData?.bio || 'A ship in harbor is safe, but that is not what ships are built for.',
-    company: '@vercel | @nuxt',
-    location: 'Gifu, Japan',
-    avatarUrl: 'https://avatars.githubusercontent.com/u/11247099?v=4',
-    followers: 40761,
-    following: 38,
-    totalContributions: 3984,
-    totalStars: 66816,
-    totalRepos: 258,
-    languages: [
-      { name: 'TypeScript', color: '#3178c6', percentage: 72 },
-      { name: 'JavaScript', color: '#f7df1e', percentage: 14 },
-      { name: 'Vue', color: '#41b883', percentage: 9 },
-      { name: 'Markdown', color: '#083fa1', percentage: 5 }
-    ],
-    skills: initialUserData?.skills?.length ? initialUserData.skills : [
-      'TypeScript', 'JavaScript', 'Vue', 'Next.js', 'Vite', 'Nuxt', 'Node.js', 'TailwindCSS'
-    ],
-    currentFocus: 'Vite ecosystem, unplugin tooling, and elegant developer experience',
-    learning: 'WebAssembly, Rust & Performance Compiler Optimizations',
-    achievements: [
-      'Core team member of Vue, Vite, and Nuxt',
-      'Over 66,000 GitHub stars across open source projects',
-      'Top 0.01% global GitHub contributor with 4K+ contributions annually'
-    ],
-    projects: [
-      {
-        id: '1',
-        name: 'vite',
-        description: 'Next generation frontend tooling. It is fast!',
-        url: 'https://github.com/vitejs/vite',
-        stars: 71200,
-        forks: 6200,
-        language: 'TypeScript',
-        tech: ['TypeScript', 'Rollup', 'ESBuild']
-      },
-      {
-        id: '2',
-        name: 'slidev',
-        description: 'Presentation slides for developers powered by Vite & Vue.',
-        url: 'https://github.com/slidevjs/slidev',
-        stars: 32400,
-        forks: 1400,
-        language: 'TypeScript',
-        tech: ['Vue', 'Vite', 'Markdown']
-      }
-    ],
-    architectureDiagram: {
-      enabled: true,
-      repoName: 'Slidev Reactive Compiler',
-      explanation: 'Live hot module replacement and markdown-to-slide AST transformer.',
-      mermaidSyntax: `graph LR
-  Markdown[Slide Markdown] --> Parser[Unified AST Parser]
-  Parser --> HMR[Vite HMR Engine]
-  HMR --> Web[Browser Canvas]`
-    },
-    socials: {
-      github: initialUserData?.github ? (initialUserData.github.startsWith('http') ? initialUserData.github : `https://${initialUserData.github}`) : (initialUserData?.name ? '' : 'https://github.com/antfu'),
-      linkedin: initialUserData?.linkedin ? (initialUserData.linkedin.startsWith('http') ? initialUserData.linkedin : `https://${initialUserData.linkedin}`) : (initialUserData?.name ? '' : 'https://linkedin.com/in/antfu'),
-      portfolio: initialUserData?.portfolio || (initialUserData?.name ? '' : 'https://antfu.me'),
-      email: initialUserData?.email || (initialUserData?.name ? '' : 'anthonyfu117@hotmail.com'),
-      twitter: ''
-    },
-    enabledSections: {
-      header: true,
-      about: true,
-      skills: true,
-      projects: true,
-      stats: true,
-      heatmap: true,
-      architecture: true,
-      highlights: true,
-      connect: true
-    },
-    statsConfig: {
-      showStatsCard: true,
-      showStreak: true,
-      showTopLanguages: true,
-      showHeatmap: true,
-      compactStats: true
+// Clean and extract a bare GitHub username from URL or handle
+function parseGithubUsername(raw?: string): string {
+  if (!raw) return '';
+  return raw
+    .trim()
+    .replace(/^https?:\/\/(www\.)?github\.com\//i, '')
+    .replace(/^@+/, '')
+    .replace(/\/.*$/, '')
+    .trim();
+}
+
+export function ReadmeStudio({ 
+  initialUserData, 
+  onNavigateHome, 
+  onOpenResumeBuilder,
+  onUpdateGithubUsername
+}: ReadmeStudioProps) {
+
+  // Priority 1: initialUserData.github -> Priority 2: localStorage -> Priority 3: empty string "" (Never hardcoded antfu)
+  const initialUsername = useMemo(() => {
+    const fromProfile = parseGithubUsername(initialUserData?.github);
+    if (fromProfile) return fromProfile;
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('jobmerge_readme_github_username');
+        if (saved && saved.trim()) return saved.trim();
+      } catch {}
     }
-  }));
+    return '';
+  }, [initialUserData?.github]);
+
+  // Profile data initialized with real JobMerge user data
+  const [profile, setProfile] = useState<ReadmeProfileData>(() => {
+    const resolvedUser = initialUsername;
+    const name = initialUserData?.name || (resolvedUser ? resolvedUser : 'Developer');
+    const title = initialUserData?.title || 'Software Engineer';
+    const bio = initialUserData?.bio || 'Building scalable applications and contributing to open source.';
+    const userSkills = initialUserData?.skills?.length 
+      ? initialUserData.skills 
+      : ['TypeScript', 'JavaScript', 'React', 'Node.js', 'Next.js', 'TailwindCSS'];
+
+    return {
+      username: resolvedUser,
+      fullName: name,
+      title: title,
+      bio: bio,
+      company: '',
+      location: 'Remote',
+      avatarUrl: resolvedUser 
+        ? `https://github.com/${resolvedUser}.png` 
+        : (initialUserData?.name 
+            ? `https://ui-avatars.com/api/?name=${encodeURIComponent(initialUserData.name)}&background=4f46e5&color=fff&bold=true` 
+            : 'https://avatars.githubusercontent.com/u/9919?v=4'),
+      followers: 0,
+      following: 0,
+      totalContributions: 0,
+      totalStars: 0,
+      totalRepos: 0,
+      languages: [
+        { name: 'TypeScript', color: '#3178c6', percentage: 65 },
+        { name: 'JavaScript', color: '#f7df1e', percentage: 25 },
+        { name: 'React', color: '#61dafb', percentage: 10 }
+      ],
+      skills: userSkills,
+      currentFocus: 'Building modern web applications and developer tools',
+      learning: 'Cloud Architecture & Distributed Systems',
+      achievements: [
+        'Active open source developer and community contributor',
+        'Built full-stack applications with modern web technologies'
+      ],
+      projects: [],
+      architectureDiagram: {
+        enabled: true,
+        repoName: 'App Architecture',
+        explanation: 'Reactive front-end data flow with scalable cloud services.',
+        mermaidSyntax: `graph LR
+  Client[React Web Client] --> API[Next.js API Routes]
+  API --> DB[Cloud Database]`
+      },
+      socials: {
+        github: resolvedUser ? `https://github.com/${resolvedUser}` : (initialUserData?.github || ''),
+        linkedin: initialUserData?.linkedin || '',
+        portfolio: initialUserData?.portfolio || '',
+        email: initialUserData?.email || '',
+        twitter: ''
+      },
+      enabledSections: {
+        header: true,
+        about: true,
+        skills: true,
+        projects: true,
+        stats: true,
+        heatmap: true,
+        architecture: true,
+        highlights: true,
+        connect: true
+      },
+      statsConfig: {
+        showStatsCard: true,
+        showStreak: true,
+        showTopLanguages: true,
+        showHeatmap: true,
+        compactStats: true
+      }
+    };
+  });
 
   // Selected Template & Theme
   const [selectedTemplate, setSelectedTemplate] = useState<ReadmeTemplate>(() => 
@@ -145,7 +164,7 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
 
   const previewContainerRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll preview window to top when selected template changes so user sees header immediately
+  // Auto-scroll preview window to top when selected template changes
   useEffect(() => {
     previewContainerRef.current?.scrollTo({ top: 0, behavior: 'instant' });
   }, [selectedTemplate.id]);
@@ -155,7 +174,9 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [colorMode, setColorMode] = useState<'dark' | 'light'>('dark');
   const [sortOption, setSortOption] = useState<'featured' | 'saves' | 'alpha'>('featured');
-  const [usernameInput, setUsernameInput] = useState<string>('antfu');
+  
+  // The input field starts with the user's real GitHub username or empty string (never pre-filled with another person)
+  const [usernameInput, setUsernameInput] = useState<string>(initialUsername);
   const [isFetching, setIsFetching] = useState<boolean>(false);
   const [fetchNotice, setFetchNotice] = useState<string | null>(null);
   const [previewTab, setPreviewTab] = useState<'preview' | 'code'>('preview');
@@ -166,10 +187,14 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
   // Mobile Segmented Tab: 'templates' or 'preview'
   const [mobileTab, setMobileTab] = useState<'templates' | 'preview'>('templates');
 
-  // Fetch Public GitHub Data
+  // Fetch Public GitHub Data and update profile
   const handleFetchProfile = async (targetUser: string) => {
-    const cleanUser = targetUser.trim().replace(/^@+/, '');
-    if (!cleanUser) return;
+    const cleanUser = parseGithubUsername(targetUser);
+    if (!cleanUser) {
+      setFetchNotice('Please enter a GitHub username');
+      setTimeout(() => setFetchNotice(null), 3000);
+      return;
+    }
     setIsFetching(true);
     setFetchNotice(null);
 
@@ -182,12 +207,18 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
           const p = data.profile;
           const mdMap = data.markdownMap || {};
 
+          // Persist to localStorage and propagate to JobMerge user profile
+          try {
+            localStorage.setItem('jobmerge_readme_github_username', cleanUser);
+          } catch {}
+          onUpdateGithubUsername?.(cleanUser);
+
           setProfile(prev => ({
             ...prev,
             username: p.username || cleanUser,
-            fullName: p.fullName || cleanUser,
-            title: p.bio ? (p.bio.length > 55 ? 'Software Engineer' : p.bio) : prev.title,
-            bio: p.bio || `Developer building and shipping software with ${p.languages?.[0]?.name || 'modern tools'}.`,
+            fullName: p.fullName || prev.fullName || cleanUser,
+            title: p.bio ? (p.bio.length > 55 ? prev.title : p.bio) : prev.title,
+            bio: p.bio || prev.bio,
             company: p.company || prev.company,
             location: p.location || prev.location,
             avatarUrl: p.avatarUrl || `https://github.com/${cleanUser}.png`,
@@ -217,16 +248,21 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
       const ghRes = await fetch(`https://api.github.com/users/${encodeURIComponent(cleanUser)}`);
       if (ghRes.ok) {
         const u = await ghRes.json();
+        try {
+          localStorage.setItem('jobmerge_readme_github_username', cleanUser);
+        } catch {}
+        onUpdateGithubUsername?.(cleanUser);
+
         setProfile(prev => ({
           ...prev,
           username: u.login,
-          fullName: u.name || u.login,
+          fullName: u.name || prev.fullName || u.login,
           bio: u.bio || prev.bio,
           company: u.company || prev.company,
           location: u.location || prev.location,
-          avatarUrl: u.avatar_url,
-          followers: u.followers,
-          totalRepos: u.public_repos,
+          avatarUrl: u.avatar_url || `https://github.com/${cleanUser}.png`,
+          followers: u.followers ?? prev.followers,
+          totalRepos: u.public_repos ?? prev.totalRepos,
           socials: {
             ...prev.socials,
             github: u.html_url,
@@ -236,7 +272,7 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
         setFetchNotice(`✓ Synced @${cleanUser} from GitHub`);
         setTimeout(() => setFetchNotice(null), 4000);
       } else {
-        setFetchNotice(`User @${cleanUser} not found`);
+        setFetchNotice(`User @${cleanUser} not found on GitHub`);
         setTimeout(() => setFetchNotice(null), 4000);
       }
     } catch (err) {
@@ -247,6 +283,13 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
       setIsFetching(false);
     }
   };
+
+  // Auto-sync real GitHub data on mount if user has a GitHub username configured
+  useEffect(() => {
+    if (initialUsername) {
+      handleFetchProfile(initialUsername);
+    }
+  }, [initialUsername]);
 
   // Toggle Save
   const toggleSaveTemplate = (templateId: string, e: React.MouseEvent) => {
@@ -342,7 +385,6 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
 
   const handleSelectTemplate = (tmpl: ReadmeTemplate) => {
     setSelectedTemplate(tmpl);
-    // On mobile screens, automatically switch to preview tab after selecting
     if (typeof window !== 'undefined' && window.innerWidth < 1024) {
       setMobileTab('preview');
     }
@@ -390,11 +432,11 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
               </p>
             </div>
 
-            {/* Right Input Widget */}
+            {/* Right Input Widget - Zero Hardcoded Username */}
             <div className="lg:col-span-5 space-y-2">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-slate-800 block">
-                  Sync GitHub Profile
+                  GitHub Username
                 </label>
                 {fetchNotice && (
                   <span className="text-[11px] font-bold text-indigo-600 flex items-center gap-1 animate-fade-in">
@@ -421,17 +463,19 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                   className="min-h-[40px] bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 sm:px-4 py-2 rounded-xl transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5 shrink-0"
                 >
                   {isFetching ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-                  <span>{isFetching ? 'Syncing...' : 'Personalize'}</span>
+                  <span>{isFetching ? 'Syncing...' : (profile.username ? 'Re-sync' : 'Personalize')}</span>
                 </button>
               </div>
               <p className="text-[11px] text-slate-500">
-                Uses public GitHub API telemetry. 100% free with instant live preview.
+                {profile.username 
+                  ? `Connected to @${profile.username}. Telemetry auto-refreshes.`
+                  : 'Enter your GitHub username to link public repos, stats, and streaks.'}
               </p>
             </div>
           </div>
         </section>
 
-        {/* PROFILE STRIP CARD - Responsive Grid Layout */}
+        {/* PROFILE STRIP CARD - Uses Real JobMerge User Data */}
         <section className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             
@@ -443,53 +487,70 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                   alt={profile.fullName} 
                   className="w-12 h-12 rounded-full object-cover bg-slate-100 border-2 border-indigo-100 shadow-2xs"
                   onError={(e) => {
-                    (e.target as HTMLImageElement).src = 'https://avatars.githubusercontent.com/u/11247099?v=4';
+                    (e.target as HTMLImageElement).src = 'https://avatars.githubusercontent.com/u/9919?v=4';
                   }}
                 />
-                <span className="w-3 h-3 rounded-full bg-emerald-500 border-2 border-white absolute bottom-0 right-0 shadow-2xs" />
+                <span className={`w-3 h-3 rounded-full border-2 border-white absolute bottom-0 right-0 shadow-2xs ${profile.username ? 'bg-emerald-500' : 'bg-slate-300'}`} />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-black text-sm text-slate-900 truncate">
                     {profile.fullName}
                   </span>
-                  <span className="text-[11px] font-semibold text-slate-500 font-mono">
-                    @{profile.username}
-                  </span>
+                  {profile.username ? (
+                    <span className="text-[11px] font-semibold text-slate-500 font-mono">
+                      @{profile.username}
+                    </span>
+                  ) : (
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                      GitHub Not Linked
+                    </span>
+                  )}
                 </div>
                 <div className="text-xs text-slate-500 flex items-center gap-2 mt-0.5 flex-wrap">
                   <span className="truncate max-w-[180px]">{profile.title || 'Developer'}</span>
                   <span>·</span>
                   <span>{profile.location || 'Remote'}</span>
-                  <span>·</span>
-                  <a 
-                    href={profile.socials.github || `https://github.com/${profile.username}`} 
-                    target="_blank" 
-                    rel="noreferrer" 
-                    className="text-indigo-600 font-bold hover:underline inline-flex items-center gap-0.5"
-                  >
-                    GitHub <ExternalLink className="w-2.5 h-2.5" />
-                  </a>
+                  {profile.username && (
+                    <>
+                      <span>·</span>
+                      <a 
+                        href={`https://github.com/${profile.username}`} 
+                        target="_blank" 
+                        rel="noreferrer" 
+                        className="text-indigo-600 font-bold hover:underline inline-flex items-center gap-0.5"
+                      >
+                        GitHub <ExternalLink className="w-2.5 h-2.5" />
+                      </a>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
 
             {/* Quick Metrics Bar & Action Button */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-              <div className="grid grid-cols-3 divide-x divide-slate-200 text-xs text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/60 text-center">
-                <div className="px-3">
-                  <span className="font-black text-sm text-slate-900 block">{profile.totalRepos ?? 258}</span>
-                  <span className="text-[10px] text-slate-500 font-medium">repos</span>
+              {profile.username ? (
+                <div className="grid grid-cols-3 divide-x divide-slate-200 text-xs text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/60 text-center">
+                  <div className="px-3">
+                    <span className="font-black text-sm text-slate-900 block">{profile.totalRepos ?? 0}</span>
+                    <span className="text-[10px] text-slate-500 font-medium">repos</span>
+                  </div>
+                  <div className="px-3">
+                    <span className="font-black text-sm text-slate-900 block">{((profile.followers || 0) / 1000).toFixed(1)}K</span>
+                    <span className="text-[10px] text-slate-500 font-medium">followers</span>
+                  </div>
+                  <div className="px-3">
+                    <span className="font-black text-sm text-slate-900 block">{((profile.totalContributions || 0) / 1000).toFixed(0)}K</span>
+                    <span className="text-[10px] text-slate-500 font-medium">commits</span>
+                  </div>
                 </div>
-                <div className="px-3">
-                  <span className="font-black text-sm text-slate-900 block">{((profile.followers || 40800) / 1000).toFixed(1)}K</span>
-                  <span className="text-[10px] text-slate-500 font-medium">followers</span>
+              ) : (
+                <div className="text-xs text-slate-500 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-dashed border-slate-200 flex items-center gap-2">
+                  <Info className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                  <span>Enter username above to sync live telemetry</span>
                 </div>
-                <div className="px-3">
-                  <span className="font-black text-sm text-slate-900 block">{((profile.totalContributions || 4000) / 1000).toFixed(0)}K</span>
-                  <span className="text-[10px] text-slate-500 font-medium">commits</span>
-                </div>
-              </div>
+              )}
 
               {onOpenResumeBuilder && (
                 <button
@@ -527,7 +588,7 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
           >
             <Eye className="w-3.5 h-3.5" />
             <span>Live Preview</span>
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span className={`w-2 h-2 rounded-full ${profile.username ? 'bg-emerald-500' : 'bg-amber-400'}`} />
           </button>
         </div>
 
@@ -649,7 +710,7 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
               </div>
             </div>
 
-            {/* Template Card Grid - 1 Col on small mobile, 2 Col on tablet+ */}
+            {/* Template Card Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[520px] overflow-y-auto pr-1 custom-scrollbar">
               {filteredTemplates.map(tmpl => {
                 const isSelected = selectedTemplate.id === tmpl.id;
@@ -667,7 +728,6 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                   >
                     {/* Thumbnail Preview Area */}
                     <div className="relative h-28 sm:h-32 bg-[#0d1117] overflow-hidden flex items-center justify-center">
-                      {/* Active Status Badge */}
                       {isSelected && (
                         <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-black tracking-wide uppercase bg-indigo-600 text-white shadow-md z-10 flex items-center gap-1">
                           <Check className="w-2.5 h-2.5" />
@@ -762,7 +822,11 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                 </p>
                 <p className="text-[11px] text-indigo-700 font-semibold mt-1 flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-indigo-600 shrink-0" />
-                  <span className="truncate">Previewing template <strong>{selectedTemplate.label}</strong> · @{profile.username}</span>
+                  <span className="truncate">
+                    {profile.username 
+                      ? <>Personalized for <strong>@{profile.username}</strong></> 
+                      : <>Previewing template <strong>{selectedTemplate.label}</strong></>}
+                  </span>
                 </p>
               </div>
 
@@ -792,7 +856,7 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                 : 'border-slate-300 bg-white text-slate-900'
             }`}>
               
-              {/* Window Header - Fully Responsive & Truncated */}
+              {/* Window Header - Responsive & Truncated */}
               <div className={`px-3 sm:px-4 py-2.5 sm:py-3 border-b flex items-center justify-between gap-2 min-w-0 ${
                 colorMode === 'dark'
                   ? 'bg-[#161b22] border-slate-800/80'
@@ -811,7 +875,9 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                     colorMode === 'dark' ? 'text-slate-300' : 'text-slate-700'
                   }`}>
                     <Github className="w-3.5 h-3.5 shrink-0 opacity-70" />
-                    <span className="truncate max-w-[100px] sm:max-w-[160px]">{profile.username}</span>
+                    <span className="truncate max-w-[100px] sm:max-w-[160px]">
+                      {profile.username || 'profile'}
+                    </span>
                     <span className="opacity-40">/</span>
                     <span className={`font-semibold shrink-0 ${colorMode === 'dark' ? 'text-white' : 'text-slate-900'}`}>README.md</span>
                   </div>
@@ -926,7 +992,7 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
 
       </main>
 
-      {/* FLOATING FEEDBACK PILL (Positioned safely above mobile bottom) */}
+      {/* FLOATING FEEDBACK PILL */}
       {showFeedback && (
         <div className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-50 flex items-center gap-2 bg-white border border-slate-200 shadow-xl rounded-full pl-3.5 pr-2.5 py-2 text-xs font-bold text-slate-800 hover:shadow-2xl hover:border-indigo-300 transition-all cursor-pointer">
           <MessageSquare className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
