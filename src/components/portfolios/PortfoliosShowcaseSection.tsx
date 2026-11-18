@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Sparkles, 
   ArrowRight, 
@@ -8,6 +8,7 @@ import {
   Star 
 } from 'lucide-react';
 import { PORTFOLIO_TEMPLATES, PortfolioTemplate } from '../../data/portfoliosData';
+import { fetchPortfolioTemplates } from '../../services/portfolioService';
 import { PortfolioCard } from './PortfolioCard';
 import { PortfolioPromptModal } from './PortfolioPromptModal';
 
@@ -24,11 +25,22 @@ export function PortfoliosShowcaseSection({
   isSignedIn = false, 
   onAuthRequired 
 }: PortfoliosShowcaseSectionProps) {
+  const [portfolios, setPortfolios] = useState<PortfolioTemplate[]>(PORTFOLIO_TEMPLATES);
   const [filterMode, setFilterMode] = useState<'featured' | 'newest' | 'all'>('featured');
   const [activeModalPortfolio, setActiveModalPortfolio] = useState<PortfolioTemplate | null>(null);
   const [modalInitialTab, setModalInitialTab] = useState<'preview' | 'prompt'>('preview');
 
   const isDark = theme === 'dark';
+
+  useEffect(() => {
+    let isMounted = true;
+    fetchPortfolioTemplates().then((data) => {
+      if (isMounted && data && data.length > 0) {
+        setPortfolios(data);
+      }
+    });
+    return () => { isMounted = false; };
+  }, []);
 
   const handleOpenModal = (portfolio: PortfolioTemplate, tab: 'preview' | 'prompt' = 'preview') => {
     setActiveModalPortfolio(portfolio);
@@ -36,14 +48,14 @@ export function PortfoliosShowcaseSection({
   };
 
   const displayedPortfolios = React.useMemo(() => {
-    let list = [...PORTFOLIO_TEMPLATES];
+    let list = [...portfolios];
     if (filterMode === 'newest') {
       list.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
     } else if (filterMode === 'featured') {
       list.sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating));
     }
     return list.slice(0, 8);
-  }, [filterMode]);
+  }, [portfolios, filterMode]);
 
   return (
     <section 

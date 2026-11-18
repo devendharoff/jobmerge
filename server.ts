@@ -3059,6 +3059,198 @@ app.get("/api/admin/export", async (req, res) => {
   }
 });
 
+// 9. Portfolio Templates API (Dynamic CMS for Portfolios)
+app.get("/api/portfolios", async (req, res) => {
+  try {
+    const fallbackPath = path.join(process.cwd(), "data", "portfolio_templates.json");
+    let templates: any[] = [];
+    if (fs.existsSync(fallbackPath)) {
+      try {
+        templates = JSON.parse(fs.readFileSync(fallbackPath, "utf8"));
+      } catch (_) {}
+    }
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.from("portfolio_templates").select("*").order("created_at", { ascending: false });
+        if (!error && Array.isArray(data) && data.length > 0) {
+          templates = data.map((item: any) => ({
+            id: item.id,
+            slug: item.slug,
+            name: item.name,
+            role: item.role,
+            author: item.author || "JobMerge Studio",
+            category: item.category || "Portfolio",
+            roleCategory: item.role_category || "Design & Creative",
+            tags: Array.isArray(item.tags) ? item.tags : [],
+            description: item.description || "",
+            thumbnail: item.thumbnail,
+            videoPreview: item.video_preview || null,
+            previewUrl: item.preview_url || undefined,
+            isPremium: Boolean(item.is_premium),
+            isNew: Boolean(item.is_new),
+            rating: item.rating || "4.9",
+            reviewsCount: Number(item.reviews_count) || 12,
+            accentColor: item.accent_color || "#4f46e5",
+            prompt: item.prompt,
+            code: item.code || ""
+          }));
+        }
+      } catch (_) {}
+    }
+    const category = req.query.category as string;
+    const search = (req.query.q as string)?.toLowerCase().trim();
+    if (category && category !== "All") {
+      templates = templates.filter(t => t.roleCategory === category);
+    }
+    if (search) {
+      templates = templates.filter(t =>
+        t.name?.toLowerCase().includes(search) ||
+        t.role?.toLowerCase().includes(search) ||
+        t.author?.toLowerCase().includes(search)
+      );
+    }
+    return res.json({ success: true, count: templates.length, data: templates });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Admin Portfolio Management: POST, PATCH, DELETE
+app.post("/api/admin/portfolios", async (req, res) => {
+  try {
+    const body = req.body || {};
+    const fallbackPath = path.join(process.cwd(), "data", "portfolio_templates.json");
+    let current: any[] = [];
+    if (fs.existsSync(fallbackPath)) {
+      try {
+        current = JSON.parse(fs.readFileSync(fallbackPath, "utf8"));
+      } catch (_) {}
+    }
+    const id = body.id || `portfolio-${Date.now()}`;
+    const slug = body.slug || body.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + `-${Date.now().toString().slice(-4)}`;
+    const newTemplate = {
+      id,
+      slug,
+      name: body.name,
+      role: body.role,
+      author: body.author || "JobMerge Admin",
+      category: "Portfolio",
+      roleCategory: body.roleCategory || "Design & Creative",
+      tags: Array.isArray(body.tags) ? body.tags : (body.tags ? body.tags.split(",").map((s: string) => s.trim()) : ["Portfolio"]),
+      description: body.description || "",
+      thumbnail: body.thumbnail,
+      videoPreview: body.videoPreview || null,
+      previewUrl: body.previewUrl || null,
+      isPremium: Boolean(body.isPremium),
+      isNew: body.isNew !== undefined ? Boolean(body.isNew) : true,
+      rating: body.rating || "4.9",
+      reviewsCount: Number(body.reviewsCount) || 12,
+      accentColor: body.accentColor || "#4f46e5",
+      prompt: body.prompt,
+      code: body.code || ""
+    };
+    if (supabase) {
+      try {
+        await supabase.from("portfolio_templates").insert([{
+          id: newTemplate.id,
+          slug: newTemplate.slug,
+          name: newTemplate.name,
+          role: newTemplate.role,
+          author: newTemplate.author,
+          category: newTemplate.category,
+          role_category: newTemplate.roleCategory,
+          tags: newTemplate.tags,
+          description: newTemplate.description,
+          thumbnail: newTemplate.thumbnail,
+          video_preview: newTemplate.videoPreview,
+          preview_url: newTemplate.previewUrl,
+          is_premium: newTemplate.isPremium,
+          is_new: newTemplate.isNew,
+          rating: newTemplate.rating,
+          reviews_count: newTemplate.reviewsCount,
+          accent_color: newTemplate.accentColor,
+          prompt: newTemplate.prompt,
+          code: newTemplate.code
+        }]);
+      } catch (_) {}
+    }
+    const updated = [newTemplate, ...current.filter(t => t.id !== id)];
+    fs.writeFileSync(fallbackPath, JSON.stringify(updated, null, 2), "utf8");
+    return res.json({ success: true, data: newTemplate });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.patch("/api/admin/portfolios", async (req, res) => {
+  try {
+    const body = req.body || {};
+    const id = body.id;
+    if (!id) return res.status(400).json({ success: false, error: "Missing id" });
+    const fallbackPath = path.join(process.cwd(), "data", "portfolio_templates.json");
+    let current: any[] = [];
+    if (fs.existsSync(fallbackPath)) {
+      try {
+        current = JSON.parse(fs.readFileSync(fallbackPath, "utf8"));
+      } catch (_) {}
+    }
+    const idx = current.findIndex(t => t.id === id);
+    if (idx === -1) return res.status(404).json({ success: false, error: "Not found" });
+    const updatedTemplate = { ...current[idx], ...body };
+    if (supabase) {
+      try {
+        await supabase.from("portfolio_templates").update({
+          name: updatedTemplate.name,
+          role: updatedTemplate.role,
+          author: updatedTemplate.author,
+          role_category: updatedTemplate.roleCategory,
+          description: updatedTemplate.description,
+          thumbnail: updatedTemplate.thumbnail,
+          video_preview: updatedTemplate.videoPreview,
+          preview_url: updatedTemplate.previewUrl,
+          prompt: updatedTemplate.prompt,
+          accent_color: updatedTemplate.accentColor,
+          is_premium: updatedTemplate.isPremium,
+          is_new: updatedTemplate.isNew,
+          rating: updatedTemplate.rating,
+          reviews_count: updatedTemplate.reviewsCount,
+          tags: updatedTemplate.tags,
+          updated_at: new Date().toISOString()
+        }).eq("id", id);
+      } catch (_) {}
+    }
+    current[idx] = updatedTemplate;
+    fs.writeFileSync(fallbackPath, JSON.stringify(current, null, 2), "utf8");
+    return res.json({ success: true, data: updatedTemplate });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.delete("/api/admin/portfolios", async (req, res) => {
+  try {
+    const id = (req.query.id as string) || req.body?.id;
+    if (!id) return res.status(400).json({ success: false, error: "Missing id" });
+    const fallbackPath = path.join(process.cwd(), "data", "portfolio_templates.json");
+    let current: any[] = [];
+    if (fs.existsSync(fallbackPath)) {
+      try {
+        current = JSON.parse(fs.readFileSync(fallbackPath, "utf8"));
+      } catch (_) {}
+    }
+    if (supabase) {
+      try {
+        await supabase.from("portfolio_templates").delete().eq("id", id);
+      } catch (_) {}
+    }
+    const filtered = current.filter(t => t.id !== id);
+    fs.writeFileSync(fallbackPath, JSON.stringify(filtered, null, 2), "utf8");
+    return res.json({ success: true, deletedId: id });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 // User Subscription & Governance Status Check
 app.get("/api/user/subscription-status", (req, res) => {
   const email = (req.query.email as string) || '';

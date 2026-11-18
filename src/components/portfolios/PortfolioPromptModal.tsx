@@ -134,7 +134,7 @@ export function PortfolioPromptModal({
     }
   };
 
-  const previewUrl = `/preview/template/portfolio/${portfolio.slug}`;
+  const previewUrl = portfolio.previewUrl || `/preview/template/portfolio/${portfolio.slug}`;
 
   return (
     <div 

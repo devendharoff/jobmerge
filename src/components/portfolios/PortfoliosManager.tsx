@@ -1,18 +1,20 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Search, 
   Sparkles, 
   Bot, 
-  ChevronDown,
-  Layers,
-  Terminal,
-  Code2
+  ChevronDown, 
+  Layers, 
+  Terminal, 
+  Code2,
+  RefreshCw
 } from 'lucide-react';
 import { 
   PORTFOLIO_TEMPLATES, 
   PORTFOLIO_ROLE_CATEGORIES, 
   PortfolioTemplate 
 } from '../../data/portfoliosData';
+import { fetchPortfolioTemplates } from '../../services/portfolioService';
 import { PortfolioCard } from './PortfolioCard';
 import { PortfolioPromptModal } from './PortfolioPromptModal';
 
@@ -31,6 +33,8 @@ export function PortfoliosManager({
   isSignedIn = false, 
   onAuthRequired 
 }: PortfoliosManagerProps) {
+  const [portfolios, setPortfolios] = useState<PortfolioTemplate[]>(PORTFOLIO_TEMPLATES);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [filterMode, setFilterMode] = useState<'featured' | 'newest' | 'all'>('featured');
@@ -39,6 +43,25 @@ export function PortfoliosManager({
 
   const isDark = theme === 'dark';
 
+  // Fetch dynamic templates from Admin-managed API
+  const loadPortfolios = async () => {
+    setIsLoading(true);
+    try {
+      const data = await fetchPortfolioTemplates();
+      if (data && data.length > 0) {
+        setPortfolios(data);
+      }
+    } catch (err) {
+      console.warn('Could not refresh portfolios:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadPortfolios();
+  }, []);
+
   const handleOpenModal = (portfolio: PortfolioTemplate, tab: 'preview' | 'prompt' = 'preview') => {
     setActiveModalPortfolio(portfolio);
     setModalInitialTab(tab);
@@ -46,7 +69,7 @@ export function PortfoliosManager({
 
   // Filter and sort portfolios
   const filteredPortfolios = useMemo(() => {
-    let result = PORTFOLIO_TEMPLATES.filter((portfolio) => {
+    let result = portfolios.filter((portfolio) => {
       const matchesCategory = 
         selectedCategory === 'All' || portfolio.roleCategory === selectedCategory;
       
@@ -68,7 +91,7 @@ export function PortfoliosManager({
     }
 
     return result;
-  }, [searchQuery, selectedCategory, filterMode]);
+  }, [portfolios, searchQuery, selectedCategory, filterMode]);
 
   return (
     <div className={`flex-1 flex flex-col min-h-0 overflow-y-auto transition-colors duration-200 relative ${
@@ -234,9 +257,9 @@ export function PortfoliosManager({
                   : 'bg-white hover:bg-gray-50 border-gray-200 text-gray-800 shadow-xs focus:border-[#4f46e5]'
               }`}
             >
-              <option value="All">All Categories ({PORTFOLIO_TEMPLATES.length})</option>
+              <option value="All">All Categories ({portfolios.length})</option>
               {(PORTFOLIO_ROLE_CATEGORIES as readonly string[]).filter(c => c !== 'All').map(c => {
-                const count = PORTFOLIO_TEMPLATES.filter(p => p.roleCategory === c).length;
+                const count = portfolios.filter(p => p.roleCategory === c).length;
                 return (
                   <option key={c} value={c}>{c} ({count})</option>
                 );

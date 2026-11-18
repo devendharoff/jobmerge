@@ -32,6 +32,7 @@ import UserProfileManager from './components/UserProfileManager';
 import DeterministicResumeScanner from './components/DeterministicResumeScanner';
 import ResumeScoreChecker from './components/ResumeScoreChecker';
 import { AdminPanel } from './components/AdminPanel';
+import { AdminPortfoliosManager } from './components/admin/AdminPortfoliosManager';
 import BetaNoJobsNotice from './components/BetaNoJobsNotice';
 import UnifiedDashboardHub from './components/dashboard/UnifiedDashboardHub';
 import GlobalWorkspaceHeader, { WorkspaceIdentifier } from './components/GlobalWorkspaceHeader';
@@ -166,6 +167,7 @@ export default function App() {
   const [activeDashboardTab, setActiveDashboardTab] = useState<'Dashboard' | 'FindJobs' | 'Salaries' | 'JobStudio' | 'Applications' | 'Saved' | 'AutoApply' | 'Profile' | 'ResumeScoreChecker' | 'DeterministicExtractor' | 'CareerPaths' | 'Portfolios' | 'ReadmeStudio' | 'Admin'>('Dashboard');
   const [activeFilterCategory, setActiveFilterCategory] = useState<string>('Recommended');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [adminTab, setAdminTab] = useState<'users' | 'portfolios'>('users');
   
   // Theme state for Portfolios & showcase sections (persisted to localStorage)
   const [portfolioTheme, setPortfolioTheme] = useState<'dark' | 'light'>(() => {
@@ -2967,14 +2969,36 @@ export default function App() {
               </div>
 
               {/* Sidebar Menu */}
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-3 mb-2">Management</p>
                 
                 <button
-                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-indigo-600 text-white font-extrabold shadow-md border border-indigo-500/20"
+                  onClick={() => setAdminTab('users')}
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                    adminTab === 'users'
+                      ? 'bg-indigo-600 text-white font-extrabold shadow-md border border-indigo-500/20'
+                      : 'text-slate-400 hover:text-white hover:bg-slate-850'
+                  }`}
                 >
                   <Users className="w-4 h-4" />
                   <span>Users & Systems</span>
+                </button>
+
+                <button
+                  onClick={() => setAdminTab('portfolios')}
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                    adminTab === 'portfolios'
+                      ? 'bg-indigo-600 text-white font-extrabold shadow-md border border-indigo-500/20'
+                      : 'text-slate-400 hover:text-white hover:bg-slate-850'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <Sparkles className="w-4 h-4 text-amber-400" />
+                    <span>Portfolio CMS</span>
+                  </div>
+                  <span className="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full font-black">
+                    NEW
+                  </span>
                 </button>
               </div>
             </div>
@@ -3025,11 +3049,15 @@ export default function App() {
             {/* Panel Content wrapper */}
             <div className="flex-1 overflow-y-auto p-8 scrollbar-thin">
               <ErrorBoundary sectionName="Admin Administration Console" onNavigateHome={() => setActiveScreen('Dashboard')}>
-                <AdminPanel 
-                  currentPlan="VIP"
-                  onPromoteUserPlan={(uId, p) => handleSelectPlan(p)} 
-                  showToast={showToast} 
-                />
+                {adminTab === 'users' ? (
+                  <AdminPanel 
+                    currentPlan="VIP"
+                    onPromoteUserPlan={(uId, p) => handleSelectPlan(p)} 
+                    showToast={showToast} 
+                  />
+                ) : (
+                  <AdminPortfoliosManager showToast={showToast} />
+                )}
               </ErrorBoundary>
             </div>
           </main>

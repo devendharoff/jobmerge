@@ -10,6 +10,7 @@ export interface PortfolioTemplate {
   description: string;
   thumbnail: string;
   videoPreview: string | null;
+  previewUrl?: string;
   isPremium: boolean;
   isNew: boolean;
   rating: string;

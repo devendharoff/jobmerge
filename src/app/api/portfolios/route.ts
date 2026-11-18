@@ -1,0 +1,121 @@
+import { NextResponse } from 'next/server';
+import fs from 'fs';
+import path from 'path';
+import { supabase } from '@/src/supabaseClient';
+import { PORTFOLIO_TEMPLATES, PortfolioTemplate } from '@/src/data/portfoliosData';
+
+function getLocalFallbackTemplates(): PortfolioTemplate[] {
+  try {
+    const filePath = path.join(process.cwd(), 'data', 'portfolio_templates.json');
+    if (fs.existsSync(filePath)) {
+      const content = fs.readFileSync(filePath, 'utf8');
+      const parsed = JSON.parse(content);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
+      }
+    }
+  } catch (err) {
+    console.warn('[Portfolios API] Error reading local fallback:', err);
+  }
+  return PORTFOLIO_TEMPLATES;
+}
+
+/**
+ * GET /api/portfolios
+ * Public endpoint to fetch active portfolio templates.
+ * Queries Supabase first; falls back seamlessly to local JSON or data file.
+ */
+export async function GET(request: Request) {
+  try {
+    const url = new URL(request.url);
+    const category = url.searchParams.get('category');
+    const search = url.searchParams.get('q')?.toLowerCase().trim();
+
+    // 1. Try querying Supabase
+    if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+      try {
+        let query = supabase
+          .from('portfolio_templates')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (category && category !== 'All') {
+          query = query.eq('role_category', category);
+        }
+
+        const { data, error } = await query;
+        if (!error && Array.isArray(data) && data.length > 0) {
+          // Map DB columns to client PortfolioTemplate shape
+          let templates: PortfolioTemplate[] = data.map((item: any) => ({
+            id: item.id,
+            slug: item.slug,
+            name: item.name,
+            role: item.role,
+            author: item.author || 'JobMerge Studio',
+            category: item.category || 'Portfolio',
+            roleCategory: item.role_category || 'Design & Creative',
+            tags: Array.isArray(item.tags) ? item.tags : [],
+            description: item.description || '',
+            thumbnail: item.thumbnail,
+            videoPreview: item.video_preview || null,
+            previewUrl: item.preview_url || undefined,
+            isPremium: Boolean(item.is_premium),
+            isNew: Boolean(item.is_new),
+            rating: item.rating || '4.9',
+            reviewsCount: Number(item.reviews_count) || 10,
+            accentColor: item.accent_color || '#4f46e5',
+            prompt: item.prompt,
+            code: item.code || ''
+          }));
+
+          if (search) {
+            templates = templates.filter(t => 
+              t.name.toLowerCase().includes(search) ||
+              t.role.toLowerCase().includes(search) ||
+              t.author.toLowerCase().includes(search) ||
+              t.tags.some(tag => tag.toLowerCase().includes(search))
+            );
+          }
+
+          return NextResponse.json({
+            success: true,
+            source: 'supabase',
+            count: templates.length,
+            data: templates
+          });
+        }
+      } catch (dbErr) {
+        console.warn('[Portfolios API] Supabase query failed, falling back:', dbErr);
+      }
+    }
+
+    // 2. Fallback to dynamic local storage / static seed
+    let fallback = getLocalFallbackTemplates();
+
+    if (category && category !== 'All') {
+      fallback = fallback.filter(t => t.roleCategory === category);
+    }
+
+    if (search) {
+      fallback = fallback.filter(t => 
+        t.name.toLowerCase().includes(search) ||
+        t.role.toLowerCase().includes(search) ||
+        t.author.toLowerCase().includes(search) ||
+        t.tags.some(tag => tag.toLowerCase().includes(search))
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      source: 'local_fallback',
+      count: fallback.length,
+      data: fallback
+    });
+  } catch (error: any) {
+    console.error('[Portfolios API] Failed to fetch portfolio templates:', error);
+    return NextResponse.json(
+      { success: false, error: 'Failed to fetch portfolio templates' },
+      { status: 500 }
+    );
+  }
+}

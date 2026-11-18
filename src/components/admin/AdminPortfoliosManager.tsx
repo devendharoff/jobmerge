@@ -1,0 +1,799 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { 
+  Sparkles, Plus, Search, Filter, RefreshCw, ExternalLink, 
+  Trash2, Edit3, Eye, Copy, Check, Video, Image as ImageIcon, 
+  Code2, AlertCircle, X, CheckCircle2, ChevronRight, Layers, Tag
+} from 'lucide-react';
+import { 
+  PortfolioTemplate, 
+  PORTFOLIO_ROLE_CATEGORIES 
+} from '../../data/portfoliosData';
+import { 
+  fetchPortfolioTemplates, 
+  saveAdminPortfolioTemplate, 
+  deleteAdminPortfolioTemplate 
+} from '../../services/portfolioService';
+
+interface AdminPortfoliosManagerProps {
+  showToast?: (message: string) => void;
+}
+
+const EMPTY_TEMPLATE: Partial<PortfolioTemplate> = {
+  name: '',
+  role: '',
+  author: 'JobMerge Studio',
+  roleCategory: 'Design & Creative',
+  category: 'Portfolio',
+  description: '',
+  thumbnail: '',
+  videoPreview: '',
+  previewUrl: '',
+  prompt: '',
+  accentColor: '#4f46e5',
+  tags: ['Portfolio', 'AI Prompt Ready'],
+  rating: '4.9',
+  reviewsCount: 15,
+  isNew: true,
+  isPremium: false,
+};
+
+export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ showToast }) => {
+  const [templates, setTemplates] = useState<PortfolioTemplate[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [categoryFilter, setCategoryFilter] = useState<string>('All');
+
+  // Modal states
+  const [isFormModalOpen, setIsFormModalOpen] = useState<boolean>(false);
+  const [editingTemplate, setEditingTemplate] = useState<Partial<PortfolioTemplate> | null>(null);
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [isSaving, setIsSaving] = useState<boolean>(false);
+
+  // View Prompt Modal state
+  const [viewingPromptTemplate, setViewingPromptTemplate] = useState<PortfolioTemplate | null>(null);
+  const [copiedPromptId, setCopiedPromptId] = useState<string | null>(null);
+
+  // Delete Confirmation state
+  const [deletingTemplate, setDeletingTemplate] = useState<PortfolioTemplate | null>(null);
+  const [isDeleting, setIsDeleting] = useState<boolean>(false);
+
+  // 1. Fetch templates
+  const loadTemplates = async () => {
+    setIsLoading(true);
+    try {
+      const data = await fetchPortfolioTemplates();
+      setTemplates(data);
+    } catch (err) {
+      console.error('Failed to load portfolio templates:', err);
+      if (showToast) showToast('Failed to load portfolio templates');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadTemplates();
+  }, []);
+
+  // 2. Filter templates
+  const filteredTemplates = useMemo(() => {
+    return templates.filter(t => {
+      const matchesCategory = categoryFilter === 'All' || t.roleCategory === categoryFilter;
+      const q = searchTerm.toLowerCase().trim();
+      const matchesSearch = !q || 
+        t.name.toLowerCase().includes(q) ||
+        t.role.toLowerCase().includes(q) ||
+        t.author.toLowerCase().includes(q) ||
+        t.tags.some(tag => tag.toLowerCase().includes(q));
+      return matchesCategory && matchesSearch;
+    });
+  }, [templates, categoryFilter, searchTerm]);
+
+  // 3. Open Create Modal
+  const handleOpenCreateModal = () => {
+    setEditingTemplate({ ...EMPTY_TEMPLATE });
+    setFormErrors({});
+    setIsFormModalOpen(true);
+  };
+
+  // 4. Open Edit Modal
+  const handleOpenEditModal = (template: PortfolioTemplate) => {
+    setEditingTemplate({
+      ...template,
+      videoPreview: template.videoPreview || '',
+      previewUrl: template.previewUrl || ''
+    });
+    setFormErrors({});
+    setIsFormModalOpen(true);
+  };
+
+  // 5. Form Field Change
+  const handleFieldChange = (field: keyof PortfolioTemplate, value: any) => {
+    setEditingTemplate(prev => prev ? ({ ...prev, [field]: value }) : null);
+    if (formErrors[field]) {
+      setFormErrors(prev => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
+  };
+
+  // 6. Submit Form (Save or Update)
+  const handleSaveTemplate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingTemplate) return;
+
+    // Validate
+    const errors: Record<string, string> = {};
+    if (!editingTemplate.name?.trim()) errors.name = 'Template name is required';
+    if (!editingTemplate.role?.trim()) errors.role = 'Role / Title is required';
+    if (!editingTemplate.thumbnail?.trim()) errors.thumbnail = 'Thumbnail image URL is required';
+    if (!editingTemplate.prompt?.trim()) errors.prompt = 'AI Generation prompt is required';
+
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const res = await saveAdminPortfolioTemplate(editingTemplate);
+      if (res.success && res.data) {
+        if (editingTemplate.id) {
+          setTemplates(prev => prev.map(t => t.id === res.data!.id ? res.data! : t));
+          if (showToast) showToast(`Updated portfolio: ${res.data.name}`);
+        } else {
+          setTemplates(prev => [res.data!, ...prev]);
+          if (showToast) showToast(`Added portfolio: ${res.data.name}`);
+        }
+        setIsFormModalOpen(false);
+        setEditingTemplate(null);
+      } else {
+        if (showToast) showToast(res.error || 'Failed to save portfolio template');
+      }
+    } catch (err: any) {
+      console.error('Error saving portfolio:', err);
+      if (showToast) showToast(err.message || 'Error saving portfolio');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // 7. Delete Template
+  const handleDeleteTemplate = async () => {
+    if (!deletingTemplate) return;
+    setIsDeleting(true);
+    try {
+      const res = await deleteAdminPortfolioTemplate(deletingTemplate.id);
+      if (res.success) {
+        setTemplates(prev => prev.filter(t => t.id !== deletingTemplate.id));
+        if (showToast) showToast(`Deleted portfolio: ${deletingTemplate.name}`);
+        setDeletingTemplate(null);
+      } else {
+        if (showToast) showToast(res.error || 'Failed to delete template');
+      }
+    } catch (err: any) {
+      console.error('Error deleting portfolio:', err);
+      if (showToast) showToast(err.message || 'Error deleting portfolio');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  // 8. Copy prompt to clipboard
+  const handleCopyPrompt = (template: PortfolioTemplate) => {
+    navigator.clipboard.writeText(template.prompt);
+    setCopiedPromptId(template.id);
+    if (showToast) showToast('Copied AI prompt to clipboard');
+    setTimeout(() => {
+      setCopiedPromptId(null);
+    }, 2500);
+  };
+
+  return (
+    <div className="space-y-6 text-slate-100">
+      {/* Top Header Card */}
+      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xl relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
+        
+        <div className="space-y-2 relative z-10">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-bold">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Admin Portfolio CMS</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            Portfolio Templates & Prompts
+          </h1>
+          <p className="text-sm text-slate-400 max-w-2xl font-medium">
+            Dynamically add, edit, and curate portfolio templates. Configure live preview links, high-res thumbnails, video walkthroughs, and vibe-coding prompts without hardcoding.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3 relative z-10 shrink-0">
+          <button
+            onClick={loadTemplates}
+            disabled={isLoading}
+            className="p-3 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-2xl border border-slate-700/80 transition-all cursor-pointer disabled:opacity-50"
+            title="Refresh templates"
+          >
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+          </button>
+          <button
+            onClick={handleOpenCreateModal}
+            className="px-5 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-black text-xs sm:text-sm shadow-lg shadow-indigo-600/25 flex items-center gap-2 transition-all cursor-pointer active:scale-95"
+          >
+            <Plus className="w-4 h-4 stroke-[3]" />
+            <span>Add New Portfolio</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Metrics Row */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-4">
+          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Templates</p>
+          <p className="text-2xl font-black text-white mt-1">{templates.length}</p>
+        </div>
+        <div className="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-4">
+          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Active Categories</p>
+          <p className="text-2xl font-black text-indigo-400 mt-1">
+            {new Set(templates.map(t => t.roleCategory)).size}
+          </p>
+        </div>
+        <div className="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-4">
+          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Live Preview Links</p>
+          <p className="text-2xl font-black text-emerald-400 mt-1">
+            {templates.filter(t => Boolean(t.previewUrl)).length}
+          </p>
+        </div>
+        <div className="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-4">
+          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Video Walkthroughs</p>
+          <p className="text-2xl font-black text-amber-400 mt-1">
+            {templates.filter(t => Boolean(t.videoPreview)).length}
+          </p>
+        </div>
+      </div>
+
+      {/* Filter and Search Bar */}
+      <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="relative w-full sm:w-96">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            placeholder="Search templates by title, role, author..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full pl-10 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
+          />
+        </div>
+
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          <Filter className="w-4 h-4 text-slate-400 shrink-0" />
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className="w-full sm:w-auto px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-indigo-500 cursor-pointer"
+          >
+            <option value="All">All Categories ({templates.length})</option>
+            {PORTFOLIO_ROLE_CATEGORIES.filter(c => c !== 'All').map(c => (
+              <option key={c} value={c}>
+                {c} ({templates.filter(t => t.roleCategory === c).length})
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Templates Table / Grid */}
+      {isLoading ? (
+        <div className="py-20 flex flex-col items-center justify-center gap-3 bg-slate-900/40 border border-slate-800/80 rounded-3xl">
+          <RefreshCw className="w-8 h-8 text-indigo-400 animate-spin" />
+          <p className="text-sm font-bold text-slate-400">Loading portfolio catalog...</p>
+        </div>
+      ) : filteredTemplates.length === 0 ? (
+        <div className="py-20 text-center bg-slate-900/40 border border-slate-800/80 rounded-3xl space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+            <Search className="w-6 h-6" />
+          </div>
+          <h3 className="text-lg font-bold text-white">No portfolio templates match your search</h3>
+          <p className="text-xs text-slate-400 max-w-sm mx-auto">
+            Try adjusting your search query or category filter, or create a new template directly.
+          </p>
+          <button
+            onClick={handleOpenCreateModal}
+            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-all"
+          >
+            + Create New Template
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {filteredTemplates.map((template) => (
+            <div
+              key={template.id}
+              className="bg-slate-900 border border-slate-800 hover:border-slate-700/80 rounded-3xl p-5 flex flex-col justify-between transition-all duration-200 group shadow-lg"
+            >
+              <div className="space-y-4">
+                {/* Media Preview Header */}
+                <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 group-hover:border-slate-700 transition-colors">
+                  {template.thumbnail ? (
+                    <img
+                      src={template.thumbnail}
+                      alt={template.name}
+                      className="w-full h-full object-cover object-top group-hover:scale-102 transition-transform duration-300"
+                      onError={(e) => {
+                        // Fallback icon placeholder if URL fails
+                        (e.target as HTMLElement).style.display = 'none';
+                      }}
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-slate-700">
+                      <ImageIcon className="w-10 h-10" />
+                    </div>
+                  )}
+
+                  {/* Overlaid Badges */}
+                  <div className="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
+                    <span className="px-2.5 py-0.5 rounded-full bg-slate-900/90 backdrop-blur-md border border-slate-700 text-[10px] font-black text-indigo-300">
+                      {template.roleCategory}
+                    </span>
+                    {template.isNew && (
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/90 text-white text-[10px] font-black uppercase tracking-wider">
+                        NEW
+                      </span>
+                    )}
+                    {template.isPremium && (
+                      <span className="px-2 py-0.5 rounded-full bg-amber-500/90 text-slate-950 text-[10px] font-black uppercase tracking-wider">
+                        VIP
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Media Type Icons */}
+                  <div className="absolute top-3 right-3 flex items-center gap-1.5">
+                    {template.videoPreview && (
+                      <span className="p-1.5 rounded-lg bg-slate-900/90 backdrop-blur-md border border-slate-700 text-amber-400" title="Has Video Walkthrough">
+                        <Video className="w-3.5 h-3.5" />
+                      </span>
+                    )}
+                    {template.previewUrl && (
+                      <a
+                        href={template.previewUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="p-1.5 rounded-lg bg-slate-900/90 backdrop-blur-md border border-slate-700 text-emerald-400 hover:text-white transition-colors"
+                        title="Open Live Preview Link"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                {/* Info */}
+                <div className="space-y-1.5 text-left">
+                  <h3 className="font-extrabold text-white text-base tracking-tight line-clamp-1 group-hover:text-indigo-400 transition-colors">
+                    {template.name}
+                  </h3>
+                  <p className="text-xs text-indigo-300/90 font-bold line-clamp-1">
+                    {template.role} • {template.author}
+                  </p>
+                  <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                    {template.description}
+                  </p>
+                </div>
+
+                {/* Preview URL Indicator */}
+                <div className="text-[11px] font-mono text-slate-400 bg-slate-950 border border-slate-800/80 px-3 py-1.5 rounded-xl flex items-center justify-between gap-2">
+                  <span className="text-slate-500 truncate">
+                    Preview: {template.previewUrl ? template.previewUrl : `/preview/template/portfolio/${template.slug}`}
+                  </span>
+                  {template.previewUrl ? (
+                    <span className="text-[9px] bg-emerald-500/10 text-emerald-400 font-bold px-1.5 py-0.5 rounded border border-emerald-500/20 shrink-0">
+                      Live URL
+                    </span>
+                  ) : (
+                    <span className="text-[9px] bg-slate-800 text-slate-400 font-bold px-1.5 py-0.5 rounded shrink-0">
+                      Internal
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Actions Footer */}
+              <div className="pt-4 mt-4 border-t border-slate-800 flex items-center justify-between gap-2">
+                <button
+                  onClick={() => setViewingPromptTemplate(template)}
+                  className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 hover:text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                  title="View Prompt"
+                >
+                  <Code2 className="w-3.5 h-3.5 text-indigo-400" />
+                  <span>Prompt</span>
+                </button>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => handleCopyPrompt(template)}
+                    className="p-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 hover:text-white transition-all cursor-pointer"
+                    title="Copy AI Prompt"
+                  >
+                    {copiedPromptId === template.id ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                  <button
+                    onClick={() => handleOpenEditModal(template)}
+                    className="px-3 py-1.5 rounded-xl bg-indigo-600/15 hover:bg-indigo-600 text-indigo-300 hover:text-white text-xs font-bold border border-indigo-500/30 transition-all flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>Edit</span>
+                  </button>
+                  <button
+                    onClick={() => setDeletingTemplate(template)}
+                    className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/20 transition-all cursor-pointer"
+                    title="Delete Template"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ADD / EDIT TEMPLATE MODAL */}
+      {isFormModalOpen && editingTemplate && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-3xl w-full p-6 sm:p-8 space-y-6 shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center">
+                  <Sparkles className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-extrabold text-white">
+                    {editingTemplate.id ? 'Edit Portfolio Template' : 'Add New Portfolio Template'}
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Configure live preview links, prompt generation instructions, and media assets.
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setIsFormModalOpen(false)}
+                className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleSaveTemplate} className="space-y-5 text-left">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Template Name */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-300">Template Name *</label>
+                  <input
+                    type="text"
+                    value={editingTemplate.name || ''}
+                    onChange={(e) => handleFieldChange('name', e.target.value)}
+                    placeholder="e.g. Modern Minimalist Portfolio - Alex"
+                    className="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                  />
+                  {formErrors.name && <p className="text-[10px] text-rose-400 font-bold">{formErrors.name}</p>}
+                </div>
+
+                {/* Role / Job Title */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-300">Target Role / Specialty *</label>
+                  <input
+                    type="text"
+                    value={editingTemplate.role || ''}
+                    onChange={(e) => handleFieldChange('role', e.target.value)}
+                    placeholder="e.g. Full-Stack Developer & UI Designer"
+                    className="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                  />
+                  {formErrors.role && <p className="text-[10px] text-rose-400 font-bold">{formErrors.role}</p>}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {/* Role Category */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-300">Category *</label>
+                  <select
+                    value={editingTemplate.roleCategory || 'Design & Creative'}
+                    onChange={(e) => handleFieldChange('roleCategory', e.target.value)}
+                    className="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-500 cursor-pointer"
+                  >
+                    {PORTFOLIO_ROLE_CATEGORIES.filter(c => c !== 'All').map(c => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Author */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-300">Author Name</label>
+                  <input
+                    type="text"
+                    value={editingTemplate.author || ''}
+                    onChange={(e) => handleFieldChange('author', e.target.value)}
+                    placeholder="e.g. JobMerge Studio"
+                    className="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                {/* Accent Color */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-300">Accent Color</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={editingTemplate.accentColor || '#4f46e5'}
+                      onChange={(e) => handleFieldChange('accentColor', e.target.value)}
+                      className="w-9 h-9 rounded-lg border border-slate-800 bg-slate-950 cursor-pointer p-0.5"
+                    />
+                    <input
+                      type="text"
+                      value={editingTemplate.accentColor || '#4f46e5'}
+                      onChange={(e) => handleFieldChange('accentColor', e.target.value)}
+                      className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-white"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Preview Link (User Request Priority!) */}
+              <div className="space-y-1.5 bg-indigo-950/20 border border-indigo-500/20 p-4 rounded-2xl">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-indigo-300 flex items-center gap-1.5">
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>Live Preview Link (URL)</span>
+                  </label>
+                  {editingTemplate.previewUrl && (
+                    <a
+                      href={editingTemplate.previewUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[11px] font-bold text-indigo-400 hover:text-white flex items-center gap-1"
+                    >
+                      <span>Test Link</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+                <input
+                  type="url"
+                  value={editingTemplate.previewUrl || ''}
+                  onChange={(e) => handleFieldChange('previewUrl', e.target.value)}
+                  placeholder="https://your-portfolio-demo.vercel.app or /preview/..."
+                  className="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                />
+                <p className="text-[11px] text-slate-400">
+                  When provided, candidates will interact directly with this live deployed URL in the preview modal or open it in a new tab.
+                </p>
+              </div>
+
+              {/* Media: Thumbnail & Video Preview URLs */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                    <ImageIcon className="w-3.5 h-3.5 text-indigo-400" />
+                    <span>Thumbnail Image URL *</span>
+                  </label>
+                  <input
+                    type="url"
+                    value={editingTemplate.thumbnail || ''}
+                    onChange={(e) => handleFieldChange('thumbnail', e.target.value)}
+                    placeholder="https://.../thumbnail.png or /portfolios/..."
+                    className="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                  />
+                  {formErrors.thumbnail && <p className="text-[10px] text-rose-400 font-bold">{formErrors.thumbnail}</p>}
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                    <Video className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Video Preview URL (Optional MP4/WebM)</span>
+                  </label>
+                  <input
+                    type="url"
+                    value={editingTemplate.videoPreview || ''}
+                    onChange={(e) => handleFieldChange('videoPreview', e.target.value)}
+                    placeholder="https://.../preview.mp4"
+                    className="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+              </div>
+
+              {/* Description */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-300">Description</label>
+                <textarea
+                  rows={2}
+                  value={editingTemplate.description || ''}
+                  onChange={(e) => handleFieldChange('description', e.target.value)}
+                  placeholder="Overview of the portfolio features, UI/UX aesthetics, and target audience..."
+                  className="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 resize-none"
+                />
+              </div>
+
+              {/* Tags & Badges */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-300">Tags (comma-separated)</label>
+                  <input
+                    type="text"
+                    value={Array.isArray(editingTemplate.tags) ? editingTemplate.tags.join(', ') : (editingTemplate.tags || '')}
+                    onChange={(e) => handleFieldChange('tags', e.target.value.split(',').map(s => s.trim()))}
+                    placeholder="Portfolio, React, Responsive, AI Prompt"
+                    className="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div className="flex items-center gap-6 pt-5">
+                  <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-300">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(editingTemplate.isNew)}
+                      onChange={(e) => handleFieldChange('isNew', e.target.checked)}
+                      className="w-4 h-4 rounded text-indigo-600 bg-slate-950 border-slate-800 focus:ring-0"
+                    />
+                    <span>Mark as "New"</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-300">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(editingTemplate.isPremium)}
+                      onChange={(e) => handleFieldChange('isPremium', e.target.checked)}
+                      className="w-4 h-4 rounded text-amber-500 bg-slate-950 border-slate-800 focus:ring-0"
+                    />
+                    <span>Premium Only</span>
+                  </label>
+                </div>
+              </div>
+
+              {/* AI VIBE-CODING PROMPT (User Request Core!) */}
+              <div className="space-y-2 pt-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-black uppercase text-indigo-400 tracking-wider flex items-center gap-1.5">
+                    <Code2 className="w-4 h-4" />
+                    <span>AI Generation Prompt *</span>
+                  </label>
+                  <span className="text-[11px] text-slate-400">
+                    {editingTemplate.prompt ? `${editingTemplate.prompt.length} characters` : 'Empty'}
+                  </span>
+                </div>
+                <textarea
+                  rows={8}
+                  value={editingTemplate.prompt || ''}
+                  onChange={(e) => handleFieldChange('prompt', e.target.value)}
+                  placeholder="## Add Template: Portfolio Title&#10;&#10;### File 1 of 1: /components/templates/my-portfolio/HeroSection.tsx&#10;...&#10;&#10;### Design System & Vibe-Coding Prompt:&#10;Create a high-converting, modern portfolio for..."
+                  className="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-2xl text-xs font-mono text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500 resize-y"
+                />
+                {formErrors.prompt && <p className="text-[10px] text-rose-400 font-bold">{formErrors.prompt}</p>}
+                <p className="text-[11px] text-slate-400">
+                  This prompt will be copied by candidates for 1-click generation in Cursor, Claude Code, or v0.
+                </p>
+              </div>
+
+              {/* Modal Actions */}
+              <div className="pt-4 border-t border-slate-800 flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsFormModalOpen(false)}
+                  className="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSaving}
+                  className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-black shadow-lg shadow-indigo-600/20 transition-all cursor-pointer flex items-center gap-2 disabled:opacity-50"
+                >
+                  {isSaving ? (
+                    <>
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                      <span>Saving...</span>
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>{editingTemplate.id ? 'Update Template' : 'Publish Template'}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* VIEW PROMPT MODAL */}
+      {viewingPromptTemplate && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <h3 className="text-lg font-black text-white">{viewingPromptTemplate.name}</h3>
+                <p className="text-xs text-indigo-400 font-bold">AI Vibe-Coding Prompt</p>
+              </div>
+              <button
+                onClick={() => setViewingPromptTemplate(null)}
+                className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto bg-slate-950 rounded-2xl p-4 border border-slate-800 font-mono text-xs text-slate-300 whitespace-pre-wrap">
+              {viewingPromptTemplate.prompt}
+            </div>
+
+            <div className="pt-2 flex items-center justify-between">
+              <span className="text-xs text-slate-500">
+                {viewingPromptTemplate.prompt.length} characters
+              </span>
+              <button
+                onClick={() => handleCopyPrompt(viewingPromptTemplate)}
+                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-2"
+              >
+                {copiedPromptId === viewingPromptTemplate.id ? (
+                  <>
+                    <Check className="w-4 h-4 text-emerald-400" />
+                    <span>Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4" />
+                    <span>Copy Full Prompt</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DELETE CONFIRMATION DIALOG */}
+      {deletingTemplate && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl text-center">
+            <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-400 flex items-center justify-center mx-auto">
+              <AlertCircle className="w-6 h-6" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-lg font-bold text-white">Delete Portfolio Template?</h3>
+              <p className="text-xs text-slate-400">
+                Are you sure you want to delete <strong className="text-white">"{deletingTemplate.name}"</strong>? This will remove it from candidate catalogs and search views.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-center gap-3 pt-2">
+              <button
+                onClick={() => setDeletingTemplate(null)}
+                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-all cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDeleteTemplate}
+                disabled={isDeleting}
+                className="px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold shadow-md shadow-rose-600/20 transition-all cursor-pointer flex items-center gap-1.5"
+              >
+                {isDeleting ? 'Deleting...' : 'Confirm Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
