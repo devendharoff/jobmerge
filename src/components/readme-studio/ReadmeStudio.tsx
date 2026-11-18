@@ -138,6 +138,13 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
     getThemeById('neon')
   );
 
+  const previewContainerRef = React.useRef<HTMLDivElement>(null);
+
+  // Auto-scroll preview window to top when selected template changes so user sees header immediately
+  useEffect(() => {
+    previewContainerRef.current?.scrollTo({ top: 0, behavior: 'instant' });
+  }, [selectedTemplate.id]);
+
   // Filter States
   const [activeFilter, setActiveFilter] = useState<string>('free');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -622,6 +629,13 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                   >
                     {/* Template Thumbnail Preview */}
                     <div className="relative h-28 bg-[#0d1117] overflow-hidden flex items-center justify-center">
+                      {/* Active Preview Badge */}
+                      {isSelected && (
+                        <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-black tracking-wide uppercase bg-[#15803d] text-white shadow-md z-10 flex items-center gap-1">
+                          <Check className="w-2.5 h-2.5" />
+                          <span>Active</span>
+                        </div>
+                      )}
                       {/* Fallback card underneath if image is loading, blocked or offline */}
                       <div className="absolute inset-0 bg-gradient-to-b from-[#161b22] to-[#0d1117] p-2.5 flex flex-col justify-between select-none">
                         <div className="space-y-1">
@@ -719,8 +733,9 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                     100% Free · Instant code export →
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 mt-1">
-                  Sample preview · personalize with your GitHub username above
+                <p className="text-[11px] text-[#15803d] font-semibold mt-1 flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#15803d] shrink-0" />
+                  <span>Previewing template <strong>{selectedTemplate.label}</strong> · Personalized for <strong>@{profile.username}</strong></span>
                 </p>
               </div>
 
@@ -780,6 +795,9 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
                     <span>{profile.username}</span>
                     <span className="opacity-40">/</span>
                     <span className={`font-semibold ${colorMode === 'dark' ? 'text-white' : 'text-slate-900'}`}>README.md</span>
+                    <span className="hidden sm:inline-block text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 font-sans font-bold border border-emerald-500/20">
+                      {selectedTemplate.label}
+                    </span>
                   </div>
                 </div>
 
@@ -818,9 +836,12 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
               </div>
 
               {/* Window Content */}
-              <div className={`p-6 sm:p-8 space-y-7 max-h-[660px] overflow-y-auto custom-scrollbar font-sans ${
-                colorMode === 'dark' ? 'text-slate-200' : 'text-slate-800'
-              }`}>
+              <div 
+                ref={previewContainerRef}
+                className={`p-6 sm:p-8 space-y-7 max-h-[660px] overflow-y-auto custom-scrollbar font-sans ${
+                  colorMode === 'dark' ? 'text-slate-200' : 'text-slate-800'
+                }`}
+              >
                 {previewTab === 'code' ? (
                   <pre className={`font-mono text-xs leading-relaxed p-4 rounded-xl border overflow-x-auto whitespace-pre-wrap ${
                     colorMode === 'dark' 

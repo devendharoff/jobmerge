@@ -132,6 +132,23 @@ export function getTemplateArchetype(template: GoResumeTemplate): TemplateArchet
     return 'ats-boxed-header';
   }
 
+  // Comprehensive Category-based mapping for remaining single-column templates
+  if (template.category === 'Technical') {
+    return 'ats-technical-matrix';
+  }
+  if (template.category === 'Executive') {
+    return 'ats-executive-grid';
+  }
+  if (template.category === 'Academic') {
+    return 'academic-formal';
+  }
+  if (template.category === 'Creative') {
+    return 'ats-accent-bar';
+  }
+  if (template.category === 'Corporate' || template.category === 'Modern') {
+    return 'ats-boxed-header';
+  }
+
   return 'ats-minimal';
 }
 
