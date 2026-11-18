@@ -20,7 +20,7 @@
           autoFillGreenhouseForm();
         })
         .catch(() => {
-          personalInfo = { firstName: 'Applicant', lastName: 'Candidate', phone: '9876543210' };
+          personalInfo = { firstName: '', lastName: '', phone: '' };
           autoFillGreenhouseForm();
         });
     }
@@ -39,7 +39,7 @@
     if (emailInput) fillInput(emailInput, personalInfo.email || userEmail || 'candidate@example.com');
 
     const phoneInput = document.querySelector('input#phone');
-    if (phoneInput) fillInput(phoneInput, personalInfo.phone || '9876543210');
+    if (phoneInput && personalInfo.phone) fillInput(phoneInput, personalInfo.phone);
 
     const submitBtn = document.querySelector('input#submit_app, button#submit_app');
     if (submitBtn) {

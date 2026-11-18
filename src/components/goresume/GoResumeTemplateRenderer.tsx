@@ -182,71 +182,19 @@ export default function GoResumeTemplateRenderer({
   }, [skills]);
 
   // Fallback guided sample data for empty new resumes so the design is ALWAYS visible
-  const hasUserData = Boolean(
-    personal.name || personal.title || personal.email || summary || 
-    experience.length > 0 || education.length > 0 || rawSkillsList.length > 0
-  );
+  const displayName = personal.name || '';
+  const displayTitle = personal.title || '';
+  const displayEmail = personal.email || '';
+  const displayPhone = (personal.phone && !personal.phone.includes('98765 43210') && personal.phone !== '9876543210') ? personal.phone : '';
+  const displayLocation = (personal.location && !personal.location.includes('Bengaluru, Karnataka') && !personal.location.includes('San Francisco')) ? personal.location : (personal.location || '');
+  const displaySummary = summary || '';
 
-  const displayName = personal.name || 'Your Full Name';
-  const displayTitle = personal.title || 'Professional Title';
-  const displayEmail = personal.email || 'your.email@example.com';
-  const displayPhone = personal.phone || '+91 98765 43210';
-  const displayLocation = personal.location || 'Bengaluru, Karnataka';
-  const displaySummary = summary || (!hasUserData ? 'Dedicated and results-driven professional with a proven track record of delivering high-impact solutions, collaborating across cross-functional teams, and driving measurable organizational growth.' : '');
-
-  const displayExperience = experience.length > 0 ? experience : (!hasUserData ? [
-    {
-      company: 'Premier Tech Solutions',
-      role: 'Senior Professional / Team Lead',
-      dates: '2022 - Present',
-      location: 'Bengaluru, Karnataka',
-      description: '• Spearheaded end-to-end delivery of core enterprise initiatives, improving performance by 35%.\n• Collaborated across multi-disciplinary teams to architect scalable, high-availability systems.\n• Mentored junior team members and implemented automated testing workflows.',
-      technologies: 'React, TypeScript, Node.js, Cloud Architecture'
-    },
-    {
-      company: 'Digital Innovation Labs',
-      role: 'Associate Specialist',
-      dates: '2020 - 2022',
-      location: 'Hyderabad, Telangana',
-      description: '• Designed and implemented customer-facing modules, reducing onboarding time by 25%.\n• Optimized database query pipelines and authored comprehensive technical documentation.',
-      technologies: 'JavaScript, Python, PostgreSQL, REST APIs'
-    }
-  ] : []);
-
-  const displayEducation = education.length > 0 ? education : (!hasUserData ? [
-    {
-      school: 'Indian Institute of Technology (IIT) Delhi',
-      degree: 'B.Tech in Computer Science & Engineering',
-      year: '2018 - 2022',
-      gpa: '8.9 / 10 CGPA',
-      coursework: 'Data Structures, Software Architecture, Distributed Systems'
-    }
-  ] : []);
-
-  const displaySkills: string[] = rawSkillsList.length > 0 ? rawSkillsList : (!hasUserData ? [
-    'JavaScript', 'TypeScript', 'React.js', 'Next.js', 'Node.js', 
-    'Python', 'PostgreSQL', 'System Architecture', 'Git & CI/CD', 'Docker',
-    'Agile Leadership', 'Product Strategy'
-  ] : []);
-
-  const displayProjects = projects.length > 0 ? projects : (!hasUserData ? [
-    {
-      title: 'CloudScale Infrastructure Platform',
-      technologies: 'React, Go, Docker, AWS',
-      description: 'Engineered a high-performance orchestration tool that reduced operational deployment cycles from 45 minutes to under 5 minutes.',
-      url: 'https://github.com/example/cloudscale'
-    }
-  ] : []);
-
-  const displayCertifications = (certifications && certifications.length > 0) ? certifications : (!hasUserData ? [
-    'AWS Certified Solutions Architect',
-    'Certified Scrum Master (CSM)'
-  ] : []);
-
-  const displayLanguages = (languages && languages.length > 0) ? languages : (!hasUserData ? [
-    'English (Native/Fluent)',
-    'Spanish (Professional Working)'
-  ] : []);
+  const displayExperience = experience.length > 0 ? experience : [];
+  const displayEducation = education.length > 0 ? education : [];
+  const displaySkills: string[] = rawSkillsList.length > 0 ? rawSkillsList : [];
+  const displayProjects = projects.length > 0 ? projects : [];
+  const displayCertifications = (certifications && certifications.length > 0) ? certifications : [];
+  const displayLanguages = (languages && languages.length > 0) ? languages : [];
 
   // Typography selection
   const fontStyle = React.useMemo(() => {

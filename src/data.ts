@@ -750,12 +750,12 @@ export function getRoleRealisticSpecs(title: string, category?: string) {
 }
 
 export const DEFAULT_USER: UserProfile = {
-  name: 'Candidate',
+  name: '',
   email: '',
   role: 'Software Engineer',
   avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces',
-  phone: '+91 98765 43210',
-  location: 'Bengaluru, India',
+  phone: '',
+  location: '',
   linkedin: '',
   github: '',
   portfolio: '',

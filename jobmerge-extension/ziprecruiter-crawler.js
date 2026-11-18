@@ -37,7 +37,7 @@ chrome.storage.local.get(['isApplying', 'appLimit', 'searchKeyword', 'apiToken',
         personalInfo = {
           firstName: profileData.firstName || "Applicant",
           lastName: profileData.lastName || "Candidate",
-          phone: profileData.phone || "9876543210",
+          phone: profileData.phone || "",
           city: profileData.city || "San Francisco, CA",
           experienceYears: profileData.experienceYears || "3",
           desiredSalary: profileData.desiredSalary || "120000"
@@ -48,7 +48,7 @@ chrome.storage.local.get(['isApplying', 'appLimit', 'searchKeyword', 'apiToken',
         personalInfo = {
           firstName: "Applicant",
           lastName: "Candidate",
-          phone: "9876543210",
+          phone: "",
           city: "San Francisco, CA"
         };
         startCrawler();

@@ -400,7 +400,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   type="email"
                   value={data.personal.email}
                   onChange={e => updatePersonal('email', e.target.value)}
-                  placeholder="alex.morgan@example.com"
+                  placeholder="e.g. name@gmail.com"
                   className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/15 outline-none transition-all placeholder:text-slate-400"
                 />
               </div>
@@ -411,7 +411,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   type="text"
                   value={data.personal.phone}
                   onChange={e => updatePersonal('phone', e.target.value)}
-                  placeholder="+91 98765 43210"
+                  placeholder="e.g. +91 98765 00000"
                   className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/15 outline-none transition-all placeholder:text-slate-400"
                 />
               </div>
@@ -422,7 +422,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   type="text"
                   value={data.personal.location}
                   onChange={e => updatePersonal('location', e.target.value)}
-                  placeholder="Bengaluru, Karnataka"
+                  placeholder="e.g. Bengaluru, India"
                   className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/15 outline-none transition-all placeholder:text-slate-400"
                 />
               </div>
@@ -433,7 +433,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   type="text"
                   value={data.personal.linkedin || ''}
                   onChange={e => updatePersonal('linkedin', e.target.value)}
-                  placeholder="linkedin.com/in/alexmorgan"
+                  placeholder="e.g. linkedin.com/in/username"
                   className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/15 outline-none transition-all placeholder:text-slate-400"
                 />
               </div>
@@ -444,7 +444,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   type="text"
                   value={data.personal.github || ''}
                   onChange={e => updatePersonal('github', e.target.value)}
-                  placeholder="github.com/alexmorgan"
+                  placeholder="e.g. github.com/username"
                   className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/15 outline-none transition-all placeholder:text-slate-400"
                 />
               </div>
@@ -455,7 +455,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   type="text"
                   value={data.personal.portfolio || ''}
                   onChange={e => updatePersonal('portfolio', e.target.value)}
-                  placeholder="alexmorgan.dev"
+                  placeholder="e.g. yourname.dev"
                   className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/15 outline-none transition-all placeholder:text-slate-400"
                 />
               </div>

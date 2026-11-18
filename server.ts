@@ -3177,12 +3177,12 @@ app.get("/api/user/profile", async (req, res) => {
         if (dbProfile) {
           const names = (dbProfile.name || '').split(' ');
           return res.json({
-            firstName: names[0] || 'Applicant',
-            lastName: names.slice(1).join(' ') || 'Candidate',
-            phone: dbProfile.phone || '9876543210',
-            city: dbProfile.location || 'San Francisco, CA',
-            experienceYears: dbProfile.experience_years ? String(dbProfile.experience_years) : '3',
-            desiredSalary: dbProfile.desired_salary ? String(dbProfile.desired_salary) : '120000',
+            firstName: names[0] || '',
+            lastName: names.slice(1).join(' ') || '',
+            phone: (dbProfile.phone && !dbProfile.phone.includes('9876543210') && !dbProfile.phone.includes('98765 43210')) ? dbProfile.phone : '',
+            city: (dbProfile.location && !dbProfile.location.includes('San Francisco')) ? dbProfile.location : (dbProfile.location || ''),
+            experienceYears: dbProfile.experience_years ? String(dbProfile.experience_years) : '2',
+            desiredSalary: dbProfile.desired_salary ? String(dbProfile.desired_salary) : '',
             requireVisa: 'No',
             website: dbProfile.portfolio || '',
             linkedIn: dbProfile.linkedin || '',
@@ -3200,10 +3200,10 @@ app.get("/api/user/profile", async (req, res) => {
 
     const profileConfigPath = path.join(process.cwd(), 'data', 'candidate_profile.json');
     
-    let firstName = "Applicant";
-    let lastName = "Candidate";
-    let phone = "9876543210";
-    let city = "San Francisco, CA";
+    let firstName = "";
+    let lastName = "";
+    let phone = "";
+    let city = "";
     
     let expYears = "3";
     let salary = "120000";

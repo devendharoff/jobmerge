@@ -20,7 +20,7 @@
           autoFillLeverForm();
         })
         .catch(() => {
-          personalInfo = { firstName: 'Applicant', lastName: 'Candidate', phone: '9876543210' };
+          personalInfo = { firstName: '', lastName: '', phone: '' };
           autoFillLeverForm();
         });
     }
@@ -36,7 +36,7 @@
     if (emailInput) fillInput(emailInput, personalInfo.email || userEmail || 'candidate@example.com');
 
     const phoneInput = document.querySelector('input[name="phone"]');
-    if (phoneInput) fillInput(phoneInput, personalInfo.phone || '9876543210');
+    if (phoneInput && personalInfo.phone) fillInput(phoneInput, personalInfo.phone);
 
     const orgInput = document.querySelector('input[name="org"]');
     if (orgInput) fillInput(orgInput, personalInfo.company || 'Tech Solutions');

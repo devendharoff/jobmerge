@@ -172,7 +172,7 @@ function applyCandidateProfile(p) {
     gpaScore: p.gpaScore || '',
     firstName: p.firstName || p.name?.split(' ')[0] || "Applicant",
     lastName: p.lastName || p.name?.split(' ').slice(1).join(' ') || "Candidate",
-    phone: p.phone || "9876543210",
+    phone: p.phone || "",
     phoneCountryCode: p.phoneCountryCode || "+91",
     city: p.city || p.location || "Bengaluru, India",
     postalCode: p.postalCode || "560001",
@@ -1136,7 +1136,7 @@ function fillAllModalFields(currentModal, info = personalInfo) {
 
   // 2. All Text, Tel, Email, Number inputs & Textareas
   const textInputs = currentModal.querySelectorAll('input[type="text"], input[type="number"], input[type="email"], input[type="tel"], textarea');
-  const nationalPhone = (info.phone || '9876543210').replace(/\D/g, '').slice(-10);
+  const nationalPhone = (info.phone || '').replace(/\D/g, '').slice(-10);
 
   textInputs.forEach(input => {
     const label = getLabelText(input);
@@ -1151,8 +1151,8 @@ function fillAllModalFields(currentModal, info = personalInfo) {
       if (!currVal) fillInput(input, `${info.firstName || 'Applicant'} ${info.lastName || 'Candidate'}`);
     } else if (label.includes('phone') || label.includes('mobile') || label.includes('contact number') || label.includes('cell')) {
       const isNationalOnly = (input.id && input.id.includes('nationalNumber')) || (input.getAttribute('name') && input.getAttribute('name').includes('nationalNumber'));
-      const targetPhone = isNationalOnly ? (nationalPhone || info.phone) : (info.phone || '9876543210');
-      if (!currVal || currVal === '+00' || currVal === '0') fillInput(input, targetPhone);
+      const targetPhone = isNationalOnly ? (nationalPhone || info.phone) : (info.phone || '');
+      if ((!currVal || currVal === '+00' || currVal === '0') && targetPhone) fillInput(input, targetPhone);
     } else if (label.includes('email')) {
       if (!currVal) fillInput(input, info.email || userEmail);
     } 
@@ -1373,7 +1373,7 @@ function getSafeCandidateAnswer(field, questionText, info = personalInfo) {
     return info.city || 'Bengaluru, India';
   }
   if (q.includes('phone') || q.includes('mobile') || q.includes('contact number') || q.includes('cell')) {
-    return info.phone || '9876543210';
+    return info.phone || '';
   }
   if (q.includes('first name') || q.includes('given name')) {
     return info.firstName || 'Applicant';

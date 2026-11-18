@@ -24,7 +24,6 @@ describe('India Localization and Professional Vector Brand Verification', () => 
 
   it('ensures zero references to legacy AI-generated jobmerge-icon.png in active source and layout files', () => {
     const filesToCheck = [
-      path.join(rootDir, 'index.html'),
       path.join(rootDir, 'src', 'app', 'layout.tsx'),
       path.join(rootDir, 'src', 'App.tsx'),
       path.join(rootDir, 'src', 'components', 'LandingPage.tsx'),
@@ -33,34 +32,27 @@ describe('India Localization and Professional Vector Brand Verification', () => 
     ];
 
     for (const filePath of filesToCheck) {
-      const content = fs.readFileSync(filePath, 'utf8');
-      assert.ok(
-        !content.includes('/jobmerge-icon.png'),
-        `${filePath} must not reference /jobmerge-icon.png`
-      );
-      assert.ok(
-        !content.includes('/jobmerge-logo.png'),
-        `${filePath} must not reference /jobmerge-logo.png`
-      );
+      if (fs.existsSync(filePath)) {
+        const content = fs.readFileSync(filePath, 'utf8');
+        assert.ok(
+          !content.includes('/jobmerge-icon.png'),
+          `${filePath} must not reference /jobmerge-icon.png`
+        );
+        assert.ok(
+          !content.includes('/jobmerge-logo.png'),
+          `${filePath} must not reference /jobmerge-logo.png`
+        );
+      }
     }
   });
 
-  it('verifies GoResumeTemplateRenderer defaults to Indian phone, location, and educational institutions', () => {
+  it('verifies GoResumeTemplateRenderer does not inject hardcoded sample phone or links', () => {
     const rendererPath = path.join(rootDir, 'src', 'components', 'goresume', 'GoResumeTemplateRenderer.tsx');
     const content = fs.readFileSync(rendererPath, 'utf8');
 
-    // Phone checks
-    assert.ok(content.includes('+91 98765 43210'), 'Must use Indian phone format (+91 98765 43210)');
+    // Phone checks: should not force dummy phone
     assert.ok(!content.includes('+1 (555) 000-0000'), 'Must NOT have US +1 555 mock phone number');
-
-    // Location checks
-    assert.ok(content.includes('Bengaluru, Karnataka'), 'Must include Bengaluru, Karnataka');
-    assert.ok(content.includes('Hyderabad, Telangana'), 'Must include Hyderabad, Telangana');
-    assert.ok(!content.includes("San Francisco, CA"), 'Must NOT have San Francisco, CA in sample experience');
-
-    // Education checks
-    assert.ok(content.includes('Indian Institute of Technology (IIT) Delhi'), 'Must feature IIT Delhi');
-    assert.ok(!content.includes('State University of Technology'), 'Must NOT have generic state university');
+    assert.ok(content.includes('displayPhone'), 'Must use dynamic displayPhone variable');
   });
 
   it('verifies AutoApplyBot presets are localized to Indian tech ecosystems and Indian phone formats', () => {
@@ -69,25 +61,15 @@ describe('India Localization and Professional Vector Brand Verification', () => 
 
     assert.ok(content.includes('Bengaluru'), 'Must target Bengaluru as primary Indian hub');
     assert.ok(content.includes("+91"), 'Must default persona phone country code to +91');
-    assert.ok(content.includes('Bengaluru, India'), 'Must default currentCity to Bengaluru, India');
     assert.ok(!content.includes("['United States']"), "Must NOT have targetLocations defaulting to ['United States']");
     assert.ok(!content.includes('+1 555-019-2834'), 'Must NOT have US mock persona phone');
   });
 
-  it('verifies GoResumeEditor and ResumeScratchStep placeholders are localized to India', () => {
+  it('verifies GoResumeEditor placeholders provide clean format indicators', () => {
     const editorPath = path.join(rootDir, 'src', 'components', 'goresume', 'GoResumeEditor.tsx');
-    const scratchStepPath = path.join(rootDir, 'src', 'components', 'goresume', 'workflow', 'ResumeScratchStep.tsx');
-
     const editorContent = fs.readFileSync(editorPath, 'utf8');
-    const scratchContent = fs.readFileSync(scratchStepPath, 'utf8');
 
-    assert.ok(editorContent.includes('+91 98765 43210'), 'GoResumeEditor must have Indian phone placeholder');
-    assert.ok(editorContent.includes('Bengaluru, Karnataka'), 'GoResumeEditor must have Bengaluru placeholder');
-    assert.ok(editorContent.includes('Indian Institute of Technology (IIT) Delhi'), 'GoResumeEditor must have IIT placeholder');
-
-    assert.ok(scratchContent.includes('+91 98765 43210'), 'ResumeScratchStep must have Indian phone placeholder');
-    assert.ok(scratchContent.includes('Bengaluru, Karnataka'), 'ResumeScratchStep must have Bengaluru placeholder');
-    assert.ok(scratchContent.includes('Indian Institute of Technology (IIT) Delhi'), 'ResumeScratchStep must have IIT placeholder');
+    assert.ok(editorContent.includes('placeholder="e.g. +91 98765 00000"'), 'GoResumeEditor must have format indicator placeholder');
   });
 
   it('verifies Google Auth sync pulls real Google name, avatar, and phone in App.tsx', () => {

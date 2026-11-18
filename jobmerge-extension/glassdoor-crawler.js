@@ -34,7 +34,7 @@
           startGlassdoorCrawler();
         })
         .catch(() => {
-          personalInfo = { firstName: 'Applicant', lastName: 'Candidate', phone: '9876543210', experienceYears: '3' };
+          personalInfo = { firstName: '', lastName: '', phone: '', experienceYears: '2' };
           startGlassdoorCrawler();
         });
     }
@@ -130,7 +130,9 @@
       const name = (input.name || input.id || input.placeholder || '').toLowerCase();
       if (name.includes('first')) input.value = personalInfo.firstName || 'Applicant';
       if (name.includes('last')) input.value = personalInfo.lastName || 'Candidate';
-      if (name.includes('phone') || name.includes('tel')) input.value = personalInfo.phone || '9876543210';
+      if (name.includes('phone') || name.includes('tel')) {
+        if (personalInfo.phone) input.value = personalInfo.phone;
+      }
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
 

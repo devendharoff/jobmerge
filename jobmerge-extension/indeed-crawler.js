@@ -129,7 +129,7 @@ function applyCandidateProfile(p) {
   personalInfo = {
     firstName: p.firstName || "Applicant",
     lastName: p.lastName || "Candidate",
-    phone: p.phone || "9876543210",
+    phone: p.phone || "",
     city: p.city || "Bengaluru, India",
     experienceYears: p.experienceYears || "3",
     desiredSalary: p.desiredSalary || "120000",

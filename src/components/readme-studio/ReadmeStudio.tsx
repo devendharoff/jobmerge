@@ -104,11 +104,11 @@ export function ReadmeStudio({ initialUserData, onNavigateHome, onOpenResumeBuil
   HMR --> Web[Browser Canvas]`
     },
     socials: {
-      github: 'https://github.com/antfu',
-      linkedin: 'https://linkedin.com/in/antfu',
-      portfolio: 'https://antfu.me',
-      email: 'anthonyfu117@hotmail.com',
-      twitter: 'https://twitter.com/antfu7'
+      github: initialUserData?.github ? (initialUserData.github.startsWith('http') ? initialUserData.github : `https://${initialUserData.github}`) : (initialUserData?.name ? '' : 'https://github.com/antfu'),
+      linkedin: initialUserData?.linkedin ? (initialUserData.linkedin.startsWith('http') ? initialUserData.linkedin : `https://${initialUserData.linkedin}`) : (initialUserData?.name ? '' : 'https://linkedin.com/in/antfu'),
+      portfolio: initialUserData?.portfolio || (initialUserData?.name ? '' : 'https://antfu.me'),
+      email: initialUserData?.email || (initialUserData?.name ? '' : 'anthonyfu117@hotmail.com'),
+      twitter: ''
     },
     enabledSections: {
       header: true,

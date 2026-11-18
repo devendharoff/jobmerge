@@ -70,15 +70,22 @@ export function buildCleanResumeFromUser(
     }
   }
 
+  const sanitizeContact = (val?: string, dummyMatches: string[] = []): string => {
+    if (!val) return '';
+    const trimmed = val.trim();
+    if (dummyMatches.some(d => trimmed.toLowerCase().includes(d.toLowerCase()))) return '';
+    return trimmed;
+  };
+
   const personal = {
     name: classifiedData?.personal?.name || realName,
     title: classifiedData?.personal?.title || realTitle,
     email: classifiedData?.personal?.email || realEmail,
-    phone: classifiedData?.personal?.phone || userProfile?.phone || '',
-    location: classifiedData?.personal?.location || userProfile?.location || '',
-    portfolio: classifiedData?.personal?.portfolio || userProfile?.portfolio || '',
-    linkedin: classifiedData?.personal?.linkedin || userProfile?.linkedin || '',
-    github: classifiedData?.personal?.github || userProfile?.github || '',
+    phone: sanitizeContact(classifiedData?.personal?.phone || userProfile?.phone, ['98765 43210', '9876543210']),
+    location: sanitizeContact(classifiedData?.personal?.location || userProfile?.location, ['San Francisco, CA', 'Bengaluru, India']),
+    portfolio: sanitizeContact(classifiedData?.personal?.portfolio || userProfile?.portfolio, ['candidate.dev']),
+    linkedin: sanitizeContact(classifiedData?.personal?.linkedin || userProfile?.linkedin, ['candidate', 'example.linkedin']),
+    github: sanitizeContact(classifiedData?.personal?.github || userProfile?.github, ['candidate', 'git@']),
     photoUrl: userProfile?.avatarUrl || ''
   };
 
@@ -189,10 +196,26 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          const hasStaleDemo = parsed.some(r => r.data?.personal?.name === 'Alexander Wright');
-          if (!hasStaleDemo) {
-            return parsed;
-          }
+          const sanitized = parsed.map((r: SavedResume) => {
+            const phone = r.data?.personal?.phone || '';
+            const linkedin = r.data?.personal?.linkedin || '';
+            const github = r.data?.personal?.github || '';
+            const portfolio = r.data?.personal?.portfolio || '';
+            return {
+              ...r,
+              data: {
+                ...r.data,
+                personal: {
+                  ...r.data?.personal,
+                  phone: (phone.includes('98765 43210') || phone === '9876543210') ? '' : phone,
+                  linkedin: (linkedin.includes('candidate') || linkedin.includes('example')) ? '' : linkedin,
+                  github: (github.includes('candidate') || github.includes('git@')) ? '' : github,
+                  portfolio: portfolio.includes('candidate.dev') ? '' : portfolio
+                }
+              }
+            };
+          });
+          return sanitized;
         }
       }
     } catch (e) {}

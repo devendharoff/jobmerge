@@ -229,7 +229,7 @@ export default function ResumeIoScreeningWizardModal({
                       type="tel"
                       value={persona.phoneNumber}
                       onChange={(e) => onUpdatePersona({ phoneNumber: e.target.value })}
-                      placeholder="9876543210"
+                      placeholder="e.g. 9876500000"
                       className="flex-1 h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 transition-all shadow-2xs"
                     />
                   </div>

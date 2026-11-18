@@ -313,13 +313,13 @@ export default function AutoApplyTemplateSelectorModal({
                   template={previewTemplate}
                   data={candidateResumeData || {
                     personal: {
-                      name: 'Candidate Profile',
+                      name: 'Your Name',
                       title: 'Software Engineer',
-                      email: 'candidate@example.com',
-                      phone: '+1 (555) 0199',
-                      location: 'San Francisco, CA',
-                      linkedin: 'linkedin.com/in/candidate',
-                      github: 'github.com/candidate'
+                      email: '',
+                      phone: '',
+                      location: '',
+                      linkedin: '',
+                      github: ''
                     },
                     summary: 'Software Engineer with extensive experience designing and deploying scalable web services, microservices, and user-facing platforms.',
                     experience: [

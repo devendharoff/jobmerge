@@ -31,11 +31,21 @@ export default function UserProfileManager({
   const [name, setName] = useState(userProfile.name || '');
   const [email] = useState(userProfile.email || '');
   const [role, setRole] = useState(userProfile.role || 'Software Engineer');
-  const [phone, setPhone] = useState(userProfile.phone || '+91 98765 43210');
-  const [location, setLocation] = useState(userProfile.location || 'Bangalore, India');
-  const [linkedin, setLinkedin] = useState(userProfile.linkedin || 'linkedin.com/in/candidate');
-  const [github, setGithub] = useState(userProfile.github || 'github.com/candidate');
-  const [portfolio, setPortfolio] = useState(userProfile.portfolio || 'https://candidate.dev');
+  const [phone, setPhone] = useState(
+    (userProfile.phone && !userProfile.phone.includes('98765 43210') && userProfile.phone !== '9876543210') ? userProfile.phone : ''
+  );
+  const [location, setLocation] = useState(
+    (userProfile.location && !userProfile.location.includes('Bangalore, India') && !userProfile.location.includes('San Francisco')) ? userProfile.location : ''
+  );
+  const [linkedin, setLinkedin] = useState(
+    (userProfile.linkedin && !userProfile.linkedin.includes('candidate') && !userProfile.linkedin.includes('example')) ? userProfile.linkedin : ''
+  );
+  const [github, setGithub] = useState(
+    (userProfile.github && !userProfile.github.includes('candidate') && !userProfile.github.includes('git@')) ? userProfile.github : ''
+  );
+  const [portfolio, setPortfolio] = useState(
+    (userProfile.portfolio && !userProfile.portfolio.includes('candidate.dev')) ? userProfile.portfolio : ''
+  );
 
   const [experienceYears, setExperienceYears] = useState(userProfile.experienceYears || 2);
   const [desiredSalary, setDesiredSalary] = useState(userProfile.desiredSalary || '₹14L PA');
@@ -280,7 +290,8 @@ export default function UserProfileManager({
                     type="text" 
                     value={phone} 
                     onChange={(e) => setPhone(e.target.value)} 
-                    className="w-full bg-transparent text-xs font-semibold focus:outline-none text-gray-900" 
+                    placeholder="e.g. +91 98765 00000"
+                    className="w-full bg-transparent text-xs font-semibold focus:outline-none text-gray-900 placeholder:text-gray-400" 
                   />
                 </div>
               </div>
@@ -293,7 +304,8 @@ export default function UserProfileManager({
                     type="text" 
                     value={location} 
                     onChange={(e) => setLocation(e.target.value)} 
-                    className="w-full bg-transparent text-xs font-semibold focus:outline-none text-gray-900" 
+                    placeholder="e.g. Bengaluru, India"
+                    className="w-full bg-transparent text-xs font-semibold focus:outline-none text-gray-900 placeholder:text-gray-400" 
                   />
                 </div>
               </div>
@@ -306,7 +318,8 @@ export default function UserProfileManager({
                     type="text" 
                     value={linkedin} 
                     onChange={(e) => setLinkedin(e.target.value)} 
-                    className="w-full bg-transparent text-xs font-semibold focus:outline-none text-gray-900" 
+                    placeholder="e.g. linkedin.com/in/yourusername"
+                    className="w-full bg-transparent text-xs font-semibold focus:outline-none text-gray-900 placeholder:text-gray-400" 
                   />
                 </div>
               </div>
@@ -319,7 +332,8 @@ export default function UserProfileManager({
                     type="text" 
                     value={github} 
                     onChange={(e) => setGithub(e.target.value)} 
-                    className="w-full bg-transparent text-xs font-semibold focus:outline-none text-gray-900" 
+                    placeholder="e.g. github.com/yourusername"
+                    className="w-full bg-transparent text-xs font-semibold focus:outline-none text-gray-900 placeholder:text-gray-400" 
                   />
                 </div>
               </div>
@@ -332,7 +346,8 @@ export default function UserProfileManager({
                     type="text" 
                     value={portfolio} 
                     onChange={(e) => setPortfolio(e.target.value)} 
-                    className="w-full bg-transparent text-xs font-semibold focus:outline-none text-gray-900" 
+                    placeholder="e.g. yourname.dev"
+                    className="w-full bg-transparent text-xs font-semibold focus:outline-none text-gray-900 placeholder:text-gray-400" 
                   />
                 </div>
               </div>

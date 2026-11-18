@@ -281,7 +281,18 @@ export default function App() {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && (parsed.email || (parsed.name && parsed.name !== 'Candidate'))) {
-          return { ...DEFAULT_USER, ...parsed };
+          const cleanPhone = (parsed.phone && !parsed.phone.includes('98765 43210') && parsed.phone !== '9876543210') ? parsed.phone : '';
+          const cleanLinkedin = (parsed.linkedin && !parsed.linkedin.includes('candidate') && !parsed.linkedin.includes('example')) ? parsed.linkedin : '';
+          const cleanGithub = (parsed.github && !parsed.github.includes('candidate') && !parsed.github.includes('git@')) ? parsed.github : '';
+          const cleanPortfolio = (parsed.portfolio && !parsed.portfolio.includes('candidate.dev')) ? parsed.portfolio : '';
+          return { 
+            ...DEFAULT_USER, 
+            ...parsed,
+            phone: cleanPhone,
+            linkedin: cleanLinkedin,
+            github: cleanGithub,
+            portfolio: cleanPortfolio
+          };
         }
       }
     } catch (_) {}
@@ -472,10 +483,12 @@ export default function App() {
               ? candidateGoogleAvatar
               : (profile.avatar_url || candidateGoogleAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces');
 
-            const finalPhone = profile.phone || candidateGooglePhone || '+91 98765 43210';
+            const finalPhone = (profile.phone && !profile.phone.includes('98765 43210') && profile.phone !== '9876543210')
+              ? profile.phone
+              : (candidateGooglePhone || '');
             const finalLocation = (profile.location && !profile.location.includes('San Francisco') && !profile.location.includes('United States'))
               ? profile.location
-              : 'Bengaluru, India';
+              : '';
 
             // Sync enriched profile back to Supabase if any field was enriched
             if (
@@ -528,15 +541,15 @@ export default function App() {
               name: candidateGoogleName,
               role: 'Software Engineer',
               avatar_url: candidateGoogleAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces',
-              phone: candidateGooglePhone || '+91 98765 43210',
-              location: 'Bengaluru, India',
+              phone: candidateGooglePhone || '',
+              location: '',
               linkedin: '',
               github: '',
               portfolio: '',
               skills: ['React', 'JavaScript', 'TypeScript', 'Node.js'],
               experience_years: 2,
               desired_salary: '₹14L PA',
-              resume_text: `${candidateGoogleName}\nSoftware Engineer | ${email}\nLocation: Bengaluru, India\n\nCore Skills: React, JavaScript, TypeScript, Node.js`,
+              resume_text: `${candidateGoogleName}\nSoftware Engineer | ${email}\n\nCore Skills: React, JavaScript, TypeScript, Node.js`,
               profile_completeness: 60
             };
             
@@ -3417,7 +3430,7 @@ export default function App() {
         data-gemini-key=""
         data-first-name={userProfile?.name?.split(' ')[0] || 'Candidate'}
         data-last-name={userProfile?.name?.split(' ').slice(1).join(' ') || 'Applicant'}
-        data-phone={userProfile?.phone || '9876543210'}
+        data-phone={userProfile?.phone || ''}
         data-phone-country-code="+91"
         data-city={userProfile?.location || 'Bengaluru, India'}
         data-candidate-type="experienced"
