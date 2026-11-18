@@ -2201,3 +2201,20 @@ export const GORESUME_TEMPLATES_CATALOG: GoResumeTemplate[] = [
     "layout": "two-column-sidebar"
   }
 ];
+
+/**
+ * Universal safe template resolver.
+ * Accurately matches template ID ('shark'), templateId ('tpl_...'), or name ('Shark')
+ * preventing any fallback to default template 0.
+ */
+export function findTemplate(idOrKey?: string): GoResumeTemplate {
+  if (!idOrKey) return GORESUME_TEMPLATES_CATALOG[0];
+  const query = idOrKey.toLowerCase().trim();
+  return (
+    GORESUME_TEMPLATES_CATALOG.find(t => 
+      t.id.toLowerCase() === query || 
+      t.templateId.toLowerCase() === query ||
+      t.name.toLowerCase() === query
+    ) || GORESUME_TEMPLATES_CATALOG[0]
+  );
+}

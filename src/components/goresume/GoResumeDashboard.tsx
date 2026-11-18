@@ -6,7 +6,7 @@ import {
   Home, Briefcase, Settings, X, ChevronRight, Lock, MoreHorizontal,
   Calendar, Check, ChevronDown, Linkedin
 } from 'lucide-react';
-import { GORESUME_TEMPLATES_CATALOG, GoResumeTemplate } from '../../data/goresumeTemplates';
+import { GORESUME_TEMPLATES_CATALOG, GoResumeTemplate, findTemplate } from '../../data/goresumeTemplates';
 import GoResumeTemplateRenderer, { ResumeData } from './GoResumeTemplateRenderer';
 import { computeAtsScore } from './GoResumeAtsChecker';
 
@@ -201,7 +201,7 @@ export default function GoResumeDashboard({
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 w-full max-w-full">
                 {filteredResumes.map((resume) => {
-                  const tpl = GORESUME_TEMPLATES_CATALOG.find(t => t.id === resume.templateId) || GORESUME_TEMPLATES_CATALOG[0];
+                  const tpl = findTemplate(resume.templateId);
                   const atsScore = computeAtsScore(resume.data, tpl);
                   const isMoreOpen = activeMoreMenuResumeId === resume.id;
 

@@ -52,7 +52,10 @@ export default function UnifiedDashboardHub({
     return undefined;
   }, []);
 
-  const activeAtsTemplate = ATS_CORE_SIX_TEMPLATES.find(t => t.id === autoApplyPref.templateId) || ATS_CORE_SIX_TEMPLATES[0];
+  const activeAtsTemplate = ATS_CORE_SIX_TEMPLATES.find(t => 
+    t.id.toLowerCase() === autoApplyPref.templateId?.toLowerCase() || 
+    t.name.toLowerCase() === autoApplyPref.templateId?.toLowerCase()
+  ) || ATS_CORE_SIX_TEMPLATES[0];
 
   const handleNotifyMe = () => {
     setIsNotified(true);

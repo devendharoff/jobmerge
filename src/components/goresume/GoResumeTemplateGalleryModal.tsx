@@ -4,7 +4,7 @@ import {
   CheckCircle2, ShieldCheck, Flame, SlidersHorizontal, Eye,
   Palette, ZoomIn, ArrowLeft
 } from 'lucide-react';
-import { GORESUME_TEMPLATES_CATALOG, GoResumeTemplate } from '../../data/goresumeTemplates';
+import { GORESUME_TEMPLATES_CATALOG, GoResumeTemplate, findTemplate } from '../../data/goresumeTemplates';
 
 interface GoResumeTemplateGalleryModalProps {
   isOpen: boolean;
@@ -35,9 +35,7 @@ export default function GoResumeTemplateGalleryModal({
 
   // Selected template object
   const currentSelected = useMemo(() => {
-    return GORESUME_TEMPLATES_CATALOG.find(t => t.id === stagedTemplateId) || 
-           GORESUME_TEMPLATES_CATALOG.find(t => t.id === selectedTemplateId) || 
-           GORESUME_TEMPLATES_CATALOG[0];
+    return findTemplate(stagedTemplateId || selectedTemplateId);
   }, [stagedTemplateId, selectedTemplateId]);
 
   // Categories list matching GoResume mobile chips

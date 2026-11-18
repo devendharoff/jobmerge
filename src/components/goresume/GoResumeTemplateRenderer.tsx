@@ -69,9 +69,12 @@ export type TemplateArchetype =
   | 'sidebar-light'       // Auckland, Stockholm, Stork, Mantis, Prawn, Colt, Egret, Ibis
   | 'sidebar-academic'    // Cambridge, Dublin, Chicken
   | 'academic-formal'     // Harvard, Oxford
-  | 'ats-accent-bar'      // Shark, Wolf, Falcon, Canary, Gecko, Panther, Wren, Slug, Frog
+  | 'ats-accent-bar'      // Shark, Falcon, Canary, Gecko, Panther, Wren, Slug, Frog
   | 'ats-boxed-header'    // Eagle, Avocet, Weevil, Grebe, Genet, Hyrex, Hornet, Haddock, Lapwing, Lion, Tiger
-  | 'ats-minimal'         // Anchovy, Marlin, Stickbug, Halibut, Pelican, Coyote, Sloth, Dove, Swan, Crane, Monkey
+  | 'ats-technical-matrix' // Wolf, Lynx, Viper, Cobra, Badger, Beaver
+  | 'ats-executive-grid'  // Hyena, Cheetah, Jaguar, Leopard, Fox, Wolfhound
+  | 'ats-elegant-serif'   // Swan, Crane, Dove, Heron, Flamingo
+  | 'ats-minimal'         // Anchovy, Marlin, Stickbug, Halibut, Pelican, Coyote, Sloth
   | 'modern-banner';      // Chafer, Osprey, Kestrel, Budgie, Alpaca, Walrus, Badger, Zorilla, Dolphin, Rabbit
 
 /**
@@ -106,8 +109,23 @@ export function getTemplateArchetype(template: GoResumeTemplate): TemplateArchet
     return 'modern-banner';
   }
 
-  // 5. Single-Column ATS Layouts
-  if (['shark', 'wolf', 'falcon', 'canary', 'gecko', 'panther', 'wren', 'slug', 'frog'].includes(id)) {
+  // 5. Technical Specialist & Developer Matrix Layouts
+  if (['wolf', 'lynx', 'viper', 'cobra', 'badger', 'beaver'].includes(id)) {
+    return 'ats-technical-matrix';
+  }
+
+  // 6. Executive Leadership & Milestone Layouts
+  if (['hyena', 'cheetah', 'jaguar', 'leopard', 'fox', 'wolfhound'].includes(id)) {
+    return 'ats-executive-grid';
+  }
+
+  // 7. Elegant Minimalist & Editorial Serif Layouts
+  if (['swan', 'crane', 'dove', 'heron', 'flamingo'].includes(id)) {
+    return 'ats-elegant-serif';
+  }
+
+  // 8. Single-Column ATS Layouts
+  if (['shark', 'falcon', 'canary', 'gecko', 'panther', 'wren', 'slug', 'frog'].includes(id)) {
     return 'ats-accent-bar';
   }
   if (['eagle', 'avocet', 'weevil', 'grebe', 'genet', 'hyrex', 'hornet', 'haddock', 'lapwing', 'lion', 'tiger'].includes(id)) {
@@ -181,25 +199,73 @@ export default function GoResumeTemplateRenderer({
     });
   }, [skills]);
 
-  // Fallback guided sample data for empty new resumes so the design is ALWAYS visible
-  const displayName = personal.name || '';
-  const displayTitle = personal.title || '';
-  const displayEmail = personal.email || '';
-  const displayPhone = (personal.phone && !personal.phone.includes('98765 43210') && personal.phone !== '9876543210') ? personal.phone : '';
-  const displayLocation = (personal.location && !personal.location.includes('Bengaluru, Karnataka') && !personal.location.includes('San Francisco')) ? personal.location : (personal.location || '');
-  const displaySummary = summary || '';
+  // Fallback guided sample data for empty new resumes so the design is ALWAYS visible and renders
+  const isCompletelyEmpty = !personal.name && !personal.title && experience.length === 0 && education.length === 0;
 
-  const displayExperience = experience.length > 0 ? experience : [];
-  const displayEducation = education.length > 0 ? education : [];
-  const displaySkills: string[] = rawSkillsList.length > 0 ? rawSkillsList : [];
-  const displayProjects = projects.length > 0 ? projects : [];
+  const displayName = personal.name || (isCompletelyEmpty ? 'Your Name' : '');
+  const displayTitle = personal.title || (isCompletelyEmpty ? 'Target Job Title' : '');
+  const displayEmail = personal.email || (isCompletelyEmpty ? 'your.name@example.com' : '');
+  const displayPhone = (personal.phone && !personal.phone.includes('98765 43210') && personal.phone !== '9876543210') 
+    ? personal.phone 
+    : (isCompletelyEmpty ? '+91 ••••• •••••' : '');
+  const displayLocation = (personal.location && !personal.location.includes('Bengaluru, Karnataka') && !personal.location.includes('San Francisco')) 
+    ? personal.location 
+    : (personal.location || (isCompletelyEmpty ? 'City, Country' : ''));
+  const displaySummary = summary || (isCompletelyEmpty ? 'High-impact professional with demonstrated expertise in delivering scalable solutions, driving core KPIs, and collaborating across cross-functional teams.' : '');
+
+  const displayExperience = experience.length > 0 ? experience : (isCompletelyEmpty ? [
+    {
+      company: 'Premier Enterprise or Technology Co.',
+      role: 'Senior Professional / Role Lead',
+      dates: '2023 - Present',
+      location: 'Location / Remote',
+      description: 'Spearheaded key initiatives driving 35%+ improvement in core operational metrics.\nArchitected and executed end-to-end deliverables adhering to top industry standards.\nCollaborated cross-functionally with senior stakeholders to optimize delivery pipelines.',
+      technologies: 'Core Domain, Analytics, Workflow Automation'
+    },
+    {
+      company: 'High-Growth Tech or Corporate Group',
+      role: 'Core Associate / Engineer',
+      dates: '2021 - 2023',
+      location: 'Location',
+      description: 'Built and scaled critical functional modules with 99.9% reliability.\nReduced system latency and processing bottlenecks by 40% through iterative optimization.',
+      technologies: 'Problem Solving, Modern Stack, Agile'
+    }
+  ] : []);
+
+  const displayEducation = education.length > 0 ? education : (isCompletelyEmpty ? [
+    {
+      school: 'University / Premier Institute',
+      degree: 'Bachelor of Technology / Science in Relevant Field',
+      year: 'Graduation Year',
+      gpa: 'First Class / Honors'
+    }
+  ] : []);
+
+  const displaySkills: string[] = rawSkillsList.length > 0 ? rawSkillsList : (isCompletelyEmpty ? [
+    'System Architecture', 'Core Domain Expertise', 'Full-Lifecycle Delivery',
+    'Cross-Functional Leadership', 'Performance Optimization', 'Agile & DevOps',
+    'Data Analysis', 'Continuous Integration'
+  ] : []);
+
+  const displayProjects = projects.length > 0 ? projects : (isCompletelyEmpty ? [
+    {
+      title: 'Scalable Enterprise Initiative',
+      technologies: 'Primary Tools & Technologies',
+      description: 'Engineered an end-to-end solution serving thousands of active users with robust fault-tolerance.',
+      url: ''
+    }
+  ] : []);
+
   const displayCertifications = (certifications && certifications.length > 0) ? certifications : [];
   const displayLanguages = (languages && languages.length > 0) ? languages : [];
 
   // Typography selection
   const fontStyle = React.useMemo(() => {
-    if (archetype === 'academic-formal') {
+    if (archetype === 'academic-formal' || archetype === 'ats-elegant-serif') {
       return { fontFamily: "'Merriweather', Georgia, serif" };
+    }
+    if (archetype === 'ats-technical-matrix') {
+      return { fontFamily: "'Inter', sans-serif" };
     }
     switch (fontFamily) {
       case 'dmsans':
@@ -1090,6 +1156,419 @@ export default function GoResumeTemplateRenderer({
             </div>
           )}
 
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // ARCHETYPE: ATS TECHNICAL MATRIX (Wolf, Lynx, Viper, Cobra, Badger, Beaver)
+  // Dedicated engineering matrix with 2-column tech hierarchy & monospace tags
+  // =========================================================================
+  if (archetype === 'ats-technical-matrix') {
+    return (
+      <div 
+        id="resume-document"
+        className={`bg-white text-slate-900 p-9 shadow-xl text-left ${className}`}
+        style={{ ...baseContainerStyle, ...fontStyle, display: 'block' }}
+      >
+        {/* Engineering Header */}
+        <div className="pb-3 border-b-2" style={{ borderColor: accentColor }}>
+          <div className="flex justify-between items-start gap-4">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl font-black text-slate-900 tracking-tight leading-tight">
+                  {displayName}
+                </h1>
+                <span className="px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
+                  Engineer
+                </span>
+              </div>
+              <p className="text-xs font-bold uppercase tracking-wider mt-0.5 font-mono" style={{ color: accentColor }}>
+                {displayTitle}
+              </p>
+            </div>
+
+            <div className="text-right text-[10.5px] font-mono text-slate-600 shrink-0 space-y-0.5">
+              {displayEmail && <p>{displayEmail}</p>}
+              {displayPhone && <p>{displayPhone}</p>}
+              {displayLocation && <p>{displayLocation}</p>}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 text-[10px] text-slate-500 pt-2 font-mono">
+            {personal.github && <span className="flex items-center gap-1"><Github className="w-3 h-3" /> {personal.github}</span>}
+            {personal.linkedin && <span className="flex items-center gap-1"><Linkedin className="w-3 h-3" /> {personal.linkedin}</span>}
+            {personal.portfolio && <span className="flex items-center gap-1"><Globe className="w-3 h-3" /> {personal.portfolio}</span>}
+          </div>
+        </div>
+
+        <div className="space-y-4 pt-4">
+          {/* Executive Summary */}
+          {displaySummary && (
+            <div className="space-y-1">
+              <h2 className="text-xs font-mono font-black uppercase tracking-wider pb-1 border-b" style={{ color: accentColor, borderColor: '#e2e8f0' }}>
+                Technical Summary
+              </h2>
+              <p className="text-[11px] leading-relaxed text-slate-700">
+                {displaySummary}
+              </p>
+            </div>
+          )}
+
+          {/* Core Technical Competencies (2-Column Matrix) */}
+          {displaySkills.length > 0 && (
+            <div className="space-y-1.5">
+              <h2 className="text-xs font-mono font-black uppercase tracking-wider pb-1 border-b" style={{ color: accentColor, borderColor: '#e2e8f0' }}>
+                Technical Matrix & Core Stack
+              </h2>
+              <div className="grid grid-cols-2 gap-2 pt-1 font-mono text-[10px]">
+                <div className="p-2 rounded bg-slate-50 border border-slate-200/80">
+                  <span className="font-bold text-slate-900 block mb-1 uppercase tracking-wider text-[9px] text-indigo-700">
+                    Core Languages & Frameworks
+                  </span>
+                  <div className="flex flex-wrap gap-1">
+                    {displaySkills.slice(0, Math.ceil(displaySkills.length / 2)).map((s, idx) => (
+                      <span key={idx} className="bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-800">
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="p-2 rounded bg-slate-50 border border-slate-200/80">
+                  <span className="font-bold text-slate-900 block mb-1 uppercase tracking-wider text-[9px] text-emerald-700">
+                    Cloud, Systems & DevOps
+                  </span>
+                  <div className="flex flex-wrap gap-1">
+                    {displaySkills.slice(Math.ceil(displaySkills.length / 2)).map((s, idx) => (
+                      <span key={idx} className="bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-800">
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Work Experience with Tech Stack Badges */}
+          {displayExperience.length > 0 && (
+            <div className="space-y-2">
+              <h2 className="text-xs font-mono font-black uppercase tracking-wider pb-1 border-b" style={{ color: accentColor, borderColor: '#e2e8f0' }}>
+                Engineering Experience
+              </h2>
+              <div className="space-y-3.5">
+                {displayExperience.map((exp, idx) => (
+                  <div key={idx} className="space-y-1">
+                    <div className="flex justify-between items-baseline font-mono">
+                      <h3 className="text-xs font-black text-slate-900">{exp.role}</h3>
+                      <span className="text-[10px] font-bold text-slate-500">{exp.dates}</span>
+                    </div>
+                    <div className="flex justify-between items-baseline text-[11px] font-bold text-slate-700">
+                      <span style={{ color: accentColor }}>{exp.company}</span>
+                      {exp.location && <span className="text-slate-400 font-normal">{exp.location}</span>}
+                    </div>
+                    <div className="pl-3 space-y-0.5 text-slate-700 text-[10.5px] leading-relaxed border-l-2" style={{ borderColor: accentColor }}>
+                      {parseBullets(exp.description).map((b, bIdx) => (
+                        <p key={bIdx}>• {b}</p>
+                      ))}
+                    </div>
+                    {exp.technologies && (
+                      <div className="pl-3 pt-0.5">
+                        <span className="text-[9.5px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 inline-block">
+                          Stack: {exp.technologies}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Projects */}
+          {displayProjects.length > 0 && (
+            <div className="space-y-1.5">
+              <h2 className="text-xs font-mono font-black uppercase tracking-wider pb-1 border-b" style={{ color: accentColor, borderColor: '#e2e8f0' }}>
+                Key Technical Projects
+              </h2>
+              <div className="space-y-2.5">
+                {displayProjects.map((proj, idx) => (
+                  <div key={idx} className="space-y-0.5">
+                    <div className="flex justify-between items-baseline">
+                      <h3 className="text-xs font-bold text-slate-900">{proj.title}</h3>
+                      {proj.url && <span className="text-[10px] text-indigo-600 underline font-mono">{proj.url}</span>}
+                    </div>
+                    {proj.technologies && (
+                      <p className="text-[10px] font-mono text-slate-500">Tech: {proj.technologies}</p>
+                    )}
+                    <p className="text-[10.5px] leading-relaxed text-slate-600">{proj.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Education */}
+          {displayEducation.length > 0 && (
+            <div className="space-y-1.5">
+              <h2 className="text-xs font-mono font-black uppercase tracking-wider pb-1 border-b" style={{ color: accentColor, borderColor: '#e2e8f0' }}>
+                Education & Credentials
+              </h2>
+              <div className="space-y-2">
+                {displayEducation.map((edu, idx) => (
+                  <div key={idx} className="flex justify-between items-start text-[11px]">
+                    <div>
+                      <span className="font-bold text-slate-900">{edu.degree}</span>
+                      <span className="text-slate-600"> — {edu.school}</span>
+                    </div>
+                    <span className="font-mono text-slate-500 font-semibold text-[10px]">{edu.year}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // ARCHETYPE: ATS EXECUTIVE GRID (Hyena, Cheetah, Jaguar, Leopard, Fox, Wolfhound)
+  // Leadership & Corporate style with tinted title pill & timeline milestone accents
+  // =========================================================================
+  if (archetype === 'ats-executive-grid') {
+    return (
+      <div 
+        id="resume-document"
+        className={`bg-white text-slate-900 p-9 shadow-xl text-left ${className}`}
+        style={{ ...baseContainerStyle, ...fontStyle, display: 'block' }}
+      >
+        {/* Executive Tinted Header */}
+        <div className="pb-4 border-b-2 border-slate-800">
+          <div className="flex justify-between items-center gap-4">
+            <div className="space-y-1">
+              <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-slate-900">
+                {displayName}
+              </h1>
+              <div className="inline-block px-3 py-1 rounded-md text-xs font-black uppercase tracking-widest" style={{ backgroundColor: accentColor || '#C6BDDA', color: '#1e293b' }}>
+                {displayTitle}
+              </div>
+            </div>
+
+            <div className="text-right text-[10.5px] font-bold text-slate-700 space-y-0.5">
+              {displayEmail && <p>{displayEmail}</p>}
+              {displayPhone && <p>{displayPhone}</p>}
+              {displayLocation && <p>{displayLocation}</p>}
+              {personal.linkedin && <p className="text-slate-500 font-medium">{personal.linkedin}</p>}
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-5 pt-5">
+          {/* Executive Profile Summary */}
+          {displaySummary && (
+            <div className="p-3.5 rounded-lg border-l-4 bg-slate-50/80" style={{ borderColor: accentColor || '#C6BDDA' }}>
+              <h2 className="text-[11px] font-black uppercase tracking-wider text-slate-900 mb-1">
+                Executive Profile
+              </h2>
+              <p className="text-[11px] leading-relaxed text-slate-700 font-medium">
+                {displaySummary}
+              </p>
+            </div>
+          )}
+
+          {/* Strategic Competencies Grid */}
+          {displaySkills.length > 0 && (
+            <div className="space-y-2">
+              <h2 className="text-xs font-black uppercase tracking-wider pb-1 border-b border-slate-300 text-slate-900">
+                Strategic Competencies & Governance
+              </h2>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {displaySkills.map((s, idx) => (
+                  <div key={idx} className="flex items-center gap-1.5 p-1.5 rounded bg-slate-50 border border-slate-200 text-[10.5px] font-bold text-slate-800">
+                    <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accentColor || '#4f46e5' }} />
+                    <span className="truncate">{s}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Leadership Experience */}
+          {displayExperience.length > 0 && (
+            <div className="space-y-2.5">
+              <h2 className="text-xs font-black uppercase tracking-wider pb-1 border-b border-slate-300 text-slate-900">
+                Professional Experience & Leadership
+              </h2>
+              <div className="space-y-4">
+                {displayExperience.map((exp, idx) => (
+                  <div key={idx} className="space-y-1">
+                    <div className="flex justify-between items-baseline">
+                      <h3 className="text-xs font-black text-slate-900">{exp.role}</h3>
+                      <span className="text-[10px] font-bold text-slate-500">{exp.dates}</span>
+                    </div>
+                    <div className="flex justify-between items-baseline text-[11px] font-bold">
+                      <span className="text-slate-800">{exp.company}</span>
+                      {exp.location && <span className="text-slate-400 font-normal">{exp.location}</span>}
+                    </div>
+                    <div className="pl-3 space-y-0.5 text-slate-700 text-[10.5px] leading-relaxed border-l-2 border-slate-300 mt-1">
+                      {parseBullets(exp.description).map((bullet, bIdx) => (
+                        <p key={bIdx}>• {bullet}</p>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Education */}
+          {displayEducation.length > 0 && (
+            <div className="space-y-2">
+              <h2 className="text-xs font-black uppercase tracking-wider pb-1 border-b border-slate-300 text-slate-900">
+                Education & Credentials
+              </h2>
+              <div className="space-y-2">
+                {displayEducation.map((edu, idx) => (
+                  <div key={idx} className="flex justify-between items-start text-[11px]">
+                    <div>
+                      <p className="font-black text-slate-900">{edu.degree}</p>
+                      <p className="text-slate-600">{edu.school}</p>
+                    </div>
+                    <span className="font-bold text-slate-500 text-[10px]">{edu.year}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // ARCHETYPE: ATS ELEGANT SERIF (Swan, Crane, Dove, Heron, Flamingo)
+  // Refined typography, centered alignment, delicate diamond dividers & generous air
+  // =========================================================================
+  if (archetype === 'ats-elegant-serif') {
+    return (
+      <div 
+        id="resume-document"
+        className={`bg-white text-slate-900 p-10 shadow-xl text-left ${className}`}
+        style={{ ...baseContainerStyle, ...fontStyle, display: 'block' }}
+      >
+        {/* Centered Editorial Header */}
+        <div className="text-center space-y-2 pb-4 border-b border-slate-300">
+          <h1 className="text-3xl font-normal tracking-wide uppercase text-slate-900" style={{ letterSpacing: '0.15em' }}>
+            {displayName}
+          </h1>
+          <p className="text-xs uppercase tracking-widest font-semibold" style={{ color: accentColor || '#475569', letterSpacing: '0.2em' }}>
+            {displayTitle}
+          </p>
+          <div className="flex flex-wrap justify-center items-center gap-2.5 text-[10.5px] text-slate-500 pt-1 font-sans">
+            {displayLocation && <span>{displayLocation}</span>}
+            {displayPhone && <span>◆</span>}
+            {displayPhone && <span>{displayPhone}</span>}
+            {displayEmail && <span>◆</span>}
+            {displayEmail && <span>{displayEmail}</span>}
+            {personal.linkedin && <span>◆</span>}
+            {personal.linkedin && <span>{personal.linkedin}</span>}
+          </div>
+        </div>
+
+        <div className="space-y-5 pt-5">
+          {/* Professional Narrative */}
+          {displaySummary && (
+            <div className="text-center max-w-2xl mx-auto space-y-1">
+              <h2 className="text-xs uppercase tracking-widest text-slate-400 font-semibold" style={{ letterSpacing: '0.15em' }}>
+                Summary
+              </h2>
+              <p className="text-[11px] leading-relaxed text-slate-700 italic">
+                "{displaySummary}"
+              </p>
+            </div>
+          )}
+
+          {/* Experience */}
+          {displayExperience.length > 0 && (
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="flex-1 h-px bg-slate-200" />
+                <h2 className="text-xs uppercase tracking-widest text-slate-900 font-bold" style={{ letterSpacing: '0.15em' }}>
+                  Experience
+                </h2>
+                <div className="flex-1 h-px bg-slate-200" />
+              </div>
+
+              <div className="space-y-4">
+                {displayExperience.map((exp, idx) => (
+                  <div key={idx} className="space-y-1">
+                    <div className="flex justify-between items-baseline">
+                      <h3 className="text-xs font-bold text-slate-900">{exp.role}</h3>
+                      <span className="text-[10px] text-slate-400 font-sans">{exp.dates}</span>
+                    </div>
+                    <div className="flex justify-between items-baseline text-[11px]">
+                      <span className="italic text-slate-700">{exp.company}</span>
+                      {exp.location && <span className="text-slate-400 text-[10px]">{exp.location}</span>}
+                    </div>
+                    <div className="space-y-0.5 text-slate-600 text-[10.5px] leading-relaxed pt-0.5">
+                      {parseBullets(exp.description).map((bullet, bIdx) => (
+                        <p key={bIdx}>• {bullet}</p>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Education */}
+          {displayEducation.length > 0 && (
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="flex-1 h-px bg-slate-200" />
+                <h2 className="text-xs uppercase tracking-widest text-slate-900 font-bold" style={{ letterSpacing: '0.15em' }}>
+                  Education
+                </h2>
+                <div className="flex-1 h-px bg-slate-200" />
+              </div>
+
+              <div className="space-y-2">
+                {displayEducation.map((edu, idx) => (
+                  <div key={idx} className="flex justify-between items-start text-[11px]">
+                    <div>
+                      <p className="font-bold text-slate-900">{edu.degree}</p>
+                      <p className="italic text-slate-600">{edu.school}</p>
+                    </div>
+                    <span className="text-[10px] text-slate-400 font-sans">{edu.year}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Competencies */}
+          {displaySkills.length > 0 && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-3">
+                <div className="flex-1 h-px bg-slate-200" />
+                <h2 className="text-xs uppercase tracking-widest text-slate-900 font-bold" style={{ letterSpacing: '0.15em' }}>
+                  Expertise
+                </h2>
+                <div className="flex-1 h-px bg-slate-200" />
+              </div>
+
+              <div className="flex flex-wrap justify-center gap-2 pt-1">
+                {displaySkills.map((s, idx) => (
+                  <span key={idx} className="px-2.5 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-[10px] text-slate-700 font-sans">
+                    {s}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );

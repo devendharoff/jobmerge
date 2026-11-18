@@ -6,7 +6,7 @@ import {
   UploadCloud, AlertCircle, Laptop, Smartphone, HelpCircle, Layers,
   Type, ChevronDown, ExternalLink, Zap, User, LogOut, MoreHorizontal
 } from 'lucide-react';
-import { GORESUME_TEMPLATES_CATALOG, GoResumeTemplate } from '../../data/goresumeTemplates';
+import { GORESUME_TEMPLATES_CATALOG, GoResumeTemplate, findTemplate } from '../../data/goresumeTemplates';
 import GoResumeTemplateRenderer, { ResumeData } from './GoResumeTemplateRenderer';
 import GoResumeEditor from './GoResumeEditor';
 import GoResumeAtsChecker, { computeAtsScore } from './GoResumeAtsChecker';
@@ -235,7 +235,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
 
   // Selected Template
   const selectedTemplate = useMemo(() => {
-    return GORESUME_TEMPLATES_CATALOG.find(t => t.id === activeResume.templateId) || GORESUME_TEMPLATES_CATALOG[0];
+    return findTemplate(activeResume.templateId);
   }, [activeResume.templateId]);
 
   // Sync userProfile into active resume whenever userProfile loads or updates

@@ -53,7 +53,10 @@ export default function AutoApplyTemplateSelectorModal({
 
   if (!isOpen) return null;
 
-  const activeTemplate = ATS_CORE_SIX_TEMPLATES.find(t => t.id === selectedTemplateId) || ATS_CORE_SIX_TEMPLATES[0];
+  const activeTemplate = ATS_CORE_SIX_TEMPLATES.find(t => 
+    t.id.toLowerCase() === selectedTemplateId?.toLowerCase() || 
+    t.name.toLowerCase() === selectedTemplateId?.toLowerCase()
+  ) || ATS_CORE_SIX_TEMPLATES[0];
 
   const handleSave = () => {
     const newPref: AutoApplyStylePreference = {
@@ -311,38 +314,40 @@ export default function AutoApplyTemplateSelectorModal({
               <div className="transform scale-90 origin-top">
                 <GoResumeTemplateRenderer
                   template={previewTemplate}
-                  data={candidateResumeData || {
+                  data={{
                     personal: {
-                      name: 'Your Name',
-                      title: 'Software Engineer',
-                      email: '',
-                      phone: '',
-                      location: '',
-                      linkedin: '',
-                      github: ''
+                      name: candidateResumeData?.personal?.name || 'Your Name',
+                      title: candidateResumeData?.personal?.title || 'Target Job Title',
+                      email: candidateResumeData?.personal?.email || '',
+                      phone: candidateResumeData?.personal?.phone || '',
+                      location: candidateResumeData?.personal?.location || '',
+                      linkedin: candidateResumeData?.personal?.linkedin || '',
+                      github: candidateResumeData?.personal?.github || ''
                     },
-                    summary: 'Software Engineer with extensive experience designing and deploying scalable web services, microservices, and user-facing platforms.',
-                    experience: [
+                    summary: candidateResumeData?.summary || 'Demonstrated expertise in engineering high-reliability systems, driving key deliverables, and collaborating across cross-functional teams.',
+                    experience: (candidateResumeData?.experience && candidateResumeData.experience.length > 0) ? candidateResumeData.experience : [
                       {
-                        role: 'Senior Software Engineer',
-                        company: 'Tech Solutions Inc',
-                        dates: '2021 - Present',
-                        location: 'San Francisco, CA',
-                        description: 'Architected distributed systems in Go and PostgreSQL, reducing latency by 35%.\nCollaborated across cross-functional teams to deliver production microservices.'
+                        role: 'Senior Professional / Role Lead',
+                        company: 'Premier Enterprise or Technology Co.',
+                        dates: '2023 - Present',
+                        location: 'Location / Remote',
+                        description: 'Spearheaded key initiatives driving 35%+ improvement in operational performance.\nArchitected and executed end-to-end deliverables adhering to top standards.'
                       }
                     ],
-                    education: [
+                    education: (candidateResumeData?.education && candidateResumeData.education.length > 0) ? candidateResumeData.education : [
                       {
-                        degree: 'B.S. in Computer Science',
-                        school: 'State University',
-                        year: '2020'
+                        degree: 'Bachelor of Technology / Science',
+                        school: 'University / Premier Institute',
+                        year: 'Graduation Year'
                       }
                     ],
-                    skills: ['JavaScript', 'TypeScript', 'React', 'Node.js', 'Go', 'Kubernetes', 'PostgreSQL', 'AWS'],
-                    projects: [
+                    skills: (candidateResumeData?.skills && (Array.isArray(candidateResumeData.skills) ? candidateResumeData.skills.length > 0 : Object.keys(candidateResumeData.skills).length > 0))
+                      ? candidateResumeData.skills
+                      : ['System Architecture', 'Core Domain', 'Delivery Pipeline', 'Agile & DevOps', 'Problem Solving'],
+                    projects: (candidateResumeData?.projects && candidateResumeData.projects.length > 0) ? candidateResumeData.projects : [
                       {
-                        title: 'Distributed Event Bus',
-                        description: 'High-throughput Kafka streaming pipeline with Redis caching.'
+                        title: 'Scalable Enterprise Initiative',
+                        description: 'Engineered an end-to-end solution serving thousands of active users with robust fault-tolerance.'
                       }
                     ]
                   }}
