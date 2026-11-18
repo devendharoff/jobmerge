@@ -74,10 +74,22 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
   const [dossierTab, setDossierTab] = useState<'profile' | 'applications' | 'resumes' | 'governance'>('profile');
   const [statusChangeReason, setStatusChangeReason] = useState<string>('');
 
+  const getAdminAuthHeaders = (): Record<string, string> => {
+    try {
+      const token = sessionStorage.getItem('jobmerge_admin_token');
+      if (token) {
+        return { 'Authorization': `Bearer ${token}` };
+      }
+    } catch (_) {}
+    return {};
+  };
+
   // 1. Fetch Authoritative Platform Metrics
   const fetchMetrics = async () => {
     try {
-      const res = await fetch('/api/admin/metrics');
+      const res = await fetch('/api/admin/metrics', {
+        headers: getAdminAuthHeaders()
+      });
       if (res.ok) {
         const data = await res.json();
         setMetrics(data);
@@ -91,7 +103,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
   const fetchRealUsers = async (showNotification = false) => {
     setIsDbLoading(true);
     try {
-      const res = await fetch('/api/admin/users');
+      const res = await fetch('/api/admin/users', {
+        headers: getAdminAuthHeaders()
+      });
       if (res.ok) {
         const realUsers: AdminUser[] = await res.json();
         if (Array.isArray(realUsers)) {
@@ -122,7 +136,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
     setStatusChangeReason('');
     setDossierLoading(true);
     try {
-      const res = await fetch(`/api/admin/user/${encodeURIComponent(userObj.email)}/details`);
+      const res = await fetch(`/api/admin/user/${encodeURIComponent(userObj.email)}/details`, {
+        headers: getAdminAuthHeaders()
+      });
       if (res.ok) {
         const details = await res.json();
         setDossierData(details);
@@ -143,7 +159,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
     try {
       const res = await fetch('/api/admin/user/plan', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          ...getAdminAuthHeaders()
+        },
         body: JSON.stringify({
           email: userObj.email,
           newPlan,
@@ -176,7 +195,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
     try {
       const res = await fetch('/api/admin/user/status', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          ...getAdminAuthHeaders()
+        },
         body: JSON.stringify({
           email: userObj.email,
           status: newStatus,
@@ -211,7 +233,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
     try {
       const res = await fetch('/api/admin/user/reset-usage', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          ...getAdminAuthHeaders()
+        },
         body: JSON.stringify({
           email: userObj.email,
           usageType
@@ -238,9 +263,28 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
   };
 
   // 7. Export CSV
-  const handleExportCSV = () => {
-    window.open('/api/admin/export?format=csv', '_blank');
-    showToast?.('📥 Downloading candidate export CSV...');
+  const handleExportCSV = async () => {
+    try {
+      showToast?.('📥 Downloading candidate export CSV...');
+      const res = await fetch('/api/admin/export?format=csv', {
+        headers: getAdminAuthHeaders()
+      });
+      if (!res.ok) {
+        showToast?.('⚠️ Failed to export candidates.');
+        return;
+      }
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `jobmerge_candidates_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (_) {
+      showToast?.('⚠️ Error during export.');
+    }
   };
 
   // Filtered Users List

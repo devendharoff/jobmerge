@@ -49,6 +49,12 @@ export default function AdminSignIn({ onNavigate, onLoginSuccess }: AdminSignInP
         return;
       }
 
+      if (data.token) {
+        try {
+          sessionStorage.setItem('jobmerge_admin_token', data.token);
+        } catch (_) {}
+      }
+
       onLoginSuccess(data.admin.email, data.admin.name || 'Super Admin');
     } catch (err: any) {
       console.error('Admin authentication error:', err);

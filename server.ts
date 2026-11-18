@@ -165,6 +165,14 @@ app.use((err: any, req: any, res: any, next: any) => {
 // RAZORPAY PAYMENT GATEWAY ENDPOINTS
 // ==========================================
 
+// Official authorized plan pricing table in paise (1 INR = 100 paise)
+const AUTHORIZED_PLAN_PRICES: Record<string, number> = {
+  Pro: 49900,        // ₹499
+  VIP: 149900,       // ₹1,499
+  Starter: 19900,    // ₹199
+  Enterprise: 299900 // ₹2,999
+};
+
 // Endpoint 1: Create Razorpay Order
 app.post("/api/create-order", paymentLimiter, async (req, res) => {
   try {
@@ -175,12 +183,26 @@ app.post("/api/create-order", paymentLimiter, async (req, res) => {
       return res.status(400).json({ error: "Invalid amount. Minimum amount is 100 paise (1 INR)." });
     }
 
+    // Defensive Price Tampering Validation:
+    // If a plan tier is specified, verify amount strictly matches server catalog
+    if (planTier && AUTHORIZED_PLAN_PRICES[planTier]) {
+      const expectedAmount = AUTHORIZED_PLAN_PRICES[planTier];
+      if (Math.round(amount) !== expectedAmount) {
+        console.warn(`Price tampering attempt detected! Provided: ${amount}, Expected: ${expectedAmount} for tier: ${planTier}`);
+        return res.status(400).json({ 
+          error: "Invalid transaction amount. Payment amount does not match authorized plan tier pricing." 
+        });
+      }
+    }
+
+    const tier = (planTier && typeof planTier === 'string') ? planTier.trim() : "Pro";
+
     const options = {
       amount: Math.round(amount),
       currency: currency.toUpperCase(),
       receipt: receipt || `rcpt_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
       notes: {
-        planTier: planTier || "Pro",
+        planTier: tier,
         app: "JobMerge"
       }
     };
@@ -212,6 +234,10 @@ app.post("/api/verify-payment", paymentLimiter, async (req, res) => {
       return res.status(400).json({ error: "Missing required payment verification fields" });
     }
 
+    // Sanitize and validate plan tier
+    const validTiers = Object.keys(AUTHORIZED_PLAN_PRICES);
+    const verifiedPlan = (planTier && validTiers.includes(planTier)) ? planTier : "Pro";
+
     const body = razorpay_order_id + "|" + razorpay_payment_id;
     const expectedSignature = crypto
       .createHmac("sha256", razorpayKeySecret)
@@ -231,7 +257,7 @@ app.post("/api/verify-payment", paymentLimiter, async (req, res) => {
         message: "Payment verified successfully",
         order_id: razorpay_order_id,
         payment_id: razorpay_payment_id,
-        planTier: planTier || "Pro"
+        planTier: verifiedPlan
       });
     } else {
       console.warn("Razorpay Signature Mismatch! Expected:", expectedSignature, "Received:", razorpay_signature);
@@ -2459,6 +2485,61 @@ function broadcastAdminEvent(event: any) {
   });
 }
 
+// Admin Authentication & Session Management
+function generateAdminToken(email: string): string {
+  const secret = process.env.ADMIN_PASSWORD || "admin123";
+  const timestamp = Date.now();
+  const signature = crypto.createHmac("sha256", secret).update(`${email}:${timestamp}`).digest("hex");
+  return Buffer.from(JSON.stringify({ email, timestamp, signature })).toString("base64");
+}
+
+function verifyAdminToken(tokenStr?: string): boolean {
+  if (!tokenStr) return false;
+  try {
+    const raw = Buffer.from(tokenStr, "base64").toString("utf8");
+    const { email, timestamp, signature } = JSON.parse(raw);
+    const secret = process.env.ADMIN_PASSWORD || "admin123";
+    const adminEmail = (process.env.ADMIN_EMAIL || "avasarama04@gmail.com").toLowerCase().trim();
+
+    if (email !== adminEmail) return false;
+    // Expire token after 24 hours
+    if (Date.now() - timestamp > 24 * 60 * 60 * 1000) return false;
+
+    const expectedSig = crypto.createHmac("sha256", secret).update(`${email}:${timestamp}`).digest("hex");
+    const sigBuf = Buffer.from(signature, "utf8");
+    const expBuf = Buffer.from(expectedSig, "utf8");
+    return sigBuf.length === expBuf.length && crypto.timingSafeEqual(sigBuf, expBuf);
+  } catch {
+    return false;
+  }
+}
+
+export const adminAuthMiddleware = (req: express.Request, res: express.Response, next: express.NextFunction) => {
+  const authHeader = req.headers.authorization;
+  const adminKey = req.headers["x-admin-key"] as string | undefined;
+
+  let token = "";
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    token = authHeader.slice(7).trim();
+  } else if (adminKey) {
+    token = adminKey.trim();
+  }
+
+  const adminPass = process.env.ADMIN_PASSWORD || "admin123";
+  const passBuf = Buffer.from(token || "");
+  const expBuf = Buffer.from(adminPass);
+  const isDirectPasswordValid = passBuf.length === expBuf.length && crypto.timingSafeEqual(passBuf, expBuf);
+
+  if (isDirectPasswordValid || verifyAdminToken(token)) {
+    return next();
+  }
+
+  return res.status(401).json({
+    success: false,
+    error: "Unauthorized: Valid administrator authorization token or credentials required."
+  });
+};
+
 // 0. Super Admin Secure Authentication Endpoint
 app.post("/api/admin/login", authLimiter, async (req, res) => {
   try {
@@ -2484,8 +2565,11 @@ app.post("/api/admin/login", authLimiter, async (req, res) => {
       return res.status(401).json({ success: false, error: "Access Denied: Invalid administrator credentials." });
     }
 
+    const token = generateAdminToken(adminEmail);
+
     return res.json({
       success: true,
+      token,
       admin: {
         email: adminEmail,
         name: "Super Admin",
@@ -2498,7 +2582,7 @@ app.post("/api/admin/login", authLimiter, async (req, res) => {
 });
 
 // 1. GET Real Authoritative Platform Metrics
-app.get("/api/admin/metrics", async (req, res) => {
+app.get("/api/admin/metrics", adminAuthMiddleware, async (req, res) => {
   try {
     let totalUsers = 0;
     let totalApplications = 0;
@@ -2567,7 +2651,7 @@ app.get("/api/admin/metrics", async (req, res) => {
 });
 
 // 2. GET Real Registered Candidates with Unified Governance
-app.get("/api/admin/users", async (req, res) => {
+app.get("/api/admin/users", adminAuthMiddleware, async (req, res) => {
   try {
     const { search, plan, status } = req.query;
     let candidates: any[] = [];
@@ -2695,7 +2779,7 @@ app.get("/api/admin/users", async (req, res) => {
 });
 
 // 3. GET Candidate 360° Dossier (Deep Inspection)
-app.get("/api/admin/user/:email/details", async (req, res) => {
+app.get("/api/admin/user/:email/details", adminAuthMiddleware, async (req, res) => {
   try {
     const email = decodeURIComponent(req.params.email).toLowerCase();
     const gov = getUserGovernance(email);
@@ -2769,7 +2853,7 @@ app.get("/api/admin/user/:email/details", async (req, res) => {
 });
 
 // 4. Admin User Plan Mutation (Promote / Demote)
-app.post("/api/admin/user/plan", async (req, res) => {
+app.post("/api/admin/user/plan", adminAuthMiddleware, async (req, res) => {
   try {
     const { email, newPlan, reason, adminEmail } = req.body;
     if (!email || !newPlan) {
@@ -2804,7 +2888,7 @@ app.post("/api/admin/user/plan", async (req, res) => {
 });
 
 // Backwards-compatible legacy route for /api/admin/promote-user
-app.post("/api/admin/promote-user", async (req, res) => {
+app.post("/api/admin/promote-user", adminAuthMiddleware, async (req, res) => {
   const { userId, email, newPlan } = req.body;
   const targetEmail = email || userId;
   if (!targetEmail || !newPlan) {
@@ -2821,7 +2905,7 @@ app.post("/api/admin/promote-user", async (req, res) => {
 });
 
 // 5. Admin User Governance Mutation (Block / Suspend / Reactivate)
-app.post("/api/admin/user/status", async (req, res) => {
+app.post("/api/admin/user/status", adminAuthMiddleware, async (req, res) => {
   try {
     const { email, status, reason, adminEmail } = req.body;
     if (!email || !status) {
@@ -2861,7 +2945,7 @@ app.post("/api/admin/user/status", async (req, res) => {
 });
 
 // 6. Admin User Quota & Usage Reset
-app.post("/api/admin/user/reset-usage", async (req, res) => {
+app.post("/api/admin/user/reset-usage", adminAuthMiddleware, async (req, res) => {
   try {
     const { email, usageType, adminEmail } = req.body;
     if (!email) {
@@ -2877,14 +2961,14 @@ app.post("/api/admin/user/reset-usage", async (req, res) => {
 });
 
 // 7. GET Admin Audit Logs
-app.get("/api/admin/audit-logs", (req, res) => {
+app.get("/api/admin/audit-logs", adminAuthMiddleware, (req, res) => {
   const email = req.query.email as string | undefined;
   const logs = getAuditLogs(email);
   return res.json(logs);
 });
 
 // 8. GET Full User Export for Admin
-app.get("/api/admin/export", async (req, res) => {
+app.get("/api/admin/export", adminAuthMiddleware, async (req, res) => {
   try {
     let users: any[] = [];
     if (supabase) {
@@ -2998,7 +3082,7 @@ app.get("/api/portfolios", async (req, res) => {
 });
 
 // Admin Portfolio Management: POST, PATCH, DELETE
-app.post("/api/admin/portfolios", async (req, res) => {
+app.post("/api/admin/portfolios", adminAuthMiddleware, async (req, res) => {
   try {
     const body = req.body || {};
     const fallbackPath = path.join(process.cwd(), "data", "portfolio_templates.json");
@@ -3064,7 +3148,7 @@ app.post("/api/admin/portfolios", async (req, res) => {
   }
 });
 
-app.patch("/api/admin/portfolios", async (req, res) => {
+app.patch("/api/admin/portfolios", adminAuthMiddleware, async (req, res) => {
   try {
     const body = req.body || {};
     const id = body.id;
@@ -3109,7 +3193,7 @@ app.patch("/api/admin/portfolios", async (req, res) => {
   }
 });
 
-app.delete("/api/admin/portfolios", async (req, res) => {
+app.delete("/api/admin/portfolios", adminAuthMiddleware, async (req, res) => {
   try {
     const id = (req.query.id as string) || req.body?.id;
     if (!id) return res.status(400).json({ success: false, error: "Missing id" });

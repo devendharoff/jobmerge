@@ -88,7 +88,7 @@ export function customizeTemplateMarkdown(
     : 'https://jobmerge.ai';
 
   // 1. Clean and normalize all GitSkins API URLs (strip Pro watermarks and proxy via /api/readme-image)
-  result = result.replace(/https:\/\/www\.gitskins\.com\/api\/section\/[a-zA-Z0-9_\-]+[^"'\s>]*/g, (matchedUrl) => {
+  result = result.replace(/https:\/\/www\.gitskins\.com\/api\/(?:section|readme-reference)\/[a-zA-Z0-9_\-]+[^"'\s>]*/g, (matchedUrl) => {
     // If it's the highlights section, replace with 100% free unwatermarked github-readme-stats
     if (matchedUrl.includes('/api/section/highlights')) {
       return `https://github-readme-stats.vercel.app/api?username=${encodeURIComponent(currentUsername)}&show_icons=true&theme=${statsTheme}`;
@@ -175,7 +175,7 @@ export function customizeTemplateMarkdown(
   }
 
   // Replace website
-  if (profile.socials.portfolio && profile.socials.portfolio !== 'https://antfu.me') {
+  if (profile.socials?.portfolio && profile.socials.portfolio !== 'https://antfu.me') {
     result = result.replace(/https:\/\/antfu\.me/g, profile.socials.portfolio);
     result = result.replace(/antfu\.me/g, profile.socials.portfolio.replace(/^https?:\/\//, ''));
   }
@@ -353,7 +353,7 @@ export function renderReadmeToHtml(markdown: string, isDark: boolean = true): st
   let html = markdown;
 
   // Route any gitskins.com asset directly through local /api/readme-image proxy so in-app preview strips the watermark
-  html = html.replace(/https:\/\/www\.gitskins\.com\/api\/section\/[a-zA-Z0-9_\-]+[^"'\s>]*/g, (url) => {
+  html = html.replace(/https:\/\/www\.gitskins\.com\/api\/(?:section|readme-reference)\/[a-zA-Z0-9_\-]+[^"'\s>]*/g, (url) => {
     return `/api/readme-image?path=${encodeURIComponent(url)}`;
   });
   // Also normalize any absolute host URL to local relative path for faster, reliable in-app preview
