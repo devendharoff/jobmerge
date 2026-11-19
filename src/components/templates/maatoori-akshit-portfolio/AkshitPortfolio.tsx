@@ -70,9 +70,14 @@ const extractYouTubeId = (url: string): string => {
 
 const VideoCard = ({ video, idx, isShort }: { video: any, idx: number, isShort?: boolean, key?: any }) => {
   const [isHovered, setIsHovered] = React.useState(false);
-  const isUploaded = video.id.startsWith('http://') || video.id.startsWith('https://');
-  const isLocal = video.id.endsWith('.mp4') || isUploaded;
+  const rawId = String(video.video_id || video.id || '');
+  const isUploaded = rawId.startsWith('http://') || rawId.startsWith('https://');
+  const isLocal = rawId.endsWith('.mp4') || isUploaded;
   const isInstagram = video.type === 'instagram';
+
+  const videoSrc = isUploaded 
+    ? rawId 
+    : (rawId.startsWith('/') ? rawId : `/portfolios/maatoori-akshit-portfolio/${rawId}`);
 
   return (
     <motion.div
@@ -112,7 +117,7 @@ const VideoCard = ({ video, idx, isShort }: { video: any, idx: number, isShort?:
       {isLocal ? (
         <video
           className={`absolute inset-0 w-full h-full ${isShort ? 'object-contain bg-black' : 'object-cover'} relative z-0`}
-          src={isUploaded ? video.id : `/${video.id}`}
+          src={videoSrc}
           muted
           loop
           playsInline
@@ -120,18 +125,18 @@ const VideoCard = ({ video, idx, isShort }: { video: any, idx: number, isShort?:
       ) : isInstagram ? (
         <iframe
           className="absolute inset-0 w-full h-full relative z-0"
-          src={`https://www.instagram.com/reels/${video.id}/embed`}
+          src={`https://www.instagram.com/reels/${rawId}/embed`}
           title={video.title}
-          allowFullScreen>
-        </iframe>
+          allowFullScreen
+        />
       ) : (
         <iframe
           className="absolute inset-0 w-full h-full relative z-0"
-          src={`https://www.youtube.com/embed/${video.id}?enablejsapi=1&rel=0&modestbranding=1&controls=0&showinfo=0&playlist=${video.id}&loop=1&mute=1&autoplay=1`}
+          src={`https://www.youtube.com/embed/${rawId}?enablejsapi=1&rel=0&modestbranding=1&controls=0&showinfo=0&playlist=${rawId}&loop=1&mute=1&autoplay=1`}
           title={video.title}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen>
-        </iframe>
+          allowFullScreen
+        />
       )}
       {!isInstagram && (
         <div className={`absolute inset-0 z-20 pointer-events-none bg-black/10 group-hover:bg-transparent transition-all duration-500 flex items-center justify-center ${isHovered ? 'opacity-0 scale-150' : 'opacity-100 scale-100'}`}>

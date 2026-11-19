@@ -4,6 +4,26 @@ import path from 'path';
 import { supabase } from '@/src/supabaseClient';
 import { PORTFOLIO_TEMPLATES, PortfolioTemplate } from '@/src/data/portfoliosData';
 
+const GITHUB_PORTFOLIO_SLUGS = [
+  'devendhar-portfolio-animated',
+  'devendhar-portfolio-cinematic',
+  'devendhar-portfolio-minimal',
+  'devendhar-portfolio-3d',
+  'maatoori-akshit-portfolio',
+  'video-portfolio'
+];
+
+function prioritizeGithubPortfolios(templates: PortfolioTemplate[]): PortfolioTemplate[] {
+  return [...templates].sort((a, b) => {
+    const aIndex = GITHUB_PORTFOLIO_SLUGS.indexOf(a.slug);
+    const bIndex = GITHUB_PORTFOLIO_SLUGS.indexOf(b.slug);
+    if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
+    if (aIndex !== -1) return -1;
+    if (bIndex !== -1) return 1;
+    return 0;
+  });
+}
+
 function getLocalFallbackTemplates(): PortfolioTemplate[] {
   try {
     const filePath = path.join(process.cwd(), 'data', 'portfolio_templates.json');
@@ -77,11 +97,13 @@ export async function GET(request: Request) {
             );
           }
 
+          const prioritized = prioritizeGithubPortfolios(templates);
+
           return NextResponse.json({
             success: true,
             source: 'supabase',
-            count: templates.length,
-            data: templates
+            count: prioritized.length,
+            data: prioritized
           });
         }
       } catch (dbErr) {
@@ -105,11 +127,13 @@ export async function GET(request: Request) {
       );
     }
 
+    const prioritizedFallback = prioritizeGithubPortfolios(fallback);
+
     return NextResponse.json({
       success: true,
       source: 'local_fallback',
-      count: fallback.length,
-      data: fallback
+      count: prioritizedFallback.length,
+      data: prioritizedFallback
     });
   } catch (error: any) {
     console.error('[Portfolios API] Failed to fetch portfolio templates:', error);
