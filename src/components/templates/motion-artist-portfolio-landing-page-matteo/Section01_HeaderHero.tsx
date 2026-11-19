@@ -109,7 +109,7 @@ function a() {
         y: 0,
         isHovering: !1
       }),
-      y = i.default.useRef(null);
+      y = React.useRef(null);
     useEffect(() => {
       let e = () => {
         try {
@@ -409,7 +409,7 @@ function a() {
                       ease: [.22, 1, .36, 1]
                     }
                   }
-                }} className="flex items-center justify-center">{<l.ArrowUpRight className="w-[18px] sm:w-[22px] h-[18px] sm:h-[22px] text-[#FC6003] stroke-[2.5]" />}</motion.div>}</div>}</motion.button>}</motion.div>}</motion.div>}{<AnimatePresence>{u && <motion.div initial={{
+                }} className="flex items-center justify-center">{<ArrowUpRight className="w-[18px] sm:w-[22px] h-[18px] sm:h-[22px] text-[#FC6003] stroke-[2.5]" />}</motion.div>}</div>}</motion.button>}</motion.div>}</motion.div>}{<AnimatePresence>{u && <motion.div initial={{
             opacity: 0
           }} animate={{
             opacity: 1

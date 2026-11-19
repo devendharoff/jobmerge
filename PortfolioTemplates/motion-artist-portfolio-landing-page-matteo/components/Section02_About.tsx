@@ -95,9 +95,9 @@ export default function Section02_About() {
         }
       }
     },
-    d = i.default.useRef(null),
-    [p, x] = i.default.useState(1);
-  return i.default.useEffect(() => {
+    d = React.useRef(null),
+    [p, x] = React.useState(1);
+  return React.useEffect(() => {
     let e = () => {
       if (d.current) {
         let e = d.current.parentElement?.offsetWidth || window.innerWidth;

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
-s.default.registerPlugin(r.ScrollTrigger, i.useGSAP);
+gsap.registerPlugin(r.ScrollTrigger, i.useGSAP);
 let l = [{
     title: "Short-form & Reels",
     text: "Hooks in the first second. Built for Reels, TikTok and Shorts."
@@ -73,8 +73,8 @@ export default function Section04_Services() {
   let e = React.useRef(null);
   React.useEffect(() => {
     let t = e.current,
-      a = s.default.utils.selector(t),
-      r = s.default.matchMedia();
+      a = gsap.utils.selector(t),
+      r = gsap.matchMedia();
     return r.add("(min-width: 1024px)", () => {
       let e = typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false,
         r = [...t.querySelectorAll("[data-arc]")],
@@ -115,7 +115,7 @@ export default function Section04_Services() {
         };
       Comp_X();
       let m = new ResizeObserver(Comp_X);
-      return (m.observe(n), e) ? (d.p = 1, h()) : (s.default.to(d, {
+      return (m.observe(n), e) ? (d.p = 1, h()) : (gsap.to(d, {
         p: 1,
         ease: "none",
         onUpdate: h,
@@ -125,7 +125,7 @@ export default function Section04_Services() {
           end: "bottom 72%",
           scrub: 1
         }
-      }), s.default.fromTo(a("[data-line]"), {
+      }), gsap.fromTo(a("[data-line]"), {
         yPercent: 110
       }, {
         yPercent: 0,
@@ -137,7 +137,7 @@ export default function Section04_Services() {
           start: "top 55%",
           toggleActions: "play none none reverse"
         }
-      }), s.default.fromTo(a("[data-center-fade]"), {
+      }), gsap.fromTo(a("[data-center-fade]"), {
         opacity: 0,
         y: 30
       }, {
@@ -153,7 +153,7 @@ export default function Section04_Services() {
         }
       })), () => m.disconnect();
     }), r.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
-      a("[data-m-item]").forEach(e => s.default.fromTo(e, {
+      a("[data-m-item]").forEach(e => gsap.fromTo(e, {
         y: 40,
         opacity: 0
       }, {
@@ -166,7 +166,7 @@ export default function Section04_Services() {
           start: "top 90%",
           toggleActions: "play none none reverse"
         }
-      })), s.default.fromTo(a("[data-line]"), {
+      })), gsap.fromTo(a("[data-line]"), {
         yPercent: 110
       }, {
         yPercent: 0,
@@ -184,7 +184,7 @@ export default function Section04_Services() {
   });
   let r = p(1, 0),
     n = p(1, 180);
-  return <section id="services" aria-labelledby="services-title" ref={e} data-thread-invert={!0} className="kx-services relative overflow-hidden">{<style>{c}</img>}{<h2 id="services-title" className="sr-only">Video editing services</h2>}{<div aria-hidden={!0} className="pointer-events-none absolute inset-0 opacity-[0.08]" style={{
+  return <section id="services" aria-labelledby="services-title" ref={e} data-thread-invert={!0} className="kx-services relative overflow-hidden">{<h2 id="services-title" className="sr-only">Video editing services</h2>}{<div aria-hidden={!0} className="pointer-events-none absolute inset-0 opacity-[0.08]" style={{
       backgroundImage: "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
       backgroundSize: "8.33vw 8.33vw"
     }} />}{<div className="relative hidden px-[3.16vw] pb-[6vw] pt-[8vw] lg:block">{<div className="flex items-start justify-between text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.1em]">{<p>{<span className="text-white/60">(04)</span>} Services</p>}{<p className="text-right text-white/60">08 crafts{<br />}one editor</p>}</div>}{<div data-ring-stage={!0} className="relative mx-auto mt-[2vw] h-[max(900px,118vh)] w-full">{<svg data-ring-svg={!0} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden={!0}>{<path data-arc={!0} fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" style={{

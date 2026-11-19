@@ -378,7 +378,7 @@ export default function Section07_Works() {
     return e = requestAnimationFrame(a), () => cancelAnimationFrame(e);
   }, [r, i]);
   let w = s.tiles[4];
-  return <section id="gallery" className={`gal ${e ? "gal-d" : "gal-m"}`}>{<style>{m + f}</img>}{<div ref={r} className="gal-track">{<div ref={v} className="gal-near" aria-hidden={!0} />}{<div ref={i} className="gal-stage">{<div className="gal-grid">{s.tiles.map((e, a) => <Comp_L m={e} play={u && !b} />)}</div>}{<div className="gal-mask" aria-hidden={!0} />}{<div className="gal-meta" aria-hidden={!0}>{<span>{s.year}</span>}{<span>{s.duration} {<em>{s.durationLabel}</em>}</span>}</div>}{<h2 className="gal-title">{s.title}</h2>}{<button className="gal-play" onClick={() => y(!0)} aria-label="Play listings film">{<span className="gal-play-in">{<Comp_C />}</span>}</button>}{<div className="gal-fblur" aria-hidden={!0}>{Array.from({
+  return <section id="gallery" className={`gal ${e ? "gal-d" : "gal-m"}`}>{<div ref={r} className="gal-track">{<div ref={v} className="gal-near" aria-hidden={!0} />}{<div ref={i} className="gal-stage">{<div className="gal-grid">{s.tiles.map((e, a) => <Comp_L m={e} play={u && !b} />)}</div>}{<div className="gal-mask" aria-hidden={!0} />}{<div className="gal-meta" aria-hidden={!0}>{<span>{s.year}</span>}{<span>{s.duration} {<em>{s.durationLabel}</em>}</span>}</div>}{<h2 className="gal-title">{s.title}</h2>}{<button className="gal-play" onClick={() => y(!0)} aria-label="Play listings film">{<span className="gal-play-in">{<Comp_C />}</span>}</button>}{<div className="gal-fblur" aria-hidden={!0}>{Array.from({
             length: 8
           }, (e, a) => <span style={{
             "--k": a

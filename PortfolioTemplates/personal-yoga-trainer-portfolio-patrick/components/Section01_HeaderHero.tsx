@@ -185,7 +185,5 @@ let i = "https://cdn.jiro.build/Patrick/All%20SVG/brand%20logo%20with%20name.svg
                 scale: 1.02
               }} whileTap={{
                 scale: .98
-              }} className="w-full mt-2 py-3 bg-[#E1E5A5] text-[#10120E] font-['Inter_Tight'] font-medium text-base rounded-xl hover:bg-[#d8dc96] transition-colors cursor-pointer">Reserve Spot Now</motion.button>}</form>}</motion.div>}</div>}</AnimatePresence>}{<style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Inter+Tight:ital,wght@0,300..900;1,300..900&display=swap');
-      `}</img>}</header>;
+              }} className="w-full mt-2 py-3 bg-[#E1E5A5] text-[#10120E] font-['Inter_Tight'] font-medium text-base rounded-xl hover:bg-[#d8dc96] transition-colors cursor-pointer">Reserve Spot Now</motion.button>}</form>}</motion.div>}</div>}</AnimatePresence>}</header>;
   });

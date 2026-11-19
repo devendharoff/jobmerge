@@ -270,7 +270,7 @@ export default function Section10_About() {
     }), window.addEventListener("resize", v), i = requestAnimationFrame(f), () => {
       window.removeEventListener("scroll", m), window.removeEventListener("resize", v), cancelAnimationFrame(i);
     };
-  }, [Comp_S, Comp_O, e]), <section id="cta" className={`cta ${r ? "cta-d" : "cta-m"}`}>{<style>{h + m}</img>}{<div ref={Comp_S} className="cta-track">{<div className="cta-stage">{<Comp_L />}{<div className="cta-heading" role="heading" aria-level={2} aria-label={i.lines.map(e => e.replace(/\[\[|\]\]/g, "")).join(" ")}>{<div ref={Comp_O} className="cta-drum" aria-hidden={!0}>{Array.from({
+  }, [Comp_S, Comp_O, e]), <section id="cta" className={`cta ${r ? "cta-d" : "cta-m"}`}>{<div ref={Comp_S} className="cta-track">{<div className="cta-stage">{<Comp_L />}{<div className="cta-heading" role="heading" aria-level={2} aria-label={i.lines.map(e => e.replace(/\[\[|\]\]/g, "")).join(" ")}>{<div ref={Comp_O} className="cta-drum" aria-hidden={!0}>{Array.from({
               length: 1
             }, () => i.lines).flat().map((e, a) => <span className="cta-line">{<Comp_N text={e} />}</span>)}</div>}</div>}{<Comp_P isDesktop={r} />}</div>}</div>}</section>;
 }

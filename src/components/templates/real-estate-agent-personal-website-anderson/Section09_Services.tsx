@@ -436,7 +436,7 @@ export default function Section09_Services() {
     },
     E = e => <Comp_M sh={N} ghost={e} />,
     M = e => <Comp_F sh={N} ghost={e} />;
-  return <section id="pricing" className={`prz ${e ? "prz-d" : "prz-m"}`}>{<style>{y + w}</img>}{<Comp_U />}{e ? <div ref={Comp_I} className="prz-track">{<div className="prz-stage">{<Comp_G />}{<Comp_X>{<Comp_V className="prz-plan" style={{
+  return <section id="pricing" className={`prz ${e ? "prz-d" : "prz-m"}`}>{<Comp_U />}{e ? <div ref={Comp_I} className="prz-track">{<div className="prz-stage">{<Comp_G />}{<Comp_X>{<Comp_V className="prz-plan" style={{
             "--dk": "var(--d0, 0)"
           }} render={E} />}{<Comp_V className="prz-call" style={{
             "--dk": "var(--d1, 0)"

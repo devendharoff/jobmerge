@@ -347,15 +347,7 @@ function CinematicProjectReveal() {
         </div>
       </div>
 
-      <style>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-4px); }
-        }
-        .animate-float {
-          animation: float 4s ease-in-out infinite;
-        }
-      `}</img>
+      </style>
     </div>
   );
 }

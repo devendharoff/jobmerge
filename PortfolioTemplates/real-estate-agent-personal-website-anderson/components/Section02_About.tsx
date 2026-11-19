@@ -341,5 +341,5 @@ export default function Section02_About() {
       return t(), window.addEventListener("resize", t), () => window.removeEventListener("resize", t);
     }, []), t;
   }();
-  return <section id="about" className={`abt ${e ? "abt-d" : "abt-m"}`}>{<style>{v + u}</img>}{<div className="abt-upper">{<p className="abt-label">{r.label}</p>}{<div className="abt-right">{<Comp_S text={r.statement} className="abt-statement" />}{<Comp_O className="abt-stats" />}</div>}</div>}{<Comp_L className="abt-photos" />}{<Comp_F />}</section>;
+  return <section id="about" className={`abt ${e ? "abt-d" : "abt-m"}`}>{<div className="abt-upper">{<p className="abt-label">{r.label}</p>}{<div className="abt-right">{<Comp_S text={r.statement} className="abt-statement" />}{<Comp_O className="abt-stats" />}</div>}</div>}{<Comp_L className="abt-photos" />}{<Comp_F />}</section>;
 }

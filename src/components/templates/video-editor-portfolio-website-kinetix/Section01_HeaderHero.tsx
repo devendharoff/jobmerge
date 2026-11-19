@@ -12,7 +12,7 @@ function o(e) {
       once: !0
     }), () => window.removeEventListener("kx:loaded", t);
   }
-  s.default.registerPlugin(r.ScrollTrigger, l.useGSAP);
+  gsap.registerPlugin(r.ScrollTrigger, l.useGSAP);
   let a = "KINETIX",
     h = "New York, USA",
     c = [{
@@ -130,7 +130,7 @@ function o(e) {
       [b, k] = useState(!1),
       C = useRef(null);
     useGSAP(() => {
-      let e = s.default.matchMedia();
+      let e = gsap.matchMedia();
       e.add({
         reduce: "(prefers-reduced-motion: reduce)",
         ok: "(prefers-reduced-motion: no-preference)"
@@ -138,10 +138,10 @@ function o(e) {
         let {
           reduce: t
         } = e.conditions;
-        t || (s.default.set("[data-nav-item]", {
+        t || (gsap.set("[data-nav-item]", {
           yPercent: -120,
           opacity: 0
-        }), o(() => s.default.to("[data-nav-item]", {
+        }), o(() => gsap.to("[data-nav-item]", {
           yPercent: 0,
           opacity: 1,
           duration: 1.2,
@@ -155,7 +155,7 @@ function o(e) {
           let e = window.scrollY;
           if (!r.current) return;
           let i = e > t && e > 120;
-          s.default.to(r.current, {
+          gsap.to(r.current, {
             yPercent: i ? -110 : 0,
             duration: .6,
             ease: "power3.out",
@@ -165,7 +165,7 @@ function o(e) {
       window.addEventListener("scroll", i, {
         passive: !0
       });
-      let l = s.default.timeline({
+      let l = gsap.timeline({
         paused: !0,
         defaults: {
           ease: "expo.inOut"
@@ -213,7 +213,7 @@ function o(e) {
         i = n.current;
       if (!t || !i || !t.parentElement) return;
       let r = t.offsetLeft - 8;
-      s.default.to(i, {
+      gsap.to(i, {
         x: r,
         duration: .7,
         ease: "expo.out"
@@ -225,7 +225,7 @@ function o(e) {
       return window.addEventListener("resize", t), document.fonts?.ready.then(() => S(w)), () => {
         clearTimeout(e), window.removeEventListener("resize", t);
       };
-    }, [w]), <div ref={e} className="kx-nav">{<style>{f}</img>}{<header ref={r} className={`fixed inset-x-0 top-0 z-50 text-white transition-[mix-blend-mode] ${b ? "" : "mix-blend-difference"}`} style={{
+    }, [w]), <div ref={e} className="kx-nav">{<header ref={r} className={`fixed inset-x-0 top-0 z-50 text-white transition-[mix-blend-mode] ${b ? "" : "mix-blend-difference"}`} style={{
         height: "clamp(64px, 4.63vw, 96px)"
       }}>{<div className="relative mx-auto flex h-full items-center justify-between px-5 lg:px-[3.16vw]">{<a href="#home" onClick={e => {
             e.preventDefault(), p("#home");
@@ -309,7 +309,7 @@ function o(e) {
         k = (e = !1) => {
           if (!g) return;
           let t = b();
-          w?.kill(), e || n ? (v.len = t, y()) : w = s.default.to(v, {
+          w?.kill(), e || n ? (v.len = t, y()) : w = gsap.to(v, {
             len: t,
             duration: .6,
             ease: "power3.out",
@@ -491,7 +491,7 @@ function o(e) {
       E.observe(document.body), document.fonts?.ready.then(() => r.ScrollTrigger.refresh());
       let T = setTimeout(C, 300),
         L = o(() => {
-          g = !0, v.len = 0, y(), w?.kill(), w = s.default.to(v, {
+          g = !0, v.len = 0, y(), w?.kill(), w = gsap.to(v, {
             len: b(),
             duration: 2.2 * !n,
             ease: "power2.inOut",
@@ -536,7 +536,7 @@ function o(e) {
           c: 0,
           t: 0
         },
-        p = s.default.timeline();
+        p = gsap.timeline();
       return p.to(n, {
         strokeDashoffset: 0,
         duration: 2.7,
@@ -666,15 +666,15 @@ html.lenis, html.lenis body { height: auto; }
       });
       window.__kxLenis = e, e.on("scroll", r.ScrollTrigger.update);
       let t = t => e.raf(1e3 * t);
-      s.default.ticker.add(t), s.default.ticker.lagSmoothing(0), window.__kxLoaded || e.stop();
+      gsap.ticker.add(t), gsap.ticker.lagSmoothing(0), window.__kxLoaded || e.stop();
       let i = o(() => e.start()),
         l = () => r.ScrollTrigger.refresh();
       return window.addEventListener("load", l), () => {
-        i(), window.removeEventListener("load", l), s.default.ticker.remove(t), e.destroy(), delete window.__kxLenis;
+        i(), window.removeEventListener("load", l), gsap.ticker.remove(t), e.destroy(), delete window.__kxLenis;
       };
     }, []), useGSAP(() => {
       let t = e.current,
-        i = s.default.matchMedia(),
+        i = gsap.matchMedia(),
         r = t.querySelectorAll("[data-tc]"),
         l = 0,
         n = () => {
@@ -683,21 +683,21 @@ html.lenis, html.lenis body { height: auto; }
             t = `00:${String(Math.floor(e / 1500) % 60).padStart(2, "0")}:${String(Math.floor(e / 25) % 60).padStart(2, "0")}:${String(e % 25).padStart(2, "0")}`;
           r.forEach(e => e.textContent = t);
         };
-      s.default.ticker.add(n);
+      gsap.ticker.add(n);
       let a = e => {
-        let t = s.default.utils.selector(e);
-        return s.default.set(t("[data-hl]"), {
+        let t = gsap.utils.selector(e);
+        return gsap.set(t("[data-hl]"), {
           yPercent: 40,
           opacity: 0,
           filter: "blur(22px)"
-        }), s.default.set(t("[data-pill-wrap]"), {
+        }), gsap.set(t("[data-pill-wrap]"), {
           scaleX: 0,
           opacity: 0
-        }), s.default.set(t("[data-rise], [data-side]"), {
+        }), gsap.set(t("[data-rise], [data-side]"), {
           y: 30,
           opacity: 0
         }), t("[data-meta]").forEach(e => e.style.opacity = "0"), o(() => {
-          s.default.timeline({
+          gsap.timeline({
             delay: .15
           }).to(t("[data-hl]"), {
             yPercent: 0,
@@ -726,11 +726,11 @@ html.lenis, html.lenis body { height: auto; }
             stagger: .08
           }, .9).add(() => {
             t("[data-meta]").forEach((e, t) => {
-              e.style.opacity = "1", s.default.delayedCall(.12 * t, () => function (e, t, i = 1) {
+              e.style.opacity = "1", gsap.delayedCall(.12 * t, () => function (e, t, i = 1) {
                 let r = {
                   p: 0
                 };
-                return s.default.to(r, {
+                return gsap.to(r, {
                   p: 1,
                   duration: i,
                   ease: "power2.out",
@@ -749,10 +749,10 @@ html.lenis, html.lenis body { height: auto; }
       };
       return i.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
         let e = t.querySelector("[data-hero-desktop]"),
-          i = s.default.utils.selector(e),
+          i = gsap.utils.selector(e),
           r = a(e),
           l = i("[data-hl-line]"),
-          n = s.default.timeline({
+          n = gsap.timeline({
             scrollTrigger: {
               trigger: e,
               start: "top top",
@@ -773,11 +773,11 @@ html.lenis, html.lenis body { height: auto; }
             ease: "none"
           }, 0),
           o = i("[data-pill]")[0],
-          h = s.default.quickTo(o, "x", {
+          h = gsap.quickTo(o, "x", {
             duration: .6,
             ease: "power3.out"
           }),
-          c = s.default.quickTo(o, "y", {
+          c = gsap.quickTo(o, "y", {
             duration: .6,
             ease: "power3.out"
           }),
@@ -792,9 +792,9 @@ html.lenis, html.lenis body { height: auto; }
           r(), n.scrollTrigger?.kill(), o.removeEventListener("pointermove", d), o.removeEventListener("pointerleave", p);
         };
       }), i.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => a(t.querySelector("[data-hero-mobile]"))), () => {
-        s.default.ticker.remove(n), i.revert();
+        gsap.ticker.remove(n), i.revert();
       };
     }, {
       scope: e
-    }), <section id="home" ref={e} aria-labelledby="home-title" className="kx-hero relative w-full bg-white">{<style>{z}</img>}{<h1 id="home-title" className="sr-only">Ethan Cole — freelance video editor & colorist in New York. I cut raw footage into stories.</h1>}{<k />}{<g />}{<y />}{<R />}{<P />}</section>;
+    }), <section id="home" ref={e} aria-labelledby="home-title" className="kx-hero relative w-full bg-white">{<h1 id="home-title" className="sr-only">Ethan Cole — freelance video editor & colorist in New York. I cut raw footage into stories.</h1>}{<k />}{<g />}{<y />}{<R />}{<P />}</section>;
   });

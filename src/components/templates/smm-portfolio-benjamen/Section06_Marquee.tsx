@@ -101,28 +101,7 @@ let n = [{
   };
 export default function Section06_Marquee() {
   let e = React.useRef(null);
-  return <div ref={e} id="results" className="w-full bg-[#FFFFFF] relative overflow-hidden text-[#000000] selection:bg-neutral-100">{<style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@100..900&family=Geist:wght@100..900&family=Inter:ital,wght@0,300..900;1,300..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap');
-        .font-shoulders { font-family: "Big Shoulders Display", sans-serif !important; }
-        .font-geist { font-family: "Geist", sans-serif !important; }
-        .font-sans { font-family: "Inter", sans-serif !important; }
-        .font-mono { font-family: "JetBrains Mono", monospace !important; }
-
-        @keyframes wave-move-left {
-          0% { transform: translate3d(0, 0, 0); }
-          100% { transform: translate3d(-50%, 0, 0); }
-        }
-        @keyframes wave-move-right {
-          0% { transform: translate3d(-50%, 0, 0); }
-          100% { transform: translate3d(0, 0, 0); }
-        }
-        .animate-wave-1 {
-          animation: wave-move-left 6s linear infinite;
-        }
-        .animate-wave-2 {
-          animation: wave-move-right 9s linear infinite;
-        }
-      `}</img>}{<div className="w-full max-w-[1440px] mx-auto px-4 md:px-8 lg:px-16 flex flex-col lg:flex-row gap-0 lg:gap-[36px]">{<div className="hidden lg:flex w-[186px] flex-shrink-0 border-r border-[rgba(0,0,0,0.10)]" />}{<div className="flex flex-col items-start xl:w-[1090px] w-full pb-[120px] gap-[64px] pt-12 lg:pt-[48px]">{<h2 variants={r} initial="hidden" whileInView="visible" viewport={{
+  return <div ref={e} id="results" className="w-full bg-[#FFFFFF] relative overflow-hidden text-[#000000] selection:bg-neutral-100">{<div className="w-full max-w-[1440px] mx-auto px-4 md:px-8 lg:px-16 flex flex-col lg:flex-row gap-0 lg:gap-[36px]">{<div className="hidden lg:flex w-[186px] flex-shrink-0 border-r border-[rgba(0,0,0,0.10)]" />}{<div className="flex flex-col items-start xl:w-[1090px] w-full pb-[120px] gap-[64px] pt-12 lg:pt-[48px]">{<h2 variants={r} initial="hidden" whileInView="visible" viewport={{
           once: !0,
           margin: "-120px"
         }} className="w-full text-[28px] sm:text-[38px] lg:text-[48px] font-medium leading-[1.3] sm:leading-[1.25] lg:leading-[1.12] tracking-[-1.44px] font-geist text-[#000000] text-left">{<div className="float-left flex items-center gap-[12px] h-[28px] sm:h-[36px] lg:h-[40px] mr-[48px] sm:mr-[72px] select-none">{<div className="w-[12px] h-[12px] rounded-full bg-[rgba(0,0,0,0.15)] flex-shrink-0 animate-pulse" />}{<span className="text-[18px] sm:text-[24px] font-medium tracking-[-0.24px] font-geist leading-none text-[#000000]">Result & Metrics</span>}</div>}{l.map((e, a) => <span className="inline-block whitespace-nowrap mr-[0.25em]">{e.split("").map((e, a) => <span variants={o} className="inline-block">{e}</span>)}</span>)}</h2>}{<div className="flex flex-col lg:flex-row items-center justify-center lg:justify-between w-full lg:w-[1090px] gap-[24px] lg:gap-[16px] mx-auto lg:mx-0">{n.map(e => <Comp_C item={e} />)}</div>}</div>}</div>}</div>;

@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
-s.default.registerPlugin(r.ScrollTrigger, i.useGSAP);
+gsap.registerPlugin(r.ScrollTrigger, i.useGSAP);
 let l = "hello@kinetix.studio",
   o = [{
     k: "Reply time",
@@ -54,10 +54,10 @@ export default function Section10_Contact() {
     [r, d] = React.useState(!1);
   React.useEffect(() => {
     let t = e.current,
-      a = s.default.utils.selector(t),
-      r = s.default.matchMedia();
+      a = gsap.utils.selector(t),
+      r = gsap.matchMedia();
     return r.add("(prefers-reduced-motion: no-preference)", () => {
-      s.default.timeline({
+      gsap.timeline({
         scrollTrigger: {
           trigger: t,
           start: "top 65%",
@@ -91,11 +91,11 @@ export default function Section10_Contact() {
         ease: "expo.out"
       }, .2);
       let e = a("[data-disc]")[0],
-        r = s.default.quickTo(e, "x", {
+        r = gsap.quickTo(e, "x", {
           duration: .8,
           ease: "power3.out"
         }),
-        i = s.default.quickTo(e, "y", {
+        i = gsap.quickTo(e, "y", {
           duration: .8,
           ease: "power3.out"
         }),
@@ -119,7 +119,7 @@ export default function Section10_Contact() {
     } catch {}
     d(!0), setTimeout(() => d(!1), 1800);
   };
-  return <section id="contact" aria-labelledby="contact-title" ref={e} data-thread-invert={!0} className="kx-contact relative overflow-hidden px-5 py-24 lg:min-h-screen lg:px-[3.16vw] lg:py-[8vw]">{<style>{p}</img>}{<h2 id="contact-title" className="sr-only">Contact — hire a freelance video editor</h2>}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute top-[3vw] hidden h-px w-px lg:block" style={{
+  return <section id="contact" aria-labelledby="contact-title" ref={e} data-thread-invert={!0} className="kx-contact relative overflow-hidden px-5 py-24 lg:min-h-screen lg:px-[3.16vw] lg:py-[8vw]">{<h2 id="contact-title" className="sr-only">Contact — hire a freelance video editor</h2>}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute top-[3vw] hidden h-px w-px lg:block" style={{
       left: "50%"
     }} />}{<div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-[3vw]">{<div className="lg:col-span-7">{<p className="text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.1em]">{<span style={{
             color: c

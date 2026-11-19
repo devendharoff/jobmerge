@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
-s.default.registerPlugin(r.ScrollTrigger, i.useGSAP);
+gsap.registerPlugin(r.ScrollTrigger, i.useGSAP);
 let l = e => `https://cdn.jiro.build/Jahid/Extra/Img/avater%200${e}.png`,
   o = [{
     text: "Ethan turned six hours of conference footage into a 90-second recap our CEO now opens every keynote with.",
@@ -77,10 +77,10 @@ export default function Section08_Testimonials() {
   let e = React.useRef(null);
   return React.useEffect(() => {
     let t = e.current,
-      a = s.default.utils.selector(t),
-      i = s.default.matchMedia();
+      a = gsap.utils.selector(t),
+      i = gsap.matchMedia();
     return i.add("(prefers-reduced-motion: no-preference)", () => {
-      s.default.fromTo(a("[data-line]"), {
+      gsap.fromTo(a("[data-line]"), {
         yPercent: 110
       }, {
         yPercent: 0,
@@ -110,7 +110,7 @@ export default function Section08_Testimonials() {
             let a = ((t - Comp_C.o) % Comp_D + Comp_D) % Comp_D;
             a > Comp_D / 2 && (a -= Comp_D);
             let r = Math.abs(a);
-            s.default.set(e, {
+            gsap.set(e, {
               rotate: 12.5 * a,
               scale: 1.04 - .045 * Math.min(r, 3),
               zIndex: 100 - Math.round(10 * r),
@@ -125,7 +125,7 @@ export default function Section08_Testimonials() {
         let a = x ? .03 : .18;
         Comp_C.o += (a + Comp_C.boost) * t / 1e3, Comp_C.boost *= .92, h();
       };
-      s.default.ticker.add(m);
+      gsap.ticker.add(m);
       let u = new IntersectionObserver(([e]) => p = e.isIntersecting);
       u.observe(i);
       let f = a("[data-fan-in]")[0],
@@ -137,9 +137,9 @@ export default function Section08_Testimonials() {
         end: () => `+=${window.innerHeight}`,
         pin: !0,
         onUpdate: e => {
-          Comp_C.boost = s.default.utils.clamp(-4, 4, Comp_C.boost + e.getVelocity() / 9e3);
+          Comp_C.boost = gsap.utils.clamp(-4, 4, Comp_C.boost + e.getVelocity() / 9e3);
         }
-      }), s.default.fromTo(f, {
+      }), gsap.fromTo(f, {
         yPercent: 60,
         rotate: 14,
         opacity: 0
@@ -155,12 +155,12 @@ export default function Section08_Testimonials() {
           toggleActions: "play none none reverse"
         }
       }), () => {
-        s.default.ticker.remove(m), u.disconnect(), f.removeEventListener("pointerenter", g), f.removeEventListener("pointerleave", v);
+        gsap.ticker.remove(m), u.disconnect(), f.removeEventListener("pointerenter", g), f.removeEventListener("pointerleave", v);
       };
     }), () => i.revert();
   }, {
     scope: e
-  }), <section id="testimonials" aria-labelledby="testimonials-title" ref={e} data-thread-invert={!0} className="kx-testi relative overflow-hidden">{<style>{n}</img>}{<h2 id="testimonials-title" className="sr-only">Client testimonials</h2>}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute top-0 hidden h-px w-px lg:block" style={{
+  }), <section id="testimonials" aria-labelledby="testimonials-title" ref={e} data-thread-invert={!0} className="kx-testi relative overflow-hidden">{<h2 id="testimonials-title" className="sr-only">Client testimonials</h2>}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute top-0 hidden h-px w-px lg:block" style={{
       left: "3vw"
     }} />}{<i data-thread="loop" data-thread-r="26" aria-hidden={!0} className="pointer-events-none absolute top-[62vh] hidden h-px w-px lg:block" style={{
       left: "3vw"

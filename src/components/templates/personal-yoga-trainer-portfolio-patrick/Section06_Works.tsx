@@ -196,7 +196,5 @@ export default function Section06_Works() {
               }} whileTap={{
                 scale: .98
               }} className="inline-flex items-center justify-center gap-3 bg-[#10120E] text-white pl-6 pr-2 py-1.5 rounded-full font-['Almarai'] font-normal text-[15px] sm:text-[16px] shadow-sm transition-all duration-300 group cursor-pointer">{<Comp_N>{i.buttonText}</Comp_N>}{<Comp_L className="w-8 h-8 rounded-full bg-[#E1E5A5] text-[#10120E]">{<Comp_X size={16} />}</Comp_L>}</a>}</div>}</div>;
-        })}</div>}</div>}{<style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Inter+Tight:ital,wght@0,300..900;1,300..900&display=swap');
-      `}</img>}</section>;
+        })}</div>}</div>}</section>;
 }

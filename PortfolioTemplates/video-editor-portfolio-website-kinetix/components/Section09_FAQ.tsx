@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
-s.default.registerPlugin(r.ScrollTrigger, i.useGSAP);
+gsap.registerPlugin(r.ScrollTrigger, i.useGSAP);
 let l = [{
     q: "How do we start a project?",
     a: "Send a short brief — goal, platform, deadline and a link to your footage. I reply within 24 hours with an edit plan and a fixed quote."
@@ -55,17 +55,17 @@ function Comp_D({
     let e = c.current,
       t = typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
     if (p.current) {
-      p.current = !1, s.default.set(e, {
+      p.current = !1, gsap.set(e, {
         height: o ? "auto" : 0
       });
       return;
     }
-    s.default.to(e, {
+    gsap.to(e, {
       height: o ? "auto" : 0,
       duration: .7 * !t,
       ease: "expo.out",
       onComplete: () => r.ScrollTrigger.refresh()
-    }), o && !t && s.default.fromTo(e.querySelector("p"), {
+    }), o && !t && gsap.fromTo(e.querySelector("p"), {
       y: 16,
       opacity: 0
     }, {
@@ -94,10 +94,10 @@ export default function Section09_FAQ() {
     })).filter(e => e.i % 2 == 1);
   React.useEffect(() => {
     let t = e.current,
-      a = s.default.utils.selector(t),
-      r = s.default.matchMedia();
+      a = gsap.utils.selector(t),
+      r = gsap.matchMedia();
     return r.add("(prefers-reduced-motion: no-preference)", () => {
-      s.default.fromTo(a("[data-line]"), {
+      gsap.fromTo(a("[data-line]"), {
         yPercent: 110
       }, {
         yPercent: 0,
@@ -109,7 +109,7 @@ export default function Section09_FAQ() {
           start: "top 70%",
           toggleActions: "play none none reverse"
         }
-      }), s.default.fromTo(a("[data-faq-img]"), {
+      }), gsap.fromTo(a("[data-faq-img]"), {
         clipPath: "inset(0 100% 0 0)"
       }, {
         clipPath: "inset(0 0% 0 0)",
@@ -120,7 +120,7 @@ export default function Section09_FAQ() {
           start: "top 70%",
           toggleActions: "play none none reverse"
         }
-      }), s.default.fromTo(a("[data-faq]"), {
+      }), gsap.fromTo(a("[data-faq]"), {
         y: 50,
         opacity: 0
       }, {
@@ -140,7 +140,7 @@ export default function Section09_FAQ() {
     scope: e
   });
   let x = e => o(t => t === e ? -1 : e);
-  return <section id="faqs" aria-labelledby="faqs-title" ref={e} className="kx-faq relative px-5 py-24 lg:px-[3.16vw] lg:py-[8vw]">{<style>{n}</img>}{<h2 id="faqs-title" className="sr-only">Frequently asked questions</h2>}{<div className="grid gap-8 lg:grid-cols-12 lg:gap-[3vw]">{<div className="lg:col-span-3">{<p className="text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.1em]">{<span className="text-[#002BBA]">(09)</span>} FAQs</p>}{<div data-thread="ring" data-thread-pad="14" className="relative mt-6 w-[180px] lg:w-[min(14vw,240px)]">{<div data-faq-img={!0} className="relative aspect-[6/5] overflow-hidden">{<img decoding="async" src="https://images.unsplash.com/photo-1490810194309-344b3661ba39?w=600&q=75&auto=format&fit=crop" alt="Editor working at the monitor" className="h-full w-full object-cover grayscale" loading="lazy" />}{<div className="absolute inset-0 bg-[#002BBA] mix-blend-screen opacity-40" />}</div>}</div>}</div>}{<div className="lg:col-span-8 lg:col-start-5">{<p aria-hidden="true" className="kx-display font-black uppercase leading-[0.86] text-[clamp(44px,11vw,72px)] md:text-[clamp(64px,8vw,88px)] lg:text-[clamp(72px,6vw,124px)]">{<span className="kx-mask">{<span data-line={!0}>Any questions?</span>}</span>}{<span className="kx-mask">{<span data-line={!0} className="text-[#002BBA]">I've got answers.</span>}</span>}</p>}{<p className="mt-6 max-w-[520px] text-[15px] md:text-[16px] lg:text-[17px] leading-[1.5] text-[#0B0F2E]/70">Everything you need to know before we start — from footage and file transfers to timelines and revisions.</p>}{<a href="#contact" className="kx-link mt-5 inline-block text-[14px] lg:text-[15px] font-semibold uppercase tracking-[0.06em]">Still unsure? Let's talk →</a>}</div>}</div>}{<div data-faq-grid={!0} className="relative mt-14 grid gap-3 lg:mt-[5vw] lg:grid-cols-2 lg:gap-[2.6vw]">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -top-[2.6vw] hidden h-px w-px lg:block" style={{
+  return <section id="faqs" aria-labelledby="faqs-title" ref={e} className="kx-faq relative px-5 py-24 lg:px-[3.16vw] lg:py-[8vw]">{<h2 id="faqs-title" className="sr-only">Frequently asked questions</h2>}{<div className="grid gap-8 lg:grid-cols-12 lg:gap-[3vw]">{<div className="lg:col-span-3">{<p className="text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.1em]">{<span className="text-[#002BBA]">(09)</span>} FAQs</p>}{<div data-thread="ring" data-thread-pad="14" className="relative mt-6 w-[180px] lg:w-[min(14vw,240px)]">{<div data-faq-img={!0} className="relative aspect-[6/5] overflow-hidden">{<img decoding="async" src="https://images.unsplash.com/photo-1490810194309-344b3661ba39?w=600&q=75&auto=format&fit=crop" alt="Editor working at the monitor" className="h-full w-full object-cover grayscale" loading="lazy" />}{<div className="absolute inset-0 bg-[#002BBA] mix-blend-screen opacity-40" />}</div>}</div>}</div>}{<div className="lg:col-span-8 lg:col-start-5">{<p aria-hidden="true" className="kx-display font-black uppercase leading-[0.86] text-[clamp(44px,11vw,72px)] md:text-[clamp(64px,8vw,88px)] lg:text-[clamp(72px,6vw,124px)]">{<span className="kx-mask">{<span data-line={!0}>Any questions?</span>}</span>}{<span className="kx-mask">{<span data-line={!0} className="text-[#002BBA]">I've got answers.</span>}</span>}</p>}{<p className="mt-6 max-w-[520px] text-[15px] md:text-[16px] lg:text-[17px] leading-[1.5] text-[#0B0F2E]/70">Everything you need to know before we start — from footage and file transfers to timelines and revisions.</p>}{<a href="#contact" className="kx-link mt-5 inline-block text-[14px] lg:text-[15px] font-semibold uppercase tracking-[0.06em]">Still unsure? Let's talk →</a>}</div>}</div>}{<div data-faq-grid={!0} className="relative mt-14 grid gap-3 lg:mt-[5vw] lg:grid-cols-2 lg:gap-[2.6vw]">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -top-[2.6vw] hidden h-px w-px lg:block" style={{
         left: "8%"
       }} />}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -top-[2.6vw] hidden h-px w-px lg:block" style={{
         left: "50%"

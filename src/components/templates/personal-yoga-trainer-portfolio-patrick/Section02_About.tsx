@@ -148,20 +148,5 @@ export default function Section02_About() {
             fontWeight: "normal"
           }}>MINDFUL YOGA LIVING</span>}{<span className="text-[#E1E5A5]">—</span>}{<span style={{
             fontWeight: "normal"
-          }}>MINDFUL YOGA</span>}{<span className="text-[#E1E5A5]">—</span>}</div>}</div>}</div>}{<style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Inter+Tight:ital,wght@0,300..900;1,300..900&display=swap');
-        @keyframes about-marquee-left {
-          0% { transform: translateX(0%); }
-          100% { transform: translateX(-50%); }
-        }
-        .animate-about-marquee {
-          display: flex;
-          width: max-content;
-          animation: about-marquee-left 42s linear infinite;
-          will-change: transform;
-        }
-        .animate-about-marquee:hover {
-          animation-play-state: paused;
-        }
-      `}</img>}</section>;
+          }}>MINDFUL YOGA</span>}{<span className="text-[#E1E5A5]">—</span>}</div>}</div>}</div>}</section>;
 }

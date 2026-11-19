@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
-s.default.registerPlugin(r.ScrollTrigger, i.useGSAP);
+gsap.registerPlugin(r.ScrollTrigger, i.useGSAP);
 let l = e => `https://images.unsplash.com/photo-${e}?w=1200&q=75&auto=format&fit=crop`,
   o = [{
     title: "Brief & footage",
@@ -57,8 +57,8 @@ export default function Section05_Testimonials() {
   let e = React.useRef(null);
   return React.useEffect(() => {
     let t = e.current,
-      a = s.default.utils.selector(t),
-      i = s.default.matchMedia(),
+      a = gsap.utils.selector(t),
+      i = gsap.matchMedia(),
       l = a("[data-tc]")[0],
       n = 0,
       d = () => {
@@ -68,8 +68,8 @@ export default function Section05_Testimonials() {
           a = Math.floor(e / 1500) % 60;
         l.textContent = `00:${String(a).padStart(2, "0")}:${String(t).padStart(2, "0")}:${String(e % 25).padStart(2, "0")}`;
       };
-    return s.default.ticker.add(d), i.add("(prefers-reduced-motion: no-preference)", () => {
-      s.default.fromTo(a("[data-line]"), {
+    return gsap.ticker.add(d), i.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(a("[data-line]"), {
         yPercent: 110
       }, {
         yPercent: 0,
@@ -82,7 +82,7 @@ export default function Section05_Testimonials() {
           toggleActions: "play none none reverse"
         }
       }), a("[data-step]").forEach(e => {
-        s.default.fromTo(e, {
+        gsap.fromTo(e, {
           y: 80,
           opacity: 0,
           clipPath: "inset(0 0 100% 0)"
@@ -112,9 +112,9 @@ export default function Section05_Testimonials() {
           let a = t > c ? 1 : -1;
           c = t, i.forEach((e, a) => e.classList.toggle("is-active", a === t)), l.forEach((e, a) => e.classList.toggle("is-on", a <= t)), n.textContent = o[t].title, d.textContent = String(t + 1).padStart(2, "0");
           let r = e[t];
-          s.default.set(r, {
+          gsap.set(r, {
             zIndex: ++p
-          }), s.default.fromTo(r, {
+          }), gsap.fromTo(r, {
             clipPath: a > 0 ? "inset(100% 0 0 0)" : "inset(0 0 100% 0)",
             scale: 1.25,
             filter: "blur(18px)"
@@ -132,7 +132,7 @@ export default function Section05_Testimonials() {
         start: "top 58%",
         end: "bottom 58%",
         onToggle: e => e.isActive && x(t)
-      })), s.default.fromTo(a("[data-proc-frame]"), {
+      })), gsap.fromTo(a("[data-proc-frame]"), {
         yPercent: 0
       }, {
         yPercent: -4,
@@ -145,11 +145,11 @@ export default function Section05_Testimonials() {
         }
       });
     }), () => {
-      s.default.ticker.remove(d), i.revert();
+      gsap.ticker.remove(d), i.revert();
     };
   }, {
     scope: e
-  }), <section id="process" aria-labelledby="process-title" ref={e} className="kx-process relative px-5 py-24 lg:px-[3.16vw] lg:py-[8vw]">{<style>{d}</img>}{<h2 id="process-title" className="sr-only">Video editing process</h2>}{<div className="grid gap-8 lg:grid-cols-12">{<div className="lg:col-span-7">{<p className="text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.1em]">{<span className="text-[#002BBA]">(05)</span>} Editing process</p>}{<p aria-hidden="true" className="kx-display mt-5 font-black uppercase leading-[0.86] text-[clamp(44px,11vw,72px)] md:text-[clamp(64px,8vw,88px)] lg:text-[clamp(72px,6vw,124px)]">{<span className="kx-mask">{<span data-line={!0}>My process,</span>}</span>}{<span className="kx-mask">{<span data-line={!0} className="text-[#002BBA]">your next cut.</span>}</span>}</p>}</div>}{<p className="self-end text-[15px] md:text-[16px] lg:text-[17px] leading-[1.5] text-[#0B0F2E]/70 lg:col-span-4 lg:col-start-9">A clear five-step workflow — from raw footage to final exports you can publish the same day. No guesswork, no missed deadlines.</p>}</div>}{<div className="mt-14 grid gap-10 lg:mt-[5vw] lg:grid-cols-12 lg:gap-[4vw]">{<div className="hidden lg:col-span-5 lg:block">{<div className="sticky top-[14vh]">{<div data-proc-frame={!0} className="relative aspect-[4/5] w-full overflow-hidden bg-[#0B0F2E]">{o.map((e, a) => <img decoding="async" data-proc-img={!0} src={e.image} alt={e.title} className="absolute inset-0 h-full w-full object-cover" style={{
+  }), <section id="process" aria-labelledby="process-title" ref={e} className="kx-process relative px-5 py-24 lg:px-[3.16vw] lg:py-[8vw]">{<h2 id="process-title" className="sr-only">Video editing process</h2>}{<div className="grid gap-8 lg:grid-cols-12">{<div className="lg:col-span-7">{<p className="text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.1em]">{<span className="text-[#002BBA]">(05)</span>} Editing process</p>}{<p aria-hidden="true" className="kx-display mt-5 font-black uppercase leading-[0.86] text-[clamp(44px,11vw,72px)] md:text-[clamp(64px,8vw,88px)] lg:text-[clamp(72px,6vw,124px)]">{<span className="kx-mask">{<span data-line={!0}>My process,</span>}</span>}{<span className="kx-mask">{<span data-line={!0} className="text-[#002BBA]">your next cut.</span>}</span>}</p>}</div>}{<p className="self-end text-[15px] md:text-[16px] lg:text-[17px] leading-[1.5] text-[#0B0F2E]/70 lg:col-span-4 lg:col-start-9">A clear five-step workflow — from raw footage to final exports you can publish the same day. No guesswork, no missed deadlines.</p>}</div>}{<div className="mt-14 grid gap-10 lg:mt-[5vw] lg:grid-cols-12 lg:gap-[4vw]">{<div className="hidden lg:col-span-5 lg:block">{<div className="sticky top-[14vh]">{<div data-proc-frame={!0} className="relative aspect-[4/5] w-full overflow-hidden bg-[#0B0F2E]">{o.map((e, a) => <img decoding="async" data-proc-img={!0} src={e.image} alt={e.title} className="absolute inset-0 h-full w-full object-cover" style={{
               clipPath: 0 === a ? "inset(0 0 0 0)" : "inset(100% 0 0 0)"
             }} loading="lazy" draggable={!1} />)}{<div className="pointer-events-none absolute inset-0 z-[9998] bg-gradient-to-t from-[#050A24]/80 via-transparent to-[#050A24]/40" />}{<div className="pointer-events-none absolute inset-0 z-[9999] p-5 text-white">{["left-3 top-3 border-l-2 border-t-2", "right-3 top-3 border-r-2 border-t-2", "left-3 bottom-3 border-l-2 border-b-2", "right-3 bottom-3 border-r-2 border-b-2"].map(e => <span className={`absolute h-5 w-5 border-white ${e}`} />)}{<div className="flex items-start justify-between text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.1em]">{<span>Step {<span data-step-num={!0}>01</span>} / 05</span>}{<span className="flex items-center gap-2">{<span className="kx-rec h-2 w-2 rounded-full bg-[#ff3b30]" />} Rec {<span data-tc={!0} className="tabular-nums">00:00:00:00</span>}</span>}</div>}{<div className="absolute bottom-5 left-5 right-5">{<p data-step-label={!0} className="kx-display text-[28px] md:text-[34px] lg:text-[clamp(34px,2.6vw,48px)] font-black uppercase leading-[0.9]">{o[0].title}</p>}{<div className="mt-4 flex gap-1.5">{o.map(e => <span data-tick={!0} className="kx-tick h-[3px] flex-1 origin-bottom bg-white/30" />)}</div>}</div>}</div>}</div>}</div>}</div>}{<ol className="flex flex-col gap-4 lg:col-span-7 lg:gap-[1.6vw]">{o.map((e, a) => <li className="relative">{<i data-thread="loop" data-thread-r="22" aria-hidden={!0} className="absolute hidden h-px w-px lg:block" style={{
             left: "-2vw",

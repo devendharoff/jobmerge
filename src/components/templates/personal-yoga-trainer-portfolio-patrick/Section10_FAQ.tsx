@@ -171,7 +171,5 @@ export default function Section10_FAQ() {
                 }} className="overflow-hidden">{<div style={{
                     fontWeight: 400
                   }} className="px-5 sm:px-6 md:px-7 pb-6 sm:pb-7 pt-0 text-[#10120E]/75 font-['Almarai'] text-[15px] sm:text-[16px] lg:text-[17px] leading-[160%]">{i.answer}</div>}</div>}</AnimatePresence>}</div>;
-          })}</div>}</div>}</div>}{<style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Inter+Tight:ital,wght@0,300..900;1,300..900&display=swap');
-      `}</img>}</section>;
+          })}</div>}</div>}</div>}</section>;
 }

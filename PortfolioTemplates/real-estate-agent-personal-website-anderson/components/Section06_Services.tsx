@@ -159,5 +159,5 @@ export default function Section06_Services() {
       return t(), window.addEventListener("resize", t), () => window.removeEventListener("resize", t);
     }, []), t;
   }();
-  return <section id="experience" className={`exp ${e ? "exp-d" : "exp-m"}`}>{<style>{l + c}</img>}{<div className="exp-wrap">{<Comp_N />}{<div className="exp-list">{r.roles.map(e => <Comp_O r={e} />)}</div>}</div>}</section>;
+  return <section id="experience" className={`exp ${e ? "exp-d" : "exp-m"}`}>{<div className="exp-wrap">{<Comp_N />}{<div className="exp-list">{r.roles.map(e => <Comp_O r={e} />)}</div>}</div>}</section>;
 }

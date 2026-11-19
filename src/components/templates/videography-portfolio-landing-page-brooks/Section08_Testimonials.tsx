@@ -287,9 +287,7 @@ export default function Section08_Testimonials() {
       }
     }, e);
     return () => t.revert();
-  }, []), <section ref={e} id="testimonials" className="relative w-full h-screen bg-[#EAE9DE] px-[24px] sm:px-[32px] md:px-[40px] xl:px-[48px] 2xl:px-[64px] py-[48px] min-[900px]:py-[64px] overflow-hidden font-['Geist',sans-serif] select-none flex flex-col justify-between">{<link rel="preconnect" href="https://fonts.googleapis.com" />}{<link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />}{<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />}{<style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap');
-      `}</img>}{<div className="w-full flex flex-col justify-start items-start shrink-0 z-10">{<div className="relative w-full pb-[12px] sm:pb-[16px] md:pb-[20px] flex justify-between items-end self-stretch">{<div className="overflow-hidden">{<h2 initial={{
+  }, []), <section ref={e} id="testimonials" className="relative w-full h-screen bg-[#EAE9DE] px-[24px] sm:px-[32px] md:px-[40px] xl:px-[48px] 2xl:px-[64px] py-[48px] min-[900px]:py-[64px] overflow-hidden font-['Geist',sans-serif] select-none flex flex-col justify-between">{<link rel="preconnect" href="https://fonts.googleapis.com" />}{<link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />}{<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />}{<div className="w-full flex flex-col justify-start items-start shrink-0 z-10">{<div className="relative w-full pb-[12px] sm:pb-[16px] md:pb-[20px] flex justify-between items-end self-stretch">{<div className="overflow-hidden">{<h2 initial={{
             y: "100%",
             opacity: 0
           }} animate={r ? {

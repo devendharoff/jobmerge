@@ -264,7 +264,7 @@ export default function Section04_Services() {
   return React.useEffect(() => {
     let e = p.current;
     e && (c ? e.play().catch(() => {}) : e.pause());
-  }, [c]), <section id="work" ref={l} className={`prj ${r ? "prj-d" : "prj-m"} ${c ? "is-in" : ""}`}>{<style>{n + o}</img>}{<div className="prj-stage" ref={d}>{<div className="prj-center">{<video ref={p} src={i.centerVideo} poster={i.centerPoster} muted={!0} loop={!0} playsInline={!0} preload="metadata" aria-hidden={!0} />}</div>}{<div className="prj-cards">{i.cards.map((e, a) => <Comp_S c={e} index={a} />)}</div>}{<h2 className="prj-statement" aria-label={i.statement.join(" ")}>{i.statement.map((e, a) => <span className="prj-line" aria-hidden={!0}>{<span style={{
+  }, [c]), <section id="work" ref={l} className={`prj ${r ? "prj-d" : "prj-m"} ${c ? "is-in" : ""}`}>{<div className="prj-stage" ref={d}>{<div className="prj-center">{<video ref={p} src={i.centerVideo} poster={i.centerPoster} muted={!0} loop={!0} playsInline={!0} preload="metadata" aria-hidden={!0} />}</div>}{<div className="prj-cards">{i.cards.map((e, a) => <Comp_S c={e} index={a} />)}</div>}{<h2 className="prj-statement" aria-label={i.statement.join(" ")}>{i.statement.map((e, a) => <span className="prj-line" aria-hidden={!0}>{<span style={{
             "--i": a
           }}>{e}</span>}</span>)}</h2>}</div>}</section>;
 }

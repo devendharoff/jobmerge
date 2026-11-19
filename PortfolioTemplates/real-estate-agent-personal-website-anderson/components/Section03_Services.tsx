@@ -352,7 +352,7 @@ export default function Section03_Services() {
     }), window.addEventListener("resize", i), () => {
       window.removeEventListener("scroll", i), window.removeEventListener("resize", i), cancelAnimationFrame(t);
     };
-  }, [r]), <section ref={r} id="services" className={`svc ${e ? "svc-d" : "svc-m"}`}>{<style>{d + p}</img>}{<div className="svc-sticky-head">{<Comp_N />}</div>}{i.services.map((e, a) => <div style={{
+  }, [r]), <section ref={r} id="services" className={`svc ${e ? "svc-d" : "svc-m"}`}>{<div className="svc-sticky-head">{<Comp_N />}</div>}{i.services.map((e, a) => <div style={{
       display: "contents"
     }}>{<span data-svc-spot={!0} aria-hidden={!0} className="svc-spot" />}{<Comp_C Comp_S={e} index={a} />}</div>)}{<div className="svc-ticks svc-ticks-end" aria-hidden={!0} />}</section>;
 }

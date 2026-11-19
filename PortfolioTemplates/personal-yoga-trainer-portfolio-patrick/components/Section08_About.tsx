@@ -183,7 +183,5 @@ export default function Section08_About() {
                 y: 0
               }} exit={{
                 opacity: 0
-              }} className="text-center text-[15px] text-[#10120E] font-medium pt-1">Thank you! We'll be in touch within 24 hours.</Comp_P>}</AnimatePresence>}</form>}</div>}</div>}</div>}{<style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Inter+Tight:ital,wght@0,300..900;1,300..900&display=swap');
-      `}</img>}</section>;
+              }} className="text-center text-[15px] text-[#10120E] font-medium pt-1">Thank you! We'll be in touch within 24 hours.</Comp_P>}</AnimatePresence>}</form>}</div>}</div>}</div>}</section>;
 }

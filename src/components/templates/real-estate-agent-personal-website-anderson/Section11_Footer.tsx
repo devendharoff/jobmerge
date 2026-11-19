@@ -309,7 +309,7 @@ export default function Section11_Footer() {
     }(),
     [Comp_S, h] = Comp_I(.25),
     [m, f] = Comp_I(.6);
-  return <div ref={m} className={`ftr-wrap ${e ? "ftr-d" : "ftr-m"}`}>{<style>{d + p}</img>}{<footer id="contact" className="ftr">{<div ref={Comp_S} className={`ftr-top ${h ? "is-in" : ""}`}>{<Comp_L />}{<span className="ftr-div" aria-hidden={!0} />}{<nav className="ftr-col ftr-links" style={{
+  return <div ref={m} className={`ftr-wrap ${e ? "ftr-d" : "ftr-m"}`}>{<footer id="contact" className="ftr">{<div ref={Comp_S} className={`ftr-top ${h ? "is-in" : ""}`}>{<Comp_L />}{<span className="ftr-div" aria-hidden={!0} />}{<nav className="ftr-col ftr-links" style={{
           "--k": 1
         }} aria-label="Footer">{<p className="ftr-label">{r.linksTitle}</p>}{<div className="ftr-link-cols">{r.links.map((e, a) => <ul className="ftr-list">{e.map(e => <li>{<Comp_O label={e.label} href={e.href} />}</li>)}</ul>)}</div>}</nav>}{<span className="ftr-div" aria-hidden={!0} />}{<div className="ftr-col ftr-contact" style={{
           "--k": 2

@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
-s.default.registerPlugin(r.ScrollTrigger, i.useGSAP);
+gsap.registerPlugin(r.ScrollTrigger, i.useGSAP);
 let l = e => `https://images.unsplash.com/photo-${e}?w=700&q=70&auto=format&fit=crop`,
   o = [{
     years: "2024 → Now",
@@ -90,11 +90,11 @@ export default function Section07_Testimonials() {
   let e = React.useRef(null);
   return React.useEffect(() => {
     let t = e.current,
-      a = s.default.utils.selector(t),
-      i = s.default.matchMedia(),
+      a = gsap.utils.selector(t),
+      i = gsap.matchMedia(),
       l = a("[data-marquee]").map(e => {
         let t = Number(e.dataset.marquee),
-          a = s.default.fromTo(e, {
+          a = gsap.fromTo(e, {
             xPercent: t > 0 ? -50 : 0
           }, {
             xPercent: t > 0 ? 0 : -50,
@@ -105,7 +105,7 @@ export default function Section07_Testimonials() {
         return {
           t: e,
           tw: a,
-          skew: s.default.quickTo(e, "skewX", {
+          skew: gsap.quickTo(e, "skewX", {
             duration: .6,
             ease: "power3.out"
           })
@@ -121,17 +121,17 @@ export default function Section07_Testimonials() {
           tw: e,
           skew: a
         }) => {
-          e.timeScale(1 + Math.min(6, Math.abs(t) / 400)), s.default.to(e, {
+          e.timeScale(1 + Math.min(6, Math.abs(t) / 400)), gsap.to(e, {
             timeScale: 1,
             duration: 1.2,
             ease: "power2.out",
             overwrite: !0,
             delay: .1
-          }), a(s.default.utils.clamp(-8, 8, -t / 300));
+          }), a(gsap.utils.clamp(-8, 8, -t / 300));
         });
       }
     }), i.add("(prefers-reduced-motion: no-preference)", () => {
-      s.default.fromTo(a("[data-line]"), {
+      gsap.fromTo(a("[data-line]"), {
         yPercent: 110
       }, {
         yPercent: 0,
@@ -144,7 +144,7 @@ export default function Section07_Testimonials() {
           toggleActions: "play none none reverse"
         }
       }), a("[data-row]").forEach(e => {
-        s.default.timeline({
+        gsap.timeline({
           scrollTrigger: {
             trigger: e,
             start: "top 88%",
@@ -173,7 +173,7 @@ export default function Section07_Testimonials() {
           i = {
             v: 0
           };
-        s.default.timeline({
+        gsap.timeline({
           scrollTrigger: {
             trigger: e,
             start: "top 92%",
@@ -198,32 +198,32 @@ export default function Section07_Testimonials() {
       let e = a("[data-preview]")[0],
         t = a("[data-preview-img]"),
         r = a("[data-jobs]")[0],
-        i = s.default.quickTo(e, "x", {
+        i = gsap.quickTo(e, "x", {
           duration: .6,
           ease: "power3.out"
         }),
-        l = s.default.quickTo(e, "y", {
+        l = gsap.quickTo(e, "y", {
           duration: .6,
           ease: "power3.out"
         }),
-        o = s.default.quickTo(e, "rotate", {
+        o = gsap.quickTo(e, "rotate", {
           duration: .8,
           ease: "power3.out"
         }),
         n = 0,
         d = e => {
           let t = r.getBoundingClientRect();
-          i(e.clientX - t.left), l(e.clientY - t.top), o(s.default.utils.clamp(-12, 12, (e.clientX - n) * .6)), n = e.clientX;
+          i(e.clientX - t.left), l(e.clientY - t.top), o(gsap.utils.clamp(-12, 12, (e.clientX - n) * .6)), n = e.clientX;
         },
         c = a("[data-row]"),
         p = c.map((a, r) => {
           let i = () => {
-            t.forEach((e, t) => s.default.to(e, {
+            t.forEach((e, t) => gsap.to(e, {
               opacity: +(t === r),
               scale: t === r ? 1 : 1.15,
               duration: .5,
               ease: "power3.out"
-            })), s.default.to(e, {
+            })), gsap.to(e, {
               scale: 1,
               opacity: 1,
               duration: .5,
@@ -232,7 +232,7 @@ export default function Section07_Testimonials() {
           };
           return a.addEventListener("pointerenter", i), i;
         }),
-        x = () => s.default.to(e, {
+        x = () => gsap.to(e, {
           scale: .3,
           opacity: 0,
           duration: .4,
@@ -248,7 +248,7 @@ export default function Section07_Testimonials() {
     };
   }, {
     scope: e
-  }), <section id="experience" aria-labelledby="experience-title" ref={e} className="kx-exp relative overflow-hidden pt-24 lg:pt-[8vw]">{<style>{h}</img>}{<h2 id="experience-title" className="sr-only">Experience and editing tools</h2>}{<div className="px-5 lg:px-[3.16vw]">{<div className="flex flex-wrap items-center justify-between gap-4 text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.1em]">{<p className="relative">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -left-[1.4vw] top-1/2 hidden h-px w-px lg:block" />}{<span className="text-[#002BBA]">(07)</span>}Experience & tools</p>}{<p className="text-[#002BBA]">2019 → Now</p>}</div>}{<p aria-hidden="true" className="kx-display mt-5 font-black uppercase leading-[0.86] text-[clamp(44px,11vw,72px)] md:text-[clamp(64px,8vw,88px)] lg:text-[clamp(72px,6vw,124px)]">{<span className="kx-mask">{<span data-line={!0}>Seven years.</span>}</span>}{<span className="kx-mask">{<span data-line={!0} className="text-[#002BBA]">Millions of frames.</span>}</span>}</p>}{<div className="relative mt-14 grid gap-14 lg:mt-[5vw] lg:grid-cols-12 lg:gap-[4vw]">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -top-[2.6vw] hidden h-px w-px lg:block" style={{
+  }), <section id="experience" aria-labelledby="experience-title" ref={e} className="kx-exp relative overflow-hidden pt-24 lg:pt-[8vw]">{<h2 id="experience-title" className="sr-only">Experience and editing tools</h2>}{<div className="px-5 lg:px-[3.16vw]">{<div className="flex flex-wrap items-center justify-between gap-4 text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.1em]">{<p className="relative">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -left-[1.4vw] top-1/2 hidden h-px w-px lg:block" />}{<span className="text-[#002BBA]">(07)</span>}Experience & tools</p>}{<p className="text-[#002BBA]">2019 → Now</p>}</div>}{<p aria-hidden="true" className="kx-display mt-5 font-black uppercase leading-[0.86] text-[clamp(44px,11vw,72px)] md:text-[clamp(64px,8vw,88px)] lg:text-[clamp(72px,6vw,124px)]">{<span className="kx-mask">{<span data-line={!0}>Seven years.</span>}</span>}{<span className="kx-mask">{<span data-line={!0} className="text-[#002BBA]">Millions of frames.</span>}</span>}</p>}{<div className="relative mt-14 grid gap-14 lg:mt-[5vw] lg:grid-cols-12 lg:gap-[4vw]">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -top-[2.6vw] hidden h-px w-px lg:block" style={{
           left: "-1.4vw"
         }} />}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -top-[2.6vw] hidden h-px w-px lg:block" style={{
           left: "58.2%"

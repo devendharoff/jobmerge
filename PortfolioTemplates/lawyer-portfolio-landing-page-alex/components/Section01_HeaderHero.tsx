@@ -80,7 +80,7 @@ function j(e) {
       [C, A] = useState(!1),
       [F, k] = useState(!1),
       [E, D] = useState(!1),
-      R = r.default.useRef(0),
+      R = React.useRef(0),
       P = useSyncExternalStore(y, v, () => 0),
       M = useSyncExternalStore(j, w, () => 1200),
       O = useSyncExternalStore(j, b, () => 800),
@@ -118,7 +118,7 @@ function j(e) {
         "Escape" === e.key && (N(!1), A(!1));
       };
       return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
-    }, []), <React.Fragment>{<style id="f33ef652ea0d3543">{"@import \"https://fonts.googleapis.com/css2?family=Antonio:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter+Tight:wght@400;500;600;700&display=swap\";.font-antonio{font-family:Antonio,sans-serif!important}.font-inter-tight{font-family:Inter Tight,sans-serif!important}.font-cormorant{font-family:Cormorant Garamond,Georgia,serif!important}"}</img>}{<header className="jsx-f33ef652ea0d3543 relative w-full min-h-screen lg:h-screen bg-[#0D0D0D] text-[#FBFBFB] flex flex-col justify-between overflow-hidden select-none">{<div className="jsx-f33ef652ea0d3543 absolute inset-0 z-0">{<img src="https://cdn.jiro.build/Alex/All%20Images/alex%20header%20bg.webp" alt="Alex Carter - Senior Business Lawyer" fill={!0} priority={!0} referrerPolicy="no-referrer" className="object-cover object-center lg:object-[center_top] brightness-[0.88] contrast-[1.05]" />}{<div className="jsx-f33ef652ea0d3543 absolute inset-0 bg-gradient-to-t from-[#0D0D0D] via-transparent to-[#0D0D0D]/60 opacity-90" />}{<div className="jsx-f33ef652ea0d3543 absolute inset-0 bg-gradient-to-r from-[#0D0D0D]/90 via-[#0D0D0D]/50 to-transparent opacity-95 lg:opacity-85" />}{<div className="jsx-f33ef652ea0d3543 absolute top-1/4 right-1/4 w-[500px] h-[500px] bg-[#D3AF37]/10 rounded-full blur-[140px] pointer-events-none" />}</div>}{<div style={{
+    }, []), <React.Fragment>{<header className="jsx-f33ef652ea0d3543 relative w-full min-h-screen lg:h-screen bg-[#0D0D0D] text-[#FBFBFB] flex flex-col justify-between overflow-hidden select-none">{<div className="jsx-f33ef652ea0d3543 absolute inset-0 z-0">{<img src="https://cdn.jiro.build/Alex/All%20Images/alex%20header%20bg.webp" alt="Alex Carter - Senior Business Lawyer" fill={!0} priority={!0} referrerPolicy="no-referrer" className="object-cover object-center lg:object-[center_top] brightness-[0.88] contrast-[1.05]" />}{<div className="jsx-f33ef652ea0d3543 absolute inset-0 bg-gradient-to-t from-[#0D0D0D] via-transparent to-[#0D0D0D]/60 opacity-90" />}{<div className="jsx-f33ef652ea0d3543 absolute inset-0 bg-gradient-to-r from-[#0D0D0D]/90 via-[#0D0D0D]/50 to-transparent opacity-95 lg:opacity-85" />}{<div className="jsx-f33ef652ea0d3543 absolute top-1/4 right-1/4 w-[500px] h-[500px] bg-[#D3AF37]/10 rounded-full blur-[140px] pointer-events-none" />}</div>}{<div style={{
           paddingTop: "8px",
           paddingBottom: "12px"
         }} className="jsx-f33ef652ea0d3543 relative z-10 w-full max-w-full h-full min-h-screen flex flex-col justify-between px-6 md:px-12 lg:px-[90px] box-border">{<div style={{

@@ -316,40 +316,7 @@ export default function ContactSection() {
                 </div>
             </div>
 
-            <style>{`
-                @keyframes fadeSlideDown {
-                    from { opacity: 0; transform: translateY(-20px); }
-                    to { opacity: 1; transform: translateY(0); }
-                }
-                @keyframes fadeSlideUp {
-                    from { opacity: 0; transform: translateY(24px); }
-                    to { opacity: 1; transform: translateY(0); }
-                }
-                @keyframes shine {
-                    0% { background-position: 200% center; }
-                    100% { background-position: -200% center; }
-                }
-                @keyframes headingReveal {
-                    from { opacity: 0; transform: translateY(80px) scale(0.92); filter: blur(12px); }
-                    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
-                }
-                @keyframes lineMove {
-                    from { transform: translateX(-120%); }
-                    to { transform: translateX(120%); }
-                }
-                @keyframes cardReveal {
-                    from { opacity: 0; transform: translateY(50px) scale(0.96); filter: blur(10px); }
-                    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
-                }
-                @keyframes spinGlow {
-                    from { transform: rotate(0deg); }
-                    to { transform: rotate(360deg); }
-                }
-                @keyframes floatCard {
-                    0%, 100% { transform: translateY(0px); }
-                    50% { transform: translateY(-10px); }
-                }
-            `}</img>
+            </style>
             
             {/* footer */}
             <div className="relative z-10 mt-24 border-t border-white/10 pt-12 pb-8">

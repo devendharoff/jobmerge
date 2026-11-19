@@ -129,55 +129,7 @@ function x(...e) {
     let f = ["https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=150&auto=format&fit=crop&sat=-100", "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=150&auto=format&fit=crop&sat=-100", "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=150&auto=format&fit=crop&sat=-100"];
     return <div className={x("w-full relative select-none", e)} style={{
       backgroundColor: "#EFEFEF"
-    }}>{<style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Syne:wght@400..800&family=Radio+Canada+Big:wght@400;500;600;700&family=Dancing+Script:wght@700&display=swap');
-        
-        .font-sans, .font-montserrat {
-          font-family: 'Montserrat', sans-serif !important;
-        }
-        .font-display, .font-syne, .font-heading {
-          font-family: 'Syne', sans-serif !important;
-        }
-        .font-radio {
-          font-family: 'Radio Canada Big', sans-serif !important;
-        }
-        .font-dancing {
-          font-family: 'Dancing Script', cursive !important;
-        }
-
-        .outer-stroke-mathew {
-          text-align: center !important;
-          font-family: 'Syne', sans-serif !important;
-          font-style: normal !important;
-          font-weight: 800 !important;
-          line-height: 120% !important;
-          letter-spacing: -1.56px !important;
-          color: #0B0B0D !important;
-          -webkit-text-fill-color: #0B0B0D !important;
-          -webkit-text-stroke-color: #EFEFEF !important;
-          paint-order: stroke fill !important;
-        }
-        @media (max-width: 639px) {
-          .outer-stroke-mathew {
-            -webkit-text-stroke-width: 3px !important;
-          }
-        }
-        @media (min-width: 640px) and (max-width: 767px) {
-          .outer-stroke-mathew {
-            -webkit-text-stroke-width: 4px !important;
-          }
-        }
-        @media (min-width: 768px) and (max-width: 1023px) {
-          .outer-stroke-mathew {
-            -webkit-text-stroke-width: 6px !important;
-          }
-        }
-        @media (min-width: 1024px) {
-          .outer-stroke-mathew {
-            -webkit-text-stroke-width: 8px !important;
-          }
-        }
-      `}</img>}{<AnimatePresence>{d && <motion.div initial={{
+    }}>{<AnimatePresence>{d && <motion.div initial={{
           opacity: 1
         }} exit={{
           opacity: 0

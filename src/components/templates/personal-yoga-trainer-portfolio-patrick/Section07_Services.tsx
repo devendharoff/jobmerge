@@ -167,7 +167,5 @@ export default function Section07_Services() {
               boxShadow: "0 4px 14px rgba(16, 18, 14, 0.22)"
             }} whileTap={{
               scale: .98
-            }} className="inline-flex items-center justify-center gap-3.5 bg-[#10120E] text-white pl-7 pr-2.5 py-2 rounded-full font-['Almarai'] font-normal text-[16px] sm:text-[17px] shadow-sm transition-all duration-300 group cursor-pointer">{<Comp_L>Join Class Now</Comp_L>}{<Comp_R className="w-9 h-9 rounded-full bg-[#E1E5A5] text-[#10120E]">{<Comp_M size={17} />}</Comp_R>}</a>}{<Comp_F progress={n} />}</div>}</div>}{<div className="w-full lg:w-[50%] h-[55vh] sm:h-[65vh] lg:h-[72vh] max-h-[640px] relative flex items-center justify-center">{<div className="relative w-full max-w-[480px] h-full">{p.map((e, i) => <Comp_U step={e} index={i} progress={n} />)}</div>}</div>}</div>}</section>}{<style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Inter+Tight:ital,wght@0,300..900;1,300..900&display=swap');
-      `}</img>}</div>;
+            }} className="inline-flex items-center justify-center gap-3.5 bg-[#10120E] text-white pl-7 pr-2.5 py-2 rounded-full font-['Almarai'] font-normal text-[16px] sm:text-[17px] shadow-sm transition-all duration-300 group cursor-pointer">{<Comp_L>Join Class Now</Comp_L>}{<Comp_R className="w-9 h-9 rounded-full bg-[#E1E5A5] text-[#10120E]">{<Comp_M size={17} />}</Comp_R>}</a>}{<Comp_F progress={n} />}</div>}</div>}{<div className="w-full lg:w-[50%] h-[55vh] sm:h-[65vh] lg:h-[72vh] max-h-[640px] relative flex items-center justify-center">{<div className="relative w-full max-w-[480px] h-full">{p.map((e, i) => <Comp_U step={e} index={i} progress={n} />)}</div>}</div>}</div>}</section>}</div>;
 }

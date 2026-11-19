@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
-s.default.registerPlugin(r.ScrollTrigger, i.useGSAP);
+gsap.registerPlugin(r.ScrollTrigger, i.useGSAP);
 let l = e => `https://images.unsplash.com/photo-${e}?w=1200&q=75&auto=format&fit=crop`,
   o = [{
     title: "Midnight Drive",
@@ -128,12 +128,12 @@ export default function Section03_Works() {
   let e = React.useRef(null);
   return React.useEffect(() => {
     let t = e.current,
-      a = s.default.utils.selector(t),
-      r = s.default.matchMedia();
+      a = gsap.utils.selector(t),
+      r = gsap.matchMedia();
     return r.add("(prefers-reduced-motion: no-preference)", () => {
       t.querySelectorAll("[data-scribble]").forEach(e => {
         let t = e.getTotalLength();
-        s.default.fromTo(e, {
+        gsap.fromTo(e, {
           strokeDasharray: t,
           strokeDashoffset: t
         }, {
@@ -146,7 +146,7 @@ export default function Section03_Works() {
             toggleActions: "play none none reverse"
           }
         });
-      }), s.default.fromTo(a("[data-line]"), {
+      }), gsap.fromTo(a("[data-line]"), {
         yPercent: 110
       }, {
         yPercent: 0,
@@ -186,16 +186,16 @@ export default function Section03_Works() {
           if (e !== Comp_C.active) {
             Comp_C.active = e;
             let t = -100 * e / o.length;
-            s.default.to(a("[data-reel-num]"), {
+            gsap.to(a("[data-reel-num]"), {
               yPercent: t,
               duration: .8,
               ease: "expo.out"
-            }), s.default.to(a("[data-reel-title]"), {
+            }), gsap.to(a("[data-reel-title]"), {
               yPercent: t,
               duration: .8,
               ease: "expo.out",
               delay: .04
-            }), s.default.to(a("[data-reel-meta]"), {
+            }), gsap.to(a("[data-reel-meta]"), {
               yPercent: t,
               duration: .8,
               ease: "expo.out",
@@ -205,7 +205,7 @@ export default function Section03_Works() {
         };
       d(), Comp_P(), window.addEventListener("resize", d);
       let Comp_X = (o.length - 1) * 30;
-      return s.default.timeline({
+      return gsap.timeline({
         scrollTrigger: {
           trigger: e,
           start: "top top",
@@ -222,7 +222,7 @@ export default function Section03_Works() {
       }, 0).to(a("[data-work-progress]"), {
         scaleX: 1,
         ease: "none"
-      }, 0), n || s.default.fromTo(a("[data-cyl-in]"), {
+      }, 0), n || gsap.fromTo(a("[data-cyl-in]"), {
         rotateX: -24,
         rotateY: 60,
         scale: .7,
@@ -243,7 +243,7 @@ export default function Section03_Works() {
     }), () => r.revert();
   }, {
     scope: e
-  }), <section id="work" aria-labelledby="work-title" ref={e} data-thread-invert={!0} className="kx-work relative">{<style>{d}</img>}{<h2 id="work-title" className="sr-only">Selected work — video editing portfolio</h2>}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute top-0 h-px w-px" style={{
+  }), <section id="work" aria-labelledby="work-title" ref={e} data-thread-invert={!0} className="kx-work relative">{<h2 id="work-title" className="sr-only">Selected work — video editing portfolio</h2>}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute top-0 h-px w-px" style={{
       left: "2.6vw"
     }} />}{<Comp_X />}{<Comp_H />}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute bottom-0 h-px w-px" style={{
       left: "2.6vw"

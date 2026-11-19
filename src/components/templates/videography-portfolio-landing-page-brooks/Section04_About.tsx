@@ -24,9 +24,7 @@ export default function Section04_About() {
     E = () => {
       r.current && (l ? (r.current.pause(), o(!1)) : (r.current.play(), o(!0)));
     };
-  return <section ref={e} className="relative w-full h-screen bg-[#FFFFFF] overflow-hidden">{<link rel="preconnect" href="https://fonts.googleapis.com" />}{<link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />}{<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />}{<style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap');
-      `}</img>}{<div className="relative w-full h-screen bg-[#FFFFFF] overflow-hidden flex items-center justify-center p-[24px] sm:p-[32px] md:p-[48px] xl:p-[64px]">{<div className="relative w-full h-full flex items-center justify-center overflow-hidden">{<div style={{
+  return <section ref={e} className="relative w-full h-screen bg-[#FFFFFF] overflow-hidden">{<link rel="preconnect" href="https://fonts.googleapis.com" />}{<link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />}{<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />}{<div className="relative w-full h-screen bg-[#FFFFFF] overflow-hidden flex items-center justify-center p-[24px] sm:p-[32px] md:p-[48px] xl:p-[64px]">{<div className="relative w-full h-full flex items-center justify-center overflow-hidden">{<div style={{
           y: c,
           width: p,
           height: m,

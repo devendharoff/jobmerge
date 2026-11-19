@@ -228,31 +228,5 @@ export default function Section05_Testimonials() {
           delay: .2
         }} className="flex items-center justify-center flex-wrap gap-2.5 sm:gap-3.5 mt-4 sm:mt-5 text-[#10120E]">{<div className="flex items-center gap-1">{Array.from({
               length: 5
-            }).map((e, i) => <Comp_P size={18} />)}</div>}{<span className="font-['Almarai'] font-bold text-[16px] sm:text-[17px] text-[#10120E]">4.9/5</span>}{<span className="h-4 w-px bg-[#10120E]/25 mx-1" aria-hidden="true" />}{<span className="font-['Almarai'] font-normal text-[15px] sm:text-[16px] text-[#10120E]/80">500+ Happy Members</span>}</div>}</div>}{<div className="relative w-full flex flex-col gap-4 sm:gap-5">{<div className="w-full overflow-hidden flex py-1">{<div className="animate-marquee-left flex items-center gap-4 sm:gap-5 shrink-0">{f.map(e => <Comp_V testimonial={e} />)}{f.map(e => <Comp_V testimonial={e} />)}</div>}</div>}{<div className="w-full overflow-hidden flex py-1">{<div className="animate-marquee-right flex items-center gap-4 sm:gap-5 shrink-0">{g.map(e => <Comp_V testimonial={e} />)}{g.map(e => <Comp_V testimonial={e} />)}</div>}</div>}{<div className="absolute top-0 left-0 bottom-0 w-12 sm:w-24 bg-gradient-to-r from-[#E1E9E7] to-transparent pointer-events-none z-10" />}{<div className="absolute top-0 right-0 bottom-0 w-12 sm:w-24 bg-gradient-to-l from-[#E1E9E7] to-transparent pointer-events-none z-10" />}</div>}{<style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Inter+Tight:ital,wght@0,300..900;1,300..900&display=swap');
-        @keyframes marquee-left {
-          0% { transform: translateX(0%); }
-          100% { transform: translateX(-50%); }
-        }
-        @keyframes marquee-right {
-          0% { transform: translateX(-50%); }
-          100% { transform: translateX(0%); }
-        }
-        .animate-marquee-left {
-          display: flex;
-          width: max-content;
-          animation: marquee-left 100s linear infinite;
-          will-change: transform;
-        }
-        .animate-marquee-right {
-          display: flex;
-          width: max-content;
-          animation: marquee-right 105s linear infinite;
-          will-change: transform;
-        }
-        .animate-marquee-left:hover,
-        .animate-marquee-right:hover {
-          animation-play-state: paused;
-        }
-      `}</img>}</section>}</Provider>;
+            }).map((e, i) => <Comp_P size={18} />)}</div>}{<span className="font-['Almarai'] font-bold text-[16px] sm:text-[17px] text-[#10120E]">4.9/5</span>}{<span className="h-4 w-px bg-[#10120E]/25 mx-1" aria-hidden="true" />}{<span className="font-['Almarai'] font-normal text-[15px] sm:text-[16px] text-[#10120E]/80">500+ Happy Members</span>}</div>}</div>}{<div className="relative w-full flex flex-col gap-4 sm:gap-5">{<div className="w-full overflow-hidden flex py-1">{<div className="animate-marquee-left flex items-center gap-4 sm:gap-5 shrink-0">{f.map(e => <Comp_V testimonial={e} />)}{f.map(e => <Comp_V testimonial={e} />)}</div>}</div>}{<div className="w-full overflow-hidden flex py-1">{<div className="animate-marquee-right flex items-center gap-4 sm:gap-5 shrink-0">{g.map(e => <Comp_V testimonial={e} />)}{g.map(e => <Comp_V testimonial={e} />)}</div>}</div>}{<div className="absolute top-0 left-0 bottom-0 w-12 sm:w-24 bg-gradient-to-r from-[#E1E9E7] to-transparent pointer-events-none z-10" />}{<div className="absolute top-0 right-0 bottom-0 w-12 sm:w-24 bg-gradient-to-l from-[#E1E9E7] to-transparent pointer-events-none z-10" />}</div>}</section>}</Provider>;
 }

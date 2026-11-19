@@ -68,21 +68,7 @@ export default function Section01_HeaderHero() {
     [p, m] = useState(null),
     [d, h] = useState(!1),
     f = [...x, ...x, ...x];
-  return <header className="relative w-full min-h-screen h-screen flex flex-col justify-between overflow-hidden bg-[#0D0D0D] px-4 md:px-[48px] xl:px-[64px] py-[20px] select-none font-['Geist',sans-serif]">{<link rel="preconnect" href="https://fonts.googleapis.com" />}{<link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />}{<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />}{<style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap');
-        @keyframes verticalScroll {
-          0% { transform: translateY(0%); }
-          100% { transform: translateY(-50%); }
-        }
-        @keyframes horizontalScroll {
-          0% { transform: translateX(0%); }
-          100% { transform: translateX(-50%); }
-        }
-        .animate-vertical-scroll { animation: verticalScroll 28s linear infinite; }
-        .animate-vertical-scroll:hover { animation-play-state: paused; }
-        .animate-horizontal-scroll { animation: horizontalScroll 18s linear infinite; }
-        .animate-horizontal-scroll:hover { animation-play-state: paused; }
-      `}</img>}{<div className="absolute inset-0 w-full h-full z-0 overflow-hidden">{<video autoPlay={!0} loop={!0} muted={!0} playsInline={!0} className="w-full h-full object-cover scale-105 filter brightness-90 contrast-110" src="https://cdn.jiro.build/Nathaniel/All%20Images/header%20bg%20nathaniel.mp4" />}{<div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/60 pointer-events-none" />}</div>}{<div initial={{
+  return <header className="relative w-full min-h-screen h-screen flex flex-col justify-between overflow-hidden bg-[#0D0D0D] px-4 md:px-[48px] xl:px-[64px] py-[20px] select-none font-['Geist',sans-serif]">{<link rel="preconnect" href="https://fonts.googleapis.com" />}{<link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />}{<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />}{<div className="absolute inset-0 w-full h-full z-0 overflow-hidden">{<video autoPlay={!0} loop={!0} muted={!0} playsInline={!0} className="w-full h-full object-cover scale-105 filter brightness-90 contrast-110" src="https://cdn.jiro.build/Nathaniel/All%20Images/header%20bg%20nathaniel.mp4" />}{<div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/60 pointer-events-none" />}</div>}{<div initial={{
       y: -50,
       opacity: 0
     }} animate={{

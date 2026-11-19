@@ -8,9 +8,7 @@ export default function Section05_Services() {
       amount: .2
     }),
     [r, l] = useState(!1);
-  return <section ref={e} className="w-full bg-[#EB3F18] px-[24px] sm:px-[32px] md:px-[40px] xl:px-[48px] 2xl:px-[64px] pt-[36px] sm:pt-[42px] md:pt-[48px] xl:pt-[64px] 2xl:pt-[72px] pb-0 overflow-hidden font-['Geist',sans-serif] select-none">{<link rel="preconnect" href="https://fonts.googleapis.com" />}{<link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />}{<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />}{<style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap');
-      `}</img>}{<div className="w-full flex flex-col justify-start items-start">{<div className="relative w-full pb-[12px] sm:pb-[16px] md:pb-[20px] flex justify-between items-end self-stretch">{<div className="overflow-hidden">{<h2 initial={{
+  return <section ref={e} className="w-full bg-[#EB3F18] px-[24px] sm:px-[32px] md:px-[40px] xl:px-[48px] 2xl:px-[64px] pt-[36px] sm:pt-[42px] md:pt-[48px] xl:pt-[64px] 2xl:pt-[72px] pb-0 overflow-hidden font-['Geist',sans-serif] select-none">{<link rel="preconnect" href="https://fonts.googleapis.com" />}{<link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />}{<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />}{<div className="w-full flex flex-col justify-start items-start">{<div className="relative w-full pb-[12px] sm:pb-[16px] md:pb-[20px] flex justify-between items-end self-stretch">{<div className="overflow-hidden">{<h2 initial={{
             y: "100%",
             opacity: 0
           }} animate={n ? {

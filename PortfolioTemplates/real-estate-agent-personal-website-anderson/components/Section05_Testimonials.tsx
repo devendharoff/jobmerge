@@ -256,7 +256,7 @@ export default function Section05_Testimonials() {
     };
   }, [Comp_S, e, Comp_C]);
   let f = r.steps.length;
-  return <section id="process" className={`prc ${Comp_I ? "prc-d" : "prc-m"}`}>{<style>{h + m}</img>}{<Comp_L step={1} total={f} withMeta={!Comp_I} />}{Comp_I ? <div ref={Comp_S} className="prc-track" style={{
+  return <section id="process" className={`prc ${Comp_I ? "prc-d" : "prc-m"}`}>{<Comp_L step={1} total={f} withMeta={!Comp_I} />}{Comp_I ? <div ref={Comp_S} className="prc-track" style={{
       height: `${100 + (f - 1) * 70}vh`
     }}>{<div className="prc-stage">{<Comp_D step={Comp_N} total={f} />}{<div className="prc-row">{r.steps.map((e, a) => <Comp_O Comp_S={e} Comp_I={a} style={{
             "--col": a,

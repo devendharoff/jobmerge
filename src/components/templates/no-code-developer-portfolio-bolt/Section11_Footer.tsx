@@ -13,7 +13,7 @@ function m(...e) {
   export default (function ({
     className: e
   }) {
-    let [x, c] = s.default.useState(null),
+    let [x, c] = React.useState(null),
       w = [{
         icon: e => <o.Send className={m("w-6 h-6 md:w-[1.4vw] md:h-[1.4vw] lg:w-6 lg:h-6 transition-transform duration-500", e && "translate-x-1 -translate-y-1")} />,
         link: "https://jiro.build/",
@@ -60,8 +60,5 @@ function m(...e) {
               }} className="opacity-40" />)}</svg>}</div>}{<div className="w-full flex lg:flex-row flex-col items-end lg:items-center justify-between gap-[10vw] lg:gap-0 mt-auto">{<div className="flex flex-col items-start w-full lg:w-[25%] lg:order-1 order-3">{<div className="flex gap-[1vw] mb-[3vw] lg:mb-[2vw]">{<div className="w-8 h-8 md:w-[2vw] md:h-[2vw] lg:w-[2.2vw] lg:h-[2.2vw] rounded-full border border-white/10 flex items-center justify-center text-[#808080]">{<i.Globe className="w-1/2 h-1/2" />}</div>}{<div className="w-8 h-8 md:w-[2vw] md:h-[2vw] lg:w-[2.2vw] lg:h-[2.2vw] rounded-full border border-white/10 flex items-center justify-center text-[#808080]">{<n.Settings className="w-1/2 h-1/2" />}</div>}</div>}{<p className="font-inter text-[12px] md:text-[1.2vw] lg:text-[0.9vw] leading-[1.6] text-[#808080] max-w-[400px] lg:max-w-[20vw] uppercase font-medium">I DESIGN AND BUILD NO-CODE AUTOMATIONS, WORKFLOWS AND DIGITAL SYSTEMS THAT HELP BUSINESSES GROW.</p>}</div>}{<div className="flex flex-col items-start lg:items-start text-left w-full lg:flex-1 lg:px-[4vw] lg:order-2 order-1">{<h3 className="font-bebas text-[40px] md:text-[5vw] lg:text-[4vw] leading-[0.95] text-white uppercase max-w-full lg:max-w-[25vw]">READY TO TRANSFORM {<span className="text-white">YOUR NEXT BIG</span>} {<span className="text-white/40">IDEA INTO REALITY?</span>}</h3>}</div>}{<div className="w-full lg:w-[30%] flex flex-col items-start lg:items-end lg:order-3 order-2">{<div className="flex flex-col items-start lg:items-end mb-[4vw] lg:mb-[2vw] w-full">{<span className="font-inter text-[10px] md:text-[1vw] lg:text-[0.8vw] font-bold text-[#808080] tracking-[0.2em] uppercase mb-[1vw]">LET'S CONNECT</span>}{<a href="mailto:HELLO@MICHALBOLT.COM" className="font-bebas text-[28px] md:text-[3.5vw] lg:text-[3vw] text-white hover:text-[#F72E0F] transition-colors duration-300 border-b-2 border-white underline-offset-[1vw] decoration-white whitespace-nowrap">HELLO@MICHALBOLT.COM</a>}</div>}{<div className="flex gap-[1vw]">{w.map((e, s) => {
                   let l = null === x ? 0 === s : x === s;
                   return <a href={e.link} target="_blank" rel="noopener noreferrer" onMouseEnter={() => c(s)} onMouseLeave={() => c(null)} className={m("w-[60px] h-[45px] md:w-[6vw] md:h-[4.5vw] lg:w-[5.5vw] lg:h-[4vw] flex items-center justify-center transition-all duration-300", l ? "bg-[#F72E0F] text-white shadow-[0_10px_30px_rgba(247,46,15,0.3)]" : "bg-white/5 text-[#808080]")}>{e.icon(l)}</a>;
-                })}</div>}</div>}</div>}</div>}{<style>{`
-          #footer-01-bolt .font-bebas { font-family: 'Bebas Neue', sans-serif; }
-          #footer-01-bolt .font-inter { font-family: 'Inter', sans-serif; }
-        `}</img>}</footer>}</React.Fragment>;
+                })}</div>}</div>}</div>}</div>}</footer>}</React.Fragment>;
   });

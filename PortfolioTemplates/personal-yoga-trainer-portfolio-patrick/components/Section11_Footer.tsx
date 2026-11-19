@@ -180,7 +180,5 @@ export default function Section11_Footer() {
       duration: .75,
       delay: .1,
       ease: [.16, 1, .3, 1]
-    }} className="relative z-20 w-full px-5 sm:px-8 md:px-12 lg:px-[5.625vw] pt-2 sm:pt-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-[13px] sm:text-[15px] lg:text-[16px] text-white/60">{<p>© 2026 Patrick Dear. All rights reserved.</p>}{<div className="flex items-center gap-4 sm:gap-6 text-white/60">{<a href="#privacy" className="hover:text-white transition-colors">Privacy Policy</a>}{<span>•</span>}{<a href="#terms" className="hover:text-white transition-colors">Terms of Use</a>}{<span>•</span>}{<a href="#cookies" className="hover:text-white transition-colors">Cookies Policy</a>}</div>}</div>}{<style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Inter+Tight:ital,wght@0,300..900;1,300..900&display=swap');
-      `}</img>}</footer>;
+    }} className="relative z-20 w-full px-5 sm:px-8 md:px-12 lg:px-[5.625vw] pt-2 sm:pt-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-[13px] sm:text-[15px] lg:text-[16px] text-white/60">{<p>© 2026 Patrick Dear. All rights reserved.</p>}{<div className="flex items-center gap-4 sm:gap-6 text-white/60">{<a href="#privacy" className="hover:text-white transition-colors">Privacy Policy</a>}{<span>•</span>}{<a href="#terms" className="hover:text-white transition-colors">Terms of Use</a>}{<span>•</span>}{<a href="#cookies" className="hover:text-white transition-colors">Cookies Policy</a>}</div>}</div>}</footer>;
 }

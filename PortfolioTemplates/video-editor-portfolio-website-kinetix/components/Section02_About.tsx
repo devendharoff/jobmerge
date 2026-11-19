@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
-s.default.registerPlugin(r.ScrollTrigger, i.useGSAP);
+gsap.registerPlugin(r.ScrollTrigger, i.useGSAP);
 let l = "Ethan",
   o = "Cole",
   n = "hello@kinetix.studio",
@@ -69,7 +69,7 @@ function Comp_F(e, t, a = .9) {
   let r = {
     p: 0
   };
-  return s.default.to(r, {
+  return gsap.to(r, {
     p: 1,
     duration: a,
     ease: "power2.out",
@@ -145,7 +145,7 @@ function Comp_G({
         }
       },
       Comp_V = () => {
-        m || (m = !0, Comp_G()), s.default.to(x, {
+        m || (m = !0, Comp_G()), gsap.to(x, {
           r: .32 * t.clientWidth,
           duration: .8,
           ease: "expo.out"
@@ -153,14 +153,14 @@ function Comp_G({
       },
       Comp_B = e => {
         let a = t.getBoundingClientRect();
-        s.default.to(x, {
+        gsap.to(x, {
           x: e.clientX - a.left,
           y: e.clientY - a.top,
           duration: .35,
           ease: "power3.out"
         });
       },
-      w = () => s.default.to(x, {
+      w = () => gsap.to(x, {
         r: 0,
         duration: .6,
         ease: "expo.out",
@@ -200,8 +200,8 @@ export default function Section02_About() {
   let e = React.useRef(null);
   return React.useEffect(() => {
     let t = e.current,
-      a = s.default.utils.selector(t),
-      i = s.default.matchMedia();
+      a = gsap.utils.selector(t),
+      i = gsap.matchMedia();
     return i.add("(prefers-reduced-motion: no-preference)", () => {
       a("[data-scramble]").forEach(e => {
         let t = e.dataset.scramble || e.textContent || "";
@@ -211,7 +211,7 @@ export default function Section02_About() {
           onEnter: () => Comp_F(e, t),
           onEnterBack: () => Comp_F(e, t)
         });
-      }), s.default.fromTo(a("[data-line]"), {
+      }), gsap.fromTo(a("[data-line]"), {
         yPercent: 110
       }, {
         yPercent: 0,
@@ -225,7 +225,7 @@ export default function Section02_About() {
         }
       }), t.querySelectorAll("[data-scribble]").forEach(e => {
         let t = e.getTotalLength();
-        s.default.fromTo(e, {
+        gsap.fromTo(e, {
           strokeDasharray: t,
           strokeDashoffset: t
         }, {
@@ -239,7 +239,7 @@ export default function Section02_About() {
           }
         });
       }), a("[data-rise]").forEach(e => {
-        s.default.fromTo(e, {
+        gsap.fromTo(e, {
           y: 60,
           opacity: 0,
           filter: "blur(10px)"
@@ -260,7 +260,7 @@ export default function Section02_About() {
           a = {
             Comp_V: 0
           },
-          i = () => s.default.fromTo(a, {
+          i = () => gsap.fromTo(a, {
             Comp_V: 0
           }, {
             Comp_V: t,
@@ -276,7 +276,7 @@ export default function Section02_About() {
           onEnter: i,
           onEnterBack: i
         });
-      }), s.default.fromTo(a("[data-stat]"), {
+      }), gsap.fromTo(a("[data-stat]"), {
         y: 40,
         opacity: 0
       }, {
@@ -290,7 +290,7 @@ export default function Section02_About() {
           start: "top 88%",
           toggleActions: "play none none reverse"
         }
-      }), s.default.fromTo(a("[data-stat-line]"), {
+      }), gsap.fromTo(a("[data-stat-line]"), {
         scaleX: 0
       }, {
         scaleX: 1,
@@ -306,7 +306,7 @@ export default function Section02_About() {
       });
     }), i.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
       let e = a("[data-about-card]")[0];
-      s.default.fromTo(e, {
+      gsap.fromTo(e, {
         rotateY: -32,
         x: 80,
         opacity: 0
@@ -322,11 +322,11 @@ export default function Section02_About() {
           toggleActions: "play none none reverse"
         }
       });
-      let i = s.default.quickTo(e, "rotateZ", {
+      let i = gsap.quickTo(e, "rotateZ", {
           duration: .8,
           ease: "power3.out"
         }),
-        l = s.default.quickTo(e, "rotateX", {
+        l = gsap.quickTo(e, "rotateX", {
           duration: .8,
           ease: "power3.out"
         });
@@ -335,10 +335,10 @@ export default function Section02_About() {
         start: "top bottom",
         end: "bottom top",
         onUpdate: e => {
-          let t = s.default.utils.clamp(-1, 1, e.getVelocity() / 2500);
+          let t = gsap.utils.clamp(-1, 1, e.getVelocity() / 2500);
           i(2.2 * t), l(-(8 * t));
         }
-      }), s.default.fromTo(a("[data-about-photo]"), {
+      }), gsap.fromTo(a("[data-about-photo]"), {
         clipPath: "inset(0 0 100% 0)"
       }, {
         clipPath: "inset(0 0 0% 0)",
@@ -354,7 +354,7 @@ export default function Section02_About() {
     }), () => i.revert();
   }, {
     scope: e
-  }), <section id="about" aria-labelledby="about-title" ref={e} className="kx-about relative overflow-hidden bg-white px-5 py-24 lg:px-[3.16vw] lg:py-[9vw]">{<style>{m}</img>}{<h2 id="about-title" className="sr-only">About Ethan Cole — freelance video editor in New York</h2>}{<div className="relative grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-[3vw]">{<div className="lg:col-span-8">{<div className="flex items-center gap-4 text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.1em]">{<span className="relative inline-flex items-center gap-3">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -left-[1.6vw] top-1/2 hidden h-px w-px lg:block" />}{<span className="text-[#002BBA]">(02)</span>}{<span data-scramble="About me">About me</span>}</span>}{<span className="h-px w-16 bg-[#0B0F2E]/30" />}{<span className="text-[#0B0F2E]/50">Est. 2019</span>}</div>}{<p aria-hidden="true" data-statement={!0} className="kx-display mt-8 font-black uppercase leading-[0.86] tracking-[-0.01em] text-[clamp(44px,11vw,72px)] md:text-[clamp(64px,8vw,88px)] lg:text-[clamp(72px,6vw,124px)]">{<span className="kx-mask">{<span data-line={!0}>Cut it clean,</span>}</span>}{<span className="kx-mask">{<span data-line={!0} className="text-[#002BBA]">then make it move…</span>}</span>}</p>}{<div className="relative mt-2 w-[min(100%,52vw)]">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -left-[1.6vw] top-0 hidden h-px w-px lg:block" />}{<Comp_B />}</div>}{<p data-rise={!0} className="mt-8 max-w-[640px] text-[14px] lg:text-[15px] font-semibold uppercase leading-[1.25] tracking-[0.02em] text-[#0B0F2E]/55">Freelance video editor since 2019 — the source footage is yours, the rhythm is mine.</p>}{<div data-stats={!0} className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 lg:mt-[5vw] lg:grid-cols-4">{d.map((e, a) => <div className="relative" {...2 === a ? {
+  }), <section id="about" aria-labelledby="about-title" ref={e} className="kx-about relative overflow-hidden bg-white px-5 py-24 lg:px-[3.16vw] lg:py-[9vw]">{<h2 id="about-title" className="sr-only">About Ethan Cole — freelance video editor in New York</h2>}{<div className="relative grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-[3vw]">{<div className="lg:col-span-8">{<div className="flex items-center gap-4 text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.1em]">{<span className="relative inline-flex items-center gap-3">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -left-[1.6vw] top-1/2 hidden h-px w-px lg:block" />}{<span className="text-[#002BBA]">(02)</span>}{<span data-scramble="About me">About me</span>}</span>}{<span className="h-px w-16 bg-[#0B0F2E]/30" />}{<span className="text-[#0B0F2E]/50">Est. 2019</span>}</div>}{<p aria-hidden="true" data-statement={!0} className="kx-display mt-8 font-black uppercase leading-[0.86] tracking-[-0.01em] text-[clamp(44px,11vw,72px)] md:text-[clamp(64px,8vw,88px)] lg:text-[clamp(72px,6vw,124px)]">{<span className="kx-mask">{<span data-line={!0}>Cut it clean,</span>}</span>}{<span className="kx-mask">{<span data-line={!0} className="text-[#002BBA]">then make it move…</span>}</span>}</p>}{<div className="relative mt-2 w-[min(100%,52vw)]">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -left-[1.6vw] top-0 hidden h-px w-px lg:block" />}{<Comp_B />}</div>}{<p data-rise={!0} className="mt-8 max-w-[640px] text-[14px] lg:text-[15px] font-semibold uppercase leading-[1.25] tracking-[0.02em] text-[#0B0F2E]/55">Freelance video editor since 2019 — the source footage is yours, the rhythm is mine.</p>}{<div data-stats={!0} className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 lg:mt-[5vw] lg:grid-cols-4">{d.map((e, a) => <div className="relative" {...2 === a ? {
             "data-thread": "ring",
             "data-thread-pad": "22"
           } : {}}>{<div data-stat={!0}>{<span data-stat-line={!0} className="mb-4 block h-px w-full bg-[#0B0F2E]/20" />}{<p className="kx-display flex items-start font-black leading-[0.8] text-[#002BBA]" style={{

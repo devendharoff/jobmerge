@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
-s.default.registerPlugin(r.ScrollTrigger, i.useGSAP);
+gsap.registerPlugin(r.ScrollTrigger, i.useGSAP);
 let l = [{
     name: "Night drive — Munich",
     src: "https://videos.pexels.com/video-files/19023114/19023114-hd_1280_720_25fps.mp4"
@@ -56,7 +56,7 @@ export default function Section06_Marquee() {
       e.style.opacity = t === r ? "1" : "0", t !== r || x ? e.pause() : (e.currentTime = Math.min(2, (e.duration || 4) / 3), e.play().catch(() => {}));
     }), !typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false) {
       let e = t.querySelectorAll("[data-glitch]");
-      s.default.fromTo(e, {
+      gsap.fromTo(e, {
         scaleX: 0,
         opacity: 1
       }, {
@@ -66,7 +66,7 @@ export default function Section06_Marquee() {
         ease: "power3.out",
         stagger: .03,
         transformOrigin: () => Math.random() > .5 ? "left" : "right"
-      }), s.default.fromTo(t.querySelectorAll("[data-clip-wrap]"), {
+      }), gsap.fromTo(t.querySelectorAll("[data-clip-wrap]"), {
         scale: 1.06
       }, {
         scale: 1,
@@ -76,8 +76,8 @@ export default function Section06_Marquee() {
     }
   }, [r, x]), React.useEffect(() => {
     let t = e.current,
-      a = s.default.utils.selector(t),
-      r = s.default.matchMedia(),
+      a = gsap.utils.selector(t),
+      r = gsap.matchMedia(),
       i = a("[data-reel-tc]"),
       l = 0,
       o = () => {
@@ -86,14 +86,14 @@ export default function Section06_Marquee() {
           t = `00:${String(Math.floor(e / 1500) % 60).padStart(2, "0")}:${String(Math.floor(e / 25) % 60).padStart(2, "0")}:${String(e % 25).padStart(2, "0")}`;
         i.forEach(e => e.textContent = t);
       };
-    s.default.ticker.add(o);
+    gsap.ticker.add(o);
     let n = a("[data-reel-cursor]")[0],
       d = a("[data-reel-frame]")[0],
-      c = s.default.quickTo(n, "x", {
+      c = gsap.quickTo(n, "x", {
         duration: .5,
         ease: "power3.out"
       }),
-      p = s.default.quickTo(n, "y", {
+      p = gsap.quickTo(n, "y", {
         duration: .5,
         ease: "power3.out"
       }),
@@ -101,13 +101,13 @@ export default function Section06_Marquee() {
         let a = t.getBoundingClientRect();
         c(e.clientX - a.left), p(e.clientY - a.top);
       },
-      h = () => s.default.to(n, {
+      h = () => gsap.to(n, {
         scale: 1,
         opacity: 1,
         duration: .5,
         ease: "expo.out"
       }),
-      m = () => s.default.to(n, {
+      m = () => gsap.to(n, {
         scale: 0,
         opacity: 0,
         duration: .4,
@@ -117,14 +117,14 @@ export default function Section06_Marquee() {
       let e = typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false,
         r = a("[data-reel-pin]")[0];
       if (e) {
-        s.default.set(d, {
+        gsap.set(d, {
           clipPath: "inset(0px 0px 0px 0px round 0px)"
-        }), s.default.set(a("[data-hud]"), {
+        }), gsap.set(a("[data-hud]"), {
           opacity: 1
         });
         return;
       }
-      s.default.timeline({
+      gsap.timeline({
         scrollTrigger: {
           trigger: r,
           start: "top top",
@@ -180,7 +180,7 @@ export default function Section06_Marquee() {
         duration: .25
       }, .8).to({}, {
         duration: .35
-      }), s.default.fromTo(a("[data-word-in]"), {
+      }), gsap.fromTo(a("[data-word-in]"), {
         yPercent: 100
       }, {
         yPercent: 0,
@@ -194,11 +194,11 @@ export default function Section06_Marquee() {
         }
       });
     }), () => {
-      s.default.ticker.remove(o), d.removeEventListener("pointermove", x), d.removeEventListener("pointerenter", h), d.removeEventListener("pointerleave", m), r.revert();
+      gsap.ticker.remove(o), d.removeEventListener("pointermove", x), d.removeEventListener("pointerenter", h), d.removeEventListener("pointerleave", m), r.revert();
     };
   }, {
     scope: e
-  }), <section id="showreel" aria-labelledby="showreel-title" ref={e} data-thread-invert={!0} className="kx-reel relative overflow-hidden">{<style>{c}</img>}{<h2 id="showreel-title" className="sr-only">Showreel 2026</h2>}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute top-0 h-px w-px" style={{
+  }), <section id="showreel" aria-labelledby="showreel-title" ref={e} data-thread-invert={!0} className="kx-reel relative overflow-hidden">{<h2 id="showreel-title" className="sr-only">Showreel 2026</h2>}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute top-0 h-px w-px" style={{
       left: "2.6vw"
     }} />}{<div data-reel-pin={!0} className="relative h-[78vw] max-h-[100svh] min-h-[420px] w-full lg:h-screen lg:max-h-none">{<div className="pointer-events-none absolute inset-0 hidden items-center justify-between px-[3.16vw] lg:flex" aria-hidden={!0}>{<div className="overflow-hidden">{<span data-word-l={!0} className="block">{<span data-word-in={!0} className="kx-display block font-black uppercase leading-[0.8]" style={{
               fontSize: "11.5vw"

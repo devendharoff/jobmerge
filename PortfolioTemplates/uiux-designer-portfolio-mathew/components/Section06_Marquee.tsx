@@ -12,7 +12,7 @@ function Comp_C({
 }) {
   let n = parseInt(e, 10) || 0,
     [a, l] = useState(n);
-  return s.default.useEffect(() => {
+  return React.useEffect(() => {
     if (i) {
       let e;
       if (0 === n) return;
