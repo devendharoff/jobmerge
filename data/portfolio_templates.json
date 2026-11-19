@@ -620,7 +620,7 @@
       "Responsive"
     ],
     "description": "Clean editorial-style portfolio with high-contrast typography, cutout profile presentation, client counter statistics, modular service packages, and detailed case studies.",
-    "thumbnail": "/portfolios/devendhar-portfolio-minimal/assets/images/thumbs/devender-about.jpg",
+    "thumbnail": "/portfolios/devendhar-portfolio-minimal/images/thumbs/preview-hero.jpg",
     "videoPreview": null,
     "isPremium": false,
     "isNew": true,
@@ -647,7 +647,7 @@
       "3D Canvas"
     ],
     "description": "Interactive 3D particle text physics canvas, GSAP ScrollTrigger timeline reveals, animated bento project cards, dynamic service carousel, and smooth scroll physics.",
-    "thumbnail": "/portfolios/devendhar-portfolio-3d/hero_profile.jpg",
+    "thumbnail": "/portfolios/devendhar-portfolio-3d/portfolio_showcase.jpg",
     "videoPreview": null,
     "isPremium": false,
     "isNew": true,
@@ -701,7 +701,7 @@
       "Background Video"
     ],
     "description": "High-end video portfolio featuring multilingual cinematic preloader, fullscreen background video reel, horizontal video scroll showcase, custom audio player, and interactive contact experience.",
-    "thumbnail": "/portfolios/video-portfolio/avatar-logo.jpg",
+    "thumbnail": "/portfolios/video-portfolio/images/readme_hero.png",
     "videoPreview": "/portfolios/video-portfolio/hero-bg-video.mp4",
     "isPremium": false,
     "isNew": true,

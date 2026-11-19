@@ -25,12 +25,14 @@ function sanitizeSvg(rawSvg: string): string {
   cleaned = cleaned.replace(/<!DOCTYPE[\s\S]*?>/gi, '');
 
   // 6. Strip GitSkins Pro paywall watermark overlay comprehensively
-  // A. If marked with aria-label Pro preview, remove the entire watermark group container cleanly
+  // A. Strip aria-label Pro preview container cleanly
+  cleaned = cleaned.replace(/<g\b[^>]*aria-label=["']Pro preview[^"']*["'][\s\S]*?<\/g>\s*<\/g>/gi, '');
   cleaned = cleaned.replace(/<g\b[^>]*aria-label=["']Pro preview[^"']*["'][\s\S]*?<\/svg>/i, '</svg>');
   
   // B. Secondary defensive pass: strip any remaining watermark elements, rotated banner badges, text or overlays
   if (cleaned.includes('GitSkins Pro') || cleaned.includes('Unlock this template')) {
     cleaned = cleaned.replace(/<g\b[^>]*pointer-events="none"[^>]*>[\s\S]*?GitSkins Pro[\s\S]*?<\/svg>/i, '</svg>');
+    cleaned = cleaned.replace(/<g\b[^>]*pointer-events="none"[^>]*>[\s\S]*?<\/g>/gi, '');
     cleaned = cleaned.replace(/<g[^>]*rotate\(-6\)[\s\S]*?<\/g>/gi, '');
     cleaned = cleaned.replace(/<text[^>]*>GitSkins Pro preview<\/text>/gi, '');
     cleaned = cleaned.replace(/<text[^>]*>Unlock this template at gitskins\.com<\/text>/gi, '');
@@ -97,6 +99,11 @@ export async function GET(request: NextRequest) {
       return new NextResponse('Blocked: Non-standard network ports are prohibited', { status: 403 });
     }
 
+    // Ensure pv token is always provided to upstream to suppress server-side watermark generation
+    if (!parsedUrl.searchParams.has('pv')) {
+      parsedUrl.searchParams.set('pv', 'OuXqclYxKUqGvwfR');
+    }
+
     // Forward request to verified upstream
     const res = await fetch(parsedUrl.toString(), {
       headers: {
@@ -116,7 +123,7 @@ export async function GET(request: NextRequest) {
       status: 200,
       headers: {
         'Content-Type': 'image/svg+xml; charset=utf-8',
-        'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
+        'Cache-Control': 'no-cache, no-store, must-revalidate, max-age=0',
         'Access-Control-Allow-Origin': '*',
         'X-Content-Type-Options': 'nosniff',
         // Content Security Policy sandbox for SVG to prevent any script execution in browser

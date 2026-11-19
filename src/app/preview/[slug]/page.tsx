@@ -29,6 +29,12 @@ const View_devendhar_portfolio_minimal = dynamic(() => import('./views/View_deve
 const View_devendhar_portfolio_3d = dynamic(() => import('./views/View_devendhar_portfolio_3d'), { ssr: false });
 const View_maatoori_akshit_portfolio = dynamic(() => import('./views/View_maatoori_akshit_portfolio'), { ssr: false });
 const View_video_portfolio = dynamic(() => import('./views/View_video_portfolio'), { ssr: false });
+const View_brand_strategy_and_identity_landing_page_luma = dynamic(() => import('./views/View_brand_strategy_and_identity_landing_page_luma'), { ssr: false });
+const View_personal_gym_trainer_landing_page_morrison = dynamic(() => import('./views/View_personal_gym_trainer_landing_page_morrison'), { ssr: false });
+const View_longevity_wellness_landing_page_olea = dynamic(() => import('./views/View_longevity_wellness_landing_page_olea'), { ssr: false });
+const View_video_photography_agency_landing_page = dynamic(() => import('./views/View_video_photography_agency_landing_page'), { ssr: false });
+const View_life_coach_landing_page_kane = dynamic(() => import('./views/View_life_coach_landing_page_kane'), { ssr: false });
+const View_digital_agency_landing_page_peredi = dynamic(() => import('./views/View_digital_agency_landing_page_peredi'), { ssr: false });
 
 interface PreviewPageProps {
   params: Promise<{ slug: string }>;
@@ -90,6 +96,18 @@ export default function PreviewPage({ params }: PreviewPageProps) {
       return <View_maatoori_akshit_portfolio />;
     case 'video-portfolio':
       return <View_video_portfolio />;
+    case 'brand-strategy-and-identity-landing-page-luma':
+      return <View_brand_strategy_and_identity_landing_page_luma />;
+    case 'personal-gym-trainer-landing-page-morrison':
+      return <View_personal_gym_trainer_landing_page_morrison />;
+    case 'longevity-wellness-landing-page-olea':
+      return <View_longevity_wellness_landing_page_olea />;
+    case 'video-photography-agency-landing-page':
+      return <View_video_photography_agency_landing_page />;
+    case 'life-coach-landing-page-kane':
+      return <View_life_coach_landing_page_kane />;
+    case 'digital-agency-landing-page-peredi':
+      return <View_digital_agency_landing_page_peredi />;
     default:
       return (
         <div className="flex flex-col items-center justify-center min-h-screen p-8 text-center bg-slate-900 text-white font-sans">

@@ -57,7 +57,7 @@ export function PortfolioPromptModal({
     timeoutRef.current = setTimeout(() => {
       setIframeTimedOut(true);
       setIframeLoading(false);
-    }, 7000);
+    }, 20000);
 
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -420,8 +420,8 @@ export function PortfolioPromptModal({
                   </div>
                 )}
 
-                {/* If timed out or errored, render high-res video preview or fallback screenshot */}
-                {(iframeTimedOut || iframeError) ? (
+                {/* If hard errored (blocked by frame policies), render video/image fallback */}
+                {iframeError ? (
                   <div className="w-full h-full bg-slate-900 flex flex-col items-center justify-center relative overflow-hidden group">
                     {portfolio.videoPreview ? (
                       <video
