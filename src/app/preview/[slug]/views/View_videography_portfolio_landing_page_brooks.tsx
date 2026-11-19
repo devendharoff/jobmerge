@@ -1,16 +1,30 @@
 'use client';
 
 import React from 'react';
+import Comp_0 from '@/src/components/templates/videography-portfolio-landing-page-brooks/Section01_HeaderHero';
+import Comp_1 from '@/src/components/templates/videography-portfolio-landing-page-brooks/Section02_Marquee';
+import Comp_2 from '@/src/components/templates/videography-portfolio-landing-page-brooks/Section03_About';
+import Comp_3 from '@/src/components/templates/videography-portfolio-landing-page-brooks/Section04_About';
+import Comp_4 from '@/src/components/templates/videography-portfolio-landing-page-brooks/Section05_Services';
+import Comp_5 from '@/src/components/templates/videography-portfolio-landing-page-brooks/Section06_Services';
+import Comp_6 from '@/src/components/templates/videography-portfolio-landing-page-brooks/Section07_Works';
+import Comp_7 from '@/src/components/templates/videography-portfolio-landing-page-brooks/Section08_Testimonials';
+import Comp_8 from '@/src/components/templates/videography-portfolio-landing-page-brooks/Section09_FAQ';
+import Comp_9 from '@/src/components/templates/videography-portfolio-landing-page-brooks/Section10_Footer';
 
-export default function View_videography_portfolio_landing_page_brooks() {
+export default function TemplateView() {
   return (
-    <div className="w-full h-screen overflow-hidden flex flex-col bg-black">
-      <iframe
-        src="/portfolios/videography-portfolio-landing-page-brooks/index.html"
-        title="videography-portfolio-landing-page-brooks"
-        className="w-full h-full border-0 flex-1"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-      />
-    </div>
+    <main className="min-h-screen bg-white text-slate-900 selection:bg-black selection:text-white">
+      <Comp_0 />
+      <Comp_1 />
+      <Comp_2 />
+      <Comp_3 />
+      <Comp_4 />
+      <Comp_5 />
+      <Comp_6 />
+      <Comp_7 />
+      <Comp_8 />
+      <Comp_9 />
+    </main>
   );
 }

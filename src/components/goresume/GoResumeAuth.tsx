@@ -45,17 +45,6 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
     }
   ];
 
-  const handleDemoLogin = () => {
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      onSuccess({
-        name: 'Demo Candidate',
-        email: 'demo@goresume.io'
-      });
-    }, 400);
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
