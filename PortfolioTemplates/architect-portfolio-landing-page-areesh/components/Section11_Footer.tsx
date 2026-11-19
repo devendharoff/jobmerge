@@ -117,9 +117,9 @@ function Comp_C({
   cam: e,
   className: t = ""
 }) {
-  let s = (0, r.useRef)([]),
-    i = (0, r.useRef)(null),
-    o = (0, r.useRef)(0),
+  let s = React.useRef([]),
+    i = React.useRef(null),
+    o = React.useRef(0),
     l = t => {
       let a = i.current;
       if (!a) return;
@@ -206,8 +206,8 @@ function Comp_D({
 function Comp_H({
   mobile: e
 }) {
-  let [t, s] = (0, r.useState)(""),
-    [i, Comp_N] = (0, r.useState)(!1);
+  let [t, s] = React.useState(""),
+    [i, Comp_N] = React.useState(!1);
   return <form onSubmit={e => {
     e.preventDefault(), t.includes("@") && Comp_N(!0);
   }} className={e ? "" : "w-full"}>{<label htmlFor={e ? "nl-m" : "nl-d"} className={`${f} text-[11px] tracking-[0.14em] text-[#F3A970]`}>Site notes, once a month</label>}{<div className="mt-4 flex h-[60px] items-center rounded-full border border-[#FBF3E8]/20 bg-[#FBF3E8]/5 pl-6 pr-[6px] transition-colors focus-within:border-[#F3A970]">{i ? <p className="flex-1 text-[15px] text-[#FBF3E8]" role="status">Thank you. The next note arrives on the first Monday of the month.</p> : <React.Fragment>{<input id={e ? "nl-m" : "nl-d"} type="email" required={!0} value={t} onChange={e => s(e.target.value)} placeholder="Your email" className="min-w-0 flex-1 bg-transparent text-[15px] text-[#FBF3E8] placeholder:text-[#FBF3E8]/40 focus:outline-none" />}{<button type="submit" className="group flex h-[48px] shrink-0 items-center gap-2 rounded-full bg-[#B5583B] px-5 text-[14px] font-medium text-[#FBF3E8] transition-colors duration-500 hover:bg-[#F3A970] hover:text-[#1B2140]">Subscribe{<F className="h-[14px] w-[14px] transition-transform duration-500 group-hover:translate-x-[3px]" />}</button>}</React.Fragment>}</div>}</form>;
@@ -219,8 +219,8 @@ function Comp_M() {
   return <div className="bg-[#1B2140] text-[#FBF3E8]">{<div className="px-5 pt-14">{<A />}{<p className={`mt-6 ${u} text-[32px] font-extrabold leading-[1.04] tracking-[-0.035em]`}>Every building starts with {<span className="text-[#F3A970]">a walk on the site.</span>}</p>}{<div className="mt-8">{<Comp_H mobile={!0} />}</div>}{<div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-9 border-t border-[#FBF3E8]/15 pt-10">{s.map(e => <Comp_D Comp_C={e} />)}</div>}</div>}{<div className="relative mt-10 h-[300px] overflow-hidden">{<Comp_C cam={l} className="touch-pan-y" />}{<div className="pointer-events-none absolute inset-x-0 top-0 h-[110px] bg-[linear-gradient(to_bottom,#1B2140,rgba(27,33,64,0))]" />}{<p className={`pointer-events-none absolute left-4 top-2 select-none ${u} text-[25vw] font-extrabold leading-[1] tracking-[-0.035em] text-[#FBF3E8]`} aria-hidden="true">areesh{<span className="text-[#F3A970]">.</span>}</p>}</div>}</div>;
 }
 function Comp_P() {
-  let [e, t] = (0, r.useState)(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
-  return (0, r.useEffect)(() => {
+  let [e, t] = React.useState(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
+  return React.useEffect(() => {
     let e = () => t(document.documentElement.clientWidth);
     return e(), window.addEventListener("resize", e), () => window.removeEventListener("resize", e);
   }, []), e;
@@ -250,7 +250,7 @@ function Comp_B({
     }}>{t}</div>}</div>;
 }
 function Comp_G(e) {
-  (0, r.useEffect)(() => {
+  React.useEffect(() => {
     if (document.querySelector(`link[href="${e}"]`)) return;
     let t = document.createElement("link");
     t.rel = "stylesheet", t.href = e, document.head.appendChild(t);
@@ -267,8 +267,8 @@ function Comp_Y({
 }
 function E() {
   let e = "(prefers-reduced-motion: reduce)",
-    [t, a] = (0, r.useState)(() => window.matchMedia(e).matches);
-  return (0, r.useEffect)(() => {
+    [t, a] = React.useState(() => window.matchMedia(e).matches);
+  return React.useEffect(() => {
     let t = window.matchMedia(e),
       r = () => a(t.matches);
     return t.addEventListener("change", r), () => t.removeEventListener("change", r);
@@ -280,10 +280,10 @@ function Comp_W({
   className: s = "",
   style: i
 }) {
-  let Comp_N = (0, r.useRef)(null),
-    [o, l] = (0, r.useState)(!1),
+  let Comp_N = React.useRef(null),
+    [o, l] = React.useState(!1),
     Comp_C = E();
-  (0, r.useEffect)(() => {
+  React.useEffect(() => {
     let e = Comp_N.current;
     if (!e) return;
     let t = new IntersectionObserver(([e]) => l(e.isIntersecting), {
@@ -320,10 +320,10 @@ function N({
   className: l = "",
   needsFrame: Comp_C
 }) {
-  let u = (0, r.useRef)(null),
-    f = (0, r.useRef)(null),
+  let u = React.useRef(null),
+    f = React.useRef(null),
     Comp_D = E(),
-    Comp_H = (0, r.useRef)({
+    Comp_H = React.useRef({
       scene: e,
       duration: s,
       progressRef: i,
@@ -339,7 +339,7 @@ function N({
     reduce: Comp_D,
     needsFrame: Comp_C
   };
-  let Comp_X = (0, r.useRef)({
+  let Comp_X = React.useRef({
     Comp_P: 0,
     start: -1,
     visible: !1,
@@ -347,9 +347,9 @@ function N({
     drawn: -1,
     dirty: !0
   });
-  return (0, r.useEffect)(() => {
+  return React.useEffect(() => {
     Comp_X.current.start = -1, Comp_X.current.dirty = !0;
-  }, [o]), (0, r.useEffect)(() => {
+  }, [o]), React.useEffect(() => {
     let e = u.current,
       a = f.current,
       r = a?.getContext("2d");

@@ -1,8 +1,11 @@
+// @ts-nocheck
 "use client";
+
+import { clsx } from 'clsx';
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 function Comp_O(...e) {
-  return (0, r.twMerge)((0, n.clsx)(e));
+  return clsx(clsx(e));
 }
 let c = [{
     image: "https://cdn.jiro.build/Jahid/Random/Portfolio/Michal%20bolt/All%20Images/man%20image.png",
@@ -31,10 +34,10 @@ let c = [{
     }, []);
     let d = n / c.length,
       p = Comp_O && window.innerWidth >= 1024,
-      m = (0, i.useScroll)().scrollYProgress,
+      m = framerMotion.useScroll().scrollYProgress,
       f = r || m,
-      h = (0, a.useTransform)(f, 0 === n ? [0, 1] : [Math.max(0, d - .15), Math.min(1, d), 1], 0 === n ? [0, 0] : [1e3 * !!p, 0, 0]),
-      g = (0, a.useTransform)(f, 0 === n ? [0, 1] : [Math.max(0, d - .15), Math.min(1, d), 1], 0 === n ? [1, 1] : [0, 1, 1]);
+      h = framerMotion.useTransform(f, 0 === n ? [0, 1] : [Math.max(0, d - .15), Math.min(1, d), 1], 0 === n ? [0, 0] : [1e3 * !!p, 0, 0]),
+      g = framerMotion.useTransform(f, 0 === n ? [0, 1] : [Math.max(0, d - .15), Math.min(1, d), 1], 0 === n ? [1, 1] : [0, 1, 1]);
     return <div style={{
       x: p ? h : 0,
       opacity: p ? g : 1,

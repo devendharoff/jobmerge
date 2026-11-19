@@ -1,3 +1,4 @@
+import React from 'react';
 import { useState, useRef, useCallback, useEffect } from "react";
 import { ArrowLeft, ArrowRight, ExternalLink, ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -353,7 +354,7 @@ function CinematicProjectReveal() {
         .animate-float {
           animation: float 4s ease-in-out infinite;
         }
-      `}</style>
+      `}</img>
     </div>
   );
 }

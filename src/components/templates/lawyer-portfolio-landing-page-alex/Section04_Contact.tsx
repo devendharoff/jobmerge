@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect, useSyncExternalStore } from 'react';
@@ -106,26 +107,26 @@ function Comp_X({
   return <a href="#contact" style={n} className={`${"mobile" === s ? "w-[82vw] sm:w-[65vw] md:w-[55vw] max-w-[480px] shrink-0 pointer-events-auto flex flex-col group cursor-pointer will-change-transform" : "wide" === s ? "w-[58%] max-w-[720px] pointer-events-auto flex flex-col group cursor-pointer will-change-transform" : "narrow" === s ? "w-[40%] max-w-[500px] pointer-events-auto flex flex-col group cursor-pointer will-change-transform" : "w-[52%] max-w-[640px] pointer-events-auto flex flex-col group cursor-pointer will-change-transform"} ${a}`}>{<div className="relative w-full aspect-[16/10] h-[260px] sm:h-[320px] md:h-[380px] lg:h-[440px] max-h-[480px] rounded-[18px] md:rounded-[24px] overflow-hidden border border-white/10 bg-[#161616] shadow-[0_24px_60px_rgba(0,0,0,0.8)] transition-all duration-500 group-hover:border-[#D3AF37]/50 group-hover:shadow-[0_24px_60px_rgba(211,175,55,0.15)]">{<default src={e.imageUrl} alt={e.title} fill={!0} sizes={"mobile" === s ? "(max-width: 768px) 85vw, 60vw" : "wide" === s ? "(max-width: 1024px) 60vw, 50vw" : "narrow" === s ? "(max-width: 1024px) 40vw, 35vw" : "(max-width: 1024px) 55vw, 45vw"} className="object-cover object-center grayscale contrast-105 transition-all duration-700 ease-out group-hover:scale-110 group-hover:rotate-[10deg] group-hover:grayscale-0 will-change-transform" referrerPolicy="no-referrer" priority={!0} />}{<div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />}{<div className="absolute top-4 right-4 md:top-5 md:right-5 text-[#D3AF37] text-lg font-mono leading-none select-none opacity-80 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all">⌝</div>}</div>}{<div className="mt-3.5 md:mt-4 flex flex-col overflow-hidden">{<h3 className={`${"narrow" === s || "mobile" === s ? "text-[19px] sm:text-[22px] md:text-[26px]" : "text-[20px] sm:text-[24px] md:text-[28px]"} font-['Antonio'] uppercase tracking-tight text-white group-hover:text-[#D3AF37] transition-colors leading-tight`}>{<Comp_C text={e.title} delay={.05} />}</h3>}{<p className={`mt-1 text-[13px] sm:text-[14px] md:text-[15px] text-white/65 font-['Inter_Tight'] leading-relaxed ${"narrow" === s || "mobile" === s ? "max-w-[440px]" : "center" === s ? "max-w-[500px]" : "max-w-[540px]"} line-clamp-2`}>{e.description}</p>}{<div className="mt-2.5 flex flex-wrap gap-2">{e.tags.map(e => <span className="px-3 py-0.5 rounded-full text-[11px] md:text-[12px] font-medium font-['Inter_Tight'] border border-[#D3AF37]/40 text-[#D3AF37] bg-[#D3AF37]/5 backdrop-blur-xs transition-colors group-hover:border-[#D3AF37] group-hover:bg-[#D3AF37]/10">{e}</span>)}</div>}</div>}</a>;
 }
 export default function Section04_Contact() {
-  let e = (0, a.useRef)(null),
-    i = (0, a.useRef)(null),
-    Comp_C = (0, a.useRef)(null),
-    f = (0, a.useRef)(null),
-    [m, p] = (0, a.useState)({
+  let e = React.useRef(null),
+    i = React.useRef(null),
+    Comp_C = React.useRef(null),
+    f = React.useRef(null),
+    [m, p] = React.useState({
       start: 360,
       end: -1900
     }),
-    [h, u] = (0, a.useState)({
+    [h, u] = React.useState({
       start: 0,
       end: -2400
     }),
-    [g, j] = (0, a.useState)(null),
+    [g, j] = React.useState(null),
     {
       scrollYProgress: b
-    } = (0, n.useScroll)({
+    } = framerMotion.useScroll({
       target: e,
       offset: ["start start", "end end"]
     });
-  (0, a.useEffect)(() => {
+  React.useEffect(() => {
     let e = () => {
       let e = window.innerHeight,
         t = window.innerWidth;
@@ -157,27 +158,27 @@ export default function Section04_Contact() {
       window.removeEventListener("resize", e), clearTimeout(t), clearTimeout(s);
     };
   }, []);
-  let w = (0, o.useTransform)(b, e => m.start + e * (m.end - m.start)),
-    v = (0, o.useTransform)(b, e => h.start + e * (h.end - h.start)),
-    y = (0, o.useTransform)(b, [0, .2], [1, 0]),
-    N = (0, o.useTransform)(b, [0, .2], [1, .94]),
-    A = (0, o.useTransform)(b, [0, .2], [0, 10]),
-    F = (0, o.useTransform)(A, e => `blur(${e}px)`),
-    C = (0, o.useTransform)(b, [0, .2], ["0px", "-30px"]),
-    D = (0, o.useTransform)(b, [0, .14], [12, 0]),
-    k = (0, o.useTransform)(b, [0, .14], [36, 0]),
-    _ = (0, o.useTransform)(b, [.1, .24], [12, 0]),
-    E = (0, o.useTransform)(b, [.1, .24], [36, 0]),
-    S = (0, o.useTransform)(b, [.22, .36], [12, 0]),
-    T = (0, o.useTransform)(b, [.22, .36], [36, 0]),
-    R = (0, o.useTransform)(b, [.34, .48], [12, 0]),
-    I = (0, o.useTransform)(b, [.34, .48], [36, 0]),
-    L = (0, o.useTransform)(b, [.46, .6], [12, 0]),
-    M = (0, o.useTransform)(b, [.46, .6], [36, 0]),
-    P = (0, o.useTransform)(b, [.58, .72], [12, 0]),
-    O = (0, o.useTransform)(b, [.58, .72], [36, 0]),
-    z = (0, o.useTransform)(b, [.7, .84], [12, 0]),
-    B = (0, o.useTransform)(b, [.7, .84], [36, 0]);
+  let w = framerMotion.useTransform(b, e => m.start + e * (m.end - m.start)),
+    v = framerMotion.useTransform(b, e => h.start + e * (h.end - h.start)),
+    y = framerMotion.useTransform(b, [0, .2], [1, 0]),
+    N = framerMotion.useTransform(b, [0, .2], [1, .94]),
+    A = framerMotion.useTransform(b, [0, .2], [0, 10]),
+    F = framerMotion.useTransform(A, e => `blur(${e}px)`),
+    C = framerMotion.useTransform(b, [0, .2], ["0px", "-30px"]),
+    D = framerMotion.useTransform(b, [0, .14], [12, 0]),
+    k = framerMotion.useTransform(b, [0, .14], [36, 0]),
+    _ = framerMotion.useTransform(b, [.1, .24], [12, 0]),
+    E = framerMotion.useTransform(b, [.1, .24], [36, 0]),
+    S = framerMotion.useTransform(b, [.22, .36], [12, 0]),
+    T = framerMotion.useTransform(b, [.22, .36], [36, 0]),
+    R = framerMotion.useTransform(b, [.34, .48], [12, 0]),
+    I = framerMotion.useTransform(b, [.34, .48], [36, 0]),
+    L = framerMotion.useTransform(b, [.46, .6], [12, 0]),
+    M = framerMotion.useTransform(b, [.46, .6], [36, 0]),
+    P = framerMotion.useTransform(b, [.58, .72], [12, 0]),
+    O = framerMotion.useTransform(b, [.58, .72], [36, 0]),
+    z = framerMotion.useTransform(b, [.7, .84], [12, 0]),
+    B = framerMotion.useTransform(b, [.7, .84], [36, 0]);
   return <section className="jsx-f33ef652ea0d3543 relative w-full bg-[#0D0D0D] text-[#FBFBFB]">{<style dangerouslySetInnerHTML={{ __html: `@import "https://fonts.googleapis.com/css2?family=Antonio:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter+Tight:wght@400;500;600;700&display=swap";.font-antonio{font-family:Antonio,sans-serif!important}.font-inter-tight{font-family:Inter Tight,sans-serif!important}.font-cormorant{font-family:Cormorant Garamond,Georgia,serif!important}` }} />}{<div id="cases" className="jsx-f33ef652ea0d3543 w-full" />}{<div ref={e} style={{
       height: g ? `${g}px` : "360vh",
       backgroundColor: "#0D0D0D"

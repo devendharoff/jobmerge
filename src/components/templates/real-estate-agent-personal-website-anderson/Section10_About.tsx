@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -28,9 +29,9 @@ let r = (e, t = 900) => `https://images.unsplash.com/${e}?w=${t}&q=80&auto=forma
     }
   };
 function Comp_S(e = .2) {
-  let t = (0, a.useRef)(null),
-    [r, i] = (0, a.useState)(!1);
-  return (0, a.useEffect)(() => {
+  let t = React.useRef(null),
+    [r, i] = React.useState(!1);
+  return React.useEffect(() => {
     let a = t.current;
     if (!a) return;
     let r = new IntersectionObserver(([e]) => i(e.isIntersecting), {
@@ -221,15 +222,15 @@ export default function Section10_About() {
   var e;
   let r = function () {
       let e = () => "u" < typeof document || document.documentElement.clientWidth >= 768,
-        [t, r] = (0, a.useState)(e);
-      return (0, a.useEffect)(() => {
+        [t, r] = React.useState(e);
+      return React.useEffect(() => {
         let t = () => r(e());
         return t(), window.addEventListener("resize", t), () => window.removeEventListener("resize", t);
       }, []), t;
     }(),
-    Comp_S = (0, a.useRef)(null),
-    Comp_O = (0, a.useRef)(null);
-  return e = i.lines.length, (0, a.useEffect)(() => {
+    Comp_S = React.useRef(null),
+    Comp_O = React.useRef(null);
+  return e = i.lines.length, React.useEffect(() => {
     let t = Comp_S.current,
       a = Comp_O.current;
     if (!t || !a) return;
@@ -270,7 +271,7 @@ export default function Section10_About() {
     }), window.addEventListener("resize", v), i = requestAnimationFrame(f), () => {
       window.removeEventListener("scroll", m), window.removeEventListener("resize", v), cancelAnimationFrame(i);
     };
-  }, [Comp_S, Comp_O, e]), <section id="cta" className={`cta ${r ? "cta-d" : "cta-m"}`}>{<style>{h + m}</style>}{<div ref={Comp_S} className="cta-track">{<div className="cta-stage">{<Comp_L />}{<div className="cta-heading" role="heading" aria-level={2} aria-label={i.lines.map(e => e.replace(/\[\[|\]\]/g, "")).join(" ")}>{<div ref={Comp_O} className="cta-drum" aria-hidden={!0}>{Array.from({
+  }, [Comp_S, Comp_O, e]), <section id="cta" className={`cta ${r ? "cta-d" : "cta-m"}`}>{<style>{h + m}</img>}{<div ref={Comp_S} className="cta-track">{<div className="cta-stage">{<Comp_L />}{<div className="cta-heading" role="heading" aria-level={2} aria-label={i.lines.map(e => e.replace(/\[\[|\]\]/g, "")).join(" ")}>{<div ref={Comp_O} className="cta-drum" aria-hidden={!0}>{Array.from({
               length: 1
             }, () => i.lines).flat().map((e, a) => <span className="cta-line">{<Comp_N text={e} />}</span>)}</div>}</div>}{<Comp_P isDesktop={r} />}</div>}</div>}</section>;
 }

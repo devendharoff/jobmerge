@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -29,7 +30,7 @@ function Comp_O() {
 }
 function Comp_C({
   big: e
-}) {
+}: any) {
   let [r, a] = useState(null);
   return <div className="flex w-full flex-col gap-[30px]">{l.map((s, l) => {
       let i = r === l;
@@ -71,7 +72,7 @@ function Comp_M() {
 function Comp_U({
   desktop: e,
   mobile: a
-}) {
+}: any) {
   useEffect(() => {
     if (document.querySelector(`link[href="${r}"]`)) return;
     let e = document.createElement("link");
@@ -85,7 +86,7 @@ function Comp_F({
   height: r,
   className: a = "",
   children: n
-}) {
+}: any) {
   let l = Comp_M() / 1440,
     i = useRef(null),
     [Comp_O, Comp_C] = useState(r);
@@ -108,7 +109,7 @@ function Comp_H({
   delay: r = 0,
   className: a = "",
   style: n
-}) {
+}: any) {
   let l = useRef(null),
     i = function () {
       let [e, t] = useState(() => typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false);
@@ -147,7 +148,7 @@ function Comp_G({
   textClass: l = "text-[16px] leading-[22px] h-[22px]",
   className: i = "",
   style: Comp_O
-}) {
+}: any) {
   return <a href={s} className={`group relative inline-flex shrink-0 items-center justify-center overflow-hidden whitespace-nowrap rounded-[999px] px-[28px] py-[10px] font-medium transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[3px] hover:shadow-[0_12px_28px_-10px_rgba(0,0,0,0.45)] active:scale-[0.96] ${i}`} style={{
     ...Comp_O,
     background: r,

@@ -52,15 +52,15 @@ function Comp_O({
   return <div className={`relative overflow-hidden rounded-[20px] bg-[#DCD6CA] ${r}`}>{<Comp_Y scene={e.scene} replayKey={t} duration={2400} className="absolute inset-0" />}</div>;
 }
 function Comp_L() {
-  let [e, t] = (0, r.useState)([0, 0, 0]);
+  let [e, t] = React.useState([0, 0, 0]);
   return <Comp_D height={927} className="bg-[#F6EEE3]">{<Comp_P style={Comp_F(80, 110)}>{<Comp_G index="07">Journal</Comp_G>}</Comp_P>}{<Comp_P delay={200} style={Comp_F(76, 160, 1150)}>{<h2 className="font-['Cabinet_Grotesk','Hanken_Grotesk',sans-serif] text-[67px] font-extrabold leading-[1] tracking-[-0.035em]">Notes from the studio and the site.</h2>}</Comp_P>}{<Comp_P delay={300} style={Comp_F(1300, 196, 220)} className="text-right">{<Comp_B href="#journal" className="text-[15px] font-medium">All articles</Comp_B>}</Comp_P>}{<div style={Comp_F(80, 287, 1440)} className="grid grid-cols-3 gap-[40px]">{n.map((r, s) => <Comp_P delay={110 * s}>{<a href="#journal" className="group block" onMouseEnter={() => t(e => e.map((e, t) => t === s ? e + 1 : e))}>{<Comp_O a={r} replay={e[s]} className="h-[340px] w-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-[6px]" />}{<div className="mt-[22px] flex items-center gap-[12px] font-['Geist_Mono',ui-monospace,monospace] text-[12px] uppercase tracking-[0.12em]">{<span className="text-[#B5583B]">{r.tag}</span>}{<span className="h-px w-[18px] bg-[#1A1916]/30" />}{<span className="text-[#1A1916]/55">{r.date}</span>}</div>}{<h3 className="mt-[14px] font-['Cabinet_Grotesk','Hanken_Grotesk',sans-serif] text-[26px] font-bold leading-[1.15] tracking-[-0.01em]">{<span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1.5px] bg-left-bottom bg-no-repeat transition-[background-size] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:bg-[length:100%_1.5px]">{r.title}</span>}</h3>}{<p className="mt-[14px] flex items-center gap-2 text-[14px] text-[#1A1916]/60">{r.read}{<Comp_V className="h-[14px] w-[14px] transition-transform duration-500 group-hover:translate-x-1 group-hover:-rotate-45" />}</p>}</a>}</Comp_P>)}</div>}</Comp_D>;
 }
 function Comp_C() {
   return <div className="bg-[#F6EEE3] px-5 py-16">{<Comp_P>{<Comp_G index="07">Journal</Comp_G>}</Comp_P>}{<Comp_P delay={200}>{<h2 className="mt-5 font-['Cabinet_Grotesk','Hanken_Grotesk',sans-serif] text-[35px] font-extrabold leading-[1] tracking-[-0.035em]">Notes from the studio and the site.</h2>}</Comp_P>}{<div className="mt-[60px] flex flex-col gap-12">{n.map(e => <Comp_P>{<a href="#journal" className="block">{<div className="flex items-center gap-3 font-['Geist_Mono',ui-monospace,monospace] text-[11px] uppercase tracking-[0.12em]">{<span className="text-[#B5583B]">{e.tag}</span>}{<span className="text-[#1A1916]/55">{e.date}</span>}</div>}{<h3 className="mt-2 font-['Cabinet_Grotesk','Hanken_Grotesk',sans-serif] text-[22px] font-bold leading-[1.15] tracking-[-0.01em]">{e.title}</h3>}{<p className="mt-1 text-[14px] text-[#1A1916]/60">{e.read}</p>}{<Comp_O a={e} replay={0} className="mt-4 aspect-[4/3] w-full" />}</a>}</Comp_P>)}</div>}{<Comp_P className="mt-10">{<Comp_B href="#journal" className="text-[15px] font-medium">All articles</Comp_B>}</Comp_P>}</div>;
 }
 function Comp_U() {
-  let [e, t] = (0, r.useState)(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
-  return (0, r.useEffect)(() => {
+  let [e, t] = React.useState(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
+  return React.useEffect(() => {
     let e = () => t(document.documentElement.clientWidth);
     return e(), window.addEventListener("resize", e), () => window.removeEventListener("resize", e);
   }, []), e;
@@ -90,7 +90,7 @@ function Comp_D({
     }}>{t}</div>}</div>;
 }
 function Comp_H(e) {
-  (0, r.useEffect)(() => {
+  React.useEffect(() => {
     if (document.querySelector(`link[href="${e}"]`)) return;
     let t = document.createElement("link");
     t.rel = "stylesheet", t.href = e, document.head.appendChild(t);
@@ -107,8 +107,8 @@ function Comp_X({
 }
 function Comp_M() {
   let e = "(prefers-reduced-motion: reduce)",
-    [t, a] = (0, r.useState)(() => window.matchMedia(e).matches);
-  return (0, r.useEffect)(() => {
+    [t, a] = React.useState(() => window.matchMedia(e).matches);
+  return React.useEffect(() => {
     let t = window.matchMedia(e),
       r = () => a(t.matches);
     return t.addEventListener("change", r), () => t.removeEventListener("change", r);
@@ -120,10 +120,10 @@ function Comp_P({
   className: s = "",
   style: i
 }) {
-  let n = (0, r.useRef)(null),
-    [Comp_O, Comp_L] = (0, r.useState)(!1),
+  let n = React.useRef(null),
+    [Comp_O, Comp_L] = React.useState(!1),
     Comp_C = Comp_M();
-  (0, r.useEffect)(() => {
+  React.useEffect(() => {
     let e = n.current;
     if (!e) return;
     let t = new IntersectionObserver(([e]) => Comp_L(e.isIntersecting), {
@@ -170,10 +170,10 @@ function Comp_Y({
   className: Comp_L = "",
   needsFrame: Comp_C
 }) {
-  let Comp_U = (0, r.useRef)(null),
-    Comp_F = (0, r.useRef)(null),
+  let Comp_U = React.useRef(null),
+    Comp_F = React.useRef(null),
     Comp_D = Comp_M(),
-    Comp_H = (0, r.useRef)({
+    Comp_H = React.useRef({
       scene: e,
       duration: s,
       progressRef: i,
@@ -189,7 +189,7 @@ function Comp_Y({
     reduce: Comp_D,
     needsFrame: Comp_C
   };
-  let Comp_X = (0, r.useRef)({
+  let Comp_X = React.useRef({
     Comp_P: 0,
     start: -1,
     visible: !1,
@@ -197,9 +197,9 @@ function Comp_Y({
     drawn: -1,
     dirty: !0
   });
-  return (0, r.useEffect)(() => {
+  return React.useEffect(() => {
     Comp_X.current.start = -1, Comp_X.current.dirty = !0;
-  }, [Comp_O]), (0, r.useEffect)(() => {
+  }, [Comp_O]), React.useEffect(() => {
     let e = Comp_U.current,
       a = Comp_F.current,
       r = a?.getContext("2d");

@@ -47,28 +47,28 @@ function Comp_H({
     })}</span>;
 }
 export default function Section09_Services() {
-  let e = (0, a.useRef)(null),
-    u = (0, n.useInView)(e, {
+  let e = React.useRef(null),
+    u = framerMotion.useInView(e, {
       amount: .2,
       once: !1
     }),
-    [g, j] = (0, a.useState)({
+    [g, j] = React.useState({
       fullName: "",
       email: "",
       phone: "",
       service: "",
       message: ""
     }),
-    [b, w] = (0, a.useState)(!1),
-    v = (0, a.useRef)(null);
-  (0, a.useEffect)(() => {
+    [b, w] = React.useState(!1),
+    v = React.useRef(null);
+  React.useEffect(() => {
     function e(e) {
       v.current && !v.current.contains(e.target) && w(!1);
     }
     return document.addEventListener("mousedown", e), () => document.removeEventListener("mousedown", e);
   }, []);
-  let [y, N] = (0, a.useState)(!1),
-    [A, F] = (0, a.useState)(!1);
+  let [y, N] = React.useState(!1),
+    [A, F] = React.useState(!1);
   return <section id="contact" ref={e} className="jsx-f33ef652ea0d3543 relative w-full bg-[#0A0A0A] text-[#FBFBFB] py-[90px] overflow-hidden">{<style dangerouslySetInnerHTML={{ __html: `@import "https://fonts.googleapis.com/css2?family=Antonio:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter+Tight:wght@400;500;600;700&display=swap";.font-antonio{font-family:Antonio,sans-serif!important}.font-inter-tight{font-family:Inter Tight,sans-serif!important}.font-cormorant{font-family:Cormorant Garamond,Georgia,serif!important}` }} />}{<div className="jsx-f33ef652ea0d3543 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] sm:w-[900px] h-[500px] bg-[#D3AF37]/[0.035] rounded-full blur-[200px] pointer-events-none" />}{<div className="jsx-f33ef652ea0d3543 relative z-10 w-full max-w-[1300px] mx-auto px-6 sm:px-10 lg:px-12">{<div animate={u ? {
         opacity: 1,
         y: 0,

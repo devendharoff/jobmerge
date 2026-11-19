@@ -10,13 +10,13 @@ function Comp_A({
   className: p = "",
   children: x
 }) {
-  let [u, m] = (0, i.useState)([]),
-    f = (0, i.useRef)(null),
-    h = (0, i.useRef)(0),
-    g = (0, i.useRef)(0),
-    v = (0, i.useRef)(null),
-    y = (0, i.useRef)(null),
-    b = (0, i.useCallback)(t => {
+  let [u, m] = React.useState([]),
+    f = React.useRef(null),
+    h = React.useRef(0),
+    g = React.useRef(0),
+    v = React.useRef(null),
+    y = React.useRef(null),
+    b = React.useCallback(t => {
       if (!v.current || 0 === e.length) return;
       let i = t.target;
       if (i && i.closest('button, a, input, textarea, select, [role="button"]')) {
@@ -45,10 +45,10 @@ function Comp_A({
         };
       m(e => [...e.slice(-(n - 1)), d]);
     }, [e, o, n]),
-    w = (0, i.useCallback)(() => {
+    w = React.useCallback(() => {
       f.current = null, y.current && clearTimeout(y.current), m([]);
     }, []);
-  return (0, i.useEffect)(() => () => {
+  return React.useEffect(() => () => {
     y.current && clearTimeout(y.current);
   }, []), <div ref={v} onMouseMove={b} onMouseLeave={w} className={`relative w-full h-full ${p}`}>{<div className="absolute inset-0 pointer-events-none overflow-hidden z-30">{<AnimatePresence>{u.map(e => <div initial={{
           opacity: 0,
@@ -101,7 +101,7 @@ let n = [{
   }],
   o = ["https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%204.avif", "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop", "https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%206.avif", "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=800&auto=format&fit=crop", "https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%208.avif", "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?q=80&w=800&auto=format&fit=crop", "https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%207.avif"];
 export default function Section04_Testimonials() {
-  let [e, s] = (0, i.useState)(null),
+  let [e, s] = React.useState(null),
     l = {
       hidden: {
         opacity: 0,

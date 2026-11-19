@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 export default function Section11_Footer() {
-  let [e, s] = (0, a.useState)("Home"),
+  let [e, s] = React.useState("Home"),
     n = "BENJAMEN".split(""),
     l = "CAVALON".split(""),
     r = {

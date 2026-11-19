@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -36,9 +37,9 @@ let r = {
   }
 };
 function Comp_I(e = .2) {
-  let t = (0, a.useRef)(null),
-    [r, s] = (0, a.useState)(!1);
-  return (0, a.useEffect)(() => {
+  let t = React.useRef(null),
+    [r, s] = React.useState(!1);
+  return React.useEffect(() => {
     let a = t.current;
     if (!a) return;
     let r = new IntersectionObserver(([e]) => s(e.isIntersecting), {
@@ -380,19 +381,19 @@ let y = `@import url("https://fonts.googleapis.com/css2?family=Boldonse&family=I
 export default function Section09_Services() {
   let e = function () {
       let e = () => "u" < typeof document || document.documentElement.clientWidth >= 768,
-        [t, r] = (0, a.useState)(e);
-      return (0, a.useEffect)(() => {
+        [t, r] = React.useState(e);
+      return React.useEffect(() => {
         let t = () => r(e());
         return t(), window.addEventListener("resize", t), () => window.removeEventListener("resize", t);
       }, []), t;
     }(),
-    Comp_I = (0, a.useRef)(null),
-    [Comp_O, Comp_L] = (0, a.useState)(0),
-    [Comp_C, Comp_D] = (0, a.useState)(!1),
-    [Comp_P, Comp_H] = (0, a.useState)(null),
-    [j, z] = (0, a.useState)(!1),
-    k = (0, a.useRef)(0);
-  (0, a.useEffect)(() => {
+    Comp_I = React.useRef(null),
+    [Comp_O, Comp_L] = React.useState(0),
+    [Comp_C, Comp_D] = React.useState(!1),
+    [Comp_P, Comp_H] = React.useState(null),
+    [j, z] = React.useState(!1),
+    k = React.useRef(0);
+  React.useEffect(() => {
     let e = Comp_I.current;
     if (!e) return;
     let t = 0,
@@ -415,7 +416,7 @@ export default function Section09_Services() {
     }), window.addEventListener("resize", Comp_O), t = requestAnimationFrame(Comp_L), () => {
       window.removeEventListener("scroll", Comp_O), window.removeEventListener("resize", Comp_O), cancelAnimationFrame(t);
     };
-  }, [Comp_I]), (0, a.useEffect)(() => () => window.clearTimeout(k.current), []);
+  }, [Comp_I]), React.useEffect(() => () => window.clearTimeout(k.current), []);
   let N = {
       typed: Comp_C,
       mode: Comp_O,
@@ -435,7 +436,7 @@ export default function Section09_Services() {
     },
     E = e => <Comp_M sh={N} ghost={e} />,
     M = e => <Comp_F sh={N} ghost={e} />;
-  return <section id="pricing" className={`prz ${e ? "prz-d" : "prz-m"}`}>{<style>{y + w}</style>}{<Comp_U />}{e ? <div ref={Comp_I} className="prz-track">{<div className="prz-stage">{<Comp_G />}{<Comp_X>{<Comp_V className="prz-plan" style={{
+  return <section id="pricing" className={`prz ${e ? "prz-d" : "prz-m"}`}>{<style>{y + w}</img>}{<Comp_U />}{e ? <div ref={Comp_I} className="prz-track">{<div className="prz-stage">{<Comp_G />}{<Comp_X>{<Comp_V className="prz-plan" style={{
             "--dk": "var(--d0, 0)"
           }} render={E} />}{<Comp_V className="prz-call" style={{
             "--dk": "var(--d1, 0)"

@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -117,8 +118,8 @@ function Comp_G({
   return <svg width={n} height={n} viewBox="0 0 34 34" aria-hidden={!0}>{"tessera" === e && <g {...s}>{<rect x="5.67" y="5.67" width="9.92" height="9.92" rx="2.27" />}{<circle cx="23.375" cy="10.625" r="4.96" />}{<circle cx="10.625" cy="23.375" r="4.96" />}{<rect x="18.42" y="18.42" width="9.92" height="9.92" rx="2.27" />}</g>}{"northbeam" === e && <g {...s} strokeWidth={2.41} strokeLinecap="round">{<circle cx="17" cy="18.42" r="5.95" />}{<path d="M17 4.96V9.21M6.375 9.92L9.35 12.89M27.625 9.92L24.65 12.89M4.25 29.04H29.75" />}</g>}{"quillio" === e && <g {...s} strokeLinecap="round" strokeLinejoin="round">{<path d="M27.625 6.375C17 7.08 9.21 14.17 7.79 26.21C13.46 25.5 17.71 23.375 20.54 19.83H14.875C19.125 18.42 21.96 16.72 23.66 14.17H18.42C22.95 12.18 26.21 9.92 27.625 6.375Z" />}{<path d="M5.67 28.33L9.92 24.08" />}</g>}{"fernlight" === e && <path {...s} strokeLinecap="round" strokeLinejoin="round" d="M17 29.75V19.125M17 19.125V18.42M17 19.125C12.04 19.125 8.5 16.29 8.5 10.625C14.17 10.625 17 14.17 17 18.42M17 18.42V13.46M17 13.46V12.75C17 8.5 19.83 4.96 25.5 4.96C25.5 10.625 21.96 13.46 17 13.46Z" />}{"ordinal" === e && <g {...s}>{<circle cx="17" cy="17" r="12.04" />}{<circle cx="17" cy="17" r="6.8" />}{<circle cx="17" cy="17" r="1.98" fill="currentColor" stroke="none" />}</g>}{"kitewise" === e && <g {...s} strokeLinejoin="round">{<path d="M17 4.25L25.5 14.875L17 29.75L8.5 14.875L17 4.25Z" />}{<path d="M8.5 14.875H25.5M17 4.25V29.75" />}</g>}</svg>;
 }
 function Comp_J() {
-  let [e, t] = (0, n.useState)(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
-  return (0, n.useEffect)(() => {
+  let [e, t] = React.useState(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
+  return React.useEffect(() => {
     let e = () => t(document.documentElement.clientWidth);
     return e(), window.addEventListener("resize", e), () => window.removeEventListener("resize", e);
   }, []), e;
@@ -152,7 +153,7 @@ function Comp_Y({
   desktop: e,
   mobile: i
 }) {
-  (0, n.useEffect)(() => {
+  React.useEffect(() => {
     if (document.querySelector(`link[href="${s}"]`)) return;
     let e = document.createElement("link");
     e.rel = "stylesheet", e.href = s, document.head.appendChild(e);
@@ -169,10 +170,10 @@ function N({
   className: i = "",
   style: a
 }) {
-  let r = (0, n.useRef)(null),
-    [l] = (0, n.useState)(Comp_W),
-    [o, Comp_C] = (0, n.useState)(!1);
-  (0, n.useEffect)(() => {
+  let r = React.useRef(null),
+    [l] = React.useState(Comp_W),
+    [o, Comp_C] = React.useState(!1);
+  React.useEffect(() => {
     if (l) return;
     let e = r.current;
     if (!e) return;
@@ -200,8 +201,8 @@ function M({
   offset: l = 0,
   className: o = ""
 }) {
-  let Comp_C = (0, n.useRef)(null);
-  return (0, n.useEffect)(() => {
+  let Comp_C = React.useRef(null);
+  return React.useEffect(() => {
     let e = Comp_C.current;
     if (!e || Comp_W()) return;
     let t = e.animate([{

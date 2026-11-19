@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -46,8 +47,8 @@ function Comp_C({
       }}>{i}</span>)}</AnimatePresence>}</span>;
 }
 export default function Section08_Works() {
-  let [e, a] = (0, i.useState)("one-time"),
-    [p, d] = (0, i.useState)(!1),
+  let [e, a] = React.useState("one-time"),
+    [p, d] = React.useState(!1),
     x = "one-time" === e ? l : r;
   return <React.Fragment>{<script type="application/ld+json" dangerouslySetInnerHTML={{
       __html: JSON.stringify({

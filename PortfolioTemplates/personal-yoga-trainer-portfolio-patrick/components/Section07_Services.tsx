@@ -102,11 +102,11 @@ function Comp_U({
   progress: a
 }) {
   let Comp_L = h[i],
-    Comp_R = (0, n.useTransform)(a, [0, .76, .95, 1], [0, 0, Comp_L, Comp_L]),
+    Comp_R = framerMotion.useTransform(a, [0, .76, .95, 1], [0, 0, Comp_L, Comp_L]),
     o = 0 === Comp_L ? 0 : Comp_R,
-    c = (0, n.useTransform)(a, [0, .08], ["50%", "0%"]),
-    Comp_X = (0, n.useTransform)(a, [0, .08], ["50%", "0%"]),
-    Comp_M = (0, n.useTransform)(a, [0, .08], [.94, 1]);
+    c = framerMotion.useTransform(a, [0, .08], ["50%", "0%"]),
+    Comp_X = framerMotion.useTransform(a, [0, .08], ["50%", "0%"]),
+    Comp_M = framerMotion.useTransform(a, [0, .08], [.94, 1]);
   if (0 === i) return <div style={{
     zIndex: 1,
     Comp_X: c,
@@ -119,10 +119,10 @@ function Comp_U({
   let p = .08 + (i - 1) * .15,
     Comp_F = p + .05,
     Comp_G = 4 === i ? .7 : Comp_F + .1,
-    v = (0, n.useTransform)(a, [0, p, Comp_F, Comp_G, 1], ["125%", "125%", "52%", "0%", "0%"]),
-    w = (0, n.useTransform)(a, [0, p, Comp_F, Comp_G, 1], ["125%", "125%", "52%", "0%", "0%"]),
-    j = (0, n.useTransform)(a, [p - .005, p + .015, 1], [0, 1, 1]),
-    b = (0, n.useTransform)(a, [p, Comp_F, Comp_G], [.9, .94, 1]);
+    v = framerMotion.useTransform(a, [0, p, Comp_F, Comp_G, 1], ["125%", "125%", "52%", "0%", "0%"]),
+    w = framerMotion.useTransform(a, [0, p, Comp_F, Comp_G, 1], ["125%", "125%", "52%", "0%", "0%"]),
+    j = framerMotion.useTransform(a, [p - .005, p + .015, 1], [0, 1, 1]),
+    b = framerMotion.useTransform(a, [p, Comp_F, Comp_G], [.9, .94, 1]);
   return <div style={{
     zIndex: i + 1,
     Comp_X: v,
@@ -143,18 +143,18 @@ function Comp_G({
   progress: i
 }) {
   let a = [[0, .18], [.18, .33], [.33, .48], [.48, .63], [.63, 1]][e],
-    Comp_L = (0, n.useTransform)(i, e => e >= a[0] && e < a[1] ? "28px" : "10px"),
-    Comp_R = (0, n.useTransform)(i, e => e >= a[0] && e < a[1] ? 1 : .25);
+    Comp_L = framerMotion.useTransform(i, e => e >= a[0] && e < a[1] ? "28px" : "10px"),
+    Comp_R = framerMotion.useTransform(i, e => e >= a[0] && e < a[1] ? 1 : .25);
   return <div style={{
     width: Comp_L,
     opacity: Comp_R
   }} className="h-2.5 rounded-full bg-[#10120E] transition-all duration-200" />;
 }
 export default function Section07_Services() {
-  let e = (0, i.useRef)(null),
+  let e = React.useRef(null),
     {
       scrollYProgress: n
-    } = (0, a.useScroll)({
+    } = framerMotion.useScroll({
       target: e,
       offset: ["start start", "end end"]
     });
@@ -168,5 +168,5 @@ export default function Section07_Services() {
               scale: .98
             }} className="inline-flex items-center justify-center gap-3.5 bg-[#10120E] text-white pl-7 pr-2.5 py-2 rounded-full font-['Almarai'] font-normal text-[16px] sm:text-[17px] shadow-sm transition-all duration-300 group cursor-pointer">{<Comp_L>Join Class Now</Comp_L>}{<Comp_R className="w-9 h-9 rounded-full bg-[#E1E5A5] text-[#10120E]">{<Comp_M size={17} />}</Comp_R>}</a>}{<Comp_F progress={n} />}</div>}</div>}{<div className="w-full lg:w-[50%] h-[55vh] sm:h-[65vh] lg:h-[72vh] max-h-[640px] relative flex items-center justify-center">{<div className="relative w-full max-w-[480px] h-full">{p.map((e, i) => <Comp_U step={e} index={i} progress={n} />)}</div>}</div>}</div>}</section>}{<style>{`
         @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Inter+Tight:ital,wght@0,300..900;1,300..900&display=swap');
-      `}</style>}</div>;
+      `}</img>}</div>;
 }

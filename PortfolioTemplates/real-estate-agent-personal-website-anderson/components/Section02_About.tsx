@@ -47,9 +47,9 @@ let r = {
   }
 };
 function Comp_I(e = .2) {
-  let t = (0, a.useRef)(null),
-    [r, Comp_S] = (0, a.useState)(!1);
-  return (0, a.useEffect)(() => {
+  let t = React.useRef(null),
+    [r, Comp_S] = React.useState(!1);
+  return React.useEffect(() => {
     let a = t.current;
     if (!a) return;
     let r = new IntersectionObserver(([e]) => Comp_S(e.isIntersecting), {
@@ -62,8 +62,8 @@ function Comp_S({
   text: e,
   className: r
 }) {
-  let Comp_I = (0, a.useRef)(null);
-  (0, a.useEffect)(() => {
+  let Comp_I = React.useRef(null);
+  React.useEffect(() => {
     let e = Comp_I.current;
     if (!e) return;
     let t = Array.from(e.querySelectorAll(".abt-ch"));
@@ -97,8 +97,8 @@ function Comp_N({
   suffix: r,
   play: Comp_I
 }) {
-  let [Comp_S, Comp_O] = (0, a.useState)(0);
-  return (0, a.useEffect)(() => {
+  let [Comp_S, Comp_O] = React.useState(0);
+  return React.useEffect(() => {
     if (!Comp_I) return void Comp_O(0);
     if (typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false) return void Comp_O(e);
     let t = 0,
@@ -335,11 +335,11 @@ let v = `@import url("https://fonts.googleapis.com/css2?family=Boldonse&family=I
 export default function Section02_About() {
   let e = function () {
     let e = () => "u" < typeof document || document.documentElement.clientWidth >= 768,
-      [t, r] = (0, a.useState)(e);
-    return (0, a.useEffect)(() => {
+      [t, r] = React.useState(e);
+    return React.useEffect(() => {
       let t = () => r(e());
       return t(), window.addEventListener("resize", t), () => window.removeEventListener("resize", t);
     }, []), t;
   }();
-  return <section id="about" className={`abt ${e ? "abt-d" : "abt-m"}`}>{<style>{v + u}</style>}{<div className="abt-upper">{<p className="abt-label">{r.label}</p>}{<div className="abt-right">{<Comp_S text={r.statement} className="abt-statement" />}{<Comp_O className="abt-stats" />}</div>}</div>}{<Comp_L className="abt-photos" />}{<Comp_F />}</section>;
+  return <section id="about" className={`abt ${e ? "abt-d" : "abt-m"}`}>{<style>{v + u}</img>}{<div className="abt-upper">{<p className="abt-label">{r.label}</p>}{<div className="abt-right">{<Comp_S text={r.statement} className="abt-statement" />}{<Comp_O className="abt-stats" />}</div>}</div>}{<Comp_L className="abt-photos" />}{<Comp_F />}</section>;
 }

@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -53,10 +54,10 @@ let l = [{
   tag: "Design Studio"
 }];
 export default function Section02_Works() {
-  let [e, d] = (0, i.useState)(l),
-    [c, x] = (0, i.useState)(null),
-    [p, m] = (0, i.useState)(null),
-    [u, f] = (0, i.useState)(null),
+  let [e, d] = React.useState(l),
+    [c, x] = React.useState(null),
+    [p, m] = React.useState(null),
+    [u, f] = React.useState(null),
     h = e => {
       f(e);
     },

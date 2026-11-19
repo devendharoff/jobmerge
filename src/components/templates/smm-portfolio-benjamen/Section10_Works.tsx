@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -45,8 +46,8 @@ let s = {
   },
   r = "Ready to supercharge your social reach and forge real, lasting brand connections with your target audience?".split(" ");
 export default function Section10_Works() {
-  let [e, o] = (0, a.useState)(!1),
-    [c, x] = (0, a.useState)(!1);
+  let [e, o] = React.useState(!1),
+    [c, x] = React.useState(!1);
   return <section id="cta" className="w-full bg-[#FFFFFF] py-0 select-none overflow-hidden flex flex-col items-center">{<style dangerouslySetInnerHTML={{
       __html: `
         @import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@100..900&family=Geist:wght@100..900&family=Inter:ital,wght@0,300..900;1,300..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap');

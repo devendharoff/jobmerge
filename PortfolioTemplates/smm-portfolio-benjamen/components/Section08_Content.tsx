@@ -20,7 +20,7 @@ let s = [{
   }],
   n = ["Content Strategy", "Social Media", "Analytics", "Community Management"];
 export default function Section08_Content() {
-  let [e, l] = (0, a.useState)(null),
+  let [e, l] = React.useState(null),
     r = {
       hidden: {
         opacity: 0,

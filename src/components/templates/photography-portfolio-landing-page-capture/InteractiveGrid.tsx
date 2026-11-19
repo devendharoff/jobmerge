@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -131,7 +132,7 @@ function Comp_X() {
 function Comp_P({
   desktop: e,
   mobile: a
-}) {
+}: any) {
   useEffect(() => {
     if (document.querySelector(`link[href="${r}"]`)) return;
     let e = document.createElement("link");
@@ -145,7 +146,7 @@ function Comp_M({
   height: r,
   className: a = "",
   children: n
-}) {
+}: any) {
   let l = Comp_X() / 1440,
     Comp_I = useRef(null),
     [Comp_O, Comp_C] = useState(r);
@@ -176,7 +177,7 @@ function Comp_F({
   delay: r = 0,
   className: a = "",
   style: n
-}) {
+}: any) {
   let l = useRef(null),
     Comp_I = Comp_U(),
     [Comp_O, Comp_C] = useState(!1);

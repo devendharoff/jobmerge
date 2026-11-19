@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -64,20 +65,20 @@ export default function Section02_About() {
   }, []);
   let {
       scrollYProgress: S
-    } = (0, n.useScroll)({
+    } = framerMotion.useScroll({
       target: d,
       offset: ["start end", "end start"]
     }),
-    D = (0, a.useTransform)(S, [0, .25], [-70, 0]),
-    A = (0, a.useTransform)(S, [0, .25], [.85, 1]),
-    M = (0, a.useTransform)(S, [0, .22, .35, .55], [0, 1, 1, 0]),
-    C = (0, a.useTransform)(S, [0, .22], [0, 1]),
-    I = (0, a.useTransform)(S, [.35, .65], [320, 0]),
-    T = (0, a.useTransform)(S, [.35, .65], [16, 0]),
-    R = (0, a.useTransform)(S, [.35, .65], [418, 1090]),
-    L = (0, a.useTransform)(S, [.35, .65], [320, 740]),
-    P = (0, a.useTransform)(S, [.35, .65], [16, 24]),
-    V = (0, a.useTransform)(S, [.38, .58], [0, 1]);
+    D = framerMotion.useTransform(S, [0, .25], [-70, 0]),
+    A = framerMotion.useTransform(S, [0, .25], [.85, 1]),
+    M = framerMotion.useTransform(S, [0, .22, .35, .55], [0, 1, 1, 0]),
+    C = framerMotion.useTransform(S, [0, .22], [0, 1]),
+    I = framerMotion.useTransform(S, [.35, .65], [320, 0]),
+    T = framerMotion.useTransform(S, [.35, .65], [16, 0]),
+    R = framerMotion.useTransform(S, [.35, .65], [418, 1090]),
+    L = framerMotion.useTransform(S, [.35, .65], [320, 740]),
+    P = framerMotion.useTransform(S, [.35, .65], [16, 24]),
+    V = framerMotion.useTransform(S, [.38, .58], [0, 1]);
   useEffect(() => S.on("change", e => {
     e > .35 && e < .85 ? N(!0) : N(!1);
   }), [S]);

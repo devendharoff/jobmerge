@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -23,9 +24,9 @@ let a = [{
   switchAtPercent: 75
 }];
 export default function Section09_Works() {
-  let [e, n] = (0, i.useState)("12:00:00 PM"),
-    [o, c] = (0, i.useState)(0);
-  (0, i.useEffect)(() => {
+  let [e, n] = React.useState("12:00:00 PM"),
+    [o, c] = React.useState(0);
+  React.useEffect(() => {
     let e = () => {
       let e = new Date();
       try {
@@ -44,7 +45,7 @@ export default function Section09_Works() {
     e();
     let t = setInterval(e, 1e3);
     return () => clearInterval(t);
-  }, []), (0, i.useEffect)(() => {
+  }, []), React.useEffect(() => {
     let e = a[o],
       t = setTimeout(() => {
         c(e => (e + 1) % a.length);

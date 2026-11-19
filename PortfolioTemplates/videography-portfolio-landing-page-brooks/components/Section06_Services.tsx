@@ -49,11 +49,11 @@ export default function Section06_Services() {
     [l, o] = useState(0),
     {
       scrollYProgress: x
-    } = (0, a.useScroll)({
+    } = framerMotion.useScroll({
       target: e,
       offset: ["start start", "end end"]
     });
-  (0, n.useMotionValueEvent)(x, "change", e => {
+  framerMotion.useMotionValueEvent(x, "change", e => {
     let t = 1 / r.length,
       s = Math.min(r.length - 1, Math.floor(e / t));
     s !== l && o(s);
@@ -65,7 +65,7 @@ export default function Section06_Services() {
     height: `${100 * r.length}vh`
   }} className="relative w-full bg-[#EB3F18] font-['Geist',sans-serif] select-none">{<link rel="preconnect" href="https://fonts.googleapis.com" />}{<link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />}{<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />}{<style>{`
         @import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap');
-      `}</style>}{<div className="sticky top-0 w-full h-screen bg-[#EB3F18] px-[24px] sm:px-[32px] md:px-[40px] xl:px-[48px] 2xl:px-[64px] pt-[36px] sm:pt-[42px] md:pt-[48px] xl:pt-[64px] 2xl:pt-[72px] pb-0 flex items-start justify-center overflow-hidden">{<div className="w-full h-full max-h-[calc(100vh-64px)] flex flex-col lg:flex-row items-stretch justify-between gap-[24px]">{<div className="relative flex-1 h-full min-h-[320px] max-h-[750px] overflow-hidden">{r.map((e, s) => {
+      `}</img>}{<div className="sticky top-0 w-full h-screen bg-[#EB3F18] px-[24px] sm:px-[32px] md:px-[40px] xl:px-[48px] 2xl:px-[64px] pt-[36px] sm:pt-[42px] md:pt-[48px] xl:pt-[64px] 2xl:pt-[72px] pb-0 flex items-start justify-center overflow-hidden">{<div className="w-full h-full max-h-[calc(100vh-64px)] flex flex-col lg:flex-row items-stretch justify-between gap-[24px]">{<div className="relative flex-1 h-full min-h-[320px] max-h-[750px] overflow-hidden">{r.map((e, s) => {
             let a = s === l,
               n = s === l + 1,
               r = s < l,

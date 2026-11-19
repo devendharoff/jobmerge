@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -203,7 +204,7 @@ function __OriginkitBase_InteractiveGrid(props: Partial<InteractiveGridProps>) {
         } as CSSProperties
       }
     >
-      <style>{CSS}</style>
+      <style>{CSS}</img>
       <div
         onPointerLeave={onLeave}
         style={{

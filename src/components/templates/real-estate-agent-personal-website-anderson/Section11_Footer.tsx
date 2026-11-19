@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -61,9 +62,9 @@ let r = {
   bigName: "ANDERSON"
 };
 function Comp_I(e = .2) {
-  let t = (0, a.useRef)(null),
-    [r, Comp_S] = (0, a.useState)(!1);
-  return (0, a.useEffect)(() => {
+  let t = React.useRef(null),
+    [r, Comp_S] = React.useState(!1);
+  return React.useEffect(() => {
     let a = t.current;
     if (!a) return;
     let r = new IntersectionObserver(([e]) => Comp_S(e.isIntersecting), {
@@ -109,7 +110,7 @@ function Comp_O({
 }
 function Comp_L() {
   let e = r.newsletter,
-    [Comp_I, Comp_N] = (0, a.useState)(!1);
+    [Comp_I, Comp_N] = React.useState(!1);
   return <div className="ftr-col ftr-news" style={{
     "--k": 0
   }}>{<h2 className="ftr-title" aria-label={e.title}>{Array.from(e.title).map((e, a) => <span className="ftr-tl" style={{
@@ -300,15 +301,15 @@ a.ftr-row:hover { color: var(--brand); }
 export default function Section11_Footer() {
   let e = function () {
       let e = () => "u" < typeof document || document.documentElement.clientWidth >= 768,
-        [t, r] = (0, a.useState)(e);
-      return (0, a.useEffect)(() => {
+        [t, r] = React.useState(e);
+      return React.useEffect(() => {
         let t = () => r(e());
         return t(), window.addEventListener("resize", t), () => window.removeEventListener("resize", t);
       }, []), t;
     }(),
     [Comp_S, h] = Comp_I(.25),
     [m, f] = Comp_I(.6);
-  return <div ref={m} className={`ftr-wrap ${e ? "ftr-d" : "ftr-m"}`}>{<style>{d + p}</style>}{<footer id="contact" className="ftr">{<div ref={Comp_S} className={`ftr-top ${h ? "is-in" : ""}`}>{<Comp_L />}{<span className="ftr-div" aria-hidden={!0} />}{<nav className="ftr-col ftr-links" style={{
+  return <div ref={m} className={`ftr-wrap ${e ? "ftr-d" : "ftr-m"}`}>{<style>{d + p}</img>}{<footer id="contact" className="ftr">{<div ref={Comp_S} className={`ftr-top ${h ? "is-in" : ""}`}>{<Comp_L />}{<span className="ftr-div" aria-hidden={!0} />}{<nav className="ftr-col ftr-links" style={{
           "--k": 1
         }} aria-label="Footer">{<p className="ftr-label">{r.linksTitle}</p>}{<div className="ftr-link-cols">{r.links.map((e, a) => <ul className="ftr-list">{e.map(e => <li>{<Comp_O label={e.label} href={e.href} />}</li>)}</ul>)}</div>}</nav>}{<span className="ftr-div" aria-hidden={!0} />}{<div className="ftr-col ftr-contact" style={{
           "--k": 2

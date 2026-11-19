@@ -98,19 +98,19 @@ function Comp_L({
   return <div className={`relative overflow-hidden rounded-[24px] bg-[#DCD6CA] ${r}`}>{<E scene={e.scene} replayKey={t} duration={2600} className="absolute inset-0" />}{<span className="absolute left-[16px] top-[14px] z-10 rounded-full bg-[#F6EEE3]/90 px-3 py-[5px] font-['Geist_Mono',ui-monospace,monospace] text-[11px] uppercase tracking-[0.12em] text-[#1A1916]/70 backdrop-blur">Sheet {e.sheet}</span>}{<span className="absolute right-[16px] top-[14px] z-10 rounded-full bg-[#B5583B] px-3 py-[5px] font-['Geist_Mono',ui-monospace,monospace] text-[11px] uppercase tracking-[0.12em] text-[#F6EEE3]">{e.type}</span>}</div>;
 }
 function Comp_C() {
-  let [e, t] = (0, r.useState)(null),
-    [s, i] = (0, r.useState)([0, 0, 0, 0]);
+  let [e, t] = React.useState(null),
+    [s, i] = React.useState([0, 0, 0, 0]);
   return <Comp_H height={1960} className="bg-[#F6EEE3]">{<Comp_V style={Comp_D(80, 110)}>{<Comp_Y index="02">Selected work</Comp_Y>}</Comp_V>}{<Comp_V delay={200} style={Comp_D(76, 160, 980)}>{<h2 className="font-['Cabinet_Grotesk','Hanken_Grotesk',sans-serif] text-[67px] font-extrabold leading-[1] tracking-[-0.035em]">Fifteen years, 54 buildings. Four that taught us the most.</h2>}</Comp_V>}{<Comp_V delay={300} style={Comp_D(1290, 262, 230)} className="text-right">{<Comp_G href="#work" className="text-[15px] font-medium">See all 54 projects</Comp_G>}</Comp_V>}{<div style={Comp_D(80, 390, 1440)} className="grid grid-cols-2 gap-x-[40px] gap-y-[80px]" onMouseLeave={() => t(null)}>{n.map((r, n) => <Comp_V delay={n % 2 * 120}>{<a href="#work" onMouseEnter={() => {
           t(n), i(e => e.map((e, t) => t === n ? e + 1 : e));
         }} className={`group block transition-opacity duration-500 ${null !== e && e !== n ? "opacity-50" : "opacity-100"}`}>{<Comp_L Comp_P={r} replay={s[n]} className="h-[500px] w-[700px] transition-transform duration-700 group-hover:scale-[1.01]" />}{<div className="mt-[26px] flex items-start justify-between gap-6">{<div>{<h3 className="font-['Cabinet_Grotesk','Hanken_Grotesk',sans-serif] text-[31px] font-bold leading-[1.15] tracking-[-0.01em]">{r.name}</h3>}{<p className="mt-[10px] max-w-[540px] text-[16px] leading-[1.55] text-[#1A1916]/70">{r.text}</p>}</div>}{<span className="mt-[4px] flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-full border border-[#1A1916]/25 transition-colors duration-500 group-hover:border-[#B5583B] group-hover:bg-[#B5583B] group-hover:text-[#FBF3E8]">{<Comp_B className="h-4 w-4 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-rotate-45" />}</span>}</div>}{<div className="mt-[22px]">{<Comp_O Comp_P={r} />}</div>}</a>}</Comp_V>)}</div>}</Comp_H>;
 }
 function Comp_U() {
-  let [e, t] = (0, r.useState)([0, 0, 0, 0]);
+  let [e, t] = React.useState([0, 0, 0, 0]);
   return <div className="bg-[#F6EEE3] px-5 py-16">{<Comp_V>{<Comp_Y index="02">Selected work</Comp_Y>}</Comp_V>}{<Comp_V delay={200}>{<h2 className="mt-5 font-['Cabinet_Grotesk','Hanken_Grotesk',sans-serif] text-[35px] font-extrabold leading-[1] tracking-[-0.035em]">Fifteen years, 54 buildings. Four that taught us the most.</h2>}</Comp_V>}{<div className="mt-10 flex flex-col gap-14">{n.map((r, s) => <Comp_V>{<div className="block" onClick={() => t(e => e.map((e, t) => t === s ? e + 1 : e))}>{<h3 className="font-['Cabinet_Grotesk','Hanken_Grotesk',sans-serif] text-[23px] font-bold leading-[1.15] tracking-[-0.01em]">{r.name}</h3>}{<p className="mt-2 text-[15px] leading-[1.55] text-[#1A1916]/70">{r.text}</p>}{<div className="mt-4">{<Comp_O Comp_P={r} small={!0} />}</div>}{<Comp_L Comp_P={r} replay={e[s]} className="mt-5 aspect-[4/3] w-full" />}</div>}</Comp_V>)}</div>}{<Comp_V className="mt-10">{<Comp_G href="#work" className="text-[15px] font-medium">See all 54 projects</Comp_G>}</Comp_V>}</div>;
 }
 function Comp_F() {
-  let [e, t] = (0, r.useState)(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
-  return (0, r.useEffect)(() => {
+  let [e, t] = React.useState(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
+  return React.useEffect(() => {
     let e = () => t(document.documentElement.clientWidth);
     return e(), window.addEventListener("resize", e), () => window.removeEventListener("resize", e);
   }, []), e;
@@ -140,7 +140,7 @@ function Comp_H({
     }}>{t}</div>}</div>;
 }
 function Comp_X(e) {
-  (0, r.useEffect)(() => {
+  React.useEffect(() => {
     if (document.querySelector(`link[href="${e}"]`)) return;
     let t = document.createElement("link");
     t.rel = "stylesheet", t.href = e, document.head.appendChild(t);
@@ -157,8 +157,8 @@ function Comp_M({
 }
 function Comp_P() {
   let e = "(prefers-reduced-motion: reduce)",
-    [t, a] = (0, r.useState)(() => window.matchMedia(e).matches);
-  return (0, r.useEffect)(() => {
+    [t, a] = React.useState(() => window.matchMedia(e).matches);
+  return React.useEffect(() => {
     let t = window.matchMedia(e),
       r = () => a(t.matches);
     return t.addEventListener("change", r), () => t.removeEventListener("change", r);
@@ -170,10 +170,10 @@ function Comp_V({
   className: s = "",
   style: i
 }) {
-  let n = (0, r.useRef)(null),
-    [Comp_O, Comp_L] = (0, r.useState)(!1),
+  let n = React.useRef(null),
+    [Comp_O, Comp_L] = React.useState(!1),
     Comp_C = Comp_P();
-  (0, r.useEffect)(() => {
+  React.useEffect(() => {
     let e = n.current;
     if (!e) return;
     let t = new IntersectionObserver(([e]) => Comp_L(e.isIntersecting), {
@@ -220,10 +220,10 @@ function E({
   className: Comp_L = "",
   needsFrame: Comp_C
 }) {
-  let Comp_U = (0, r.useRef)(null),
-    Comp_F = (0, r.useRef)(null),
+  let Comp_U = React.useRef(null),
+    Comp_F = React.useRef(null),
     Comp_D = Comp_P(),
-    Comp_H = (0, r.useRef)({
+    Comp_H = React.useRef({
       scene: e,
       duration: s,
       progressRef: i,
@@ -239,7 +239,7 @@ function E({
     reduce: Comp_D,
     needsFrame: Comp_C
   };
-  let Comp_X = (0, r.useRef)({
+  let Comp_X = React.useRef({
     Comp_P: 0,
     start: -1,
     visible: !1,
@@ -247,9 +247,9 @@ function E({
     drawn: -1,
     dirty: !0
   });
-  return (0, r.useEffect)(() => {
+  return React.useEffect(() => {
     Comp_X.current.start = -1, Comp_X.current.dirty = !0;
-  }, [Comp_O]), (0, r.useEffect)(() => {
+  }, [Comp_O]), React.useEffect(() => {
     let e = Comp_U.current,
       a = Comp_F.current,
       r = a?.getContext("2d");

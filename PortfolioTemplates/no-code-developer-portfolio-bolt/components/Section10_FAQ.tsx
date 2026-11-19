@@ -1,5 +1,7 @@
 "use client";
 
+import { clsx } from 'clsx';
+
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 let o = (0, e.i(475254).default)("MessageSquareText", [["path", {
   Comp_D: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
@@ -14,7 +16,7 @@ let o = (0, e.i(475254).default)("MessageSquareText", [["path", {
 var c = e.i(207670),
   x = e.i(919056);
 function Comp_D(...e) {
-  return (0, x.twMerge)((0, c.clsx)(e));
+  return clsx(clsx(e));
 }
 let p = [{
   question: "WHAT TYPE OF NO-CODE PROJECTS DO YOU BUILD?",

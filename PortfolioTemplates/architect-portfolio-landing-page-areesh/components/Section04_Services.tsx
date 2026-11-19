@@ -97,9 +97,9 @@ function Comp_U({
   }} aria-hidden="true">{<svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5">{<path d="M8 2v12M2 8h12" />}</svg>}</span>;
 }
 function Comp_F(e) {
-  let t = (0, r.useRef)(null),
+  let t = React.useRef(null),
     a = Comp_W();
-  return (0, r.useEffect)(() => {
+  return React.useEffect(() => {
     let r = t.current;
     e && !a && r && r.querySelectorAll("[data-st]").forEach((e, t) => {
       e.animate([{
@@ -141,10 +141,10 @@ function Comp_H({
     }}>{<span className={`w-[96px] ${l} text-[13px] tracking-[0.1em] transition-colors duration-500 ${r ? "text-[#F3A970]" : "text-[#FBF3E8]/40"}`}>{c(t + 1)}</span>}{<span className={`flex-1 ${o} text-[40px] font-extrabold tracking-[-0.035em] transition-[color,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${r ? "translate-x-2 text-[#FBF3E8]" : "text-[#FBF3E8]/55 group-hover:translate-x-2 group-hover:text-[#FBF3E8]"}`}>{e.title}</span>}{<span className={`mr-6 ${l} text-[12px] tracking-[0.12em] text-[#FBF3E8]/50 transition-opacity duration-500 ${r ? "opacity-0" : "opacity-0 group-hover:opacity-100"}`}>{e.tags.length} deliverables</span>}{<Comp_U open={r} size={48} />}</button>}{<div ref={n} className={`absolute left-[120px] top-[112px] w-[560px] transition-opacity duration-500 ${r ? "opacity-100" : "pointer-events-none opacity-0"}`}>{<p data-st={!0} className="text-[18px] leading-[1.65] text-[#FBF3E8]/75">{e.text}</p>}{<ul className="mt-[24px] flex flex-wrap gap-[10px]">{e.tags.map(e => <li data-st={!0} className={`flex items-center gap-2 rounded-full border border-[#FBF3E8]/20 bg-[#FBF3E8]/[0.04] px-[14px] py-[8px] ${l} text-[12px] tracking-[0.08em] text-[#FBF3E8]/85`}>{<span className="h-[5px] w-[5px] rounded-full bg-[#F3A970]" />}{e}</li>)}</ul>}{<a data-st={!0} href="#contact" className="group/l mt-[30px] inline-flex items-center gap-3 text-[15px] font-medium text-[#F3A970]">{<span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-[2px] transition-[background-size] duration-500 group-hover/l:bg-[length:100%_1px]">Start a project like this</span>}{<A className="h-[14px] w-[14px] transition-transform duration-500 group-hover/l:translate-x-1 group-hover/l:-rotate-45" />}</a>}</div>}{r && <div className="absolute right-[24px] top-[104px] w-[560px]">{<Comp_D sv={e} i={t} height={226} />}</div>}</div>;
 }
 function Comp_X() {
-  let [e, t] = (0, r.useState)(0),
-    s = (0, r.useRef)(0),
+  let [e, t] = React.useState(0),
+    s = React.useRef(0),
     i = () => window.clearTimeout(s.current);
-  return (0, r.useEffect)(() => () => window.clearTimeout(s.current), []), <Comp_G height={1310} className="bg-[#1B2140] bg-[radial-gradient(60%_50%_at_85%_0%,rgba(243,169,112,0.14),transparent_70%)] text-[#FBF3E8]">{<F style={Comp_B(80, 120)}>{<N index="03" dark={!0}>Services</N>}</F>}{<F delay={200} style={Comp_B(76, 170, 820)}>{<h2 className={`${o} text-[67px] font-extrabold leading-[1] tracking-[-0.035em]`}>Five ways we can {<span className="text-[#F3A970]">work with you.</span>}</h2>}</F>}{<F delay={300} style={Comp_B(1e3, 184, 520)}>{<p className="text-[17px] leading-[1.65] text-[#FBF3E8]/70">Most clients come to us with a plot of land and a budget. Some come with a building that needs a second life. We can take on the whole project or a single stage of it.</p>}</F>}{<div style={Comp_B(56, 380, 1488)} className="flex flex-col gap-[6px]">{n.map((r, n) => <F delay={80 * n}>{<Comp_H sv={r} i={n} open={e === n} onOpen={() => {
+  return React.useEffect(() => () => window.clearTimeout(s.current), []), <Comp_G height={1310} className="bg-[#1B2140] bg-[radial-gradient(60%_50%_at_85%_0%,rgba(243,169,112,0.14),transparent_70%)] text-[#FBF3E8]">{<F style={Comp_B(80, 120)}>{<N index="03" dark={!0}>Services</N>}</F>}{<F delay={200} style={Comp_B(76, 170, 820)}>{<h2 className={`${o} text-[67px] font-extrabold leading-[1] tracking-[-0.035em]`}>Five ways we can {<span className="text-[#F3A970]">work with you.</span>}</h2>}</F>}{<F delay={300} style={Comp_B(1e3, 184, 520)}>{<p className="text-[17px] leading-[1.65] text-[#FBF3E8]/70">Most clients come to us with a plot of land and a budget. Some come with a building that needs a second life. We can take on the whole project or a single stage of it.</p>}</F>}{<div style={Comp_B(56, 380, 1488)} className="flex flex-col gap-[6px]">{n.map((r, n) => <F delay={80 * n}>{<Comp_H sv={r} i={n} open={e === n} onOpen={() => {
           window.clearTimeout(s.current), s.current = window.setTimeout(() => t(n), 140);
         }} onCancel={i} />}</F>)}</div>}</Comp_G>;
 }
@@ -158,12 +158,12 @@ function Comp_M({
   return <div className={`rounded-[18px] px-4 transition-colors duration-500 ${r ? "bg-[#FBF3E8]/[0.06]" : ""}`}>{<button type="button" onClick={s} aria-expanded={r} className={`group flex w-full items-center gap-4 py-5 text-left ${r ? "" : "border-b border-[#FBF3E8]/15"}`}>{<span className={`${l} text-[12px] ${r ? "text-[#F3A970]" : "text-[#FBF3E8]/45"}`}>{c(t + 1)}</span>}{<span className={`flex-1 ${o} text-[20px] font-bold tracking-[-0.01em]`}>{e.title}</span>}{<Comp_U open={r} size={36} />}</button>}{<div className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${r ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>{<div ref={i} className="min-h-0 overflow-hidden">{r && <Comp_D sv={e} i={t} height={200} />}{<p data-st={!0} className="mt-4 text-[15px] leading-[1.6] text-[#FBF3E8]/75">{e.text}</p>}{<ul className="mt-4 flex flex-wrap gap-2">{e.tags.map(e => <li data-st={!0} className={`flex items-center gap-2 rounded-full border border-[#FBF3E8]/20 px-3 py-[6px] ${l} text-[10px] tracking-[0.08em] text-[#FBF3E8]/85`}>{<span className="h-[4px] w-[4px] rounded-full bg-[#F3A970]" />}{e}</li>)}</ul>}{<a data-st={!0} href="#contact" className="mt-5 inline-flex items-center gap-2 pb-6 text-[14px] font-medium text-[#F3A970]">Start a project like this {<A className="h-[13px] w-[13px]" />}</a>}</div>}</div>}</div>;
 }
 function Comp_P() {
-  let [e, t] = (0, r.useState)(0);
+  let [e, t] = React.useState(0);
   return <div className="bg-[#1B2140] px-5 py-16 text-[#FBF3E8]">{<F>{<N index="03" dark={!0}>Services</N>}</F>}{<F delay={200}>{<h2 className={`mt-5 ${o} text-[35px] font-extrabold leading-[1] tracking-[-0.035em]`}>Five ways we can {<span className="text-[#F3A970]">work with you.</span>}</h2>}</F>}{<F delay={260}>{<p className="mt-4 text-[15px] leading-[1.6] text-[#FBF3E8]/70">Take on the whole project with us, or a single stage of it.</p>}</F>}{<div className="-mx-4 mt-8 flex flex-col gap-1">{n.map((r, s) => <Comp_M sv={r} i={s} open={e === s} toggle={() => t(e === s ? -1 : s)} />)}</div>}</div>;
 }
 function Comp_V() {
-  let [e, t] = (0, r.useState)(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
-  return (0, r.useEffect)(() => {
+  let [e, t] = React.useState(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
+  return React.useEffect(() => {
     let e = () => t(document.documentElement.clientWidth);
     return e(), window.addEventListener("resize", e), () => window.removeEventListener("resize", e);
   }, []), e;
@@ -193,7 +193,7 @@ function Comp_G({
     }}>{t}</div>}</div>;
 }
 function Comp_Y(e) {
-  (0, r.useEffect)(() => {
+  React.useEffect(() => {
     if (document.querySelector(`link[href="${e}"]`)) return;
     let t = document.createElement("link");
     t.rel = "stylesheet", t.href = e, document.head.appendChild(t);
@@ -210,8 +210,8 @@ function E({
 }
 function Comp_W() {
   let e = "(prefers-reduced-motion: reduce)",
-    [t, a] = (0, r.useState)(() => window.matchMedia(e).matches);
-  return (0, r.useEffect)(() => {
+    [t, a] = React.useState(() => window.matchMedia(e).matches);
+  return React.useEffect(() => {
     let t = window.matchMedia(e),
       r = () => a(t.matches);
     return t.addEventListener("change", r), () => t.removeEventListener("change", r);
@@ -223,10 +223,10 @@ function F({
   className: s = "",
   style: i
 }) {
-  let n = (0, r.useRef)(null),
-    [o, l] = (0, r.useState)(!1),
+  let n = React.useRef(null),
+    [o, l] = React.useState(!1),
     c = Comp_W();
-  (0, r.useEffect)(() => {
+  React.useEffect(() => {
     let e = n.current;
     if (!e) return;
     let t = new IntersectionObserver(([e]) => l(e.isIntersecting), {
@@ -265,10 +265,10 @@ function S({
   className: l = "",
   needsFrame: c
 }) {
-  let Comp_U = (0, r.useRef)(null),
-    Comp_F = (0, r.useRef)(null),
+  let Comp_U = React.useRef(null),
+    Comp_F = React.useRef(null),
     Comp_D = Comp_W(),
-    Comp_H = (0, r.useRef)({
+    Comp_H = React.useRef({
       scene: e,
       duration: s,
       progressRef: i,
@@ -284,7 +284,7 @@ function S({
     reduce: Comp_D,
     needsFrame: c
   };
-  let Comp_X = (0, r.useRef)({
+  let Comp_X = React.useRef({
     Comp_P: 0,
     start: -1,
     visible: !1,
@@ -292,9 +292,9 @@ function S({
     drawn: -1,
     dirty: !0
   });
-  return (0, r.useEffect)(() => {
+  return React.useEffect(() => {
     Comp_X.current.start = -1, Comp_X.current.dirty = !0;
-  }, [o]), (0, r.useEffect)(() => {
+  }, [o]), React.useEffect(() => {
     let e = Comp_U.current,
       a = Comp_F.current,
       r = a?.getContext("2d");

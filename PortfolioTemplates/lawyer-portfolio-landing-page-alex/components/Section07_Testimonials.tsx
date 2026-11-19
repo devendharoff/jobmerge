@@ -46,12 +46,12 @@ function Comp_L({
     })}</span>;
 }
 export default function Section07_Testimonials() {
-  let e = (0, a.useRef)(null),
-    d = (0, r.useInView)(e, {
+  let e = React.useRef(null),
+    d = framerMotion.useInView(e, {
       amount: .15,
       once: !1
     }),
-    [c, x] = (0, a.useState)("ongoing");
+    [c, x] = React.useState("ongoing");
   return <section ref={e} id="pricing" className="jsx-f33ef652ea0d3543 relative w-full bg-[#0A0A0A] text-[#FBFBFB] py-[90px] overflow-hidden select-none">{<style dangerouslySetInnerHTML={{ __html: `@import "https://fonts.googleapis.com/css2?family=Antonio:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter+Tight:wght@400;500;600;700&display=swap";.font-antonio{font-family:Antonio,sans-serif!important}.font-inter-tight{font-family:Inter Tight,sans-serif!important}.font-cormorant{font-family:Cormorant Garamond,Georgia,serif!important}` }} />}{<div className="jsx-f33ef652ea0d3543 absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] sm:w-[900px] h-[450px] bg-[#D3AF37]/[0.045] rounded-full blur-[170px] pointer-events-none" />}{<div className="jsx-f33ef652ea0d3543 relative z-10 w-full max-w-[1080px] mx-auto px-6 sm:px-10 lg:px-12 flex flex-col items-center">{<div initial={{
         opacity: 0,
         y: -16,

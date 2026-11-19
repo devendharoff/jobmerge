@@ -62,10 +62,10 @@ function Comp_O({
   return <svg id={e} width="32" height="32" viewBox="0 0 24 24" fill="#FFC107" className="w-[24px] h-[24px] sm:w-[32px] sm:h-[32px] flex-shrink-0 transition-transform duration-300 hover:scale-110" xmlns="http://www.w3.org/2000/svg">{<path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />}</svg>;
 }
 export default function Section07_Testimonials() {
-  let [e, c] = (0, a.useState)(0),
-    [x, d] = (0, a.useState)(null),
-    [p, m] = (0, a.useState)(!1),
-    [f, h] = (0, a.useState)(!1),
+  let [e, c] = React.useState(0),
+    [x, d] = React.useState(null),
+    [p, m] = React.useState(!1),
+    [f, h] = React.useState(!1),
     g = () => {
       c(e => 0 === e ? l.length - 1 : e - 1);
     },

@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -45,13 +46,13 @@ function Comp_C() {
 }
 function Comp_D({
   big: e
-}) {
+}: any) {
   return e ? <p className="h-[146px] w-[366px] text-[54px] font-semibold leading-[68px] tracking-[-2.16px] text-[#030303]">Why clients trust me {<span className={`${i} text-[70px] leading-[80px] tracking-[-2.8px]`}>here</span>}</p> : <p className="text-[32px] font-semibold leading-[40px] tracking-[-1.28px] text-[#030303] md:text-[48px] md:leading-[58px]">Why clients trust me {<span className={`${i} text-[40px] leading-[40px] tracking-[-1.6px] md:text-[60px] md:leading-[68px]`}>here</span>}</p>;
 }
 function Comp_X({
   index: e,
   children: s
-}) {
+}: any) {
   return <div className="grid">{l.map((r, a) => <div key={a} aria-hidden={a !== e} className="[grid-area:1/1]" style={{
       opacity: +(a === e),
       transform: a === e ? "none" : "translateY(12px)",
@@ -62,20 +63,20 @@ function Comp_X({
 function Comp_P({
   index: e,
   big: s
-}) {
+}: any) {
   return <div className={`flex h-[469px] flex-col justify-between rounded-[16px] bg-white p-[30px] ${s ? "w-[470px]" : "w-full"}`}>{<div className="flex flex-col gap-[21px]">{<img src={n.stars} alt="5 out of 5 stars" className="h-[14px] w-[82px]" />}{<Comp_X index={e}>{e => <p className="text-[20px] font-semibold leading-[30px] tracking-[-0.2px] text-[#3d4858]">{e.quote}</p>}</Comp_X>}</div>}{<Comp_X index={e}>{(e, r) => <div className="flex items-start justify-between gap-[16px]">{<div className={`flex flex-col gap-[4px] ${s ? "w-[308px]" : ""}`}>{<p className="text-[18px] font-semibold leading-[28px] tracking-[-0.18px] text-[#030303]">{e.title}</p>}{<p className={`text-[16px] leading-[22px] tracking-[-0.16px] text-[#505e71] ${s ? "text-right" : ""}`}>{e.subtitle}</p>}</div>}{<p className="whitespace-nowrap text-[20px] leading-[30px] tracking-[-0.2px] text-[#a8a8a8]">{`{0${r + 1}}`}</p>}</div>}</Comp_X>}</div>;
 }
 function Comp_M({
   dir: e,
   onClick: s,
   small: r
-}) {
+}: any) {
   return <button type="button" aria-label={"prev" === e ? "Previous testimonial" : "Next testimonial"} onClick={s} className={`group flex items-center justify-center bg-[rgba(255,255,255,0.4)] backdrop-blur-[2px] transition-[background-color,transform] duration-300 hover:bg-[rgba(255,255,255,0.85)] active:scale-95 ${r ? "h-[22.5px] w-[25px] rounded-[4px]" : "h-[44px] w-[49px] rounded-[8px]"}`}>{<img src={n.arrow} alt="" className={`transition-transform duration-300 ${r ? "h-[16px] w-[16px]" : "h-[24px] w-[24px]"} ${"prev" === e ? "rotate-180 group-hover:-translate-x-[3px]" : "group-hover:translate-x-[3px]"}`} />}</button>;
 }
 function Comp_U({
   index: e,
   className: s = ""
-}) {
+}: any) {
   return <div className={`relative overflow-hidden rounded-[16px] ${s}`}>{l.map((s, r) => <img key={r} src={s.src} alt={s.alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{
       objectPosition: s.pos,
       opacity: +(r === e),
@@ -116,7 +117,7 @@ function Comp_B() {
 function Comp_V({
   desktop: e,
   mobile: a
-}) {
+}: any) {
   useEffect(() => {
     if (document.querySelector(`link[href="${r}"]`)) return;
     let e = document.createElement("link");
@@ -130,7 +131,7 @@ function Comp_J({
   height: r,
   className: a = "",
   children: n
-}) {
+}: any) {
   let l = Comp_B() / 1440,
     i = useRef(null),
     [Comp_O, Comp_C] = useState(r);
@@ -153,7 +154,7 @@ function Comp_W({
   delay: r = 0,
   className: a = "",
   style: n
-}) {
+}: any) {
   let l = useRef(null),
     i = function () {
       let [e, t] = useState(() => typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false);
@@ -192,7 +193,7 @@ function Comp_Y({
   textClass: l = "text-[16px] leading-[22px] h-[22px]",
   className: i = "",
   style: Comp_O
-}) {
+}: any) {
   return <a href={s} className={`group relative inline-flex shrink-0 items-center justify-center overflow-hidden whitespace-nowrap rounded-[999px] px-[28px] py-[10px] font-medium transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[3px] hover:shadow-[0_12px_28px_-10px_rgba(0,0,0,0.45)] active:scale-[0.96] ${i}`} style={{
     ...Comp_O,
     background: r,

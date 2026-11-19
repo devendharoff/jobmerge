@@ -95,7 +95,7 @@ let h = [{
   answer: "Please let us know before the session begins. Our instructors are trained to provide supportive variations, gentle props, and low-impact modifications to safeguard your joints and body."
 }];
 export default function Section10_FAQ() {
-  let [e, c] = (0, i.useState)("classes-offered");
+  let [e, c] = React.useState("classes-offered");
   return <section id="faqs" className="relative w-full bg-[#FDFDFE] text-[#10120E] font-['Almarai'] py-20 sm:py-24 lg:py-28 px-5 sm:px-8 md:px-12 lg:px-[5.625vw] overflow-hidden">{<div className="w-full flex flex-col">{<div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 xl:gap-20 items-start">{<div className="lg:col-span-5 flex flex-col justify-between h-full gap-12 sm:gap-16 lg:gap-20">{<div className="flex flex-col">{<div initial={{
               opacity: 0,
               y: 16
@@ -172,5 +172,5 @@ export default function Section10_FAQ() {
                   }} className="px-5 sm:px-6 md:px-7 pb-6 sm:pb-7 pt-0 text-[#10120E]/75 font-['Almarai'] text-[15px] sm:text-[16px] lg:text-[17px] leading-[160%]">{i.answer}</div>}</div>}</AnimatePresence>}</div>;
           })}</div>}</div>}</div>}{<style>{`
         @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Inter+Tight:ital,wght@0,300..900;1,300..900&display=swap');
-      `}</style>}</section>;
+      `}</img>}</section>;
 }

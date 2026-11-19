@@ -125,8 +125,8 @@ function Comp_H() {
       }}>120M+ views</span>}</p>}{<p className="mt-2 text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.12em] text-white/50">Shot by clients. Cut by me.</p>}</div>;
 }
 export default function Section03_Works() {
-  let e = (0, a.useRef)(null);
-  return (0, i.useGSAP)(() => {
+  let e = React.useRef(null);
+  return React.useEffect(() => {
     let t = e.current,
       a = s.default.utils.selector(t),
       r = s.default.matchMedia();
@@ -243,7 +243,7 @@ export default function Section03_Works() {
     }), () => r.revert();
   }, {
     scope: e
-  }), <section id="work" aria-labelledby="work-title" ref={e} data-thread-invert={!0} className="kx-work relative">{<style>{d}</style>}{<h2 id="work-title" className="sr-only">Selected work — video editing portfolio</h2>}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute top-0 h-px w-px" style={{
+  }), <section id="work" aria-labelledby="work-title" ref={e} data-thread-invert={!0} className="kx-work relative">{<style>{d}</img>}{<h2 id="work-title" className="sr-only">Selected work — video editing portfolio</h2>}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute top-0 h-px w-px" style={{
       left: "2.6vw"
     }} />}{<Comp_X />}{<Comp_H />}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute bottom-0 h-px w-px" style={{
       left: "2.6vw"

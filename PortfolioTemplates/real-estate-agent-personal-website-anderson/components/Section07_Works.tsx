@@ -82,9 +82,9 @@ let i = (e, t = 1400) => `https://images.unsplash.com/${e}?w=${t}&q=80&auto=form
     marquee: "ANDERSON"
   };
 function Comp_N(e = .2, t = "0px") {
-  let r = (0, a.useRef)(null),
-    [i, s] = (0, a.useState)(!1);
-  return (0, a.useEffect)(() => {
+  let r = React.useRef(null),
+    [i, s] = React.useState(!1);
+  return React.useEffect(() => {
     let a = r.current;
     if (!a) return;
     let i = new IntersectionObserver(([e]) => s(e.isIntersecting), {
@@ -102,8 +102,8 @@ function Comp_L({
   m: e,
   play: r
 }) {
-  let i = (0, a.useRef)(null);
-  return (0, a.useEffect)(() => {
+  let i = React.useRef(null);
+  return React.useEffect(() => {
     let e = i.current;
     e && (r ? e.play().catch(() => {}) : e.pause());
   }, [r]), <div className="gal-tile">{"video" === e.type ? <video ref={i} src={e.src} poster={e.poster} muted={!0} loop={!0} playsInline={!0} preload="metadata" aria-label={e.alt} /> : <img src={e.src} alt={e.alt} decoding="async" />}</div>;
@@ -116,10 +116,10 @@ function Comp_D({
   i: r,
   play: i
 }) {
-  let [s, Comp_N] = (0, a.useState)(0),
+  let [s, Comp_N] = React.useState(0),
     o = function (e, t, r, i, s) {
-      let [Comp_N, o] = (0, a.useState)(0);
-      return (0, a.useEffect)(() => {
+      let [Comp_N, o] = React.useState(0);
+      return React.useEffect(() => {
         if (!r) return void o(0);
         if (typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false) return void o(e);
         let t = 0,
@@ -149,14 +149,14 @@ function Comp_H({
   src: e,
   onClose: i
 }) {
-  return (0, a.useEffect)(() => {
+  return React.useEffect(() => {
     let e = e => "Escape" === e.key && i();
     window.addEventListener("keydown", e);
     let t = document.body.style.overflow;
     return document.body.style.overflow = "hidden", () => {
       window.removeEventListener("keydown", e), document.body.style.overflow = t;
     };
-  }, [i]), (0, r.createPortal)(<div className="gal gal-lb" onClick={i} role="dialog" aria-modal="true" aria-label="My listings film">{<video src={e} autoPlay={!0} controls={!0} playsInline={!0} onClick={e => e.stopPropagation()} />}{<button className="gal-lb-x" onClick={i} aria-label="Close">{<span />}{<span />}</button>}</div>, document.body);
+  }, [i]), require("react-dom").createPortal(<div className="gal gal-lb" onClick={i} role="dialog" aria-modal="true" aria-label="My listings film">{<video src={e} autoPlay={!0} controls={!0} playsInline={!0} onClick={e => e.stopPropagation()} />}{<button className="gal-lb-x" onClick={i} aria-label="Close">{<span />}{<span />}</button>}</div>, document.body);
 }
 let m = `@import url("https://fonts.googleapis.com/css2?family=Boldonse&family=Inter+Tight:wght@400;500;600&display=swap");
 `,
@@ -339,18 +339,18 @@ let m = `@import url("https://fonts.googleapis.com/css2?family=Boldonse&family=I
 export default function Section07_Works() {
   let e = function () {
       let e = () => "u" < typeof document || document.documentElement.clientWidth >= 768,
-        [t, r] = (0, a.useState)(e);
-      return (0, a.useEffect)(() => {
+        [t, r] = React.useState(e);
+      return React.useEffect(() => {
         let t = () => r(e());
         return t(), window.addEventListener("resize", t), () => window.removeEventListener("resize", t);
       }, []), t;
     }(),
-    r = (0, a.useRef)(null),
-    i = (0, a.useRef)(null),
+    r = React.useRef(null),
+    i = React.useRef(null),
     [v, u] = Comp_N(0, "200px 0px"),
     [g, x] = Comp_N(.3),
-    [b, y] = (0, a.useState)(!1);
-  (0, a.useEffect)(() => {
+    [b, y] = React.useState(!1);
+  React.useEffect(() => {
     let e = 0,
       t = null,
       a = () => {
@@ -377,7 +377,7 @@ export default function Section07_Works() {
     return e = requestAnimationFrame(a), () => cancelAnimationFrame(e);
   }, [r, i]);
   let w = s.tiles[4];
-  return <section id="gallery" className={`gal ${e ? "gal-d" : "gal-m"}`}>{<style>{m + f}</style>}{<div ref={r} className="gal-track">{<div ref={v} className="gal-near" aria-hidden={!0} />}{<div ref={i} className="gal-stage">{<div className="gal-grid">{s.tiles.map((e, a) => <Comp_L m={e} play={u && !b} />)}</div>}{<div className="gal-mask" aria-hidden={!0} />}{<div className="gal-meta" aria-hidden={!0}>{<span>{s.year}</span>}{<span>{s.duration} {<em>{s.durationLabel}</em>}</span>}</div>}{<h2 className="gal-title">{s.title}</h2>}{<button className="gal-play" onClick={() => y(!0)} aria-label="Play listings film">{<span className="gal-play-in">{<Comp_C />}</span>}</button>}{<div className="gal-fblur" aria-hidden={!0}>{Array.from({
+  return <section id="gallery" className={`gal ${e ? "gal-d" : "gal-m"}`}>{<style>{m + f}</img>}{<div ref={r} className="gal-track">{<div ref={v} className="gal-near" aria-hidden={!0} />}{<div ref={i} className="gal-stage">{<div className="gal-grid">{s.tiles.map((e, a) => <Comp_L m={e} play={u && !b} />)}</div>}{<div className="gal-mask" aria-hidden={!0} />}{<div className="gal-meta" aria-hidden={!0}>{<span>{s.year}</span>}{<span>{s.duration} {<em>{s.durationLabel}</em>}</span>}</div>}{<h2 className="gal-title">{s.title}</h2>}{<button className="gal-play" onClick={() => y(!0)} aria-label="Play listings film">{<span className="gal-play-in">{<Comp_C />}</span>}</button>}{<div className="gal-fblur" aria-hidden={!0}>{Array.from({
             length: 8
           }, (e, a) => <span style={{
             "--k": a

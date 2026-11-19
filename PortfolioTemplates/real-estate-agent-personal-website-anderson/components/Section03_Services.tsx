@@ -50,9 +50,9 @@ let r = (e, t = 1400) => `https://images.unsplash.com/${e}?w=${t}&q=80&auto=form
     }]
   };
 function Comp_S(e = .2) {
-  let t = (0, a.useRef)(null),
-    [r, i] = (0, a.useState)(!1);
-  return (0, a.useEffect)(() => {
+  let t = React.useRef(null),
+    [r, i] = React.useState(!1);
+  return React.useEffect(() => {
     let a = t.current;
     if (!a) return;
     let r = new IntersectionObserver(([e]) => i(e.isIntersecting), {
@@ -63,8 +63,8 @@ function Comp_S(e = .2) {
 }
 function Comp_N() {
   let [e, r] = Comp_S(.3),
-    Comp_N = (0, a.useRef)(null);
-  return (0, a.useEffect)(() => {
+    Comp_N = React.useRef(null);
+  return React.useEffect(() => {
     let e = Comp_N.current;
     e && (r ? e.play().catch(() => {}) : e.pause());
   }, [r]), <div ref={e} className={`svc-head ${r ? "is-in" : ""}`}>{<div className="svc-word" role="img" aria-label={i.word}>{<video ref={Comp_N} className="svc-word-video" src={i.wordVideo} poster={i.wordPoster} muted={!0} loop={!0} playsInline={!0} preload="metadata" />}{<div className="svc-word-mask" aria-hidden={!0}>{<span>{i.word}</span>}</div>}</div>}{<p className="svc-sub">{i.subtitle}</p>}</div>;
@@ -78,7 +78,7 @@ function Comp_L({
   href: i,
   label: Comp_S
 }) {
-  let Comp_N = (0, a.useRef)(null),
+  let Comp_N = React.useRef(null),
     Comp_O = e => {
       let t = Comp_N.current;
       if (!t) return;
@@ -323,14 +323,14 @@ let d = `@import url("https://fonts.googleapis.com/css2?family=Boldonse&family=I
 export default function Section03_Services() {
   let e = function () {
       let e = () => "u" < typeof document || document.documentElement.clientWidth >= 768,
-        [t, r] = (0, a.useState)(e);
-      return (0, a.useEffect)(() => {
+        [t, r] = React.useState(e);
+      return React.useEffect(() => {
         let t = () => r(e());
         return t(), window.addEventListener("resize", t), () => window.removeEventListener("resize", t);
       }, []), t;
     }(),
-    r = (0, a.useRef)(null);
-  return (0, a.useEffect)(() => {
+    r = React.useRef(null);
+  return React.useEffect(() => {
     let e = r.current;
     if (!e) return;
     let t = 0,
@@ -352,7 +352,7 @@ export default function Section03_Services() {
     }), window.addEventListener("resize", i), () => {
       window.removeEventListener("scroll", i), window.removeEventListener("resize", i), cancelAnimationFrame(t);
     };
-  }, [r]), <section ref={r} id="services" className={`svc ${e ? "svc-d" : "svc-m"}`}>{<style>{d + p}</style>}{<div className="svc-sticky-head">{<Comp_N />}</div>}{i.services.map((e, a) => <div style={{
+  }, [r]), <section ref={r} id="services" className={`svc ${e ? "svc-d" : "svc-m"}`}>{<style>{d + p}</img>}{<div className="svc-sticky-head">{<Comp_N />}</div>}{i.services.map((e, a) => <div style={{
       display: "contents"
     }}>{<span data-svc-spot={!0} aria-hidden={!0} className="svc-spot" />}{<Comp_C Comp_S={e} index={a} />}</div>)}{<div className="svc-ticks svc-ticks-end" aria-hidden={!0} />}</section>;
 }

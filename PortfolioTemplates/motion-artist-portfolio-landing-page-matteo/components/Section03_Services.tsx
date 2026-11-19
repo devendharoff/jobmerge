@@ -66,48 +66,48 @@ let c = [{
     originalIndex: 1
   }];
 export default function Section03_Services() {
-  let e = (0, i.useRef)(null),
-    [p, x] = (0, i.useState)(0),
+  let e = React.useRef(null),
+    [p, x] = React.useState(0),
     {
       scrollYProgress: u
-    } = (0, l.useScroll)({
+    } = framerMotion.useScroll({
       target: e,
       offset: ["start start", "end end"]
     }),
-    m = (0, a.useTransform)(u, [0, .1], [28, 680], {
+    m = framerMotion.useTransform(u, [0, .1], [28, 680], {
       clamp: !0
     }),
-    f = (0, a.useTransform)(u, [0, .1], [1.38, 1], {
+    f = framerMotion.useTransform(u, [0, .1], [1.38, 1], {
       clamp: !0
     }),
-    h = (0, a.useTransform)(u, [0, .05], [0, 1], {
+    h = framerMotion.useTransform(u, [0, .05], [0, 1], {
       clamp: !0
     }),
-    g = (0, a.useTransform)(u, [.01, .05], [0, 1], {
+    g = framerMotion.useTransform(u, [.01, .05], [0, 1], {
       clamp: !0
     }),
-    v = (0, a.useTransform)(u, [.01, .05], [-40, 0], {
+    v = framerMotion.useTransform(u, [.01, .05], [-40, 0], {
       clamp: !0
     }),
-    y = (0, a.useTransform)(u, [.01, .05], [0, 1], {
+    y = framerMotion.useTransform(u, [.01, .05], [0, 1], {
       clamp: !0
     }),
-    b = (0, a.useTransform)(u, [.01, .05], [50, 0], {
+    b = framerMotion.useTransform(u, [.01, .05], [50, 0], {
       clamp: !0
     }),
-    w = (0, a.useTransform)(u, [0, .1], [12, 50], {
+    w = framerMotion.useTransform(u, [0, .1], [12, 50], {
       clamp: !0
     }),
-    j = (0, a.useTransform)(u, [0, .1], [1.25, 1], {
+    j = framerMotion.useTransform(u, [0, .1], [1.25, 1], {
       clamp: !0
     }),
-    N = (0, a.useTransform)(u, [0, .1, .28, .46, .64, .82, 1], [-352.79999999999995, -504, -1008, -1512, -2016, -2520, -2520], {
+    N = framerMotion.useTransform(u, [0, .1, .28, .46, .64, .82, 1], [-352.79999999999995, -504, -1008, -1512, -2016, -2520, -2520], {
       clamp: !0
     }),
-    E = (0, a.useTransform)(u, [.02, .22, .42, .62, .82, 1], ["0%", "-20%", "-40%", "-60%", "-80%", "-80%"], {
+    E = framerMotion.useTransform(u, [.02, .22, .42, .62, .82, 1], ["0%", "-20%", "-40%", "-60%", "-80%", "-80%"], {
       clamp: !0
     });
-  return (0, n.useMotionValueEvent)(u, "change", e => {
+  return framerMotion.useMotionValueEvent(u, "change", e => {
     e < .2 ? x(0) : e < .38 ? x(1) : e < .56 ? x(2) : e < .74 ? x(3) : x(4);
   }), <section ref={e} id="services" className="relative w-full bg-[#F3EDED] z-20" style={{
     height: "420vh",

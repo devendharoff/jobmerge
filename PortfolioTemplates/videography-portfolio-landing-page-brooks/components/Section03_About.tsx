@@ -9,7 +9,7 @@ function Comp_N({
 }) {
   let [x, c] = useState(e),
     p = useRef(null),
-    m = (0, a.useInView)(p, {
+    m = framerMotion.useInView(p, {
       once: !1,
       amount: .5
     });
@@ -38,14 +38,14 @@ function Comp_N({
 }
 export default function Section03_About() {
   let e = useRef(null),
-    r = (0, a.useInView)(e, {
+    r = framerMotion.useInView(e, {
       once: !1,
       amount: .2
     }),
     [l, o] = useState(!1);
   return <section ref={e} className="w-full min-h-screen bg-[#EAE9DE] text-[#0A0A0A] py-[60px] md:py-[80px] px-[24px] md:px-[48px] xl:px-[64px] flex items-center justify-center font-['Geist',sans-serif] overflow-hidden">{<link rel="preconnect" href="https://fonts.googleapis.com" />}{<link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />}{<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />}{<style>{`
         @import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap');
-      `}</style>}{<div className="w-full flex flex-col lg:flex-row items-stretch justify-between gap-[40px] md:gap-[60px] lg:gap-[80px] xl:gap-[120px] 2xl:gap-[180px]">{<div initial={{
+      `}</img>}{<div className="w-full flex flex-col lg:flex-row items-stretch justify-between gap-[40px] md:gap-[60px] lg:gap-[80px] xl:gap-[120px] 2xl:gap-[180px]">{<div initial={{
         opacity: 0,
         x: -60
       }} animate={r ? {

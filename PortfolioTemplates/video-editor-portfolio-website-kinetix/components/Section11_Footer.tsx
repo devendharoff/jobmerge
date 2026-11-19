@@ -67,8 +67,8 @@ let l = "KINETIX",
 @media (prefers-reduced-motion: reduce) { .kx-footer * { transition: none !important; } }
 `;
 function Comp_U() {
-  let [e, s] = (0, a.useState)(() => new Date());
-  (0, a.useEffect)(() => {
+  let [e, s] = React.useState(() => new Date());
+  React.useEffect(() => {
     let e = setInterval(() => s(new Date()), 1e3);
     return () => clearInterval(e);
   }, []);
@@ -86,8 +86,8 @@ function Comp_U() {
   return <span className="tabular-nums">New York — {r} {i}</span>;
 }
 export default function Section11_Footer() {
-  let e = (0, a.useRef)(null);
-  (0, i.useGSAP)(() => {
+  let e = React.useRef(null);
+  React.useEffect(() => {
     let t = e.current,
       a = s.default.utils.selector(t),
       r = s.default.matchMedia(),
@@ -151,7 +151,7 @@ export default function Section11_Footer() {
       duration: 1.8
     }));
   };
-  return <footer id="footer" aria-label="Site footer" ref={e} data-thread-invert={!0} className="kx-footer relative overflow-hidden">{<style>{m}</style>}{<div data-foot-inner={!0}>{<div className="overflow-hidden border-b border-white/20 py-4">{<div data-foot-track={!0} className="kx-track">{[0, 1].map(e => <div className="flex shrink-0" aria-hidden={1 === e}>{[...x, ...x].map((a, s) => <span className="kx-display flex items-center text-[clamp(28px,3vw,60px)] font-black uppercase leading-none">{a}{<span className="mx-[2.4vw] inline-block h-[0.3em] w-[0.3em] rotate-45 bg-white" />}</span>)}</div>)}</div>}</div>}{<div className="relative grid gap-10 px-5 pt-16 sm:grid-cols-2 lg:grid-cols-12 lg:gap-[2vw] lg:px-[3.16vw] lg:pt-[5vw]">{<div data-col={!0} className="lg:col-span-4">{<p className="kx-display text-[40px] font-black uppercase leading-none">{l}{<sup className="text-[0.35em]">TM</sup>}</p>}{<p className="mt-4 max-w-[340px] text-[15px] md:text-[16px] lg:text-[17px] leading-[1.5] text-white/75">The editing studio of Ethan Cole. Clean cuts, honest color and sound that lands on the beat.</p>}{<a href={`mailto:${o}`} className="kx-a mt-6 inline-block text-[17px] md:text-[18px] lg:text-[clamp(18px,1.2vw,22px)] font-semibold">{o}</a>}</div>}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute top-[2.5vw] hidden h-px w-px lg:block" style={{
+  return <footer id="footer" aria-label="Site footer" ref={e} data-thread-invert={!0} className="kx-footer relative overflow-hidden">{<style>{m}</img>}{<div data-foot-inner={!0}>{<div className="overflow-hidden border-b border-white/20 py-4">{<div data-foot-track={!0} className="kx-track">{[0, 1].map(e => <div className="flex shrink-0" aria-hidden={1 === e}>{[...x, ...x].map((a, s) => <span className="kx-display flex items-center text-[clamp(28px,3vw,60px)] font-black uppercase leading-none">{a}{<span className="mx-[2.4vw] inline-block h-[0.3em] w-[0.3em] rotate-45 bg-white" />}</span>)}</div>)}</div>}</div>}{<div className="relative grid gap-10 px-5 pt-16 sm:grid-cols-2 lg:grid-cols-12 lg:gap-[2vw] lg:px-[3.16vw] lg:pt-[5vw]">{<div data-col={!0} className="lg:col-span-4">{<p className="kx-display text-[40px] font-black uppercase leading-none">{l}{<sup className="text-[0.35em]">TM</sup>}</p>}{<p className="mt-4 max-w-[340px] text-[15px] md:text-[16px] lg:text-[17px] leading-[1.5] text-white/75">The editing studio of Ethan Cole. Clean cuts, honest color and sound that lands on the beat.</p>}{<a href={`mailto:${o}`} className="kx-a mt-6 inline-block text-[17px] md:text-[18px] lg:text-[clamp(18px,1.2vw,22px)] font-semibold">{o}</a>}</div>}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute top-[2.5vw] hidden h-px w-px lg:block" style={{
           left: "39vw"
         }} />}{<i data-thread="loop" data-thread-r="24" aria-hidden={!0} className="pointer-events-none absolute top-[45%] hidden h-px w-px lg:block" style={{
           left: "39vw"

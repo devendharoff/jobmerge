@@ -68,7 +68,7 @@ function Comp_S({
   c: e,
   index: r
 }) {
-  let i = (0, a.useRef)(null),
+  let i = React.useRef(null),
     n = e => {
       let t = i.current;
       if (!t) return;
@@ -203,16 +203,16 @@ export default function Section04_Services() {
   let e,
     r = function () {
       let e = () => "u" < typeof document || document.documentElement.clientWidth >= 768,
-        [t, r] = (0, a.useState)(e);
-      return (0, a.useEffect)(() => {
+        [t, r] = React.useState(e);
+      return React.useEffect(() => {
         let t = () => r(e());
         return t(), window.addEventListener("resize", t), () => window.removeEventListener("resize", t);
       }, []), t;
     }(),
     [l, c] = function (e = .2) {
-      let t = (0, a.useRef)(null),
-        [r, i] = (0, a.useState)(!1);
-      return (0, a.useEffect)(() => {
+      let t = React.useRef(null),
+        [r, i] = React.useState(!1);
+      return React.useEffect(() => {
         let a = t.current;
         if (!a) return;
         let r = new IntersectionObserver(([e]) => i(e.isIntersecting), {
@@ -221,8 +221,8 @@ export default function Section04_Services() {
         return r.observe(a), () => r.disconnect();
       }, [e]), [t, r];
     }(.25),
-    d = (0, a.useRef)(null);
-  (e = (0, a.useRef)(c)).current = c, (0, a.useEffect)(() => {
+    d = React.useRef(null);
+  (e = React.useRef(c)).current = c, React.useEffect(() => {
     let t = d.current;
     if (!t) return;
     let a = typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false,
@@ -260,11 +260,11 @@ export default function Section04_Services() {
       };
     return i = requestAnimationFrame(l), () => cancelAnimationFrame(i);
   }, [d]);
-  let p = (0, a.useRef)(null);
-  return (0, a.useEffect)(() => {
+  let p = React.useRef(null);
+  return React.useEffect(() => {
     let e = p.current;
     e && (c ? e.play().catch(() => {}) : e.pause());
-  }, [c]), <section id="work" ref={l} className={`prj ${r ? "prj-d" : "prj-m"} ${c ? "is-in" : ""}`}>{<style>{n + o}</style>}{<div className="prj-stage" ref={d}>{<div className="prj-center">{<video ref={p} src={i.centerVideo} poster={i.centerPoster} muted={!0} loop={!0} playsInline={!0} preload="metadata" aria-hidden={!0} />}</div>}{<div className="prj-cards">{i.cards.map((e, a) => <Comp_S c={e} index={a} />)}</div>}{<h2 className="prj-statement" aria-label={i.statement.join(" ")}>{i.statement.map((e, a) => <span className="prj-line" aria-hidden={!0}>{<span style={{
+  }, [c]), <section id="work" ref={l} className={`prj ${r ? "prj-d" : "prj-m"} ${c ? "is-in" : ""}`}>{<style>{n + o}</img>}{<div className="prj-stage" ref={d}>{<div className="prj-center">{<video ref={p} src={i.centerVideo} poster={i.centerPoster} muted={!0} loop={!0} playsInline={!0} preload="metadata" aria-hidden={!0} />}</div>}{<div className="prj-cards">{i.cards.map((e, a) => <Comp_S c={e} index={a} />)}</div>}{<h2 className="prj-statement" aria-label={i.statement.join(" ")}>{i.statement.map((e, a) => <span className="prj-line" aria-hidden={!0}>{<span style={{
             "--i": a
           }}>{e}</span>}</span>)}</h2>}</div>}</section>;
 }

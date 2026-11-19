@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { motion } from "framer-motion";
 import { Code2, User, Globe } from "lucide-react";
 import { useEffect } from "react";

@@ -41,7 +41,7 @@ let c = [{
       });
     return useEffect(() => {
       if (!u) return;
-      let t = (0, r.animate)(0, e, {
+      let t = framerMotion.animate(0, e, {
         duration: a,
         ease: [.16, 1, .3, 1],
         onUpdate(e) {

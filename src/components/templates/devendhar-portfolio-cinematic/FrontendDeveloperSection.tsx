@@ -1,4 +1,7 @@
+// @ts-nocheck
 'use client';
+
+import React from 'react';
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";

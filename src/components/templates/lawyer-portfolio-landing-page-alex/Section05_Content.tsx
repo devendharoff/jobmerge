@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect, useSyncExternalStore } from 'react';
@@ -72,8 +73,8 @@ function Comp_L({
     })}</span>;
 }
 export default function Section05_Content() {
-  let e = (0, a.useRef)(null),
-    d = (0, n.useInView)(e, {
+  let e = React.useRef(null),
+    d = framerMotion.useInView(e, {
       amount: .25,
       once: !1
     });

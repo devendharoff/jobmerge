@@ -27,8 +27,8 @@ let s = [{
   image: "https://cdn.jiro.build/Jahid/Random/Benjamen/All%20Images/featured%20card%20img%2004.png"
 }];
 export default function Section04_Works() {
-  let [e, n] = (0, a.useState)(!1),
-    [l, r] = (0, a.useState)(!1),
+  let [e, n] = React.useState(!1),
+    [l, r] = React.useState(!1),
     o = {
       hidden: {
         opacity: 0,

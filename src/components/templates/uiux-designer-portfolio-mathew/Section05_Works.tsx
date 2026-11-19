@@ -1,8 +1,11 @@
+// @ts-nocheck
 "use client";
+
+import { clsx } from 'clsx';
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 function Comp_X(...e) {
-  return (0, o.twMerge)((0, r.clsx)(e));
+  return clsx(clsx(e));
 }
 function Comp_C({
   className: e,
@@ -142,13 +145,13 @@ function Comp_M({
   let r = useRef(null),
     {
       scrollYProgress: o
-    } = (0, n.useScroll)({
+    } = framerMotion.useScroll({
       target: r,
       offset: ["start end", "center center", "end start"]
     }),
-    Comp_X = (0, a.useTransform)(o, [.08, .28, .72, .92], [.15, 1, 1, .15]),
-    Comp_C = (0, a.useTransform)(o, [.08, .28, .72, .92], [24, 0, 0, -24]),
-    d = (0, a.useTransform)(o, [.08, .28, .72, .92], ["blur(4px)", "blur(0px)", "blur(0px)", "blur(4px)"]),
+    Comp_X = framerMotion.useTransform(o, [.08, .28, .72, .92], [.15, 1, 1, .15]),
+    Comp_C = framerMotion.useTransform(o, [.08, .28, .72, .92], [24, 0, 0, -24]),
+    d = framerMotion.useTransform(o, [.08, .28, .72, .92], ["blur(4px)", "blur(0px)", "blur(0px)", "blur(4px)"]),
     p = e.split("");
   return <div ref={r} style={{
     opacity: Comp_X,

@@ -81,7 +81,7 @@ export default function Section01_HeaderHero() {
         .animate-vertical-scroll:hover { animation-play-state: paused; }
         .animate-horizontal-scroll { animation: horizontalScroll 18s linear infinite; }
         .animate-horizontal-scroll:hover { animation-play-state: paused; }
-      `}</style>}{<div className="absolute inset-0 w-full h-full z-0 overflow-hidden">{<video autoPlay={!0} loop={!0} muted={!0} playsInline={!0} className="w-full h-full object-cover scale-105 filter brightness-90 contrast-110" src="https://cdn.jiro.build/Nathaniel/All%20Images/header%20bg%20nathaniel.mp4" />}{<div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/60 pointer-events-none" />}</div>}{<div initial={{
+      `}</img>}{<div className="absolute inset-0 w-full h-full z-0 overflow-hidden">{<video autoPlay={!0} loop={!0} muted={!0} playsInline={!0} className="w-full h-full object-cover scale-105 filter brightness-90 contrast-110" src="https://cdn.jiro.build/Nathaniel/All%20Images/header%20bg%20nathaniel.mp4" />}{<div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/60 pointer-events-none" />}</div>}{<div initial={{
       y: -50,
       opacity: 0
     }} animate={{

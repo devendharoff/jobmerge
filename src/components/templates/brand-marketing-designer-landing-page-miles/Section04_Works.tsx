@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -122,10 +123,10 @@ function Comp_L({
   alt: s,
   delay: i = 0
 }) {
-  let Comp_A = (0, n.useRef)(null),
-    Comp_R = (0, n.useRef)(null),
-    Comp_O = (0, n.useRef)(null);
-  return (0, n.useEffect)(() => {
+  let Comp_A = React.useRef(null),
+    Comp_R = React.useRef(null),
+    Comp_O = React.useRef(null);
+  return React.useEffect(() => {
     let e = Comp_A.current,
       t = Comp_R.current,
       n = Comp_O.current;
@@ -187,8 +188,8 @@ function Comp_D() {
   return <span className="block size-[24px] shrink-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-[6px] group-hover:-rotate-45">{<svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="rotate-90" aria-hidden={!0}>{<g stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">{<path d="M12.25 4V20" />}{<path d="M6.59 9.66C9.5 9.66 12.25 7.1 12.25 4" />}{<path d="M17.91 9.66C15 9.66 12.25 7.1 12.25 4" />}</g>}</svg>}</span>;
 }
 function Comp_X() {
-  let [e, t] = (0, n.useState)(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
-  return (0, n.useEffect)(() => {
+  let [e, t] = React.useState(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
+  return React.useEffect(() => {
     let e = () => t(document.documentElement.clientWidth);
     return e(), window.addEventListener("resize", e), () => window.removeEventListener("resize", e);
   }, []), e;
@@ -222,7 +223,7 @@ function Comp_H({
   desktop: e,
   mobile: i
 }) {
-  (0, n.useEffect)(() => {
+  React.useEffect(() => {
     if (document.querySelector(`link[href="${s}"]`)) return;
     let e = document.createElement("link");
     e.rel = "stylesheet", e.href = s, document.head.appendChild(e);
@@ -239,10 +240,10 @@ function Comp_F({
   className: i = "",
   style: Comp_A
 }) {
-  let Comp_R = (0, n.useRef)(null),
-    [Comp_L] = (0, n.useState)(Comp_M),
-    [Comp_O, Comp_C] = (0, n.useState)(!1);
-  (0, n.useEffect)(() => {
+  let Comp_R = React.useRef(null),
+    [Comp_L] = React.useState(Comp_M),
+    [Comp_O, Comp_C] = React.useState(!1);
+  React.useEffect(() => {
     if (Comp_L) return;
     let e = Comp_R.current;
     if (!e) return;

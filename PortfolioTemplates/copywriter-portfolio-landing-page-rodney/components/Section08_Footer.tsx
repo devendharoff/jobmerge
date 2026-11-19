@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 export default function Section08_Footer() {
-  let [e, r] = (0, i.useState)(!1),
-    [n, o] = (0, i.useState)(!1),
+  let [e, r] = React.useState(!1),
+    [n, o] = React.useState(!1),
     l = e => {
       let t = document.getElementById(e);
       t && t.scrollIntoView({

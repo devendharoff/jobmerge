@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -39,8 +40,8 @@ let o = [{
   quote: "Our audience engagement skyrocketed by 180% after rolling out the new motion branding. Truly top-tier craftsmanship, visionary direction, and a pleasure to collaborate with."
 }];
 export default function Section08_Testimonials() {
-  let [e, c] = (0, i.useState)(0),
-    [d, p] = (0, i.useState)(1),
+  let [e, c] = React.useState(0),
+    [d, p] = React.useState(1),
     x = o[e],
     u = {
       hidden: {

@@ -64,7 +64,7 @@ let a = [{
     height: 344.71
   }];
 export default function Section10_Footer() {
-  let [e, l] = (0, i.useState)({}),
+  let [e, l] = React.useState({}),
     r = e => {
       l(t => ({
         ...t,

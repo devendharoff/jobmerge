@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -38,13 +39,13 @@ let r = "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&famil
   o = "font-['Playfair_Display',serif] italic font-normal";
 function Comp_C({
   big: e
-}) {
+}: any) {
   let s = e ? `${o} text-[70px] leading-[80px] tracking-[-2.8px]` : `${o} text-[40px] leading-[48px] tracking-[-1.6px] md:text-[60px] md:leading-[68px] md:tracking-[-2.4px]`;
   return <React.Fragment>“I don’t just take photos {<span className={s}>capture</span>} raw emotions, {<span className={s}>subtle moments</span>}, and untold stories that make life {<span className={s}>beautiful.</span>}”</React.Fragment>;
 }
 function Comp_D({
   size: e = 22
-}) {
+}: any) {
   return <div className="flex items-center gap-[6px]">{<img src={n.aperture} alt="" style={{
       width: e,
       height: e
@@ -82,7 +83,7 @@ function Comp_F() {
 function Comp_H({
   desktop: e,
   mobile: a
-}) {
+}: any) {
   useEffect(() => {
     if (document.querySelector(`link[href="${r}"]`)) return;
     let e = document.createElement("link");
@@ -96,7 +97,7 @@ function Comp_G({
   height: r,
   className: a = "",
   children: n
-}) {
+}: any) {
   let l = Comp_F() / 1440,
     i = useRef(null),
     [o, Comp_C] = useState(r);
@@ -127,7 +128,7 @@ function Comp_V({
   delay: r = 0,
   className: a = "",
   style: n
-}) {
+}: any) {
   let l = useRef(null),
     i = Comp_B(),
     [o, Comp_C] = useState(!1);
@@ -157,7 +158,7 @@ function Comp_J({
   reverse: n = !1,
   className: l = "",
   style: i
-}) {
+}: any) {
   let o = useRef(null),
     Comp_C = Comp_B();
   return useEffect(() => {

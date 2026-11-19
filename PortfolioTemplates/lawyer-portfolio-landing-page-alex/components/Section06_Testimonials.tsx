@@ -117,24 +117,24 @@ function Comp_M() {
   return 1280;
 }
 export default function Section06_Testimonials() {
-  let e = (0, a.useRef)(null),
-    p = (0, n.useInView)(e, {
+  let e = React.useRef(null),
+    p = framerMotion.useInView(e, {
       amount: .2,
       once: !1
     }),
-    h = (0, a.useSyncExternalStore)(Comp_X, Comp_F, Comp_M),
+    h = React.useSyncExternalStore(Comp_X, Comp_F, Comp_M),
     u = h >= 1200,
     g = h >= 768 && h < 1200,
-    [j, b] = (0, a.useState)({
+    [j, b] = React.useState({
       current: 0,
       prev: 0,
       dir: 1
     }),
-    [w, v] = (0, a.useState)(!1),
+    [w, v] = React.useState(!1),
     y = c.length,
     N = j.current,
     A = j.prev;
-  j.dir, (0, a.useEffect)(() => {
+  j.dir, React.useEffect(() => {
     if (w || !p) return;
     let e = setInterval(() => {
       b(e => ({

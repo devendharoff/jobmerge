@@ -1,3 +1,5 @@
+// @ts-nocheck
+import React from 'react';
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { FaWhatsapp, FaEnvelope, FaInstagram, FaGithub, FaLinkedin, FaTelegram, FaPhone } from "react-icons/fa";
@@ -347,7 +349,7 @@ export default function ContactSection() {
                     0%, 100% { transform: translateY(0px); }
                     50% { transform: translateY(-10px); }
                 }
-            `}</style>
+            `}</img>
             
             {/* footer */}
             <div className="relative z-10 mt-24 border-t border-white/10 pt-12 pb-8">

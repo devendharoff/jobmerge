@@ -1,10 +1,11 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 let r = "https://fonts.googleapis.com/css2?family=Manrope:wght@600&family=Playfair+Display:ital,wght@1,400&display=swap";
 function Comp_A({
   big: e
-}) {
+}: any) {
   return <p className={`shrink-0 whitespace-nowrap font-semibold text-[#030303] ${e ? "pr-[96px] text-[120px] leading-[150px] tracking-[-7.2px]" : "pr-[40px] text-[64px] leading-[80px] tracking-[-3.84px] md:text-[88px] md:leading-[110px] md:tracking-[-5.28px]"}`}>I don’t shoot {<span className="font-['Playfair_Display',serif] font-normal italic text-[#a8a8a8]">images</span>}—I shoot truth.</p>;
 }
 function Comp_N() {
@@ -30,7 +31,7 @@ function Comp_O() {
 function Comp_C({
   desktop: e,
   mobile: Comp_A
-}) {
+}: any) {
   useEffect(() => {
     if (document.querySelector(`link[href="${r}"]`)) return;
     let e = document.createElement("link");
@@ -44,7 +45,7 @@ function Comp_D({
   height: r,
   className: Comp_A = "",
   children: Comp_N
-}) {
+}: any) {
   let Comp_L = Comp_O() / 1440,
     Comp_I = useRef(null),
     [Comp_C, Comp_X] = useState(r);
@@ -69,7 +70,7 @@ function Comp_X({
   reverse: Comp_N = !1,
   className: Comp_L = "",
   style: Comp_I
-}) {
+}: any) {
   let Comp_O = useRef(null),
     Comp_C = function () {
       let [e, t] = useState(() => typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false);

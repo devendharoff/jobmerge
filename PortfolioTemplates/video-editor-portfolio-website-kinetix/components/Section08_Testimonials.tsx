@@ -73,8 +73,8 @@ function Comp_C({
       }} loading="lazy" draggable={!1} />}{<span className="min-w-0 flex-1">{<span className="block text-[14px] lg:text-[15px] font-semibold">{e.name}</span>}{<span className="block truncate text-[12px] lg:text-[13px] text-[#0B0F2E]/60">{e.role}</span>}</span>}{<Comp_D className="shrink-0 text-[#002BBA]" />}</figcaption>}</figure>;
 }
 export default function Section08_Testimonials() {
-  let e = (0, a.useRef)(null);
-  return (0, i.useGSAP)(() => {
+  let e = React.useRef(null);
+  return React.useEffect(() => {
     let t = e.current,
       a = s.default.utils.selector(t),
       i = s.default.matchMedia();
@@ -159,7 +159,7 @@ export default function Section08_Testimonials() {
     }), () => i.revert();
   }, {
     scope: e
-  }), <section id="testimonials" aria-labelledby="testimonials-title" ref={e} data-thread-invert={!0} className="kx-testi relative overflow-hidden">{<style>{n}</style>}{<h2 id="testimonials-title" className="sr-only">Client testimonials</h2>}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute top-0 hidden h-px w-px lg:block" style={{
+  }), <section id="testimonials" aria-labelledby="testimonials-title" ref={e} data-thread-invert={!0} className="kx-testi relative overflow-hidden">{<style>{n}</img>}{<h2 id="testimonials-title" className="sr-only">Client testimonials</h2>}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute top-0 hidden h-px w-px lg:block" style={{
       left: "3vw"
     }} />}{<i data-thread="loop" data-thread-r="26" aria-hidden={!0} className="pointer-events-none absolute top-[62vh] hidden h-px w-px lg:block" style={{
       left: "3vw"

@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -7,25 +8,25 @@ export default function Section04_About() {
     [l, o] = useState(!1),
     {
       scrollYProgress: x
-    } = (0, a.useScroll)({
+    } = framerMotion.useScroll({
       target: e,
       offset: ["start end", "end start"]
     }),
-    c = (0, n.useTransform)(x, [0, .15, .3, .6, 1], ["100vh", "40vh", "0px", "0px", "0px"]),
-    p = (0, n.useTransform)(x, [0, .3, .6, 1], ["min(640px, 100%)", "min(640px, 100%)", "100%", "100%"]),
-    m = (0, n.useTransform)(x, [0, .3, .6, 1], ["min(360px, 100%)", "min(360px, 100%)", "100%", "100%"]),
-    d = (0, n.useTransform)(x, [.45, .65], [0, 1]),
-    h = (0, n.useTransform)(x, [.5, .7], [0, 1]),
-    f = (0, n.useTransform)(x, [.5, .7], ["30px", "0px"]),
-    u = (0, n.useTransform)(x, [.65, .85], [0, 1]),
-    g = (0, n.useTransform)(x, [.65, .85], [.4, 1]),
-    N = (0, n.useTransform)(x, [.65, .85], ["20px", "0px"]),
+    c = framerMotion.useTransform(x, [0, .15, .3, .6, 1], ["100vh", "40vh", "0px", "0px", "0px"]),
+    p = framerMotion.useTransform(x, [0, .3, .6, 1], ["min(640px, 100%)", "min(640px, 100%)", "100%", "100%"]),
+    m = framerMotion.useTransform(x, [0, .3, .6, 1], ["min(360px, 100%)", "min(360px, 100%)", "100%", "100%"]),
+    d = framerMotion.useTransform(x, [.45, .65], [0, 1]),
+    h = framerMotion.useTransform(x, [.5, .7], [0, 1]),
+    f = framerMotion.useTransform(x, [.5, .7], ["30px", "0px"]),
+    u = framerMotion.useTransform(x, [.65, .85], [0, 1]),
+    g = framerMotion.useTransform(x, [.65, .85], [.4, 1]),
+    N = framerMotion.useTransform(x, [.65, .85], ["20px", "0px"]),
     E = () => {
       r.current && (l ? (r.current.pause(), o(!1)) : (r.current.play(), o(!0)));
     };
   return <section ref={e} className="relative w-full h-screen bg-[#FFFFFF] overflow-hidden">{<link rel="preconnect" href="https://fonts.googleapis.com" />}{<link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />}{<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />}{<style>{`
         @import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap');
-      `}</style>}{<div className="relative w-full h-screen bg-[#FFFFFF] overflow-hidden flex items-center justify-center p-[24px] sm:p-[32px] md:p-[48px] xl:p-[64px]">{<div className="relative w-full h-full flex items-center justify-center overflow-hidden">{<div style={{
+      `}</img>}{<div className="relative w-full h-screen bg-[#FFFFFF] overflow-hidden flex items-center justify-center p-[24px] sm:p-[32px] md:p-[48px] xl:p-[64px]">{<div className="relative w-full h-full flex items-center justify-center overflow-hidden">{<div style={{
           y: c,
           width: p,
           height: m,

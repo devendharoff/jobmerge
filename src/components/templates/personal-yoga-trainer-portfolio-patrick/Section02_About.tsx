@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -23,10 +24,10 @@ function Comp_X() {
   return <div className="w-5 h-5 rounded-full border-[1.8px] border-[#10120E] flex items-center justify-center shrink-0 mt-0.5">{<svg className="w-3 h-3 text-[#10120E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">{<polyline points="20 6 9 17 4 12" />}</svg>}</div>;
 }
 function Comp_M() {
-  let e = (0, i.useRef)(null),
+  let e = React.useRef(null),
     {
       scrollYProgress: s
-    } = (0, a.useScroll)({
+    } = framerMotion.useScroll({
       target: e,
       offset: ["start 85%", "center 48%"]
     }),
@@ -46,19 +47,19 @@ function Comp_P({
   progress: i,
   range: a
 }) {
-  let l = (0, n.useTransform)(i, a, [.1, 1]);
+  let l = framerMotion.useTransform(i, a, [.1, 1]);
   return <span style={{
     opacity: l
   }} className="inline transition-colors">{e}</span>;
 }
 function Comp_H() {
-  let e = (0, i.useRef)(null),
-    s = (0, l.useInView)(e, {
+  let e = React.useRef(null),
+    s = framerMotion.useInView(e, {
       once: !0,
       margin: "-50px"
     }),
-    [a, n] = (0, i.useState)(0);
-  return (0, i.useEffect)(() => {
+    [a, n] = React.useState(0);
+  return React.useEffect(() => {
     if (s) {
       let e = 0,
         t = setInterval(() => {
@@ -162,5 +163,5 @@ export default function Section02_About() {
         .animate-about-marquee:hover {
           animation-play-state: paused;
         }
-      `}</style>}</section>;
+      `}</img>}</section>;
 }

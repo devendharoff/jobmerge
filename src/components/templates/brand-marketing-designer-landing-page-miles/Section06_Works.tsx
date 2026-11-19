@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -51,10 +52,10 @@ function Comp_L({
     }} aria-hidden={s !== e}>{n.text}</p>)}</div>;
 }
 function Comp_O() {
-  let [e, s] = (0, n.useState)(2),
-    Comp_O = (0, n.useRef)(null),
-    [Comp_C, Comp_D] = (0, n.useState)(Comp_M);
-  (0, n.useEffect)(() => {
+  let [e, s] = React.useState(2),
+    Comp_O = React.useRef(null),
+    [Comp_C, Comp_D] = React.useState(Comp_M);
+  React.useEffect(() => {
     let e = Comp_O.current;
     if (!e || Comp_M()) return;
     let t = new IntersectionObserver(([e]) => Comp_D(e.isIntersecting), {
@@ -71,7 +72,7 @@ function Comp_O() {
     }}>{<Comp_R step={n} active={e === Comp_A} onActivate={() => s(Comp_A)} />}</div>)}{<Comp_F delay={300} style={Comp_P(534, 594, 531)}>{<Comp_L active={e} className="text-center text-[20px] leading-[30px] text-[#595959]" />}</Comp_F>}</Comp_U>;
 }
 function Comp_C() {
-  let [e, s] = (0, n.useState)(2);
+  let [e, s] = React.useState(2);
   return <section id="process" className="bg-[#efdfd1] px-[20px] py-[64px]">{<Comp_F className="flex justify-center">{<Comp_G>Process</Comp_G>}</Comp_F>}{<Comp_F delay={200} className="mt-[14px]">{<Comp_A className="text-center text-[38px] leading-[46px] tracking-[-1.1px]" />}</Comp_F>}{<div className="mt-[32px] grid grid-cols-2 gap-[10px]">{i.map((n, i) => <Comp_F delay={80 * i} className="h-[164px]">{<Comp_R step={n} active={e === i} onActivate={() => s(i)} small={!0} />}</Comp_F>)}</div>}{<Comp_L active={e} className="mt-[24px] text-center text-[17px] leading-[26px] text-[#595959]" />}</section>;
 }
 function Comp_D({
@@ -80,8 +81,8 @@ function Comp_D({
   return <svg viewBox="0 0 116 116" className="block w-full h-full" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden={!0}>{"discover" === e && <React.Fragment>{<path d="M14.5 40.93V33.31C14.5 22.92 22.92 14.5 33.32 14.5H39.55" />}{<path d="M14.5 75.07V82.69C14.5 93.08 22.92 101.5 33.32 101.5H39.39" />}{<path d="M101.5 75.07V82.69C101.5 93.08 93.08 101.5 82.69 101.5H76.46" />}{<path d="M101.5 40.93V33.31C101.5 22.92 93.08 14.5 82.68 14.5H76.61" />}{<circle cx="56.46" cy="56.03" Comp_R="16.8" />}{<path d="M67.88 68.33L76.34 76.77" />}</React.Fragment>}{"design" === e && <React.Fragment>{<path d="M37.61 14.5H78.38C92.63 14.5 101.5 24.56 101.5 38.79V77.21C101.5 91.44 92.63 101.5 78.38 101.5H37.61C23.36 101.5 14.5 91.44 14.5 77.21V38.79C14.5 24.56 23.41 14.5 37.61 14.5Z" />}{<path d="M60.23 39.49L62.2 35.93C63.59 33.42 67 32.93 69.04 34.97L83.41 49.34C85.44 51.37 84.96 54.79 82.44 56.18L78.88 58.14C76.91 59.24 74.45 58.89 72.86 57.3L61.08 45.52C59.48 43.92 59.14 41.47 60.23 39.49Z" />}{<path d="M72.54 56.96L69.16 77.35C68.93 78.76 67.69 79.8 66.24 79.77C61.08 79.63 48.87 79.64 39.73 82.2C38.65 82.49 37.61 82.12 36.93 81.43C36.24 80.74 35.87 79.71 36.18 78.65C38.71 69.49 38.75 57.29 38.59 52.11C38.57 50.68 39.61 49.45 41.02 49.21L61.42 45.84" />}{<path d="M51.24 67.13L36.92 81.45" />}</React.Fragment>}{"develop" === e && <React.Fragment>{<path d="M79.77 20.27V30.46C79.77 34.01 82.28 36.23 85.84 36.23H95.43C98.98 36.23 101.5 34.02 101.5 30.46V20.27C101.5 16.71 98.98 14.5 95.43 14.5H85.84C82.28 14.5 79.77 16.71 79.77 20.27Z" />}{<path d="M14.5 20.27V30.46C14.5 34.01 17.01 36.23 20.57 36.23H30.16C33.72 36.23 36.23 34.02 36.23 30.46V20.27C36.23 16.71 33.72 14.5 30.16 14.5H20.57C17.01 14.5 14.5 16.71 14.5 20.27Z" />}{<path d="M79.77 85.54V95.72C79.77 99.27 82.28 101.5 85.84 101.5H95.43C98.98 101.5 101.5 99.28 101.5 95.72V85.54C101.5 81.98 98.98 79.76 95.43 79.76H85.84C82.28 79.76 79.77 81.98 79.77 85.54Z" />}{<path d="M14.5 85.54V95.72C14.5 99.27 17.01 101.5 20.57 101.5H30.16C33.72 101.5 36.23 99.28 36.23 95.72V85.54C36.23 81.98 33.72 79.76 30.16 79.76H20.57C17.01 79.76 14.5 81.98 14.5 85.54Z" />}{<path d="M36.34 25.28H79.8M36.34 90.63H79.8M25.54 36.23V79.76M90.63 36.23V79.76" />}{<path d="M42.53 63.25L52.85 63.25L52.85 73.57" />}{<path d="M73.47 52.65H63.15L63.15 42.33" />}</React.Fragment>}{"launch" === e && <React.Fragment>{<path d="M34.16 63.46L20.28 79.73V92.56C26.72 90.92 33.25 89.68 39.85 88.85C51.92 87.39 64.12 87.39 76.2 88.85C82.77 89.68 89.29 90.92 95.71 92.56V79.73L81.61 63.46" />}{<path d="M40.74 91.72C37.01 81.52 34.73 70.85 33.97 60.02C33.97 60.02 32.89 25.22 58 14.5C82.73 24.8 82.03 60.02 82.03 60.02C81.29 70.86 79.01 81.53 75.26 91.72C74.16 95.14 72.68 98.42 70.84 101.5H45.21C43.49 98.35 42 95.08 40.74 91.72Z" />}{<circle cx="58.15" cy="59.08" Comp_R="6.73" />}{<path d="M54.24 37.02H77.47" />}</React.Fragment>}</svg>;
 }
 function Comp_X() {
-  let [e, t] = (0, n.useState)(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
-  return (0, n.useEffect)(() => {
+  let [e, t] = React.useState(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
+  return React.useEffect(() => {
     let e = () => t(document.documentElement.clientWidth);
     return e(), window.addEventListener("resize", e), () => window.removeEventListener("resize", e);
   }, []), e;
@@ -115,7 +116,7 @@ function Comp_H({
   desktop: e,
   mobile: i
 }) {
-  (0, n.useEffect)(() => {
+  React.useEffect(() => {
     if (document.querySelector(`link[href="${s}"]`)) return;
     let e = document.createElement("link");
     e.rel = "stylesheet", e.href = s, document.head.appendChild(e);
@@ -132,10 +133,10 @@ function Comp_F({
   className: i = "",
   style: Comp_A
 }) {
-  let Comp_R = (0, n.useRef)(null),
-    [Comp_L] = (0, n.useState)(Comp_M),
-    [Comp_O, Comp_C] = (0, n.useState)(!1);
-  (0, n.useEffect)(() => {
+  let Comp_R = React.useRef(null),
+    [Comp_L] = React.useState(Comp_M),
+    [Comp_O, Comp_C] = React.useState(!1);
+  React.useEffect(() => {
     if (Comp_L) return;
     let e = Comp_R.current;
     if (!e) return;

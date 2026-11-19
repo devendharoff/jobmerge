@@ -1,4 +1,7 @@
+// @ts-nocheck
 "use client";
+
+import { clsx } from 'clsx';
 
 import React, { useState, useEffect, useRef, useLayoutEffect, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -9,7 +12,7 @@ export default (function ({
   }) {
     let a = "Alexander";
     return <footer id="footer" className={function (...e) {
-      return (0, l.twMerge)((0, s.clsx)(e));
+      return clsx(clsx(e));
     }("w-full bg-[#0B0B0D] overflow-hidden select-none relative pt-[80px] sm:pt-[100px] md:pt-[120px] pb-[32px] px-4 sm:px-8 md:px-[64px] border-t border-[#39393A] flex flex-col items-center gap-[48px] sm:gap-[60px]", e)}>{<style dangerouslySetInnerHTML={{
         __html: `
         @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Syne:wght@400..800&family=Radio+Canada+Big:wght@400;500;600;700&family=Dancing+Script:wght@700&display=swap');

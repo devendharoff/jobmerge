@@ -132,15 +132,15 @@ function Comp_U(e) {
 function Comp_F({
   mobile: e
 }) {
-  let t = (0, r.useRef)(null),
+  let t = React.useRef(null),
     {
       progress: i,
       stage: n,
       goTo: o
     } = function (e) {
-      let t = (0, r.useRef)(0),
-        [a, i] = (0, r.useState)(0);
-      return (0, r.useEffect)(() => {
+      let t = React.useRef(0),
+        [a, i] = React.useState(0);
+      return React.useEffect(() => {
         let a = 0,
           r = () => {
             a = 0;
@@ -174,7 +174,7 @@ function Comp_F({
         }
       };
     }(t),
-    l = (0, r.useRef)([]),
+    l = React.useRef([]),
     Comp_D = "font-['Geist_Mono',ui-monospace,monospace] uppercase";
   return <div ref={t} className="relative h-[500vh] bg-[#1B2140]" style={{
     height: "500svh"
@@ -193,7 +193,7 @@ function Comp_F({
         })}</ol>}</div>}</div>;
 }
 function Comp_D(e) {
-  (0, r.useEffect)(() => {
+  React.useEffect(() => {
     if (document.querySelector(`link[href="${e}"]`)) return;
     let t = document.createElement("link");
     t.rel = "stylesheet", t.href = e, document.head.appendChild(t);
@@ -206,8 +206,8 @@ function Comp_H({
 }) {
   Comp_D("https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@700;800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"), Comp_D("https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800&display=swap");
   let i = function () {
-    let [e, t] = (0, r.useState)(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
-    return (0, r.useEffect)(() => {
+    let [e, t] = React.useState(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
+    return React.useEffect(() => {
       let e = () => t(document.documentElement.clientWidth);
       return e(), window.addEventListener("resize", e), () => window.removeEventListener("resize", e);
     }, []), e;
@@ -223,18 +223,18 @@ function Comp_X({
   className: l = "",
   needsFrame: Comp_C
 }) {
-  let Comp_U = (0, r.useRef)(null),
-    Comp_F = (0, r.useRef)(null),
+  let Comp_U = React.useRef(null),
+    Comp_F = React.useRef(null),
     Comp_D = function () {
       let e = "(prefers-reduced-motion: reduce)",
-        [t, a] = (0, r.useState)(() => window.matchMedia(e).matches);
-      return (0, r.useEffect)(() => {
+        [t, a] = React.useState(() => window.matchMedia(e).matches);
+      return React.useEffect(() => {
         let t = window.matchMedia(e),
           r = () => a(t.matches);
         return t.addEventListener("change", r), () => t.removeEventListener("change", r);
       }, []), t;
     }(),
-    Comp_H = (0, r.useRef)({
+    Comp_H = React.useRef({
       scene: e,
       duration: s,
       progressRef: i,
@@ -250,7 +250,7 @@ function Comp_X({
     reduce: Comp_D,
     needsFrame: Comp_C
   };
-  let v = (0, r.useRef)({
+  let v = React.useRef({
     p: 0,
     start: -1,
     visible: !1,
@@ -258,9 +258,9 @@ function Comp_X({
     drawn: -1,
     dirty: !0
   });
-  return (0, r.useEffect)(() => {
+  return React.useEffect(() => {
     v.current.start = -1, v.current.dirty = !0;
-  }, [o]), (0, r.useEffect)(() => {
+  }, [o]), React.useEffect(() => {
     let e = Comp_U.current,
       a = Comp_F.current,
       r = a?.getContext("2d");

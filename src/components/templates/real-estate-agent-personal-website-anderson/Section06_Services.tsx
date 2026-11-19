@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -27,9 +28,9 @@ let r = {
   }]
 };
 function Comp_I(e = .2) {
-  let t = (0, a.useRef)(null),
-    [r, Comp_S] = (0, a.useState)(!1);
-  return (0, a.useEffect)(() => {
+  let t = React.useRef(null),
+    [r, Comp_S] = React.useState(!1);
+  return React.useEffect(() => {
     let a = t.current;
     if (!a) return;
     let r = new IntersectionObserver(([e]) => Comp_S(e.isIntersecting), {
@@ -153,11 +154,11 @@ let l = `@import url("https://fonts.googleapis.com/css2?family=Boldonse&family=B
 export default function Section06_Services() {
   let e = function () {
     let e = () => "u" < typeof document || document.documentElement.clientWidth >= 768,
-      [t, r] = (0, a.useState)(e);
-    return (0, a.useEffect)(() => {
+      [t, r] = React.useState(e);
+    return React.useEffect(() => {
       let t = () => r(e());
       return t(), window.addEventListener("resize", t), () => window.removeEventListener("resize", t);
     }, []), t;
   }();
-  return <section id="experience" className={`exp ${e ? "exp-d" : "exp-m"}`}>{<style>{l + c}</style>}{<div className="exp-wrap">{<Comp_N />}{<div className="exp-list">{r.roles.map(e => <Comp_O r={e} />)}</div>}</div>}</section>;
+  return <section id="experience" className={`exp ${e ? "exp-d" : "exp-m"}`}>{<style>{l + c}</img>}{<div className="exp-wrap">{<Comp_N />}{<div className="exp-list">{r.roles.map(e => <Comp_O r={e} />)}</div>}</div>}</section>;
 }

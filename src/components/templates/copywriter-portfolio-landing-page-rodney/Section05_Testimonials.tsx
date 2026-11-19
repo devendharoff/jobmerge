@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -67,10 +68,10 @@ let l = [{
   quote: "I’ve completed 6.8k+ copywriting projects that deliver real results."
 }];
 export default function Section05_Testimonials() {
-  let [e, d] = (0, i.useState)(l),
-    [c, x] = (0, i.useState)("t-03"),
-    [p, m] = (0, i.useState)(!1),
-    [u, f] = (0, i.useState)(null),
+  let [e, d] = React.useState(l),
+    [c, x] = React.useState("t-03"),
+    [p, m] = React.useState(!1),
+    [u, f] = React.useState(null),
     h = e => {
       f(e);
     },

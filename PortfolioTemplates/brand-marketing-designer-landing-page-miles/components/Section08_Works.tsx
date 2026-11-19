@@ -49,9 +49,9 @@ function Comp_C({
   className: e = "",
   style: s
 }) {
-  let Comp_I = (0, n.useRef)(null),
-    [Comp_A, Comp_R] = (0, n.useState)(!1);
-  return (0, n.useEffect)(() => {
+  let Comp_I = React.useRef(null),
+    [Comp_A, Comp_R] = React.useState(!1);
+  return React.useEffect(() => {
     let e,
       t = Comp_I.current;
     if (!t) return;
@@ -306,8 +306,8 @@ function Comp_C({
   }, []), <canvas ref={Comp_I} aria-hidden={!0} className={`block transition-opacity duration-1000 motion-reduce:transition-none ${Comp_A ? "opacity-100" : "opacity-0"} ${e}`} style={s} />;
 }
 function Comp_D() {
-  let [e, t] = (0, n.useState)(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
-  return (0, n.useEffect)(() => {
+  let [e, t] = React.useState(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
+  return React.useEffect(() => {
     let e = () => t(document.documentElement.clientWidth);
     return e(), window.addEventListener("resize", e), () => window.removeEventListener("resize", e);
   }, []), e;
@@ -341,7 +341,7 @@ function Comp_U({
   desktop: e,
   mobile: Comp_I
 }) {
-  (0, n.useEffect)(() => {
+  React.useEffect(() => {
     if (document.querySelector(`link[href="${s}"]`)) return;
     let e = document.createElement("link");
     e.rel = "stylesheet", e.href = s, document.head.appendChild(e);
@@ -358,10 +358,10 @@ function Comp_M({
   className: Comp_I = "",
   style: Comp_A
 }) {
-  let Comp_R = (0, n.useRef)(null),
-    [l] = (0, n.useState)(Comp_H),
-    [o, Comp_C] = (0, n.useState)(!1);
-  (0, n.useEffect)(() => {
+  let Comp_R = React.useRef(null),
+    [l] = React.useState(Comp_H),
+    [o, Comp_C] = React.useState(!1);
+  React.useEffect(() => {
     if (l) return;
     let e = Comp_R.current;
     if (!e) return;

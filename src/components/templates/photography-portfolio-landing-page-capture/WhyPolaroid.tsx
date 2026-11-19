@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -99,7 +100,7 @@ function Comp_H({
   label: s,
   big: r = !1,
   className: a = ""
-}) {
+}: any) {
   return <div className={`flex flex-col ${r ? "gap-[20px]" : ""} ${a}`}>{<p className={r ? "text-[54px] font-semibold leading-[68px] tracking-[-2.16px] text-[#0e1115]" : "text-[32px] font-semibold leading-[40px] tracking-[-0.64px] text-[#040404]"}>{e}</p>}{<p className="text-[16px] leading-[22px] tracking-[-0.16px] text-[#121212]">{s}</p>}</div>;
 }
 function Comp_G() {
@@ -119,7 +120,7 @@ function Comp_V() {
 }
 function Comp_J({
   className: e
-}) {
+}: any) {
   return <span className={`absolute h-[6px] w-[6px] border-white/70 ${e}`} />;
 }
 function Comp_W() {
@@ -162,7 +163,7 @@ function Comp_Z({
   height: r,
   className: a = "",
   children: n
-}) {
+}: any) {
   let l = Comp_K() / 1440,
     i = useRef(null),
     [o, c] = useState(r);

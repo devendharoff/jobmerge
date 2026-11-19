@@ -60,22 +60,22 @@ let r = "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=1000&auto=f
     return n.map((e, l) => <span className={a}>{Array.from(e).map((e, a) => <span variants={i} className="inline-block">{e}</span>)}{l < n.length - 1 && <span className="inline-block"> </span>}</span>);
   };
 export default function Section01_HeaderHero() {
-  let e = (0, i.useRef)(null),
-    h = (0, i.useRef)(null),
-    g = (0, i.useRef)(null),
-    y = (0, l.useInView)(e, {
+  let e = React.useRef(null),
+    h = React.useRef(null),
+    g = React.useRef(null),
+    y = framerMotion.useInView(e, {
       amount: .1,
       margin: "-10% 0px -10% 0px"
     }),
     {
       scrollYProgress: w
-    } = (0, a.useScroll)({
+    } = framerMotion.useScroll({
       target: e,
       offset: ["start end", "end start"]
     }),
-    b = (0, n.useTransform)(w, [.1, .45], ["inset(0% 0% 98% 0%)", "inset(0% 0% 0% 0%)"]),
-    E = (0, n.useTransform)(w, [.25, .6], ["inset(98% 0% 0% 0%)", "inset(0% 0% 0% 0%)"]),
-    v = (0, n.useTransform)(w, [.4, .75], ["inset(0% 50% 0% 50%)", "inset(0% 0% 0% 0%)"]);
+    b = framerMotion.useTransform(w, [.1, .45], ["inset(0% 0% 98% 0%)", "inset(0% 0% 0% 0%)"]),
+    E = framerMotion.useTransform(w, [.25, .6], ["inset(98% 0% 0% 0%)", "inset(0% 0% 0% 0%)"]),
+    v = framerMotion.useTransform(w, [.4, .75], ["inset(0% 50% 0% 50%)", "inset(0% 0% 0% 0%)"]);
   return Array.from(c), Array.from(p), <React.Fragment>{<script type="application/ld+json" dangerouslySetInnerHTML={{
       __html: JSON.stringify({
         "@context": "https://schema.org",

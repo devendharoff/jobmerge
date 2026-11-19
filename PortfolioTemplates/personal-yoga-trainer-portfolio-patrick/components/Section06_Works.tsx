@@ -126,9 +126,9 @@ let m = [{
   buttonText: "View All Classes"
 }];
 export default function Section06_Works() {
-  let [e, r] = (0, i.useState)("monthly"),
-    o = (0, i.useRef)(null),
-    p = (0, a.useInView)(o, {
+  let [e, r] = React.useState("monthly"),
+    o = React.useRef(null),
+    p = framerMotion.useInView(o, {
       once: !1,
       amount: .15
     }),
@@ -197,5 +197,5 @@ export default function Section06_Works() {
               }} className="inline-flex items-center justify-center gap-3 bg-[#10120E] text-white pl-6 pr-2 py-1.5 rounded-full font-['Almarai'] font-normal text-[15px] sm:text-[16px] shadow-sm transition-all duration-300 group cursor-pointer">{<Comp_N>{i.buttonText}</Comp_N>}{<Comp_L className="w-8 h-8 rounded-full bg-[#E1E5A5] text-[#10120E]">{<Comp_X size={16} />}</Comp_L>}</a>}</div>}</div>;
         })}</div>}</div>}{<style>{`
         @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Inter+Tight:ital,wght@0,300..900;1,300..900&display=swap');
-      `}</style>}</section>;
+      `}</img>}</section>;
 }

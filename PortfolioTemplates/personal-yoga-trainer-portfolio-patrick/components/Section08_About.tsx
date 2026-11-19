@@ -75,13 +75,13 @@ function Comp_H({
   return <svg width={e} height={e} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">{<path d="M7 17L17 7M17 7H9M17 7V15" stroke="#10120E" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />}</svg>;
 }
 export default function Section08_About() {
-  let [e, c] = (0, i.useState)({
+  let [e, c] = React.useState({
       name: "",
       email: "",
       classInterest: "",
       message: ""
     }),
-    [d, u] = (0, i.useState)(!1);
+    [d, u] = React.useState(!1);
   return <section id="contacts" className="relative w-full bg-[#FDFDFE] text-[#10120E] font-['Almarai'] py-[96px] px-5 sm:px-8 md:px-12 lg:px-[5.625vw] overflow-hidden">{<div className="w-full max-w-[1360px] mx-auto flex flex-col gap-12 sm:gap-14 lg:gap-16">{<div className="flex flex-col items-center text-center max-w-[590px] w-full mx-auto">{<div initial={{
           opacity: 0,
           y: 16
@@ -185,5 +185,5 @@ export default function Section08_About() {
                 opacity: 0
               }} className="text-center text-[15px] text-[#10120E] font-medium pt-1">Thank you! We'll be in touch within 24 hours.</Comp_P>}</AnimatePresence>}</form>}</div>}</div>}</div>}{<style>{`
         @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Inter+Tight:ital,wght@0,300..900;1,300..900&display=swap');
-      `}</style>}</section>;
+      `}</img>}</section>;
 }

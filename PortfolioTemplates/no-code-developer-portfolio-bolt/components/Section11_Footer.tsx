@@ -1,11 +1,13 @@
 "use client";
 
+import { clsx } from 'clsx';
+
 import React, { useState, useEffect, useRef, useLayoutEffect, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Play, Pause, ChevronDown, ChevronRight, Menu, X as LucideX, Star } from "lucide-react";
 
 function m(...e) {
-    return (0, c.twMerge)((0, x.clsx)(e));
+    return clsx(clsx(e));
   }
   export default (function ({
     className: e
@@ -60,5 +62,5 @@ function m(...e) {
                 })}</div>}</div>}</div>}</div>}{<style>{`
           #footer-01-bolt .font-bebas { font-family: 'Bebas Neue', sans-serif; }
           #footer-01-bolt .font-inter { font-family: 'Inter', sans-serif; }
-        `}</style>}</footer>}</React.Fragment>;
+        `}</img>}</footer>}</React.Fragment>;
   });

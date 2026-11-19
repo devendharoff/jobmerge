@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -10,7 +11,7 @@ function Comp_I() {
 }
 function Comp_O({
   big: e
-}) {
+}: any) {
   return e ? <p className="text-center text-[54px] font-semibold leading-[68px] tracking-[-2.16px] text-[#030303]">Have questions or want to book?{<br />}{<span className={`${l} text-[70px] leading-[80px] tracking-[-2.8px]`}>I’m here for you.</span>}</p> : <p className="text-center text-[32px] font-semibold leading-[40px] tracking-[-1.28px] text-[#030303] md:text-[48px] md:leading-[58px]">Have questions or want to book?{<br />}{<span className={`${l} text-[40px] leading-[48px] tracking-[-1.6px] md:text-[60px] md:leading-[68px]`}>I’m here for you.</span>}</p>;
 }
 let c = "w-full rounded-[10px] border border-solid border-[#e2e2e2] bg-[#f1f1f1] px-[14px] text-[16px] leading-[22px] tracking-[-0.16px] text-[#030303] outline-none transition-[border-color,box-shadow,background-color] duration-300 placeholder:text-[#a8a8a8] hover:border-[#cfcfcf] focus:border-[#030303] focus:bg-white focus:shadow-[0_0_0_4px_rgba(3,3,3,0.06)]",
@@ -59,7 +60,7 @@ function Comp_H() {
 function Comp_G({
   desktop: e,
   mobile: a
-}) {
+}: any) {
   useEffect(() => {
     if (document.querySelector(`link[href="${r}"]`)) return;
     let e = document.createElement("link");
@@ -73,7 +74,7 @@ function Comp_B({
   height: r,
   className: a = "",
   children: n
-}) {
+}: any) {
   let l = Comp_H() / 1440,
     Comp_I = useRef(null),
     [Comp_O, c] = useState(r);
@@ -96,7 +97,7 @@ function Comp_V({
   delay: r = 0,
   className: a = "",
   style: n
-}) {
+}: any) {
   let l = useRef(null),
     Comp_I = function () {
       let [e, t] = useState(() => typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false);

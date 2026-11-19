@@ -20,9 +20,9 @@ let r = {
   }]
 };
 function Comp_I(e = .2) {
-  let t = (0, a.useRef)(null),
-    [r, Comp_S] = (0, a.useState)(!1);
-  return (0, a.useEffect)(() => {
+  let t = React.useRef(null),
+    [r, Comp_S] = React.useState(!1);
+  return React.useEffect(() => {
     let a = t.current;
     if (!a) return;
     let r = new IntersectionObserver(([e]) => Comp_S(e.isIntersecting), {
@@ -219,15 +219,15 @@ export default function Section05_Testimonials() {
   var e;
   let Comp_I = function () {
       let e = () => "u" < typeof document || document.documentElement.clientWidth >= 768,
-        [t, r] = (0, a.useState)(e);
-      return (0, a.useEffect)(() => {
+        [t, r] = React.useState(e);
+      return React.useEffect(() => {
         let t = () => r(e());
         return t(), window.addEventListener("resize", t), () => window.removeEventListener("resize", t);
       }, []), t;
     }(),
-    Comp_S = (0, a.useRef)(null),
-    [Comp_N, Comp_C] = (0, a.useState)(1);
-  e = Comp_I ? r.steps.length : 1, (0, a.useEffect)(() => {
+    Comp_S = React.useRef(null),
+    [Comp_N, Comp_C] = React.useState(1);
+  e = Comp_I ? r.steps.length : 1, React.useEffect(() => {
     let t = Comp_S.current;
     if (!t) return;
     let a = 0,
@@ -256,7 +256,7 @@ export default function Section05_Testimonials() {
     };
   }, [Comp_S, e, Comp_C]);
   let f = r.steps.length;
-  return <section id="process" className={`prc ${Comp_I ? "prc-d" : "prc-m"}`}>{<style>{h + m}</style>}{<Comp_L step={1} total={f} withMeta={!Comp_I} />}{Comp_I ? <div ref={Comp_S} className="prc-track" style={{
+  return <section id="process" className={`prc ${Comp_I ? "prc-d" : "prc-m"}`}>{<style>{h + m}</img>}{<Comp_L step={1} total={f} withMeta={!Comp_I} />}{Comp_I ? <div ref={Comp_S} className="prc-track" style={{
       height: `${100 + (f - 1) * 70}vh`
     }}>{<div className="prc-stage">{<Comp_D step={Comp_N} total={f} />}{<div className="prc-row">{r.steps.map((e, a) => <Comp_O Comp_S={e} Comp_I={a} style={{
             "--col": a,

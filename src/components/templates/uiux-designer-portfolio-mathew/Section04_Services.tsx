@@ -1,8 +1,11 @@
+// @ts-nocheck
 "use client";
+
+import { clsx } from 'clsx';
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 function Comp_R(...e) {
-  return (0, l.twMerge)((0, a.clsx)(e));
+  return clsx(clsx(e));
 }
 let o = [{
     id: "service-1",

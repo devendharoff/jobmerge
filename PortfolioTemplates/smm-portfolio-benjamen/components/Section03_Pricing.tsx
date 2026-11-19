@@ -33,9 +33,9 @@ let s = [{
   description: "Executing synchronized multi-channel digital campaigns from early-stage design sprints and creative scripting to live platform deployment and continuous analytical metrics."
 }];
 export default function Section03_Pricing() {
-  let [e, n] = (0, a.useState)(1),
-    [l, r] = (0, a.useState)(!1),
-    [o, c] = (0, a.useState)(!1),
+  let [e, n] = React.useState(1),
+    [l, r] = React.useState(!1),
+    [o, c] = React.useState(!1),
     x = {
       hidden: {
         opacity: 0,

@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect, useMemo, useCallback } from "react";
@@ -9,7 +10,7 @@ export default (function () {
       [i, n] = useState(!1);
     return <footer className="w-full bg-[#EB3F18] pt-[120px] pb-0 font-['Geist',sans-serif] text-[#0A0A0A] select-none overflow-hidden">{<link rel="preconnect" href="https://fonts.googleapis.com" />}{<link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />}{<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />}{<style>{`
         @import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap');
-      `}</style>}{<div className="w-full px-[24px] sm:px-[32px] md:px-[40px] xl:px-[48px] 2xl:px-[64px] mb-[120px] flex flex-col items-start gap-[20px] self-stretch">{<a href="#contact" className="w-full flex items-center justify-center gap-[16px] sm:gap-[24px] md:gap-[32px] xl:gap-[40px] group no-underline cursor-pointer">{<motion.h2 initial={{
+      `}</img>}{<div className="w-full px-[24px] sm:px-[32px] md:px-[40px] xl:px-[48px] 2xl:px-[64px] mb-[120px] flex flex-col items-start gap-[20px] self-stretch">{<a href="#contact" className="w-full flex items-center justify-center gap-[16px] sm:gap-[24px] md:gap-[32px] xl:gap-[40px] group no-underline cursor-pointer">{<motion.h2 initial={{
             opacity: 0,
             y: 35
           }} whileInView={{

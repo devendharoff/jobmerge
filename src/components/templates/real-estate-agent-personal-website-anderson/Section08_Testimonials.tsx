@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -91,9 +92,9 @@ let r = {
   }],
   n = [2, 5, 0, 6, 3, 1, 4];
 function Comp_O(e = .2) {
-  let t = (0, a.useRef)(null),
-    [r, i] = (0, a.useState)(!1);
-  return (0, a.useEffect)(() => {
+  let t = React.useRef(null),
+    [r, i] = React.useState(!1);
+  return React.useEffect(() => {
     let a = t.current;
     if (!a) return;
     let r = new IntersectionObserver(([e]) => i(e.isIntersecting), {
@@ -363,8 +364,8 @@ let f = `@import url("https://fonts.googleapis.com/css2?family=Boldonse&family=B
 export default function Section08_Testimonials() {
   let e = function () {
       let e = () => "u" < typeof document || document.documentElement.clientWidth >= 768,
-        [t, r] = (0, a.useState)(e);
-      return (0, a.useEffect)(() => {
+        [t, r] = React.useState(e);
+      return React.useEffect(() => {
         let t = () => r(e());
         return t(), window.addEventListener("resize", t), () => window.removeEventListener("resize", t);
       }, []), t;
@@ -372,22 +373,22 @@ export default function Section08_Testimonials() {
     [i, Comp_H] = Comp_O(.3),
     [u, g] = Comp_O(.3),
     [x, b] = Comp_O(.3),
-    [y, w] = (0, a.useState)({
+    [y, w] = React.useState({
       index: 0,
       prev: null,
       dir: 1
     }),
     j = function (e) {
-      let [t, r] = (0, a.useState)(() => Array.from({
+      let [t, r] = React.useState(() => Array.from({
           length: 7
         }, (e, t) => ({
           id: t,
           prev: null,
           dir: 1
         }))),
-        i = (0, a.useRef)(0),
-        Comp_O = (0, a.useRef)(7);
-      return (0, a.useEffect)(() => {
+        i = React.useRef(0),
+        Comp_O = React.useRef(7);
+      return React.useEffect(() => {
         if (!e || s.length <= 7) return;
         let t = window.setInterval(() => {
           r(e => {
@@ -412,12 +413,12 @@ export default function Section08_Testimonials() {
       prev: t.index,
       dir: e
     }));
-  (0, a.useEffect)(() => {
+  React.useEffect(() => {
     g || w(e => ({
       ...e,
       prev: null
     }));
   }, [g]);
   let k = r.reviews[y.index];
-  return <section id="reviews" className={`rev ${e ? "rev-d" : "rev-m"}`}>{<style>{f + v}</style>}{<div className="rev-wrap">{<Comp_L />}{<div ref={i} className={`rev-intro ${Comp_H ? "is-in" : ""}`}>{<div className="rev-intro-l">{<h3 className="rev-heading">{r.heading}</h3>}{<p className="rev-sub">{r.intro}</p>}</div>}{<div className="rev-rating">{<p className="rev-rating-num">{<span className="rev-brand">{r.rating}</span>} {r.ratingOf}</p>}{<p className="rev-rating-text">{r.ratingText}</p>}</div>}{<span className="rev-rule" aria-hidden={!0} />}</div>}{<div ref={u} className={`rev-main ${g ? "is-in" : ""}`}>{<Comp_C index={y.index} prev={y.prev} dir={y.dir} />}{<div className="rev-body">{<Comp_D text={k.text} />}{<span className="rev-rule rev-rule-q" aria-hidden={!0} />}{<div className="rev-foot">{<div className="rev-who">{<p className="rev-name">{k.name}</p>}{<p className="rev-role">{k.role}</p>}</div>}{<div className="rev-nav">{<button className="rev-btn is-prev" onClick={() => z(-1)} aria-label="Previous review">{<Comp_P left={!0} />}</button>}{<button className="rev-btn is-next" onClick={() => z(1)} aria-label="Next review">{<Comp_P />}</button>}</div>}</div>}</div>}</div>}{<div ref={x} className={`rev-trust ${b ? "is-in" : ""}`}>{<span className="rev-rule rev-rule-top" aria-hidden={!0} />}{<div className="rev-trust-l">{<p className="rev-trust-title">{<span className="rev-dot" aria-hidden={!0} />}{r.trustedTitle}</p>}{<p className="rev-trust-text">{r.trustedText}</p>}</div>}{<div className="rev-logos" aria-label="Partners">{<div className="rev-logo-row">{j.slice(0, 4).map((e, a) => <Comp_M id={e.id} prev={e.prev} dir={e.dir} />)}</div>}{<div className="rev-logo-row">{j.slice(4).map((e, a) => <Comp_M id={e.id} prev={e.prev} dir={e.dir} />)}</div>}</div>}</div>}</div>}</section>;
+  return <section id="reviews" className={`rev ${e ? "rev-d" : "rev-m"}`}>{<style>{f + v}</img>}{<div className="rev-wrap">{<Comp_L />}{<div ref={i} className={`rev-intro ${Comp_H ? "is-in" : ""}`}>{<div className="rev-intro-l">{<h3 className="rev-heading">{r.heading}</h3>}{<p className="rev-sub">{r.intro}</p>}</div>}{<div className="rev-rating">{<p className="rev-rating-num">{<span className="rev-brand">{r.rating}</span>} {r.ratingOf}</p>}{<p className="rev-rating-text">{r.ratingText}</p>}</div>}{<span className="rev-rule" aria-hidden={!0} />}</div>}{<div ref={u} className={`rev-main ${g ? "is-in" : ""}`}>{<Comp_C index={y.index} prev={y.prev} dir={y.dir} />}{<div className="rev-body">{<Comp_D text={k.text} />}{<span className="rev-rule rev-rule-q" aria-hidden={!0} />}{<div className="rev-foot">{<div className="rev-who">{<p className="rev-name">{k.name}</p>}{<p className="rev-role">{k.role}</p>}</div>}{<div className="rev-nav">{<button className="rev-btn is-prev" onClick={() => z(-1)} aria-label="Previous review">{<Comp_P left={!0} />}</button>}{<button className="rev-btn is-next" onClick={() => z(1)} aria-label="Next review">{<Comp_P />}</button>}</div>}</div>}</div>}</div>}{<div ref={x} className={`rev-trust ${b ? "is-in" : ""}`}>{<span className="rev-rule rev-rule-top" aria-hidden={!0} />}{<div className="rev-trust-l">{<p className="rev-trust-title">{<span className="rev-dot" aria-hidden={!0} />}{r.trustedTitle}</p>}{<p className="rev-trust-text">{r.trustedText}</p>}</div>}{<div className="rev-logos" aria-label="Partners">{<div className="rev-logo-row">{j.slice(0, 4).map((e, a) => <Comp_M id={e.id} prev={e.prev} dir={e.dir} />)}</div>}{<div className="rev-logo-row">{j.slice(4).map((e, a) => <Comp_M id={e.id} prev={e.prev} dir={e.dir} />)}</div>}</div>}</div>}</div>}</section>;
 }

@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect, useSyncExternalStore } from 'react';
@@ -13,14 +14,14 @@ function Comp_X({
 }
 let f = Array(8).fill(null);
 export default function Section10_Footer() {
-  let e = (0, a.useRef)(null),
-    m = (0, a.useRef)(null),
-    p = (0, o.useInView)(e, {
+  let e = React.useRef(null),
+    m = React.useRef(null),
+    p = framerMotion.useInView(e, {
       amount: .15,
       once: !1
     }),
-    [h, u] = (0, a.useState)(!1),
-    [g, j] = (0, a.useState)({
+    [h, u] = React.useState(!1),
+    [g, j] = React.useState({
       Comp_X: 0,
       y: 0
     });

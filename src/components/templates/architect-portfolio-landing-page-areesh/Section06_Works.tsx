@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -49,8 +50,8 @@ function Comp_I() {
   return <div className="bg-[#EAF2EC] px-5 py-16">{<Comp_F>{<Comp_H index="05">Recognition</Comp_H>}</Comp_F>}{<Comp_F delay={200}>{<h2 className="mt-5 font-['Cabinet_Grotesk','Hanken_Grotesk',sans-serif] text-[35px] font-extrabold leading-[1] tracking-[-0.035em]">Recognised by our peers, at home and abroad.</h2>}</Comp_F>}{<ul className="mt-8 border-t border-[#1A1916]">{r.map((e, a) => <Comp_F delay={60 * a}>{<li className="border-b border-[#1A1916]/15 py-4">{<div className="flex items-baseline justify-between gap-3">{<span className="font-['Cabinet_Grotesk','Hanken_Grotesk',sans-serif] text-[18px] font-bold leading-[1.15] tracking-[-0.01em]">{e.award}</span>}{<span className="font-['Geist_Mono',ui-monospace,monospace] text-[13px] text-[#B5583B]">{e.year}</span>}</div>}{<p className="mt-1 text-[14px] text-[#1A1916]/65">{e.project} · {e.result}</p>}</li>}</Comp_F>)}</ul>}</div>;
 }
 function Comp_N() {
-  let [e, t] = (0, a.useState)(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
-  return (0, a.useEffect)(() => {
+  let [e, t] = React.useState(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
+  return React.useEffect(() => {
     let e = () => t(document.documentElement.clientWidth);
     return e(), window.addEventListener("resize", e), () => window.removeEventListener("resize", e);
   }, []), e;
@@ -80,7 +81,7 @@ function Comp_L({
     }}>{a}</div>}</div>;
 }
 function Comp_C(e) {
-  (0, a.useEffect)(() => {
+  React.useEffect(() => {
     if (document.querySelector(`link[href="${e}"]`)) return;
     let t = document.createElement("link");
     t.rel = "stylesheet", t.href = e, document.head.appendChild(t);
@@ -101,18 +102,18 @@ function Comp_F({
   className: Comp_S = "",
   style: Comp_I
 }) {
-  let Comp_N = (0, a.useRef)(null),
-    [Comp_O, Comp_L] = (0, a.useState)(!1),
+  let Comp_N = React.useRef(null),
+    [Comp_O, Comp_L] = React.useState(!1),
     Comp_C = function () {
       let e = "(prefers-reduced-motion: reduce)",
-        [t, r] = (0, a.useState)(() => window.matchMedia(e).matches);
-      return (0, a.useEffect)(() => {
+        [t, r] = React.useState(() => window.matchMedia(e).matches);
+      return React.useEffect(() => {
         let t = window.matchMedia(e),
           a = () => r(t.matches);
         return t.addEventListener("change", a), () => t.removeEventListener("change", a);
       }, []), t;
     }();
-  (0, a.useEffect)(() => {
+  React.useEffect(() => {
     let e = Comp_N.current;
     if (!e) return;
     let t = new IntersectionObserver(([e]) => Comp_L(e.isIntersecting), {

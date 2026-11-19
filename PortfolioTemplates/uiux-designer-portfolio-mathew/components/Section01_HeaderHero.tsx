@@ -1,11 +1,13 @@
 "use client";
 
+import { clsx } from 'clsx';
+
 import React, { useState, useEffect, useRef, useLayoutEffect, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Play, Pause, ChevronDown, ChevronRight, Menu, X as LucideX, Star } from "lucide-react";
 
 function x(...e) {
-    return (0, o.twMerge)((0, r.clsx)(e));
+    return clsx(clsx(e));
   }
   function c({
     className: e,
@@ -174,7 +176,7 @@ function x(...e) {
             -webkit-text-stroke-width: 8px !important;
           }
         }
-      `}</style>}{<AnimatePresence>{d && <motion.div initial={{
+      `}</img>}{<AnimatePresence>{d && <motion.div initial={{
           opacity: 1
         }} exit={{
           opacity: 0

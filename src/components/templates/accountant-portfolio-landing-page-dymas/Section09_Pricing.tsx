@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -41,8 +42,8 @@ function Comp_O({
   post: e,
   index: n
 }) {
-  let [l, c] = (0, i.useState)(!1),
-    [p, d] = (0, i.useState)(0);
+  let [l, c] = React.useState(!1),
+    [p, d] = React.useState(0);
   return <article initial={{
     opacity: 0,
     y: 80

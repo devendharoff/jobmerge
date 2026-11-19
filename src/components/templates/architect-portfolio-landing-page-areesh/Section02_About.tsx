@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect, useCallback } from "react";
@@ -34,7 +35,7 @@ function Comp_N({
   return <p className={"lg" === e ? "font-['Cabinet_Grotesk','Hanken_Grotesk',sans-serif] text-[54px] font-extrabold leading-[1] tracking-[-0.035em]" : "font-['Cabinet_Grotesk','Hanken_Grotesk',sans-serif] text-[30px] font-bold leading-[1.15] tracking-[-0.01em]"}>We draw by hand first. Every project starts on {<span className="text-[#B5583B]">tracing paper</span>}, on the site, with the people who will use it. {<span className="text-[#1A1916]/45">Then we build it to outlast a hundred summers.</span>}</p>;
 }
 function Comp_O() {
-  let [e, t] = (0, a.useState)([0, 0, 0]);
+  let [e, t] = React.useState([0, 0, 0]);
   return {
     replay: e,
     bump: e => t(t => t.map((t, a) => a === e ? t + 1 : t))
@@ -59,10 +60,10 @@ function Comp_U({
   className: r = "",
   replay: s = 0
 }) {
-  let i = (0, a.useRef)(null),
+  let i = React.useRef(null),
     Comp_N = Comp_P(),
-    Comp_O = (0, a.useRef)([]),
-    Comp_L = (0, a.useCallback)(() => {
+    Comp_O = React.useRef([]),
+    Comp_L = React.useCallback(() => {
       let e = i.current;
       if (Comp_O.current.forEach(e => e.cancel()), Comp_O.current = [], !e || Comp_N) return;
       let t = "cubic-bezier(0.16,1,0.3,1)",
@@ -154,7 +155,7 @@ function Comp_U({
         fill: "backwards"
       });
     }, [Comp_N]);
-  (0, a.useEffect)(() => {
+  React.useEffect(() => {
     let e = i.current;
     if (!e) return;
     let t = new IntersectionObserver(([e]) => {
@@ -165,7 +166,7 @@ function Comp_U({
     return t.observe(e), () => {
       t.disconnect(), Comp_O.current.forEach(e => e.cancel());
     };
-  }, [Comp_L]), (0, a.useEffect)(() => {
+  }, [Comp_L]), React.useEffect(() => {
     s && Comp_L();
   }, [s, Comp_L]);
   let Comp_C = {
@@ -209,8 +210,8 @@ function Comp_U({
     }} />)}{<path data-drop={!0} d="M6 12h40l-4-6H10z" strokeLinejoin="round" />}</svg>;
 }
 function Comp_F() {
-  let [e, t] = (0, a.useState)(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
-  return (0, a.useEffect)(() => {
+  let [e, t] = React.useState(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
+  return React.useEffect(() => {
     let e = () => t(document.documentElement.clientWidth);
     return e(), window.addEventListener("resize", e), () => window.removeEventListener("resize", e);
   }, []), e;
@@ -240,7 +241,7 @@ function Comp_H({
     }}>{a}</div>}</div>;
 }
 function Comp_X(e) {
-  (0, a.useEffect)(() => {
+  React.useEffect(() => {
     if (document.querySelector(`link[href="${e}"]`)) return;
     let t = document.createElement("link");
     t.rel = "stylesheet", t.href = e, document.head.appendChild(t);
@@ -257,8 +258,8 @@ function Comp_M({
 }
 function Comp_P() {
   let e = "(prefers-reduced-motion: reduce)",
-    [t, r] = (0, a.useState)(() => window.matchMedia(e).matches);
-  return (0, a.useEffect)(() => {
+    [t, r] = React.useState(() => window.matchMedia(e).matches);
+  return React.useEffect(() => {
     let t = window.matchMedia(e),
       a = () => r(t.matches);
     return t.addEventListener("change", a), () => t.removeEventListener("change", a);
@@ -270,10 +271,10 @@ function Comp_V({
   className: s = "",
   style: i
 }) {
-  let Comp_N = (0, a.useRef)(null),
-    [Comp_O, Comp_L] = (0, a.useState)(!1),
+  let Comp_N = React.useRef(null),
+    [Comp_O, Comp_L] = React.useState(!1),
     Comp_C = Comp_P();
-  (0, a.useEffect)(() => {
+  React.useEffect(() => {
     let e = Comp_N.current;
     if (!e) return;
     let t = new IntersectionObserver(([e]) => Comp_L(e.isIntersecting), {

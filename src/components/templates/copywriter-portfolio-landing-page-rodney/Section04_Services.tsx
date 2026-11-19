@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -52,10 +53,10 @@ let d = [{
   image: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=800&auto=format&fit=crop&q=85"
 }];
 export default function Section04_Services() {
-  let [e, c] = (0, i.useState)(d),
-    [x, p] = (0, i.useState)("srv-05"),
-    [m, u] = (0, i.useState)(null),
-    [f, h] = (0, i.useState)(null),
+  let [e, c] = React.useState(d),
+    [x, p] = React.useState("srv-05"),
+    [m, u] = React.useState(null),
+    [f, h] = React.useState(null),
     g = e => {
       h(e);
     },

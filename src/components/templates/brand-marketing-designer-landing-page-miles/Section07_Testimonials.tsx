@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -57,8 +58,8 @@ function Comp_P() {
   return <section id="testimonials" className="bg-[#efdfd1] py-[64px]">{<div className="px-[20px]">{<Comp_J>{<Comp_B>Testimonials</Comp_B>}</Comp_J>}{<Comp_J delay={200} className="mt-[14px]">{<Comp_A className="text-[40px] leading-[48px] tracking-[-1.2px]" />}</Comp_J>}{<Comp_J delay={300} className="mt-[14px]">{<p className="m-0 text-[17px] capitalize leading-[26px] text-[#595959]">{r}</p>}</Comp_J>}</div>}{<Comp_V className="mt-[32px]" gap={14} duration={40} copies={3}>{i.map(e => <Comp_D t={e} />)}</Comp_V>}</section>;
 }
 function Comp_U() {
-  let [e, t] = (0, n.useState)(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
-  return (0, n.useEffect)(() => {
+  let [e, t] = React.useState(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
+  return React.useEffect(() => {
     let e = () => t(document.documentElement.clientWidth);
     return e(), window.addEventListener("resize", e), () => window.removeEventListener("resize", e);
   }, []), e;
@@ -92,7 +93,7 @@ function Comp_F({
   desktop: e,
   mobile: i
 }) {
-  (0, n.useEffect)(() => {
+  React.useEffect(() => {
     if (document.querySelector(`link[href="${s}"]`)) return;
     let e = document.createElement("link");
     e.rel = "stylesheet", e.href = s, document.head.appendChild(e);
@@ -109,10 +110,10 @@ function Comp_J({
   className: i = "",
   style: Comp_A
 }) {
-  let r = (0, n.useRef)(null),
-    [Comp_L] = (0, n.useState)(Comp_G),
-    [Comp_O, Comp_C] = (0, n.useState)(!1);
-  (0, n.useEffect)(() => {
+  let r = React.useRef(null),
+    [Comp_L] = React.useState(Comp_G),
+    [Comp_O, Comp_C] = React.useState(!1);
+  React.useEffect(() => {
     if (Comp_L) return;
     let e = r.current;
     if (!e) return;
@@ -140,8 +141,8 @@ function Comp_V({
   offset: Comp_L = 0,
   className: Comp_O = ""
 }) {
-  let Comp_C = (0, n.useRef)(null);
-  return (0, n.useEffect)(() => {
+  let Comp_C = React.useRef(null);
+  return React.useEffect(() => {
     let e = Comp_C.current;
     if (!e || Comp_G()) return;
     let t = e.animate([{

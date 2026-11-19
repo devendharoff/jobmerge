@@ -79,7 +79,7 @@ function Comp_D({
 }) {
   let r = i / a * .85,
     o = Math.min(r + .08, 1),
-    c = (0, n.useTransform)(l, [r, o], [.2, 1]);
+    c = framerMotion.useTransform(l, [r, o], [.2, 1]);
   return <span style={{
     opacity: c
   }} className="inline">{e}</span>;
@@ -96,10 +96,10 @@ function Comp_X({
     })}</span>;
 }
 export default function Section03_Works() {
-  let e = (0, i.useRef)(null),
+  let e = React.useRef(null),
     {
       scrollYProgress: n
-    } = (0, a.useScroll)({
+    } = framerMotion.useScroll({
       target: e,
       offset: ["start 75%", "center 25%"]
     }),

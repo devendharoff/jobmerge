@@ -224,7 +224,7 @@ function o(e) {
       return window.addEventListener("resize", t), document.fonts?.ready.then(() => S(w)), () => {
         clearTimeout(e), window.removeEventListener("resize", t);
       };
-    }, [w]), <div ref={e} className="kx-nav">{<style>{f}</style>}{<header ref={r} className={`fixed inset-x-0 top-0 z-50 text-white transition-[mix-blend-mode] ${b ? "" : "mix-blend-difference"}`} style={{
+    }, [w]), <div ref={e} className="kx-nav">{<style>{f}</img>}{<header ref={r} className={`fixed inset-x-0 top-0 z-50 text-white transition-[mix-blend-mode] ${b ? "" : "mix-blend-difference"}`} style={{
         height: "clamp(64px, 4.63vw, 96px)"
       }}>{<div className="relative mx-auto flex h-full items-center justify-between px-5 lg:px-[3.16vw]">{<a href="#home" onClick={e => {
             e.preventDefault(), p("#home");
@@ -795,5 +795,5 @@ html.lenis, html.lenis body { height: auto; }
       };
     }, {
       scope: e
-    }), <section id="home" ref={e} aria-labelledby="home-title" className="kx-hero relative w-full bg-white">{<style>{z}</style>}{<h1 id="home-title" className="sr-only">Ethan Cole — freelance video editor & colorist in New York. I cut raw footage into stories.</h1>}{<k />}{<g />}{<y />}{<R />}{<P />}</section>;
+    }), <section id="home" ref={e} aria-labelledby="home-title" className="kx-hero relative w-full bg-white">{<style>{z}</img>}{<h1 id="home-title" className="sr-only">Ethan Cole — freelance video editor & colorist in New York. I cut raw footage into stories.</h1>}{<k />}{<g />}{<y />}{<R />}{<P />}</section>;
   });

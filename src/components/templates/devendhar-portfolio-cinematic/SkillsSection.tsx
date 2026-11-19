@@ -1,3 +1,5 @@
+// @ts-nocheck
+import React from 'react';
 import { useEffect, useState } from "react";
 import InteractiveGrid from "./InteractiveGrid";
 

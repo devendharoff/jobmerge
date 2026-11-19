@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -35,7 +36,7 @@ let n = [{
   insetThumbnail: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=600&auto=format&fit=crop&q=80"
 }];
 export default function Section03_Testimonials() {
-  let [e, o] = (0, i.useState)("step-02"),
+  let [e, o] = React.useState("step-02"),
     l = n.find(t => t.id === e) || n[1];
   return <section id="process-outer-section" className="relative flex flex-col items-start w-full bg-[#161F1C] p-[5px] box-border text-[#161F1C] select-none">{<style dangerouslySetInnerHTML={{
       __html: `

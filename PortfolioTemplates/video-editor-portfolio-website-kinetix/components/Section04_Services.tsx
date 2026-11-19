@@ -70,8 +70,8 @@ function Comp_X({
     }}>{<p className="text-[12px] lg:text-[13px] font-semibold tracking-[0.12em] text-white/60">{String(r).padStart(2, "0")}</p>}{<p className="kx-node-title kx-display text-[22px] md:text-[24px] lg:text-[clamp(24px,1.8vw,32px)] font-extrabold uppercase leading-[0.95] transition-colors">{e.title}</p>}{<p className="mt-1 text-[14px] lg:text-[15px] leading-[1.35] text-white/75">{e.text}</p>}</div>}</div>;
 }
 export default function Section04_Services() {
-  let e = (0, a.useRef)(null);
-  (0, i.useGSAP)(() => {
+  let e = React.useRef(null);
+  React.useEffect(() => {
     let t = e.current,
       a = s.default.utils.selector(t),
       r = s.default.matchMedia();
@@ -184,7 +184,7 @@ export default function Section04_Services() {
   });
   let r = p(1, 0),
     n = p(1, 180);
-  return <section id="services" aria-labelledby="services-title" ref={e} data-thread-invert={!0} className="kx-services relative overflow-hidden">{<style>{c}</style>}{<h2 id="services-title" className="sr-only">Video editing services</h2>}{<div aria-hidden={!0} className="pointer-events-none absolute inset-0 opacity-[0.08]" style={{
+  return <section id="services" aria-labelledby="services-title" ref={e} data-thread-invert={!0} className="kx-services relative overflow-hidden">{<style>{c}</img>}{<h2 id="services-title" className="sr-only">Video editing services</h2>}{<div aria-hidden={!0} className="pointer-events-none absolute inset-0 opacity-[0.08]" style={{
       backgroundImage: "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
       backgroundSize: "8.33vw 8.33vw"
     }} />}{<div className="relative hidden px-[3.16vw] pb-[6vw] pt-[8vw] lg:block">{<div className="flex items-start justify-between text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.1em]">{<p>{<span className="text-white/60">(04)</span>} Services</p>}{<p className="text-right text-white/60">08 crafts{<br />}one editor</p>}</div>}{<div data-ring-stage={!0} className="relative mx-auto mt-[2vw] h-[max(900px,118vh)] w-full">{<svg data-ring-svg={!0} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden={!0}>{<path data-arc={!0} fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" style={{

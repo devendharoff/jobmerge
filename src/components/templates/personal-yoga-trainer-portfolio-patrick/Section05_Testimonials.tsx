@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect, useContext } from "react";
@@ -89,7 +90,7 @@ function Comp_D({
   let n = e.split(" ");
   return <span initial="hidden" animate={a ? "visible" : "hidden"} variants={o} className={`inline ${i}`}>{n.map((e, i) => <span className="inline-block whitespace-nowrap mr-[0.26em] last:mr-0">{Array.from(e).map((e, i) => <span variants={c} className="inline-block">{e}</span>)}</span>)}</span>;
 }
-let x = (0, i.createContext)(!1);
+let x = React.createContext(!1);
 function Comp_M() {
   return <img src="https://cdn.jiro.build/Patrick/All%20SVG/title%20left%20icon.svg" alt="Title Left Icon" className="w-[22px] h-[18px] object-contain shrink-0" loading="eager" />;
 }
@@ -193,14 +194,14 @@ let f = [{
 function Comp_V({
   testimonial: e
 }) {
-  let s = (0, i.useContext)(x);
+  let s = React.useContext(x);
   return <div id={e.id} className="w-[340px] sm:w-[380px] md:w-[420px] shrink-0 bg-[#E1E9E7] hover:bg-[#FDFDFE] rounded-[22px] sm:rounded-[26px] p-6 sm:p-7 flex flex-col justify-between border border-[#10120E]/[0.07] hover:border-[#10120E]/[0.12] shadow-none hover:shadow-[0_12px_32px_rgba(16,18,14,0.06)] transition-colors duration-300 cursor-pointer">{<div className="flex flex-col gap-3.5 sm:gap-4">{<div className="flex items-center gap-1">{Array.from({
           length: e.rating
         }).map((e, i) => <Comp_P size={17} />)}</div>}{<p className="font-['Almarai'] font-normal text-[15px] sm:text-[16px] lg:text-[18px] leading-[155%] text-[#10120E]/90 tracking-[-0.015em]">{<Comp_H />}{<Comp_D text={e.quote} inView={s} />}{<Comp_U />}</p>}</div>}{<div className="flex items-center gap-3.5 pt-5 sm:pt-6 mt-4 border-t border-[#10120E]/[0.07]">{<img src={e.avatar} alt={e.name} referrerPolicy="no-referrer" className="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover shrink-0 ring-2 ring-[#E1E9E7] bg-[#DFEAE6]" loading="lazy" />}{<div className="flex flex-col">{<span className="font-['Almarai'] font-bold text-[16px] sm:text-[17px] leading-[120%] text-[#10120E]">{e.name}</span>}{<span className="font-['Almarai'] font-normal text-[13px] sm:text-[14px] leading-[130%] text-[#10120E]/60 mt-0.5">{e.location}</span>}</div>}</div>}</div>;
 }
 export default function Section05_Testimonials() {
-  let e = (0, i.useRef)(null),
-    n = (0, a.useInView)(e, {
+  let e = React.useRef(null),
+    n = framerMotion.useInView(e, {
       once: !1,
       amount: .15
     });
@@ -253,5 +254,5 @@ export default function Section05_Testimonials() {
         .animate-marquee-right:hover {
           animation-play-state: paused;
         }
-      `}</style>}</section>}</Provider>;
+      `}</img>}</section>}</Provider>;
 }

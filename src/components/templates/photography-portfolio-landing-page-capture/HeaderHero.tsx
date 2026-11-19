@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -92,7 +93,7 @@ function Comp_X() {
 }
 function Comp_P({
   className: e = ""
-}) {
+}: any) {
   return <a href="#home" className={`whitespace-nowrap font-['Inter',sans-serif] text-white ${e}`}>{<span className="font-semibold">capture</span>}{<span className="font-normal">®</span>}</a>;
 }
 let m = 30;
@@ -140,7 +141,7 @@ function Comp_U() {
 function Comp_F({
   className: e = "",
   style: s
-}) {
+}: any) {
   return <video src={n.heroVideo} poster={n.hero} autoPlay={!0} muted={!0} loop={!0} playsInline={!0} preload="auto" aria-hidden={!0} className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${e}`} style={s} />;
 }
 function Comp_H() {
@@ -150,7 +151,7 @@ function Comp_H() {
 }
 function Comp_G({
   height: e
-}) {
+}: any) {
   return <div className="group relative flex w-full flex-col items-center justify-between overflow-hidden rounded-[20px] border border-solid border-transparent px-[16px] pb-[16px] pt-[16px]" style={{
     height: e
   }}>{<div className="absolute inset-[-1px_-0.5px_-1.34px_-1px] overflow-hidden opacity-80">{<img src={n.cardBg} alt="" className="absolute left-0 top-0 h-[129.73%] w-full max-w-none" />}{<div className="absolute left-[-123px] top-[-54px] h-[509px] w-[494px] overflow-hidden transition-transform duration-700 group-hover:scale-[1.04]">{<img src={n.cardPerson} alt="" className="absolute left-[22.39%] top-[9.55%] h-[100.69%] w-[77.61%] max-w-none" />}</div>}</div>}{<p className="relative w-full text-[26px] font-medium leading-[36px] tracking-[-0.78px] text-[#f2f2f2]">Professional creative photography</p>}{<div className="relative flex w-full items-end justify-center gap-[12px]">{<p className="flex-1 text-[14px] leading-[20px] tracking-[-0.28px] text-[#f2f2f2]">© 2025</p>}{<Comp_Z label="Let’s chat" />}</div>}</div>;
@@ -235,7 +236,7 @@ function Comp_Z({
   textClass: l = "text-[16px] leading-[22px] h-[22px]",
   className: Comp_I = "",
   style: Comp_O
-}) {
+}: any) {
   return <a href={s} className={`group relative inline-flex shrink-0 items-center justify-center overflow-hidden whitespace-nowrap rounded-[999px] px-[28px] py-[10px] font-medium transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[3px] hover:shadow-[0_12px_28px_-10px_rgba(0,0,0,0.45)] active:scale-[0.96] ${Comp_I}`} style={{
     ...Comp_O,
     background: r,

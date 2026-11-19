@@ -43,10 +43,10 @@ let r = [{
   checklist: ["Internal financial control audits", "Regulatory & GAAP compliance checks", "Fraud prevention & internal safeguards", "Bank & lender audit preparation", "Payroll tax compliance verification"]
 }];
 export default function Section02_Testimonials() {
-  let [e, o] = (0, i.useState)("001"),
-    [c, p] = (0, i.useState)(!1),
-    d = (0, i.useRef)({});
-  return (0, i.useEffect)(() => {
+  let [e, o] = React.useState("001"),
+    [c, p] = React.useState(!1),
+    d = React.useRef({});
+  return React.useEffect(() => {
     let t = () => {
       let t = window.innerHeight / 2,
         i = e,

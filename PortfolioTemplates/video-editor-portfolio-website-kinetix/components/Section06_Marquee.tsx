@@ -30,10 +30,10 @@ let l = [{
 @media (prefers-reduced-motion: reduce) { .kx-reel * { animation: none !important; transition: none !important; } }
 `;
 export default function Section06_Marquee() {
-  let e = (0, a.useRef)(null),
-    [r, p] = (0, a.useState)(0),
-    [x, h] = (0, a.useState)(!1);
-  return (0, a.useEffect)(() => {
+  let e = React.useRef(null),
+    [r, p] = React.useState(0),
+    [x, h] = React.useState(!1);
+  return React.useEffect(() => {
     let t = e.current,
       a = [...t.querySelectorAll("[data-clip]")],
       s = !1,
@@ -49,7 +49,7 @@ export default function Section06_Marquee() {
     return () => {
       i.disconnect(), clearInterval(o);
     };
-  }, [r, x]), (0, a.useEffect)(() => {
+  }, [r, x]), React.useEffect(() => {
     let t = e.current;
     if ([...t.querySelectorAll("[data-clip]")].forEach((e, t) => {
       e.style.opacity = t === r ? "1" : "0", t !== r || x ? e.pause() : (e.currentTime = Math.min(2, (e.duration || 4) / 3), e.play().catch(() => {}));
@@ -73,7 +73,7 @@ export default function Section06_Marquee() {
         ease: "expo.out"
       });
     }
-  }, [r, x]), (0, i.useGSAP)(() => {
+  }, [r, x]), React.useEffect(() => {
     let t = e.current,
       a = s.default.utils.selector(t),
       r = s.default.matchMedia(),
@@ -197,7 +197,7 @@ export default function Section06_Marquee() {
     };
   }, {
     scope: e
-  }), <section id="showreel" aria-labelledby="showreel-title" ref={e} data-thread-invert={!0} className="kx-reel relative overflow-hidden">{<style>{c}</style>}{<h2 id="showreel-title" className="sr-only">Showreel 2026</h2>}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute top-0 h-px w-px" style={{
+  }), <section id="showreel" aria-labelledby="showreel-title" ref={e} data-thread-invert={!0} className="kx-reel relative overflow-hidden">{<style>{c}</img>}{<h2 id="showreel-title" className="sr-only">Showreel 2026</h2>}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute top-0 h-px w-px" style={{
       left: "2.6vw"
     }} />}{<div data-reel-pin={!0} className="relative h-[78vw] max-h-[100svh] min-h-[420px] w-full lg:h-screen lg:max-h-none">{<div className="pointer-events-none absolute inset-0 hidden items-center justify-between px-[3.16vw] lg:flex" aria-hidden={!0}>{<div className="overflow-hidden">{<span data-word-l={!0} className="block">{<span data-word-in={!0} className="kx-display block font-black uppercase leading-[0.8]" style={{
               fontSize: "11.5vw"

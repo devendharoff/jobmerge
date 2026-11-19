@@ -19,29 +19,29 @@ let l = [{
   description: "I connect the numbers to real business decisions, helping you manage cash flow, plan ahead, and grow with confidence manage cash flow, plan ahead, and grow with confidence."
 }];
 export default function Section04_Pricing() {
-  let e = (0, i.useRef)(null),
+  let e = React.useRef(null),
     {
       scrollYProgress: r
-    } = (0, a.useScroll)({
+    } = framerMotion.useScroll({
       target: e,
       offset: ["start start", "end end"]
     }),
-    o = (0, n.useTransform)(r, [0, .12], [0, 1]),
-    c = (0, n.useTransform)(r, [0, .12], [16, 0]),
-    p = (0, n.useTransform)(c, e => `blur(${e}px)`),
-    d = (0, n.useTransform)(r, [0, .12], [60, 0]),
-    x = (0, n.useTransform)(r, [.02, .18], [-40, 0]),
-    m = (0, n.useTransform)(r, [.02, .18], [0, 1]),
-    u = (0, n.useTransform)(r, [.05, .22], [40, 0]),
-    f = (0, n.useTransform)(r, [.05, .22], [0, 1]),
-    h = (0, n.useTransform)(r, [.15, .3], ["100vh", "0px"]),
-    g = (0, n.useTransform)(r, [.15, .25], [0, 1]),
-    y = (0, n.useTransform)(r, [.3, .45], ["100vh", "0px"]),
-    w = (0, n.useTransform)(r, [.3, .4], [0, 1]),
-    b = (0, n.useTransform)(r, [.45, .6], ["100vh", "0px"]),
-    E = (0, n.useTransform)(r, [.45, .55], [0, 1]),
-    v = (0, n.useTransform)(r, [.6, .75], ["100vh", "0px"]),
-    j = (0, n.useTransform)(r, [.6, .7], [0, 1]),
+    o = framerMotion.useTransform(r, [0, .12], [0, 1]),
+    c = framerMotion.useTransform(r, [0, .12], [16, 0]),
+    p = framerMotion.useTransform(c, e => `blur(${e}px)`),
+    d = framerMotion.useTransform(r, [0, .12], [60, 0]),
+    x = framerMotion.useTransform(r, [.02, .18], [-40, 0]),
+    m = framerMotion.useTransform(r, [.02, .18], [0, 1]),
+    u = framerMotion.useTransform(r, [.05, .22], [40, 0]),
+    f = framerMotion.useTransform(r, [.05, .22], [0, 1]),
+    h = framerMotion.useTransform(r, [.15, .3], ["100vh", "0px"]),
+    g = framerMotion.useTransform(r, [.15, .25], [0, 1]),
+    y = framerMotion.useTransform(r, [.3, .45], ["100vh", "0px"]),
+    w = framerMotion.useTransform(r, [.3, .4], [0, 1]),
+    b = framerMotion.useTransform(r, [.45, .6], ["100vh", "0px"]),
+    E = framerMotion.useTransform(r, [.45, .55], [0, 1]),
+    v = framerMotion.useTransform(r, [.6, .75], ["100vh", "0px"]),
+    j = framerMotion.useTransform(r, [.6, .7], [0, 1]),
     N = [h, y, b, v],
     k = [g, w, E, j];
   return <React.Fragment>{<script type="application/ld+json" dangerouslySetInnerHTML={{

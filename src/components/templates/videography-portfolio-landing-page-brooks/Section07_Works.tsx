@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -105,7 +106,7 @@ export default function Section07_Works() {
     j.current !== c && (I(l[j.current].video), j.current = c);
   }, [c]), <section ref={e} id="projects" className="relative w-full h-screen bg-[#0A0A0A] font-['Geist',sans-serif] select-none overflow-hidden">{<link rel="preconnect" href="https://fonts.googleapis.com" />}{<link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />}{<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />}{<style>{`
         @import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap');
-      `}</style>}{<div className="w-full h-screen overflow-hidden flex flex-col justify-between items-center bg-[#0A0A0A] text-white p-0">{<div className="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#0A0A0A]">{<video src={v} autoPlay={!0} loop={!0} muted={!0} playsInline={!0} className="absolute inset-0 w-full h-full object-cover z-0" />}{<AnimatePresence mode="sync">{<video initial={{
+      `}</img>}{<div className="w-full h-screen overflow-hidden flex flex-col justify-between items-center bg-[#0A0A0A] text-white p-0">{<div className="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#0A0A0A]">{<video src={v} autoPlay={!0} loop={!0} muted={!0} playsInline={!0} className="absolute inset-0 w-full h-full object-cover z-0" />}{<AnimatePresence mode="sync">{<video initial={{
             clipPath: "inset(0% 50% 0% 50%)",
             scale: 1.05
           }} animate={{

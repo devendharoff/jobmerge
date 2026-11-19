@@ -47,7 +47,7 @@ function Comp_N({
 function Comp_O({
   mobile: e
 }) {
-  let [s, Comp_I] = (0, a.useState)(0);
+  let [s, Comp_I] = React.useState(0);
   return <div>{r.map((a, r) => <Comp_N Comp_F={a} Comp_I={r} open={s === r} toggle={() => Comp_I(s === r ? -1 : r)} mobile={e} />)}</div>;
 }
 function Comp_L() {
@@ -57,8 +57,8 @@ function Comp_C() {
   return <div className="bg-[#EFE5D5] px-5 py-16">{<Comp_M className="flex justify-center">{<Comp_P index="08">FAQ</Comp_P>}</Comp_M>}{<Comp_M delay={150}>{<h2 className={`mt-5 text-center ${s} text-[34px] font-extrabold leading-[1.02] tracking-[-0.035em] text-[#1A1916]`}>Questions we hear {<span className="text-[#B5583B]">before every project.</span>}</h2>}</Comp_M>}{<Comp_M className="mt-8">{<Comp_O mobile={!0} />}</Comp_M>}</div>;
 }
 function Comp_U() {
-  let [e, t] = (0, a.useState)(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
-  return (0, a.useEffect)(() => {
+  let [e, t] = React.useState(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
+  return React.useEffect(() => {
     let e = () => t(document.documentElement.clientWidth);
     return e(), window.addEventListener("resize", e), () => window.removeEventListener("resize", e);
   }, []), e;
@@ -88,7 +88,7 @@ function Comp_D({
     }}>{a}</div>}</div>;
 }
 function Comp_H(e) {
-  (0, a.useEffect)(() => {
+  React.useEffect(() => {
     if (document.querySelector(`link[href="${e}"]`)) return;
     let t = document.createElement("link");
     t.rel = "stylesheet", t.href = e, document.head.appendChild(t);
@@ -109,18 +109,18 @@ function Comp_M({
   className: s = "",
   style: Comp_I
 }) {
-  let Comp_N = (0, a.useRef)(null),
-    [Comp_O, Comp_L] = (0, a.useState)(!1),
+  let Comp_N = React.useRef(null),
+    [Comp_O, Comp_L] = React.useState(!1),
     Comp_C = function () {
       let e = "(prefers-reduced-motion: reduce)",
-        [t, r] = (0, a.useState)(() => window.matchMedia(e).matches);
-      return (0, a.useEffect)(() => {
+        [t, r] = React.useState(() => window.matchMedia(e).matches);
+      return React.useEffect(() => {
         let t = window.matchMedia(e),
           a = () => r(t.matches);
         return t.addEventListener("change", a), () => t.removeEventListener("change", a);
       }, []), t;
     }();
-  (0, a.useEffect)(() => {
+  React.useEffect(() => {
     let e = Comp_N.current;
     if (!e) return;
     let t = new IntersectionObserver(([e]) => Comp_L(e.isIntersecting), {

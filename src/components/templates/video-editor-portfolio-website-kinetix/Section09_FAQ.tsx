@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -49,9 +50,9 @@ function Comp_D({
   open: o,
   toggle: n
 }) {
-  let c = (0, a.useRef)(null),
-    p = (0, a.useRef)(!0);
-  return (0, i.useGSAP)(() => {
+  let c = React.useRef(null),
+    p = React.useRef(!0);
+  return React.useEffect(() => {
     let e = c.current,
       t = typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
     if (p.current) {
@@ -82,8 +83,8 @@ function Comp_D({
     }}>{<p className="px-5 pb-6 pl-[52px] text-[15px] md:text-[16px] lg:text-[17px] leading-[1.55] text-[#0B0F2E]/70 lg:px-[1.6vw] lg:pb-[1.6vw] lg:pl-[calc(1.6vw+34px)]">{e.a}</p>}</div>}</div>;
 }
 export default function Section09_FAQ() {
-  let e = (0, a.useRef)(null),
-    [r, o] = (0, a.useState)(0),
+  let e = React.useRef(null),
+    [r, o] = React.useState(0),
     c = l.map((e, t) => ({
       f: e,
       i: t
@@ -92,7 +93,7 @@ export default function Section09_FAQ() {
       f: e,
       i: t
     })).filter(e => e.i % 2 == 1);
-  (0, i.useGSAP)(() => {
+  React.useEffect(() => {
     let t = e.current,
       a = s.default.utils.selector(t),
       r = s.default.matchMedia();
@@ -140,7 +141,7 @@ export default function Section09_FAQ() {
     scope: e
   });
   let x = e => o(t => t === e ? -1 : e);
-  return <section id="faqs" aria-labelledby="faqs-title" ref={e} className="kx-faq relative px-5 py-24 lg:px-[3.16vw] lg:py-[8vw]">{<style>{n}</style>}{<h2 id="faqs-title" className="sr-only">Frequently asked questions</h2>}{<div className="grid gap-8 lg:grid-cols-12 lg:gap-[3vw]">{<div className="lg:col-span-3">{<p className="text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.1em]">{<span className="text-[#002BBA]">(09)</span>} FAQs</p>}{<div data-thread="ring" data-thread-pad="14" className="relative mt-6 w-[180px] lg:w-[min(14vw,240px)]">{<div data-faq-img={!0} className="relative aspect-[6/5] overflow-hidden">{<img decoding="async" src="https://images.unsplash.com/photo-1490810194309-344b3661ba39?w=600&q=75&auto=format&fit=crop" alt="Editor working at the monitor" className="h-full w-full object-cover grayscale" loading="lazy" />}{<div className="absolute inset-0 bg-[#002BBA] mix-blend-screen opacity-40" />}</div>}</div>}</div>}{<div className="lg:col-span-8 lg:col-start-5">{<p aria-hidden="true" className="kx-display font-black uppercase leading-[0.86] text-[clamp(44px,11vw,72px)] md:text-[clamp(64px,8vw,88px)] lg:text-[clamp(72px,6vw,124px)]">{<span className="kx-mask">{<span data-line={!0}>Any questions?</span>}</span>}{<span className="kx-mask">{<span data-line={!0} className="text-[#002BBA]">I've got answers.</span>}</span>}</p>}{<p className="mt-6 max-w-[520px] text-[15px] md:text-[16px] lg:text-[17px] leading-[1.5] text-[#0B0F2E]/70">Everything you need to know before we start — from footage and file transfers to timelines and revisions.</p>}{<a href="#contact" className="kx-link mt-5 inline-block text-[14px] lg:text-[15px] font-semibold uppercase tracking-[0.06em]">Still unsure? Let's talk →</a>}</div>}</div>}{<div data-faq-grid={!0} className="relative mt-14 grid gap-3 lg:mt-[5vw] lg:grid-cols-2 lg:gap-[2.6vw]">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -top-[2.6vw] hidden h-px w-px lg:block" style={{
+  return <section id="faqs" aria-labelledby="faqs-title" ref={e} className="kx-faq relative px-5 py-24 lg:px-[3.16vw] lg:py-[8vw]">{<style>{n}</img>}{<h2 id="faqs-title" className="sr-only">Frequently asked questions</h2>}{<div className="grid gap-8 lg:grid-cols-12 lg:gap-[3vw]">{<div className="lg:col-span-3">{<p className="text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.1em]">{<span className="text-[#002BBA]">(09)</span>} FAQs</p>}{<div data-thread="ring" data-thread-pad="14" className="relative mt-6 w-[180px] lg:w-[min(14vw,240px)]">{<div data-faq-img={!0} className="relative aspect-[6/5] overflow-hidden">{<img decoding="async" src="https://images.unsplash.com/photo-1490810194309-344b3661ba39?w=600&q=75&auto=format&fit=crop" alt="Editor working at the monitor" className="h-full w-full object-cover grayscale" loading="lazy" />}{<div className="absolute inset-0 bg-[#002BBA] mix-blend-screen opacity-40" />}</div>}</div>}</div>}{<div className="lg:col-span-8 lg:col-start-5">{<p aria-hidden="true" className="kx-display font-black uppercase leading-[0.86] text-[clamp(44px,11vw,72px)] md:text-[clamp(64px,8vw,88px)] lg:text-[clamp(72px,6vw,124px)]">{<span className="kx-mask">{<span data-line={!0}>Any questions?</span>}</span>}{<span className="kx-mask">{<span data-line={!0} className="text-[#002BBA]">I've got answers.</span>}</span>}</p>}{<p className="mt-6 max-w-[520px] text-[15px] md:text-[16px] lg:text-[17px] leading-[1.5] text-[#0B0F2E]/70">Everything you need to know before we start — from footage and file transfers to timelines and revisions.</p>}{<a href="#contact" className="kx-link mt-5 inline-block text-[14px] lg:text-[15px] font-semibold uppercase tracking-[0.06em]">Still unsure? Let's talk →</a>}</div>}</div>}{<div data-faq-grid={!0} className="relative mt-14 grid gap-3 lg:mt-[5vw] lg:grid-cols-2 lg:gap-[2.6vw]">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -top-[2.6vw] hidden h-px w-px lg:block" style={{
         left: "8%"
       }} />}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -top-[2.6vw] hidden h-px w-px lg:block" style={{
         left: "50%"

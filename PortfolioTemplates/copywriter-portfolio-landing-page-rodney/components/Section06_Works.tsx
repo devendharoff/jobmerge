@@ -43,7 +43,7 @@ let a = [{
   percentage: "95%"
 }];
 export default function Section06_Works() {
-  let [e, r] = (0, i.useState)("award-03");
+  let [e, r] = React.useState("award-03");
   return <section id="awards-section" className="relative flex flex-col items-start w-full bg-[#161F1C] p-[5px] box-border text-[#161F1C] select-none">{<style dangerouslySetInnerHTML={{
       __html: `
         @import url('https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Oswald:wght@400;500;600;700&display=swap');

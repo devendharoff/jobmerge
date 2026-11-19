@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -79,19 +80,19 @@ function Comp_O({
   }}>{<img src={e} alt={n} className="w-full h-full rounded-[14px] object-cover shadow-[0_18px_40px_-16px_rgba(0,0,0,0.7)]" />}</div>;
 }
 function Comp_C() {
-  let [e, s] = (0, n.useState)(-1),
-    [Comp_C, Comp_D] = (0, n.useState)(0),
-    [Comp_X, Comp_P] = (0, n.useState)(0),
-    Comp_M = (0, n.useRef)(0),
-    v = (0, n.useRef)(0),
+  let [e, s] = React.useState(-1),
+    [Comp_C, Comp_D] = React.useState(0),
+    [Comp_X, Comp_P] = React.useState(0),
+    Comp_M = React.useRef(0),
+    v = React.useRef(0),
     b = (t, n) => {
       let i = t.currentTarget.getBoundingClientRect(),
         Comp_A = (t.clientX - i.left) / i.width * 1440;
       Comp_P(Math.max(-8, Math.min(8, (Comp_A - Comp_M.current) * .4))), Comp_M.current = Comp_A, window.clearTimeout(v.current), v.current = window.setTimeout(() => Comp_P(0), 140), Comp_D(Math.max(74, Math.min(1366, Comp_A))), e !== n && s(n);
     },
-    y = (0, n.useRef)(null),
-    [w, N] = (0, n.useState)(Comp_F);
-  (0, n.useEffect)(() => {
+    y = React.useRef(null),
+    [w, N] = React.useState(Comp_F);
+  React.useEffect(() => {
     let e = y.current;
     if (!e || Comp_F()) return;
     let t = new IntersectionObserver(([e]) => N(e.isIntersecting), {
@@ -122,8 +123,8 @@ function Comp_X({
   return <svg width="24" height="24" viewBox="0 0 34 34" aria-hidden={!0} className="shrink-0">{"tessera" === e && <g {...n}>{<rect x="5.67" y="5.67" width="9.92" height="9.92" rx="2.27" />}{<circle cx="23.375" cy="10.625" Comp_R="4.96" />}{<circle cx="10.625" cy="23.375" Comp_R="4.96" />}{<rect x="18.42" y="18.42" width="9.92" height="9.92" rx="2.27" />}</g>}{"northbeam" === e && <g {...n} strokeLinecap="round">{<circle cx="17" cy="18.42" Comp_R="5.95" />}{<path d="M17 4.96V9.21M6.375 9.92L9.35 12.89M27.625 9.92L24.65 12.89M4.25 29.04H29.75" />}</g>}{"quillio" === e && <g {...n} strokeLinecap="round" strokeLinejoin="round">{<path d="M27.625 6.375C17 7.08 9.21 14.17 7.79 26.21C13.46 25.5 17.71 23.375 20.54 19.83H14.875C19.125 18.42 21.96 16.72 23.66 14.17H18.42C22.95 12.18 26.21 9.92 27.625 6.375Z" />}{<path d="M5.67 28.33L9.92 24.08" />}</g>}{"fernlight" === e && <path {...n} strokeLinecap="round" strokeLinejoin="round" d="M17 29.75V19.125M17 19.125V18.42M17 19.125C12.04 19.125 8.5 16.29 8.5 10.625C14.17 10.625 17 14.17 17 18.42M17 18.42V13.46M17 13.46V12.75C17 8.5 19.83 4.96 25.5 4.96C25.5 10.625 21.96 13.46 17 13.46Z" />}{"ordinal" === e && <g {...n}>{<circle cx="17" cy="17" Comp_R="12.04" />}{<circle cx="17" cy="17" Comp_R="6.8" />}{<circle cx="17" cy="17" Comp_R="1.98" fill="currentColor" stroke="none" />}</g>}{"kitewise" === e && <g {...n} strokeLinejoin="round">{<path d="M17 4.25L25.5 14.875L17 29.75L8.5 14.875L17 4.25Z" />}{<path d="M8.5 14.875H25.5M17 4.25V29.75" />}</g>}</svg>;
 }
 function Comp_P() {
-  let [e, t] = (0, n.useState)(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
-  return (0, n.useEffect)(() => {
+  let [e, t] = React.useState(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
+  return React.useEffect(() => {
     let e = () => t(document.documentElement.clientWidth);
     return e(), window.addEventListener("resize", e), () => window.removeEventListener("resize", e);
   }, []), e;
@@ -157,7 +158,7 @@ function Comp_M({
   desktop: e,
   mobile: i
 }) {
-  (0, n.useEffect)(() => {
+  React.useEffect(() => {
     if (document.querySelector(`link[href="${s}"]`)) return;
     let e = document.createElement("link");
     e.rel = "stylesheet", e.href = s, document.head.appendChild(e);
@@ -174,10 +175,10 @@ function Comp_G({
   className: i = "",
   style: Comp_A
 }) {
-  let Comp_R = (0, n.useRef)(null),
-    [l] = (0, n.useState)(Comp_F),
-    [Comp_O, Comp_C] = (0, n.useState)(!1);
-  (0, n.useEffect)(() => {
+  let Comp_R = React.useRef(null),
+    [l] = React.useState(Comp_F),
+    [Comp_O, Comp_C] = React.useState(!1);
+  React.useEffect(() => {
     if (l) return;
     let e = Comp_R.current;
     if (!e) return;

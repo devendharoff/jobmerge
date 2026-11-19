@@ -1,8 +1,11 @@
+// @ts-nocheck
 "use client";
+
+import { clsx } from 'clsx';
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 function Comp_O(...e) {
-  return (0, r.twMerge)((0, n.clsx)(e));
+  return clsx(clsx(e));
 }
 let c = [{
   number: "01.",

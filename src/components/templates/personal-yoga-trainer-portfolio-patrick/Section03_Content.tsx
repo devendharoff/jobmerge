@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -160,5 +161,5 @@ export default function Section03_Content() {
           minHeight: "148px"
         }} className="font-normal font-['Almarai'] text-[40px] sm:text-[54px] md:text-[64px] max-w-[760px] leading-[115%] tracking-[-0.03em] text-[#0D201A] flex flex-col items-center justify-center text-center">{<Comp_N text="Lessons Learned" delay={.15} className="block text-center" />}{<Comp_N text="On The Mat" delay={.25} className="block text-center" />}</h2>}</div>}{<div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-2 xl:gap-6 items-stretch justify-center mt-0 pt-0">{<div className="lg:col-span-4 flex flex-col justify-between items-center gap-10 sm:gap-12 lg:gap-0 lg:py-4 xl:py-6 h-full">{<div className="w-full flex justify-center items-center lg:pt-2">{<Comp_P item={r} />}</div>}{<div className="w-full flex justify-center items-center lg:py-4">{<Comp_P item={c} />}</div>}{<div className="w-full flex justify-center items-center lg:pb-6">{<Comp_P item={x} />}</div>}</div>}{<div className="lg:col-span-4 hidden lg:flex flex-col items-center justify-end self-end order-first lg:order-none relative h-full min-h-[440px] xl:min-h-[520px] pointer-events-none" aria-hidden="true" />}{<div className="lg:col-span-4 flex flex-col justify-between items-center gap-10 sm:gap-12 lg:gap-0 lg:py-4 xl:py-6 h-full">{<div className="w-full flex justify-center items-center lg:pt-2">{<Comp_P item={o} />}</div>}{<div className="w-full flex justify-center items-center lg:py-4">{<Comp_P item={d} />}</div>}{<div className="w-full flex justify-center items-center lg:pb-6">{<Comp_P item={m} />}</div>}</div>}</div>}</div>}{<style>{`
         @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Inter+Tight:ital,wght@0,300..900;1,300..900&display=swap');
-      `}</style>}</section>;
+      `}</img>}</section>;
 }

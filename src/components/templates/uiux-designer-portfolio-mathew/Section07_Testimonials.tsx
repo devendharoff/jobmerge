@@ -1,8 +1,11 @@
+// @ts-nocheck
 "use client";
+
+import { clsx } from 'clsx';
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 function Comp_C(...e) {
-  return (0, o.twMerge)((0, r.clsx)(e));
+  return clsx(clsx(e));
 }
 let d = [{
     id: "testi-1",

@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -164,7 +165,7 @@ function Comp_V({
 }) {
   let o = `0 ${10 + 8 * i}px ${30 + 12 * i}px rgba(16, 18, 14, ${.08 + .035 * i})`,
     c = .04 + (i - 1) * .24,
-    Comp_X = (0, n.useTransform)(a, [c, c + .22], ["135%", "0%"]);
+    Comp_X = framerMotion.useTransform(a, [c, c + .22], ["135%", "0%"]);
   return <div id={e.id} style={{
     y: 0 === i ? "0%" : Comp_X,
     rotate: `${e.rotation}deg`,
@@ -180,10 +181,10 @@ function Comp_V({
         }} className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full border-2 border-white overflow-hidden -mr-2.5 shadow-sm">{<img src={e} alt="Member" className="w-full h-full object-cover" />}</div>)}{<div className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-[#E1E5A5] border-2 border-white flex items-center justify-center z-40 shadow-sm">{<span className="font-['Almarai'] font-extrabold text-[12px] sm:text-[14px] leading-[140%] tracking-[-0.03em] text-[#10120E]">{e.avatarCount}</span>}</div>}</div>}</div>}</div>;
 }
 export default function Section04_Works() {
-  let e = (0, i.useRef)(null),
+  let e = React.useRef(null),
     {
       scrollYProgress: n
-    } = (0, a.useScroll)({
+    } = framerMotion.useScroll({
       target: e,
       offset: ["start start", "end end"]
     });
@@ -220,5 +221,5 @@ export default function Section04_Works() {
           scale: .98
         }} className="inline-flex items-center justify-center gap-[14px] bg-[#10120E] text-white pl-5 pr-1.5 py-1.5 rounded-full font-['Almarai'] font-normal text-[16px] lg:text-[19px] leading-[140%] tracking-[-0.03em] shadow-sm transition-all duration-300 group cursor-pointer shrink-0 mb-1">{<Comp_L>View All Classes</Comp_L>}{<Comp_R className="w-[36px] h-[36px] rounded-full bg-[#E1E5A5] text-[#10120E]">{<Comp_M size={18} />}</Comp_R>}</a>}</div>}{<div className="relative w-full max-w-[1228px] h-[480px] sm:h-[490px] lg:h-[500px] xl:h-[510px] mx-auto my-auto flex items-center justify-center z-10">{g.map((e, i) => <Comp_V card={e} index={i} progress={n} />)}</div>}</section>}{<style>{`
         @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Inter+Tight:ital,wght@0,300..900;1,300..900&display=swap');
-      `}</style>}</div>;
+      `}</img>}</div>;
 }

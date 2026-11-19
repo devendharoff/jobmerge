@@ -85,9 +85,9 @@ function Comp_F(e, t, a = .9) {
 function Comp_G({
   src: e
 }) {
-  let r = (0, a.useRef)(null),
-    i = (0, a.useRef)(null);
-  return (0, a.useEffect)(() => {
+  let r = React.useRef(null),
+    i = React.useRef(null);
+  return React.useEffect(() => {
     let t = r.current,
       a = i.current,
       l = a.getContext("2d"),
@@ -179,8 +179,8 @@ function Comp_G({
     }} crossOrigin="anonymous" loading="lazy" draggable={!1} />}{<div className="absolute inset-0 bg-[#002BBA] mix-blend-screen opacity-40" />}{<canvas ref={i} className="absolute inset-0 h-full w-full" />}{["left-2 top-2 border-l-2 border-t-2", "right-2 top-2 border-r-2 border-t-2", "left-2 bottom-2 border-l-2 border-b-2", "right-2 bottom-2 border-r-2 border-b-2"].map(e => <span className={`absolute h-4 w-4 border-white ${e}`} />)}{<span className="absolute left-4 top-4 text-[12px] lg:text-[13px] font-semibold uppercase tracking-wider text-white">Portrait / 01</span>}{<span className="absolute bottom-4 right-4 text-[12px] lg:text-[13px] font-semibold uppercase tracking-wider text-white">Hover me</span>}</div>;
 }
 function Comp_V() {
-  let [e, s] = (0, a.useState)(!1),
-    r = (0, a.useRef)(null),
+  let [e, s] = React.useState(!1),
+    r = React.useRef(null),
     i = async () => {
       try {
         await navigator.clipboard.writeText(n);
@@ -197,8 +197,8 @@ function Comp_B() {
   return <svg viewBox="0 0 820 60" className="block h-auto w-full" fill="none" aria-hidden={!0}>{<path data-scribble={!0} d="M6 38 C 120 18, 260 30, 380 24 S 640 12, 812 22 M60 50 C 220 40, 420 44, 640 34" stroke={h} strokeWidth="7" strokeLinecap="round" />}</svg>;
 }
 export default function Section02_About() {
-  let e = (0, a.useRef)(null);
-  return (0, i.useGSAP)(() => {
+  let e = React.useRef(null);
+  return React.useEffect(() => {
     let t = e.current,
       a = s.default.utils.selector(t),
       i = s.default.matchMedia();
@@ -354,7 +354,7 @@ export default function Section02_About() {
     }), () => i.revert();
   }, {
     scope: e
-  }), <section id="about" aria-labelledby="about-title" ref={e} className="kx-about relative overflow-hidden bg-white px-5 py-24 lg:px-[3.16vw] lg:py-[9vw]">{<style>{m}</style>}{<h2 id="about-title" className="sr-only">About Ethan Cole — freelance video editor in New York</h2>}{<div className="relative grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-[3vw]">{<div className="lg:col-span-8">{<div className="flex items-center gap-4 text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.1em]">{<span className="relative inline-flex items-center gap-3">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -left-[1.6vw] top-1/2 hidden h-px w-px lg:block" />}{<span className="text-[#002BBA]">(02)</span>}{<span data-scramble="About me">About me</span>}</span>}{<span className="h-px w-16 bg-[#0B0F2E]/30" />}{<span className="text-[#0B0F2E]/50">Est. 2019</span>}</div>}{<p aria-hidden="true" data-statement={!0} className="kx-display mt-8 font-black uppercase leading-[0.86] tracking-[-0.01em] text-[clamp(44px,11vw,72px)] md:text-[clamp(64px,8vw,88px)] lg:text-[clamp(72px,6vw,124px)]">{<span className="kx-mask">{<span data-line={!0}>Cut it clean,</span>}</span>}{<span className="kx-mask">{<span data-line={!0} className="text-[#002BBA]">then make it move…</span>}</span>}</p>}{<div className="relative mt-2 w-[min(100%,52vw)]">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -left-[1.6vw] top-0 hidden h-px w-px lg:block" />}{<Comp_B />}</div>}{<p data-rise={!0} className="mt-8 max-w-[640px] text-[14px] lg:text-[15px] font-semibold uppercase leading-[1.25] tracking-[0.02em] text-[#0B0F2E]/55">Freelance video editor since 2019 — the source footage is yours, the rhythm is mine.</p>}{<div data-stats={!0} className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 lg:mt-[5vw] lg:grid-cols-4">{d.map((e, a) => <div className="relative" {...2 === a ? {
+  }), <section id="about" aria-labelledby="about-title" ref={e} className="kx-about relative overflow-hidden bg-white px-5 py-24 lg:px-[3.16vw] lg:py-[9vw]">{<style>{m}</img>}{<h2 id="about-title" className="sr-only">About Ethan Cole — freelance video editor in New York</h2>}{<div className="relative grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-[3vw]">{<div className="lg:col-span-8">{<div className="flex items-center gap-4 text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.1em]">{<span className="relative inline-flex items-center gap-3">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -left-[1.6vw] top-1/2 hidden h-px w-px lg:block" />}{<span className="text-[#002BBA]">(02)</span>}{<span data-scramble="About me">About me</span>}</span>}{<span className="h-px w-16 bg-[#0B0F2E]/30" />}{<span className="text-[#0B0F2E]/50">Est. 2019</span>}</div>}{<p aria-hidden="true" data-statement={!0} className="kx-display mt-8 font-black uppercase leading-[0.86] tracking-[-0.01em] text-[clamp(44px,11vw,72px)] md:text-[clamp(64px,8vw,88px)] lg:text-[clamp(72px,6vw,124px)]">{<span className="kx-mask">{<span data-line={!0}>Cut it clean,</span>}</span>}{<span className="kx-mask">{<span data-line={!0} className="text-[#002BBA]">then make it move…</span>}</span>}</p>}{<div className="relative mt-2 w-[min(100%,52vw)]">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -left-[1.6vw] top-0 hidden h-px w-px lg:block" />}{<Comp_B />}</div>}{<p data-rise={!0} className="mt-8 max-w-[640px] text-[14px] lg:text-[15px] font-semibold uppercase leading-[1.25] tracking-[0.02em] text-[#0B0F2E]/55">Freelance video editor since 2019 — the source footage is yours, the rhythm is mine.</p>}{<div data-stats={!0} className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 lg:mt-[5vw] lg:grid-cols-4">{d.map((e, a) => <div className="relative" {...2 === a ? {
             "data-thread": "ring",
             "data-thread-pad": "22"
           } : {}}>{<div data-stat={!0}>{<span data-stat-line={!0} className="mb-4 block h-px w-full bg-[#0B0F2E]/20" />}{<p className="kx-display flex items-start font-black leading-[0.8] text-[#002BBA]" style={{

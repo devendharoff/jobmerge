@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React from 'react';
 import { FadeIn } from './FadeIn';
 import { AnimatedText } from './AnimatedText';

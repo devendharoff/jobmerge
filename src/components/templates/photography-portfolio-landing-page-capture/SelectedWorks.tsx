@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -56,7 +57,7 @@ let r = "https://fonts.googleapis.com/css2?family=Manrope:wght@500;600&family=Pl
 function Comp_O({
   className: e = "",
   style: r
-}) {
+}: any) {
   let a = useRef(null),
     l = Comp_H();
   return useEffect(() => {
@@ -77,7 +78,7 @@ function Comp_C({
   Comp_P: e,
   imgClass: s,
   titleClass: r
-}) {
+}: any) {
   return <a href="#portfolio" className="group flex flex-col gap-[20px]">{<div className={`relative w-full overflow-hidden rounded-[16px] ${s}`}>{<div className="absolute inset-0 transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]">{e.crop ? <Comp_V src={e.src} alt={e.alt} Comp_W={e.crop.Comp_W} Comp_H={e.crop.Comp_H} l={e.crop.l} t={e.crop.t} /> : <img src={e.src} alt={e.alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}</div>}</div>}{<p className={`font-semibold text-[#040404] ${r}`}>{<span className={j}>{e.title}</span>}</p>}</a>;
 }
 function Comp_D() {
@@ -103,7 +104,7 @@ function Comp_M() {
 function Comp_U({
   desktop: e,
   mobile: a
-}) {
+}: any) {
   useEffect(() => {
     if (document.querySelector(`link[href="${r}"]`)) return;
     let e = document.createElement("link");
@@ -117,7 +118,7 @@ function Comp_F({
   height: r,
   className: a = "",
   children: n
-}) {
+}: any) {
   let l = Comp_M() / 1440,
     i = useRef(null),
     [Comp_O, Comp_C] = useState(r);
@@ -148,7 +149,7 @@ function Comp_G({
   delay: r = 0,
   className: a = "",
   style: n
-}) {
+}: any) {
   let l = useRef(null),
     i = Comp_H(),
     [Comp_O, Comp_C] = useState(!1);
@@ -180,7 +181,7 @@ function Comp_B({
   textClass: l = "text-[16px] leading-[22px] h-[22px]",
   className: i = "",
   style: Comp_O
-}) {
+}: any) {
   return <a href={s} className={`group relative inline-flex shrink-0 items-center justify-center overflow-hidden whitespace-nowrap rounded-[999px] px-[28px] py-[10px] font-medium transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[3px] hover:shadow-[0_12px_28px_-10px_rgba(0,0,0,0.45)] active:scale-[0.96] ${i}`} style={{
     ...Comp_O,
     background: r,
@@ -197,7 +198,7 @@ function Comp_V({
   l: n = 0,
   t: l = 0,
   className: i = ""
-}) {
+}: any) {
   return <img src={e} alt={s} loading="lazy" draggable={!1} className={`absolute max-w-none ${i}`} style={{
     width: `${r}%`,
     height: `${a}%`,

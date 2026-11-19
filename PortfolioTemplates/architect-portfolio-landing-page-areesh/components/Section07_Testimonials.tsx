@@ -112,14 +112,14 @@ let l = "font-['Cabinet_Grotesk','Hanken_Grotesk',sans-serif]",
   c = "font-['Geist_Mono',ui-monospace,monospace] uppercase",
   u = e => String(e).padStart(2, "0");
 function Comp_F(e) {
-  let [t, a] = (0, r.useState)(0),
+  let [t, a] = React.useState(0),
     s = A(),
-    i = (0, r.useRef)(!1),
-    n = (0, r.useRef)(!1),
-    Comp_O = (0, r.useRef)(null),
-    l = (0, r.useRef)([]),
-    c = (0, r.useRef)(0);
-  return (0, r.useEffect)(() => {
+    i = React.useRef(!1),
+    n = React.useRef(!1),
+    Comp_O = React.useRef(null),
+    l = React.useRef([]),
+    c = React.useRef(0);
+  return React.useEffect(() => {
     let e = Comp_O.current;
     if (!e) return;
     let t = new IntersectionObserver(([e]) => {
@@ -128,7 +128,7 @@ function Comp_F(e) {
       threshold: .35
     });
     return t.observe(e), () => t.disconnect();
-  }, []), (0, r.useEffect)(() => {
+  }, []), React.useEffect(() => {
     if (c.current = 0, l.current.forEach((e, a) => {
       e && (e.style.transform = `scaleX(${+(a < t)})`);
     }), s) {
@@ -168,9 +168,9 @@ function Comp_F(e) {
   };
 }
 function Comp_D(e, t) {
-  let a = (0, r.useRef)(null),
-    s = (0, r.useRef)(!0);
-  return (0, r.useEffect)(() => {
+  let a = React.useRef(null),
+    s = React.useRef(!0);
+  return React.useEffect(() => {
     if (s.current) {
       s.current = !1;
       return;
@@ -252,8 +252,8 @@ function Comp_B() {
             }}>{Comp_O(Comp_G.name)}</span>}{<span className="min-w-0">{<span className="block text-[15px] font-semibold text-[#1A1916]">{Comp_G.name}</span>}{<span className="block truncate text-[13px] text-[#1A1916]/60">{Comp_G.role}</span>}</span>}</figcaption>}</div>}</figure>}{<div className="mt-6 flex items-center gap-5">{<div className="flex-1">{<Comp_M idx={e} go={t} fills={s} labels={!1} />}{<p className={`mt-3 ${c} text-[11px] tracking-[0.14em] text-[#1A1916]/60`}>{<span className="text-[#1A1916]">{u(e + 1)}</span>} / {u(n.length)}</p>}</div>}{<Comp_X go={t} idx={e} size={48} />}</div>}</div>}</div>;
 }
 function Comp_G() {
-  let [e, t] = (0, r.useState)(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
-  return (0, r.useEffect)(() => {
+  let [e, t] = React.useState(() => "u" < typeof document ? 1600 : document.documentElement.clientWidth);
+  return React.useEffect(() => {
     let e = () => t(document.documentElement.clientWidth);
     return e(), window.addEventListener("resize", e), () => window.removeEventListener("resize", e);
   }, []), e;
@@ -283,7 +283,7 @@ function E({
     }}>{t}</div>}</div>;
 }
 function Comp_W(e) {
-  (0, r.useEffect)(() => {
+  React.useEffect(() => {
     if (document.querySelector(`link[href="${e}"]`)) return;
     let t = document.createElement("link");
     t.rel = "stylesheet", t.href = e, document.head.appendChild(t);
@@ -300,8 +300,8 @@ function F({
 }
 function A() {
   let e = "(prefers-reduced-motion: reduce)",
-    [t, a] = (0, r.useState)(() => window.matchMedia(e).matches);
-  return (0, r.useEffect)(() => {
+    [t, a] = React.useState(() => window.matchMedia(e).matches);
+  return React.useEffect(() => {
     let t = window.matchMedia(e),
       r = () => a(t.matches);
     return t.addEventListener("change", r), () => t.removeEventListener("change", r);
@@ -313,10 +313,10 @@ function N({
   className: s = "",
   style: i
 }) {
-  let n = (0, r.useRef)(null),
-    [Comp_O, l] = (0, r.useState)(!1),
+  let n = React.useRef(null),
+    [Comp_O, l] = React.useState(!1),
     c = A();
-  (0, r.useEffect)(() => {
+  React.useEffect(() => {
     let e = n.current;
     if (!e) return;
     let t = new IntersectionObserver(([e]) => l(e.isIntersecting), {
@@ -355,10 +355,10 @@ function Comp_J({
   className: l = "",
   needsFrame: c
 }) {
-  let u = (0, r.useRef)(null),
-    Comp_F = (0, r.useRef)(null),
+  let u = React.useRef(null),
+    Comp_F = React.useRef(null),
     Comp_D = A(),
-    Comp_H = (0, r.useRef)({
+    Comp_H = React.useRef({
       scene: e,
       duration: s,
       progressRef: i,
@@ -374,7 +374,7 @@ function Comp_J({
     reduce: Comp_D,
     needsFrame: c
   };
-  let Comp_X = (0, r.useRef)({
+  let Comp_X = React.useRef({
     p: 0,
     start: -1,
     visible: !1,
@@ -382,9 +382,9 @@ function Comp_J({
     drawn: -1,
     dirty: !0
   });
-  return (0, r.useEffect)(() => {
+  return React.useEffect(() => {
     Comp_X.current.start = -1, Comp_X.current.dirty = !0;
-  }, [Comp_O]), (0, r.useEffect)(() => {
+  }, [Comp_O]), React.useEffect(() => {
     let e = u.current,
       a = Comp_F.current,
       r = a?.getContext("2d");

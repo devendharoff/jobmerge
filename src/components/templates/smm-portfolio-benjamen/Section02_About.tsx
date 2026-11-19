@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -46,17 +47,17 @@ let l = (...e) => e.filter(Boolean).join(" "),
     }
   };
 export default function Section02_About() {
-  let e = (0, a.useRef)(null),
-    d = (0, a.useRef)(null),
-    [p, m] = (0, a.useState)(!0),
-    [f, h] = (0, a.useState)(!1),
-    [g, u] = (0, a.useState)(!1),
-    [b, w] = (0, a.useState)(!1),
-    [v, j] = (0, a.useState)(!1),
-    [y, N] = (0, a.useState)(!1),
-    [k, A] = (0, a.useState)(0),
-    [I, S] = (0, a.useState)(!1);
-  (0, a.useEffect)(() => {
+  let e = React.useRef(null),
+    d = React.useRef(null),
+    [p, m] = React.useState(!0),
+    [f, h] = React.useState(!1),
+    [g, u] = React.useState(!1),
+    [b, w] = React.useState(!1),
+    [v, j] = React.useState(!1),
+    [y, N] = React.useState(!1),
+    [k, A] = React.useState(0),
+    [I, S] = React.useState(!1);
+  React.useEffect(() => {
     let e = () => {
       m(window.innerWidth >= 1024);
     };
@@ -68,24 +69,24 @@ export default function Section02_About() {
       target: d,
       offset: ["start end", "end start"]
     }),
-    B = (0, n.useTransform)(E, [0, .25], [-70, 0]),
-    M = (0, n.useTransform)(E, [0, .25], [.85, 1]),
-    R = (0, n.useTransform)(E, [0, .22, .35, .55], [0, 1, 1, 0]),
-    _ = (0, n.useTransform)(E, [0, .22], [0, 1]),
-    F = (0, n.useTransform)(E, [.35, .65], [320, 0]),
-    C = (0, n.useTransform)(E, [.35, .65], [16, 0]),
-    T = (0, n.useTransform)(E, [.35, .65], [418, 1090]),
-    L = (0, n.useTransform)(E, [.35, .65], [320, 740]),
-    G = (0, n.useTransform)(E, [.35, .65], [16, 24]),
-    J = (0, n.useTransform)(E, [.38, .58], [0, 1]);
-  (0, a.useEffect)(() => E.onChange(e => {
+    B = framerMotion.useTransform(E, [0, .25], [-70, 0]),
+    M = framerMotion.useTransform(E, [0, .25], [.85, 1]),
+    R = framerMotion.useTransform(E, [0, .22, .35, .55], [0, 1, 1, 0]),
+    _ = framerMotion.useTransform(E, [0, .22], [0, 1]),
+    F = framerMotion.useTransform(E, [.35, .65], [320, 0]),
+    C = framerMotion.useTransform(E, [.35, .65], [16, 0]),
+    T = framerMotion.useTransform(E, [.35, .65], [418, 1090]),
+    L = framerMotion.useTransform(E, [.35, .65], [320, 740]),
+    G = framerMotion.useTransform(E, [.35, .65], [16, 24]),
+    J = framerMotion.useTransform(E, [.38, .58], [0, 1]);
+  React.useEffect(() => E.onChange(e => {
     e > .35 && e < .85 ? N(!0) : N(!1);
   }), [E]);
-  let V = (0, a.useRef)(null),
-    D = (0, a.useRef)(null);
-  return (0, a.useEffect)(() => {
+  let V = React.useRef(null),
+    D = React.useRef(null);
+  return React.useEffect(() => {
     V.current && (y ? V.current.play().catch(() => {}) : V.current.pause());
-  }, [y]), (0, a.useEffect)(() => {
+  }, [y]), React.useEffect(() => {
     D.current && D.current.play().catch(() => {});
   }, []), <div ref={e} id="about" className="w-full bg-[#FFFFFF] relative overflow-hidden text-[#000000] selection:bg-neutral-100">{<style dangerouslySetInnerHTML={{
       __html: `

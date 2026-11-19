@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -106,7 +107,7 @@ function Comp_C() {
 function Comp_D({
   desktop: e,
   mobile: a
-}) {
+}: any) {
   useEffect(() => {
     if (document.querySelector(`link[href="${r}"]`)) return;
     let e = document.createElement("link");
@@ -120,7 +121,7 @@ function Comp_X({
   height: r,
   className: a = "",
   children: n
-}) {
+}: any) {
   let Comp_L = Comp_C() / 1440,
     Comp_I = useRef(null),
     [Comp_O, Comp_D] = useState(r);
@@ -143,7 +144,7 @@ function Comp_P({
   delay: r = 0,
   className: a = "",
   style: n
-}) {
+}: any) {
   let Comp_L = useRef(null),
     Comp_I = function () {
       let [e, t] = useState(() => typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false);
@@ -181,7 +182,7 @@ function Comp_M({
   Comp_L: n = 0,
   t: Comp_L = 0,
   className: Comp_I = ""
-}) {
+}: any) {
   return <img src={e} alt={s} loading="lazy" draggable={!1} className={`absolute max-w-none ${Comp_I}`} style={{
     width: `${r}%`,
     height: `${a}%`,

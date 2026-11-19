@@ -41,16 +41,16 @@ function Comp_D({
       }} className="inline-block">{e}</span>)}</span>)}</span>;
 }
 export default function Section02_About() {
-  let e = (0, a.useRef)(null),
+  let e = React.useRef(null),
     {
       scrollYProgress: c
-    } = (0, n.useScroll)({
+    } = framerMotion.useScroll({
       target: e,
       offset: ["start 92%", "center 45%"]
     }),
-    x = (0, o.useTransform)(c, [0, 1], [100, 0]),
-    f = (0, o.useTransform)(x, e => `inset(0% 0% ${e}% 0%)`),
-    m = (0, o.useTransform)(c, [0, .15, 1], [.1, .6, 1]);
+    x = framerMotion.useTransform(c, [0, 1], [100, 0]),
+    f = framerMotion.useTransform(x, e => `inset(0% 0% ${e}% 0%)`),
+    m = framerMotion.useTransform(c, [0, .15, 1], [.1, .6, 1]);
   return <section className="jsx-f33ef652ea0d3543 relative w-full bg-[#0D0D0D] text-[#FBFBFB] py-[90px] overflow-hidden">{<style dangerouslySetInnerHTML={{ __html: `@import "https://fonts.googleapis.com/css2?family=Antonio:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter+Tight:wght@400;500;600;700&display=swap";.font-antonio{font-family:Antonio,sans-serif!important}.font-inter-tight{font-family:Inter Tight,sans-serif!important}.font-cormorant{font-family:Cormorant Garamond,Georgia,serif!important}` }} />}{<div className="jsx-f33ef652ea0d3543 absolute top-1/3 left-10 w-[500px] h-[500px] bg-[#D3AF37]/[0.035] rounded-full blur-[150px] pointer-events-none" />}{<div className="jsx-f33ef652ea0d3543 relative z-10 w-full max-w-full px-6 md:px-12 lg:px-[90px]">{<div className="jsx-f33ef652ea0d3543 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 mb-16 sm:mb-20 md:mb-28">{<div className="jsx-f33ef652ea0d3543 lg:col-span-3 pt-2">{<div initial={{
             opacity: 0,
             x: -20

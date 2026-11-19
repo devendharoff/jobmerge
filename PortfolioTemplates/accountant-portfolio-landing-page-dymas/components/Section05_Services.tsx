@@ -103,7 +103,7 @@ function Comp_R({
       }} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[64px] h-[64px] bg-[#1202E7] shadow-[0px_4px_28px_rgba(0,0,0,0.4)] rounded-full flex items-center justify-center z-30 border border-white/20">{<ArrowUpRight className="w-[34px] h-[34px] text-white stroke-[2.5]" />}</div>}</div>}</div>;
 }
 export default function Section05_Services() {
-  let [e, a] = (0, i.useState)(null);
+  let [e, a] = React.useState(null);
   return <React.Fragment>{<script type="application/ld+json" dangerouslySetInnerHTML={{
       __html: JSON.stringify({
         "@context": "https://schema.org",

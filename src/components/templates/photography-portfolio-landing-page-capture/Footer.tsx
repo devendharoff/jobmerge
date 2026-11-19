@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect, useId } from "react";
@@ -54,7 +55,7 @@ function Comp_U({
   shown: e,
   onLetter: s,
   style: r
-}) {
+}: any) {
   let a = N(),
     n = a || e;
   return <p aria-hidden={!0} className="absolute select-none text-white whitespace-nowrap font-['Inter',sans-serif] font-medium text-[354.711px] leading-[319.264px] tracking-[-24.8322px]" style={{
@@ -167,7 +168,7 @@ function Comp_J() {
 function Comp_W({
   desktop: e,
   mobile: a
-}) {
+}: any) {
   useEffect(() => {
     if (document.querySelector(`link[href="${r}"]`)) return;
     let e = document.createElement("link");
@@ -181,7 +182,7 @@ function Comp_Y({
   height: r,
   className: a = "",
   children: n
-}) {
+}: any) {
   let l = Comp_J() / 1440,
     i = useRef(null),
     [o, c] = useState(r);

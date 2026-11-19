@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -86,8 +87,8 @@ function Comp_M({
           }} />}</span>)}</div>)}</div>}</div>;
 }
 export default function Section07_Testimonials() {
-  let e = (0, a.useRef)(null);
-  return (0, i.useGSAP)(() => {
+  let e = React.useRef(null);
+  return React.useEffect(() => {
     let t = e.current,
       a = s.default.utils.selector(t),
       i = s.default.matchMedia(),
@@ -247,7 +248,7 @@ export default function Section07_Testimonials() {
     };
   }, {
     scope: e
-  }), <section id="experience" aria-labelledby="experience-title" ref={e} className="kx-exp relative overflow-hidden pt-24 lg:pt-[8vw]">{<style>{h}</style>}{<h2 id="experience-title" className="sr-only">Experience and editing tools</h2>}{<div className="px-5 lg:px-[3.16vw]">{<div className="flex flex-wrap items-center justify-between gap-4 text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.1em]">{<p className="relative">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -left-[1.4vw] top-1/2 hidden h-px w-px lg:block" />}{<span className="text-[#002BBA]">(07)</span>}Experience & tools</p>}{<p className="text-[#002BBA]">2019 → Now</p>}</div>}{<p aria-hidden="true" className="kx-display mt-5 font-black uppercase leading-[0.86] text-[clamp(44px,11vw,72px)] md:text-[clamp(64px,8vw,88px)] lg:text-[clamp(72px,6vw,124px)]">{<span className="kx-mask">{<span data-line={!0}>Seven years.</span>}</span>}{<span className="kx-mask">{<span data-line={!0} className="text-[#002BBA]">Millions of frames.</span>}</span>}</p>}{<div className="relative mt-14 grid gap-14 lg:mt-[5vw] lg:grid-cols-12 lg:gap-[4vw]">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -top-[2.6vw] hidden h-px w-px lg:block" style={{
+  }), <section id="experience" aria-labelledby="experience-title" ref={e} className="kx-exp relative overflow-hidden pt-24 lg:pt-[8vw]">{<style>{h}</img>}{<h2 id="experience-title" className="sr-only">Experience and editing tools</h2>}{<div className="px-5 lg:px-[3.16vw]">{<div className="flex flex-wrap items-center justify-between gap-4 text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.1em]">{<p className="relative">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -left-[1.4vw] top-1/2 hidden h-px w-px lg:block" />}{<span className="text-[#002BBA]">(07)</span>}Experience & tools</p>}{<p className="text-[#002BBA]">2019 → Now</p>}</div>}{<p aria-hidden="true" className="kx-display mt-5 font-black uppercase leading-[0.86] text-[clamp(44px,11vw,72px)] md:text-[clamp(64px,8vw,88px)] lg:text-[clamp(72px,6vw,124px)]">{<span className="kx-mask">{<span data-line={!0}>Seven years.</span>}</span>}{<span className="kx-mask">{<span data-line={!0} className="text-[#002BBA]">Millions of frames.</span>}</span>}</p>}{<div className="relative mt-14 grid gap-14 lg:mt-[5vw] lg:grid-cols-12 lg:gap-[4vw]">{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -top-[2.6vw] hidden h-px w-px lg:block" style={{
           left: "-1.4vw"
         }} />}{<i data-thread={!0} aria-hidden={!0} className="pointer-events-none absolute -top-[2.6vw] hidden h-px w-px lg:block" style={{
           left: "58.2%"

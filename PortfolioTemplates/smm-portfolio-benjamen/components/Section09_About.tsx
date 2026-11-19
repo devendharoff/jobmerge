@@ -46,14 +46,14 @@ let n = (...e) => e.filter(Boolean).join(" "),
   },
   c = "Let’s create a social media strategy that connects with your audience, strengthens your brand, and delivers measurable growth.".split(" ");
 export default function Section09_About() {
-  let [e, x] = (0, a.useState)(""),
-    [d, p] = (0, a.useState)(""),
-    [m, f] = (0, a.useState)(""),
-    [h, g] = (0, a.useState)("Social Media Marketing"),
-    [u, b] = (0, a.useState)(""),
-    [w, v] = (0, a.useState)(!1),
-    [j, y] = (0, a.useState)(!1),
-    [N, k] = (0, a.useState)(!1);
+  let [e, x] = React.useState(""),
+    [d, p] = React.useState(""),
+    [m, f] = React.useState(""),
+    [h, g] = React.useState("Social Media Marketing"),
+    [u, b] = React.useState(""),
+    [w, v] = React.useState(!1),
+    [j, y] = React.useState(!1),
+    [N, k] = React.useState(!1);
   return <section id="contacts" className="w-full bg-[#FFFFFF] py-0 select-none overflow-hidden flex flex-col items-center">{<style dangerouslySetInnerHTML={{
       __html: `
         @import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@100..900&family=Geist:wght@100..900&family=Inter:ital,wght@0,300..900;1,300..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap');
