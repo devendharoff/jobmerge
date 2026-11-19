@@ -35,7 +35,7 @@ export const PORTFOLIO_CATEGORIES = ['Portfolio'] as const;
 
 export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
   {
-    "id": "portfolio-1",
+    "id": "portfolio-23",
     "slug": "devendhar-portfolio-animated",
     "name": "Devendhar Gopagoni - Animated Portfolio",
     "role": "Full-Stack Web Developer & UI/UX Product Builder",
@@ -62,7 +62,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "code": "'use client';\n\nimport React from 'react';\n\nexport default function devendharportfolioanimated() {\n  return <div>Devendhar Gopagoni - Animated Portfolio</div>;\n}"
   },
   {
-    "id": "portfolio-2",
+    "id": "portfolio-24",
     "slug": "devendhar-portfolio-cinematic",
     "name": "Devendhar Gopagoni - Cinematic 3D Portfolio",
     "role": "Full-Stack Developer & UI/UX Builder",
@@ -89,7 +89,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "code": "'use client';\n\nimport React from 'react';\n\nexport default function devendharportfoliocinematic() {\n  return <div>Devendhar Gopagoni - Cinematic 3D Portfolio</div>;\n}"
   },
   {
-    "id": "portfolio-3",
+    "id": "portfolio-25",
     "slug": "devendhar-portfolio-minimal",
     "name": "Devendhar Gopagoni - Minimalist Editorial Portfolio",
     "role": "Full-Stack Web Developer & UI/UX-focused Product Builder",
@@ -106,7 +106,6 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     ],
     "description": "Clean editorial-style portfolio with high-contrast typography, cutout profile presentation, client counter statistics, modular service packages, and detailed case studies.",
     "thumbnail": "/portfolios/devendhar-portfolio-minimal/images/thumbs/preview-hero.jpg",
-    "previewUrl": "/portfolios/devendhar-portfolio-minimal/index.html",
     "videoPreview": null,
     "isPremium": false,
     "isNew": true,
@@ -114,10 +113,11 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "reviewsCount": 29,
     "accentColor": "#2563eb",
     "prompt": "## Add Template: Devendhar Gopagoni - Minimalist Editorial Portfolio\n\n### Overview\n- Name: Devendhar Gopagoni - Minimalist Editorial Portfolio\n- Author: Devender Gopagoni\n- Role: Full-Stack Web Developer & UI/UX-focused Product Builder\n",
-    "code": "'use client';\n\nimport React from 'react';\n\nexport default function devendharportfoliominimal() {\n  return <div>Devendhar Gopagoni - Minimalist Editorial Portfolio</div>;\n}"
+    "code": "'use client';\n\nimport React from 'react';\n\nexport default function devendharportfoliominimal() {\n  return <div>Devendhar Gopagoni - Minimalist Editorial Portfolio</div>;\n}",
+    "previewUrl": "/portfolios/devendhar-portfolio-minimal/index.html"
   },
   {
-    "id": "portfolio-4",
+    "id": "portfolio-26",
     "slug": "devendhar-portfolio-3d",
     "name": "Devendhar Gopagoni - 3D Interactive Portfolio",
     "role": "Full-Stack Developer & Creative Technologist",
@@ -144,7 +144,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "code": "'use client';\n\nimport React from 'react';\n\nexport default function devendharportfolio3d() {\n  return <div>Devendhar Gopagoni - 3D Interactive Portfolio</div>;\n}"
   },
   {
-    "id": "portfolio-5",
+    "id": "portfolio-27",
     "slug": "maatoori-akshit-portfolio",
     "name": "Maatoori Akshit - Video Editor & Motion Designer Portfolio",
     "role": "Video Editor & Motion Designer",
@@ -171,7 +171,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "code": "'use client';\n\nimport React from 'react';\n\nexport default function maatooriakshitportfolio() {\n  return <div>Maatoori Akshit - Video Editor & Motion Designer Portfolio</div>;\n}"
   },
   {
-    "id": "portfolio-6",
+    "id": "portfolio-28",
     "slug": "video-portfolio",
     "name": "Devender Gopagoni - Creative Video & Motion Director",
     "role": "Creative Video Editor & Motion Director",
@@ -198,7 +198,88 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "code": "'use client';\n\nimport React from 'react';\n\nexport default function videoportfolio() {\n  return <div>Devender Gopagoni - Creative Video & Motion Director</div>;\n}"
   },
   {
-    "id": "portfolio-7",
+    "id": "portfolio-29",
+    "slug": "honey-creative-agency",
+    "name": "Honey - Hyper-Nimble Design & Growth Studio",
+    "role": "Design & Growth Wing for Enterprise Brands",
+    "author": "Honey Creative",
+    "category": "Portfolio",
+    "roleCategory": "Design & Creative",
+    "tags": [
+      "Agency",
+      "Framer",
+      "Growth",
+      "Copywriting",
+      "Branding",
+      "High-End"
+    ],
+    "description": "Ultra-high-end creative agency & growth wing for billion-dollar enterprises. Features provocative Ogilvy-grade copywriting, 9-chapter editorial layout, two-week sprint phases, and 15 Pool Rules.",
+    "thumbnail": "/portfolios/honey-creative-agency/preview.png",
+    "videoPreview": null,
+    "isPremium": false,
+    "isNew": true,
+    "rating": "5.0",
+    "reviewsCount": 42,
+    "accentColor": "#E5A93C",
+    "prompt": "## Add Template: Honey - Hyper-Nimble Design & Growth Studio\n\n### Overview\n- Name: Honey - Hyper-Nimble Design & Growth Studio\n- Author: Honey Creative\n- Role: Design & Growth Wing for Enterprise Brands\n",
+    "code": "'use client';\n\nimport React from 'react';\n\nexport default function honeygrowthportfolio() {\n  return <div>Honey - Hyper-Nimble Design & Growth Studio</div>;\n}"
+  },
+  {
+    "id": "portfolio-30",
+    "slug": "finethought-creative-technologist",
+    "name": "Fine Thought - Creative Technologist & Front-End Engineer",
+    "role": "Front-End Web Engineer & Creative Coder",
+    "author": "Nathan Leigh Davis",
+    "category": "Portfolio",
+    "roleCategory": "Engineering & Tech",
+    "tags": [
+      "Creative Coder",
+      "Next.js",
+      "Technical",
+      "Editorial",
+      "Cinemagraph",
+      "Interactive"
+    ],
+    "description": "The creative persona of Nathan Leigh Davis. Distinctive browser-tab & code-editor aesthetic, monospace hierarchy, scope comments, project cinemagraphs, and interactive profile drawer.",
+    "thumbnail": "/portfolios/finethought-creative-technologist/preview.png",
+    "videoPreview": null,
+    "isPremium": false,
+    "isNew": true,
+    "rating": "5.0",
+    "reviewsCount": 36,
+    "accentColor": "#0070f3",
+    "prompt": "## Add Template: Fine Thought - Creative Technologist & Front-End Engineer\n\n### Overview\n- Name: Fine Thought - Creative Technologist & Front-End Engineer\n- Author: Nathan Leigh Davis\n- Role: Front-End Web Engineer & Creative Coder\n",
+    "code": "'use client';\n\nimport React from 'react';\n\nexport default function finethoughtcreativetechnologist() {\n  return <div>Fine Thought - Creative Technologist & Front-End Engineer</div>;\n}"
+  },
+  {
+    "id": "portfolio-31",
+    "slug": "inacio-nakiti-portfolio",
+    "name": "Inacio Nakiti - Frontend Engineer & Shopify Plus Specialist",
+    "role": "Shopify Plus Specialist & Frontend Systems Architect",
+    "author": "Inacio Nakiti",
+    "category": "Portfolio",
+    "roleCategory": "Engineering & Tech",
+    "tags": [
+      "Shopify Plus",
+      "WebGL",
+      "Particles",
+      "Three.js",
+      "Sound Design",
+      "Interactive"
+    ],
+    "description": "Fast, polished Shopify Plus architecture and high-retention storefront systems. Features interactive 3D particle morphing canvas, sound wave audio toggle, wave-lifting typography, and dual-mode exploration (Site View / Story in Particles).",
+    "thumbnail": "/portfolios/inacio-nakiti-portfolio/preview.png",
+    "videoPreview": null,
+    "isPremium": false,
+    "isNew": true,
+    "rating": "5.0",
+    "reviewsCount": 49,
+    "accentColor": "#4ade80",
+    "prompt": "## Add Template: Inacio Nakiti - Frontend Engineer & Shopify Plus Specialist\n\n### Overview\n- Name: Inacio Nakiti - Frontend Engineer & Shopify Plus Specialist\n- Author: Inacio Nakiti\n- Role: Shopify Plus Specialist & Frontend Systems Architect\n",
+    "code": "'use client';\n\nimport React from 'react';\n\nexport default function inacionakitiportfolio() {\n  return <div>Inacio Nakiti - Frontend Engineer & Shopify Plus Specialist</div>;\n}"
+  },
+  {
+    "id": "portfolio-1",
     "slug": "writer-portfolio-landing-page-elias-ward",
     "name": "Writer Portfolio Landing Page - Elias Ward",
     "role": "Writer Portfolio Landing Page",
@@ -223,7 +304,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Writing & Editorial"
   },
   {
-    "id": "portfolio-8",
+    "id": "portfolio-2",
     "slug": "video-editor-portfolio-website-kinetix",
     "name": "Video Editor Portfolio Website - Kinetix",
     "role": "Video Editor Portfolio Website",
@@ -248,7 +329,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Video & Motion"
   },
   {
-    "id": "portfolio-9",
+    "id": "portfolio-3",
     "slug": "ugc-creator-portfolio-landing-page-jake",
     "name": "UGC Creator Portfolio Landing Page - Jake",
     "role": "UGC Creator Portfolio Landing Page",
@@ -273,7 +354,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Tech & Creators"
   },
   {
-    "id": "portfolio-10",
+    "id": "portfolio-4",
     "slug": "architect-portfolio-landing-page-areesh",
     "name": "Architect Portfolio Landing Page - Areesh",
     "role": "Architect Portfolio Landing Page",
@@ -298,7 +379,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Architecture & Real Estate"
   },
   {
-    "id": "portfolio-11",
+    "id": "portfolio-5",
     "slug": "real-estate-agent-personal-website-anderson",
     "name": "Real Estate Agent Personal Website Portfolio - Anderson",
     "role": "Real Estate Agent Personal websIte",
@@ -323,7 +404,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Architecture & Real Estate"
   },
   {
-    "id": "portfolio-12",
+    "id": "portfolio-6",
     "slug": "brand-marketing-designer-landing-page-miles",
     "name": "Brand Marketing Designer Landing Page Portfolio - Miles",
     "role": "Brand Marketing Designer Landing Page",
@@ -348,7 +429,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Design & Creative"
   },
   {
-    "id": "portfolio-13",
+    "id": "portfolio-7",
     "slug": "finance-advisor-portfolio-landing-page-arcfield",
     "name": "Finance Advisor Portfolio Landing Page - Arcfield",
     "role": "Finance Advisor Portfolio Landing Page",
@@ -373,7 +454,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Finance & Legal"
   },
   {
-    "id": "portfolio-14",
+    "id": "portfolio-8",
     "slug": "brand-strategy-and-identity-landing-page-luma",
     "name": "Brand Strategy and Identity Landing Page Portfolio - Luma",
     "role": "Brand Strategy and Identity Landing Page",
@@ -398,7 +479,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Design & Creative"
   },
   {
-    "id": "portfolio-15",
+    "id": "portfolio-9",
     "slug": "personal-gym-trainer-landing-page-morrison",
     "name": "Personal Gym Trainer Landing Page Portfolio - Morrison",
     "role": "Personal Gym Trainer  Landing Page",
@@ -423,7 +504,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Health & Wellness"
   },
   {
-    "id": "portfolio-16",
+    "id": "portfolio-10",
     "slug": "longevity-wellness-landing-page-olea",
     "name": "Longevity Wellness Landing Page Portfolio - Olea",
     "role": "Longevity Wellness Landing Page",
@@ -448,7 +529,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Health & Wellness"
   },
   {
-    "id": "portfolio-17",
+    "id": "portfolio-11",
     "slug": "accountant-portfolio-landing-page-dymas",
     "name": "Accountant Portfolio Landing Page - Dymas",
     "role": "Accountant Portfolio Landing Page",
@@ -473,7 +554,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Finance & Legal"
   },
   {
-    "id": "portfolio-18",
+    "id": "portfolio-12",
     "slug": "motion-artist-portfolio-landing-page-matteo",
     "name": "Motion Artist Portfolio Landing Page - Matteo",
     "role": "Motion Artist Portfolio Landing Page",
@@ -498,7 +579,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Video & Motion"
   },
   {
-    "id": "portfolio-19",
+    "id": "portfolio-13",
     "slug": "lawyer-portfolio-landing-page-alex",
     "name": "Lawyer Portfolio Landing Page - Alex",
     "role": "Lawyer Portfolio Landing Page",
@@ -523,7 +604,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Finance & Legal"
   },
   {
-    "id": "portfolio-20",
+    "id": "portfolio-14",
     "slug": "personal-yoga-trainer-portfolio-patrick",
     "name": "Personal Yoga Trainer Portfolio - Patrick",
     "role": "Personal Yoga Trainer Portfolio",
@@ -548,7 +629,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Health & Wellness"
   },
   {
-    "id": "portfolio-21",
+    "id": "portfolio-15",
     "slug": "video-photography-agency-landing-page",
     "name": "Video & Photography Agency Landing Page Portfolio",
     "role": "Video & Photography Agency Landing Page",
@@ -573,7 +654,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Video & Motion"
   },
   {
-    "id": "portfolio-22",
+    "id": "portfolio-16",
     "slug": "copywriter-portfolio-landing-page-rodney",
     "name": "Copywriter Portfolio Landing Page - Rodney",
     "role": "Copywriter Portfolio Landing Page",
@@ -598,7 +679,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Writing & Editorial"
   },
   {
-    "id": "portfolio-23",
+    "id": "portfolio-17",
     "slug": "life-coach-landing-page-kane",
     "name": "Life Coach Landing Page Portfolio - Kane",
     "role": "Life Coach Landing Page",
@@ -623,7 +704,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Health & Wellness"
   },
   {
-    "id": "portfolio-24",
+    "id": "portfolio-18",
     "slug": "videography-portfolio-landing-page-brooks",
     "name": "Videography Portfolio Landing Page - Brooks",
     "role": "Videography Portfolio Landing Page",
@@ -648,7 +729,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Video & Motion"
   },
   {
-    "id": "portfolio-25",
+    "id": "portfolio-19",
     "slug": "digital-agency-landing-page-peredi",
     "name": "Digital Agency Landing Page Portfolio - Peredi",
     "role": "Digital Agency Landing Page",
@@ -673,7 +754,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Agency & Studio"
   },
   {
-    "id": "portfolio-26",
+    "id": "portfolio-20",
     "slug": "uiux-designer-portfolio-mathew",
     "name": "UIUX Designer Portfolio - Mathew",
     "role": "UIUX Designer Portfolio",
@@ -698,7 +779,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Design & Creative"
   },
   {
-    "id": "portfolio-27",
+    "id": "portfolio-21",
     "slug": "smm-portfolio-benjamen",
     "name": "SMM Portfolio - Benjamen",
     "role": "SMM Portfolio",
@@ -723,7 +804,7 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplate[] = [
     "roleCategory": "Tech & Creators"
   },
   {
-    "id": "portfolio-28",
+    "id": "portfolio-22",
     "slug": "no-code-developer-portfolio-bolt",
     "name": "No-Code Developer Portfolio - Bolt",
     "role": "No-Code Developer Portfolio",

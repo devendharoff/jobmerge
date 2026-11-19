@@ -10,7 +10,10 @@ const GITHUB_PORTFOLIO_SLUGS = [
   'devendhar-portfolio-minimal',
   'devendhar-portfolio-3d',
   'maatoori-akshit-portfolio',
-  'video-portfolio'
+  'video-portfolio',
+  'honey-creative-agency',
+  'finethought-creative-technologist',
+  'inacio-nakiti-portfolio'
 ];
 
 function prioritizeGithubPortfolios(templates: PortfolioTemplate[]): PortfolioTemplate[] {
@@ -87,6 +90,14 @@ export async function GET(request: Request) {
             prompt: item.prompt,
             code: item.code || ''
           }));
+
+          // Merge any newly introduced local templates that are not yet in Supabase
+          const localFallback = getLocalFallbackTemplates();
+          for (const lt of localFallback) {
+            if (!templates.some(t => t.slug === lt.slug)) {
+              templates.push(lt);
+            }
+          }
 
           if (search) {
             templates = templates.filter(t => 

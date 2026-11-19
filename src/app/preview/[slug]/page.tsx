@@ -35,6 +35,9 @@ const View_longevity_wellness_landing_page_olea = dynamic(() => import('./views/
 const View_video_photography_agency_landing_page = dynamic(() => import('./views/View_video_photography_agency_landing_page'), { ssr: false });
 const View_life_coach_landing_page_kane = dynamic(() => import('./views/View_life_coach_landing_page_kane'), { ssr: false });
 const View_digital_agency_landing_page_peredi = dynamic(() => import('./views/View_digital_agency_landing_page_peredi'), { ssr: false });
+const View_honey_growth_portfolio = dynamic(() => import('./views/View_honey_growth_portfolio'), { ssr: false });
+const View_finethought_creative_technologist = dynamic(() => import('./views/View_finethought_creative_technologist'), { ssr: false });
+const View_inacio_nakiti_portfolio = dynamic(() => import('./views/View_inacio_nakiti_portfolio'), { ssr: false });
 
 interface PreviewPageProps {
   params: Promise<{ slug: string }>;
@@ -108,6 +111,12 @@ export default function PreviewPage({ params }: PreviewPageProps) {
       return <View_life_coach_landing_page_kane />;
     case 'digital-agency-landing-page-peredi':
       return <View_digital_agency_landing_page_peredi />;
+    case 'honey-creative-agency':
+      return <View_honey_growth_portfolio />;
+    case 'finethought-creative-technologist':
+      return <View_finethought_creative_technologist />;
+    case 'inacio-nakiti-portfolio':
+      return <View_inacio_nakiti_portfolio />;
     default:
       return (
         <div className="flex flex-col items-center justify-center min-h-screen p-8 text-center bg-slate-900 text-white font-sans">
