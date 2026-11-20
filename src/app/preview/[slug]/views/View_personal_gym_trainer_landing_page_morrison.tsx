@@ -166,13 +166,14 @@ export default function View_personal_gym_trainer_landing_page_morrison() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setModalOpen(true)}
-              className="px-5 py-2.5 rounded-full bg-[#2E332C] hover:bg-[#1d211c] text-white text-xs font-bold uppercase tracking-widest transition-all shadow-md active:scale-95"
+              className="min-h-[44px] px-5 py-2.5 rounded-full bg-[#2E332C] hover:bg-[#1d211c] text-white text-xs font-bold uppercase tracking-widest transition-all shadow-md active:scale-95 flex items-center justify-center cursor-pointer"
             >
               Book Session
             </button>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 text-[#2E332C]"
+              className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center p-2 text-[#2E332C] rounded-lg hover:bg-[#2E332C]/5 transition-colors"
+              aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -180,11 +181,11 @@ export default function View_personal_gym_trainer_landing_page_morrison() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="md:hidden pt-4 pb-2 space-y-3 border-t border-[#2E332C]/10 mt-3 text-xs uppercase font-bold tracking-widest">
-            <a href="#about" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-[#2E332C]">About</a>
-            <a href="#programs" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-[#2E332C]">Programs</a>
-            <a href="#pricing" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-[#2E332C]">Pricing</a>
-            <a href="#results" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-[#2E332C]">Results</a>
+          <div className="md:hidden pt-4 pb-2 space-y-1 border-t border-[#2E332C]/10 mt-3 text-xs uppercase font-bold tracking-widest">
+            <a href="#about" onClick={() => setMobileMenuOpen(false)} className="min-h-[44px] flex items-center px-2 py-1 text-[#2E332C] hover:bg-[#2E332C]/5 rounded-lg transition-colors">About</a>
+            <a href="#programs" onClick={() => setMobileMenuOpen(false)} className="min-h-[44px] flex items-center px-2 py-1 text-[#2E332C] hover:bg-[#2E332C]/5 rounded-lg transition-colors">Programs</a>
+            <a href="#pricing" onClick={() => setMobileMenuOpen(false)} className="min-h-[44px] flex items-center px-2 py-1 text-[#2E332C] hover:bg-[#2E332C]/5 rounded-lg transition-colors">Pricing</a>
+            <a href="#results" onClick={() => setMobileMenuOpen(false)} className="min-h-[44px] flex items-center px-2 py-1 text-[#2E332C] hover:bg-[#2E332C]/5 rounded-lg transition-colors">Results</a>
           </div>
         )}
       </header>
