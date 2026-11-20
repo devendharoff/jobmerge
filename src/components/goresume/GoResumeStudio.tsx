@@ -2160,15 +2160,32 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
 
       {/* ===================================================================== */}
       {/* OFFSCREEN 1:1 HIGH-FIDELITY PRINT & EXPORT HOST (Unscaled A4 794px) */}
-      {/* Always mounted in DOM so PDF export captures the exact chosen template */}
+      {/* Always mounted in DOM at top:0, left:0 behind UI (zIndex: -99999, opacity: 1) */}
+      {/* Ensures html2canvas renders 100% opaque, authentic pixels for all 99 templates */}
       {/* ===================================================================== */}
       <div 
         id="resume-export-host" 
         aria-hidden="true" 
-        className="fixed -left-[9999px] top-0 pointer-events-none opacity-0 select-none -z-50 overflow-visible bg-white" 
-        style={{ width: '794px', minHeight: '1123px' }}
+        className="fixed top-0 left-0 pointer-events-none select-none overflow-visible bg-white" 
+        style={{ 
+          width: '794px', 
+          minHeight: '1123px',
+          zIndex: -99999,
+          opacity: 1,
+          visibility: 'visible',
+          transform: 'none'
+        }}
       >
-        <div id="resume-export-document" style={{ width: '794px', minHeight: '1123px', backgroundColor: '#ffffff' }}>
+        <div 
+          id="resume-export-document" 
+          style={{ 
+            width: '794px', 
+            minHeight: '1123px', 
+            backgroundColor: '#ffffff',
+            position: 'relative',
+            transform: 'none'
+          }}
+        >
           <GoResumeTemplateRenderer
             template={exportingResume ? (findTemplate(exportingResume.templateId) || selectedTemplate) : selectedTemplate}
             data={exportingResume ? exportingResume.data : activeResume.data}

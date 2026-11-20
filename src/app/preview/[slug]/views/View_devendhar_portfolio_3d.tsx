@@ -29,9 +29,8 @@ export default function View_devendhar_portfolio_3d() {
     const lenis = new Lenis({
       duration: 1.2,
       smoothWheel: true,
-      smoothTouch: true,
       touchMultiplier: 2,
-    });
+    } as any);
     (window as any).lenis = lenis;
 
     // 2. Synchronize Lenis scrolling with ScrollTrigger

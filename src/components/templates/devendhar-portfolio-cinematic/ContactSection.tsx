@@ -316,8 +316,6 @@ export default function ContactSection() {
                 </div>
             </div>
 
-            </style>
-            
             {/* footer */}
             <div className="relative z-10 mt-24 border-t border-white/10 pt-12 pb-8">
                 <div className="relative flex flex-col items-center gap-7">

@@ -204,7 +204,6 @@ function __OriginkitBase_InteractiveGrid(props: Partial<InteractiveGridProps>) {
         } as CSSProperties
       }
     >
-      </style>
       <div
         onPointerLeave={onLeave}
         style={{

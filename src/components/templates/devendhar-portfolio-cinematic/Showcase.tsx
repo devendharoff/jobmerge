@@ -346,8 +346,6 @@ function CinematicProjectReveal() {
           })}
         </div>
       </div>
-
-      </style>
     </div>
   );
 }

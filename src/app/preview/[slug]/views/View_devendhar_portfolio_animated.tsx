@@ -18,8 +18,7 @@ export default function View_devendhar_portfolio_animated() {
     const lenis = new Lenis({
       duration: 1.2,
       smoothWheel: true,
-      smoothTouch: true,
-    });
+    } as any);
 
     const raf = (time: number) => {
       lenis.raf(time * 1000);

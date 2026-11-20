@@ -57,6 +57,17 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
     }, 600);
   };
 
+  const handleDemoLogin = () => {
+    setIsLoading(true);
+    setTimeout(() => {
+      setIsLoading(false);
+      onSuccess({
+        name: 'Alexander Wright',
+        email: 'alex.wright@executive.io'
+      });
+    }, 400);
+  };
+
   return (
     <div className="min-h-screen w-full flex bg-[#f8fafc] text-slate-800 font-sans">
       
