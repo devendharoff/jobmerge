@@ -162,6 +162,7 @@ export function buildCleanResumeFromUser(
     fontFamily: 'dmsans',
     updatedAt: 'Just now',
     isMaster: true,
+    category: 'manual',
     data: resumeData
   };
 }
@@ -227,6 +228,9 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
   const [activeResumeId, setActiveResumeId] = useState<string>(() => {
     return resumes[0]?.id || `res-${Date.now()}`;
   });
+
+  // Exporting Target Resume (for offscreen 1:1 crisp template capture)
+  const [exportingResume, setExportingResume] = useState<SavedResume | null>(null);
 
   // Active Resume Object
   const activeResume = useMemo(() => {
@@ -625,6 +629,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
       targetJobTitle: tailoringTargetRole,
       targetCompany: tailoringTargetCompany,
       tailoredAt: new Date().toISOString(),
+      category: 'ai',
       data: updatedResumeData
     };
 
@@ -687,10 +692,11 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
   };
 
   // Create new resume flow (strictly user-driven, zero demo data)
-  const handleCreateNewResume = (tpl?: GoResumeTemplate, color?: string) => {
+  const handleCreateNewResume = (tpl?: GoResumeTemplate, color?: string, category: 'manual' | 'ai' = 'manual') => {
     const chosenTpl = tpl || GORESUME_TEMPLATES_CATALOG[0];
     const newResume = buildCleanResumeFromUser(userProfile, chosenTpl);
     newResume.isMaster = false;
+    newResume.category = category;
     if (color) newResume.color = color;
     newResume.title = currentUser.name ? `${currentUser.name}'s Resume (${chosenTpl.name})` : `Untitled Resume (${chosenTpl.name})`;
     setResumes(prev => [newResume, ...prev]);
@@ -867,6 +873,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
         fontFamily: 'dmsans',
         updatedAt: 'Just now',
         isMaster: false,
+        category: 'manual',
         data: extractedResumeData
       };
 
@@ -908,7 +915,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
 
   // Print Resume Handler (Using isolated iframe for 100% vector accuracy without form inputs or blank pages)
   const handlePrintResume = () => {
-    const element = document.getElementById('resume-document');
+    const element = document.getElementById('resume-export-document') || document.getElementById('resume-document') || document.getElementById('resume-print-wrapper');
     if (element) {
       printResumeDocument(element, `${activeResume.data.personal.name || 'Resume'} - GoResume`);
     } else {
@@ -919,10 +926,18 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
   // Export PDF Handler (Guarantees direct file download with user metadata embedded)
   const handleDownloadPdf = async (targetResume?: SavedResume) => {
     const resumeToExport = targetResume || activeResume;
+    const targetTemplate = findTemplate(resumeToExport.templateId) || selectedTemplate;
     setIsExporting(true);
+    setExportingResume(resumeToExport);
     try {
+      // Allow React one render cycle to mount the exact template and data into #resume-export-document
+      await new Promise(r => setTimeout(r, 60));
+
       const isExportingActiveElement = !targetResume || targetResume.id === activeResume.id;
-      const element = isExportingActiveElement ? document.getElementById('resume-document') : null;
+      const element = document.getElementById('resume-export-document') ||
+                      (isExportingActiveElement ? document.getElementById('resume-document') : null) ||
+                      document.getElementById('resume-print-wrapper');
+
       await downloadResumePdf(
         element, 
         resumeToExport.data as any, 
@@ -934,32 +949,52 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
         { 
           name: resumeToExport.data.personal.name || currentUser.name, 
           email: resumeToExport.data.personal.email || currentUser.email 
-        }
+        },
+        targetTemplate,
+        resumeToExport.color
       );
     } catch (err) {
       console.warn('PDF export fallback to pure vector:', err);
-      generatePureVectorPdf(resumeToExport.data as any, undefined, { 
-        name: resumeToExport.data.personal.name || currentUser.name, 
-        email: resumeToExport.data.personal.email || currentUser.email 
-      });
+      generatePureVectorPdf(
+        resumeToExport.data as any, 
+        undefined, 
+        { 
+          name: resumeToExport.data.personal.name || currentUser.name, 
+          email: resumeToExport.data.personal.email || currentUser.email 
+        },
+        targetTemplate,
+        resumeToExport.color
+      );
     } finally {
+      setExportingResume(null);
       setIsExporting(false);
     }
   };
 
   // Export DOCX Handler
-  const handleDownloadDocx = async () => {
+  const handleDownloadDocx = async (targetResume?: SavedResume) => {
+    const resumeToExport = targetResume || activeResume;
+    const targetTemplate = findTemplate(resumeToExport.templateId) || selectedTemplate;
     setIsExporting(true);
     try {
-      const result = await generateResumeDocxBlob(activeResume.data as any, {
-        paperSize: 'A4',
-        margins: { top: 14.4, right: 14.4, bottom: 14.4, left: 14.4 },
-        bodyFontSize: 10
-      });
+      const result = await generateResumeDocxBlob(
+        resumeToExport.data as any, 
+        {
+          paperSize: 'A4',
+          margins: { top: 14.4, right: 14.4, bottom: 14.4, left: 14.4 },
+          bodyFontSize: 10
+        },
+        {
+          name: resumeToExport.data.personal.name || currentUser.name,
+          email: resumeToExport.data.personal.email || currentUser.email
+        },
+        targetTemplate,
+        resumeToExport.color
+      );
       const url = URL.createObjectURL(result.blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = result.fileName || `${(activeResume.data.personal.name || 'Resume').replace(/\s+/g, '_')}_GoResume.docx`;
+      a.download = result.fileName || `${(resumeToExport.data.personal.name || 'Resume').replace(/\s+/g, '_')}_GoResume.docx`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1010,7 +1045,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
             setActiveResumeId(id);
             setViewMode('editor');
           }}
-          onDownloadResume={handleDownloadPdf}
+          onDownloadResume={(res) => handleDownloadPdf(res)}
           onCreateNew={() => setIsGalleryOpen(true)}
           onTriggerUpload={() => fileInputRef.current?.click()}
           onDuplicateResume={handleDuplicateResume}
@@ -1250,7 +1285,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
             </button>
 
             <button
-              onClick={handleDownloadDocx}
+              onClick={() => handleDownloadDocx()}
               disabled={isExporting}
               className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:text-[#4f46e5] transition-all shadow-2xs"
               title="Export to Microsoft Word (.docx)"
@@ -1417,7 +1452,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           <span>Preview</span>
         </button>
 
-        {/* Tab 3: Tailor */}
+        {/* Tab 3: Plan */}
         <button
           onClick={() => setActiveMobileTab('tailor')}
           className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
@@ -1427,7 +1462,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           }`}
         >
           <Sparkles className="w-3.5 h-3.5" />
-          <span>Tailor</span>
+          <span>Plan</span>
         </button>
       </div>
 
@@ -1463,7 +1498,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
               onOpenTemplateGallery={() => setIsGalleryOpen(true)}
               onOpenPreview={() => setActiveMobileTab('preview')}
               score={atsScore.overallScore || 84}
-              onDownloadPdf={handleDownloadPdf}
+              onDownloadPdf={() => handleDownloadPdf()}
             />
           </div>
         )}
@@ -1592,7 +1627,8 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 }`}
               >
                 <FileText className="w-3.5 h-3.5 text-slate-500" />
-                <span>Content</span>
+                <span className="hidden sm:inline">Manual Content</span>
+                <span className="sm:hidden">Manual</span>
               </button>
               <button
                 onClick={() => setActiveDesktopTab('design')}
@@ -1615,8 +1651,8 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                <span className="hidden sm:inline">Smart Tailor</span>
-                <span className="sm:hidden">Tailor</span>
+                <span className="hidden sm:inline">Optimization Plan</span>
+                <span className="sm:hidden">Plan</span>
               </button>
               <button
                 onClick={() => setActiveDesktopTab('ats')}
@@ -1836,13 +1872,17 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
 
                 {!tailoringResponse ? (
                   <div className="space-y-4">
-                    <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/80 space-y-1">
+                    <div className="p-4 rounded-xl border border-indigo-200 bg-indigo-50/50 space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-black uppercase text-indigo-700 tracking-wider">Category 2 • AI Optimization Plan</span>
+                        <span className="text-[10px] font-bold text-indigo-600 bg-white px-2 py-0.5 rounded-full border border-indigo-200">Non-Destructive</span>
+                      </div>
                       <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                         <Sparkles className="w-4 h-4 text-indigo-600" />
-                        AI-Powered Resume Tailoring
+                        Target Job Description & ATS Action Plan
                       </h3>
                       <p className="text-xs text-slate-600 leading-relaxed">
-                        Align your experience with target job requirements while strictly preserving your authentic history, metrics, and achievements. Master resume remains immutable.
+                        Generate a transparent, 4-phase ATS Optimization Plan with missing keyword analysis, score delta projections, and verified bullet point proposals. Master resume is preserved.
                       </p>
                     </div>
 
@@ -1897,12 +1937,12 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                         {isTailoringLoading ? (
                           <>
                             <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                            <span>Analyzing & Generating Grounded Draft...</span>
+                            <span>Building ATS Optimization Plan...</span>
                           </>
                         ) : (
                           <>
                             <Sparkles className="w-3.5 h-3.5" />
-                            <span>Analyze & Generate Tailored Draft</span>
+                            <span>Generate ATS Optimization Plan</span>
                           </>
                         )}
                       </button>
@@ -2023,12 +2063,14 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 }}
                 className="shadow-2xl rounded-sm bg-white"
               >
-                <GoResumeTemplateRenderer 
-                  template={selectedTemplate}
-                  data={activeResume.data}
-                  color={activeResume.color}
-                  fontFamily={activeResume.fontFamily}
-                />
+                <div id="resume-document" className="w-full h-full">
+                  <GoResumeTemplateRenderer 
+                    template={selectedTemplate}
+                    data={activeResume.data}
+                    color={activeResume.color}
+                    fontFamily={activeResume.fontFamily}
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -2115,6 +2157,26 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           </div>
         </div>
       )}
+
+      {/* ===================================================================== */}
+      {/* OFFSCREEN 1:1 HIGH-FIDELITY PRINT & EXPORT HOST (Unscaled A4 794px) */}
+      {/* Always mounted in DOM so PDF export captures the exact chosen template */}
+      {/* ===================================================================== */}
+      <div 
+        id="resume-export-host" 
+        aria-hidden="true" 
+        className="fixed -left-[9999px] top-0 pointer-events-none opacity-0 select-none -z-50 overflow-visible bg-white" 
+        style={{ width: '794px', minHeight: '1123px' }}
+      >
+        <div id="resume-export-document" style={{ width: '794px', minHeight: '1123px', backgroundColor: '#ffffff' }}>
+          <GoResumeTemplateRenderer
+            template={exportingResume ? (findTemplate(exportingResume.templateId) || selectedTemplate) : selectedTemplate}
+            data={exportingResume ? exportingResume.data : activeResume.data}
+            color={exportingResume ? exportingResume.color : activeResume.color}
+            fontFamily={exportingResume ? exportingResume.fontFamily : activeResume.fontFamily}
+          />
+        </div>
+      </div>
 
     </div>
   );

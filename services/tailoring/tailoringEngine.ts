@@ -348,7 +348,7 @@ export function generateDeterministicTailoring(
     careerStage: stage,
     targetRole: targetRole || 'Target Role',
     targetCompany: targetCompany || 'Target Employer',
-    requirements,
+    requirements: activeRequirements,
     suggestions: validatedSuggestions,
     insights,
     tailoredSkills: tailoredSkills.length > 0 ? tailoredSkills : candidateSkillsList

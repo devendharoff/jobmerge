@@ -18,6 +18,7 @@ export interface SavedResume {
   fontFamily: 'dmsans' | 'inter' | 'poppins' | 'serif' | 'mono';
   updatedAt: string;
   isMaster?: boolean;
+  category?: 'manual' | 'ai';
   targetJobId?: string;
   targetJobTitle?: string;
   targetCompany?: string;
@@ -26,10 +27,19 @@ export interface SavedResume {
   data: ResumeData;
 }
 
+export function getResumeCategory(r: SavedResume): 'manual' | 'ai' {
+  if (r.category) return r.category;
+  if (r.targetJobId || r.tailoredAt || (r.title && r.title.toLowerCase().includes('tailor'))) {
+    return 'ai';
+  }
+  return 'manual';
+}
+
 interface GoResumeDashboardProps {
   resumes: SavedResume[];
   onOpenResume: (resumeId: string) => void;
   onCreateNew: (template?: GoResumeTemplate) => void;
+  onCreateAiResume?: () => void;
   onDuplicateResume: (resumeId: string) => void;
   onDeleteResume: (resumeId: string) => void;
   onOpenTemplateGallery: () => void;
@@ -43,6 +53,7 @@ export default function GoResumeDashboard({
   resumes,
   onOpenResume,
   onCreateNew,
+  onCreateAiResume,
   onDuplicateResume,
   onDeleteResume,
   onOpenTemplateGallery,
@@ -53,12 +64,18 @@ export default function GoResumeDashboard({
 }: GoResumeDashboardProps) {
   const [activeTab, setActiveTab] = useState<'resumes' | 'templates' | 'cover-letters' | 'ats'>('resumes');
   const [dashboardSubTab, setDashboardSubTab] = useState<'resumes' | 'aistudio'>('resumes');
+  const [selectedCategory, setSelectedCategory] = useState<'all' | 'manual' | 'ai'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isBuildChoiceModalOpen, setIsBuildChoiceModalOpen] = useState(false);
   const [activeMoreMenuResumeId, setActiveMoreMenuResumeId] = useState<string | null>(null);
 
+  const manualCount = resumes.filter(r => getResumeCategory(r) === 'manual').length;
+  const aiCount = resumes.filter(r => getResumeCategory(r) === 'ai').length;
+
   // Filtered resumes list
   const filteredResumes = resumes.filter(r => {
+    const cat = getResumeCategory(r);
+    if (selectedCategory !== 'all' && cat !== selectedCategory) return false;
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
     return (
@@ -159,22 +176,180 @@ export default function GoResumeDashboard({
         
         {dashboardSubTab === 'resumes' && (
           <div className="space-y-6">
+
+            {/* TWO PRIMARY RESUME CATEGORY CARDS (Manual vs AI) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              
+              {/* Category 1 Card: Manual Resume */}
+              <div 
+                onClick={() => {
+                  if (selectedCategory === 'manual') setSelectedCategory('all');
+                  else setSelectedCategory('manual');
+                }}
+                className={`p-4 sm:p-5 rounded-2xl border-2 text-left transition-all cursor-pointer relative flex flex-col justify-between space-y-3 ${
+                  selectedCategory === 'manual'
+                    ? 'border-indigo-600 bg-indigo-50/40 shadow-xs ring-2 ring-indigo-600/10'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
+                }`}
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${
+                      selectedCategory === 'manual'
+                        ? 'bg-indigo-600 text-white'
+                        : 'bg-slate-100 text-slate-700'
+                    }`}>
+                      <FileText className="w-3 h-3" />
+                      <span>Category 1 • Manual Resume</span>
+                    </span>
+
+                    {selectedCategory === 'manual' && (
+                      <span className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-black shadow-xs">
+                        ✓
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm sm:text-base font-black text-slate-900 font-display">
+                      One Master Resume for All Jobs
+                    </h3>
+                    <p className="text-xs text-slate-500 font-medium leading-relaxed mt-1">
+                      Handcrafted, fully user-controlled master resume. Pick from 99 ATS templates, fine-tune typography, and maintain 100% authentic human-verified details.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-slate-200/80 flex items-center justify-between text-[11px] font-bold text-slate-600 gap-2">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenTemplateGallery();
+                    }}
+                    className="text-indigo-600 hover:text-indigo-800 font-black flex items-center gap-1"
+                  >
+                    <span>Build Manually</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
+                  <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-extrabold text-[10px]">
+                    {manualCount} {manualCount === 1 ? 'Resume' : 'Resumes'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Category 2 Card: AI-Generated Resume & Optimization Plan */}
+              <div 
+                onClick={() => {
+                  if (selectedCategory === 'ai') setSelectedCategory('all');
+                  else setSelectedCategory('ai');
+                }}
+                className={`p-4 sm:p-5 rounded-2xl border-2 text-left transition-all cursor-pointer relative flex flex-col justify-between space-y-3 ${
+                  selectedCategory === 'ai'
+                    ? 'border-indigo-600 bg-indigo-50/40 shadow-xs ring-2 ring-indigo-600/10'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
+                }`}
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${
+                      selectedCategory === 'ai'
+                        ? 'bg-indigo-600 text-white'
+                        : 'bg-indigo-100 text-indigo-700'
+                    }`}>
+                      <Sparkles className="w-3 h-3" />
+                      <span>Category 2 • AI Optimization Plan</span>
+                    </span>
+
+                    {selectedCategory === 'ai' && (
+                      <span className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-black shadow-xs">
+                        ✓
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm sm:text-base font-black text-slate-900 font-display">
+                      Tailor Per Job Description (AI Plan)
+                    </h3>
+                    <p className="text-xs text-slate-500 font-medium leading-relaxed mt-1">
+                      Target specific job descriptions. Instead of a blind rewrite, generate a step-by-step ATS Optimization Plan with gap analysis and verified Google X-Y-Z bullet points.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-slate-200/80 flex items-center justify-between text-[11px] font-bold text-slate-600 gap-2">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (onCreateAiResume) {
+                        onCreateAiResume();
+                      } else if (resumes.length > 0) {
+                        onOpenResume(resumes[0].id);
+                      } else {
+                        onOpenTemplateGallery();
+                      }
+                    }}
+                    className="text-indigo-600 hover:text-indigo-800 font-black flex items-center gap-1"
+                  >
+                    <span>Create AI Plan</span>
+                    <Sparkles className="w-3 h-3 text-indigo-500" />
+                  </button>
+                  <span className="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">
+                    {aiCount} {aiCount === 1 ? 'Resume' : 'Resumes'}
+                  </span>
+                </div>
+              </div>
+
+            </div>
             
-            {/* Header Title & Summary */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            {/* Header Title & Category Filter Tabs */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
               <div>
                 <h2 className="text-xl font-bold text-slate-900 tracking-tight">
                   Your Resumes
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Manage, duplicate, and download your ATS-tailored career resumes.
+                  Manage, duplicate, and download your manual and AI-tailored career resumes.
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-slate-500">
-                  {filteredResumes.length} {filteredResumes.length === 1 ? 'resume' : 'resumes'} saved
-                </span>
+              {/* Category Filter Pills */}
+              <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl w-max">
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory('all')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                    selectedCategory === 'all'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  All ({resumes.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory('manual')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                    selectedCategory === 'manual'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <FileText className="w-3 h-3 text-slate-500" />
+                  <span>Category 1: Manual ({manualCount})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory('ai')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                    selectedCategory === 'ai'
+                      ? 'bg-white text-indigo-700 shadow-xs'
+                      : 'text-slate-600 hover:text-indigo-700'
+                  }`}
+                >
+                  <Sparkles className="w-3 h-3 text-indigo-600" />
+                  <span>Category 2: AI ({aiCount})</span>
+                </button>
               </div>
             </div>
 
@@ -187,15 +362,25 @@ export default function GoResumeDashboard({
                 <div className="space-y-1 max-w-sm mx-auto">
                   <h3 className="text-base font-bold text-slate-900">No Resumes Found</h3>
                   <p className="text-xs text-slate-500 leading-relaxed">
-                    Create tailored resumes matched to any job in just a few clicks, or upload an existing file.
+                    {selectedCategory === 'manual'
+                      ? 'No manual resumes found. Click below to start handcrafted resume creation.'
+                      : selectedCategory === 'ai'
+                      ? 'No AI-tailored resumes found. Paste a job description to generate an ATS optimization plan.'
+                      : 'Create tailored resumes matched to any job in just a few clicks, or upload an existing file.'}
                   </p>
                 </div>
                 <button
-                  onClick={() => setIsBuildChoiceModalOpen(true)}
+                  onClick={() => {
+                    if (selectedCategory === 'ai' && onCreateAiResume) {
+                      onCreateAiResume();
+                    } else {
+                      setIsBuildChoiceModalOpen(true);
+                    }
+                  }}
                   className="px-5 py-2.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-xl shadow-xs hover:shadow-md transition-all inline-flex items-center gap-2 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>Create Your First Resume</span>
+                  <span>{selectedCategory === 'ai' ? 'Create AI Resume Plan' : 'Create Your First Resume'}</span>
                 </button>
               </div>
             ) : (
@@ -204,6 +389,7 @@ export default function GoResumeDashboard({
                   const tpl = findTemplate(resume.templateId);
                   const atsScore = computeAtsScore(resume.data, tpl);
                   const isMoreOpen = activeMoreMenuResumeId === resume.id;
+                  const isAiResume = getResumeCategory(resume) === 'ai';
 
                   return (
                     <div
@@ -237,9 +423,20 @@ export default function GoResumeDashboard({
 
                         {/* Right Info */}
                         <div className="flex-1 min-w-0 space-y-1.5">
-                          <p className="text-[10px] font-medium text-slate-400">
-                            Updated {resume.updatedAt}
-                          </p>
+                          <div className="flex items-center justify-between gap-1">
+                            <p className="text-[10px] font-medium text-slate-400">
+                              Updated {resume.updatedAt}
+                            </p>
+                            {isAiResume ? (
+                              <span className="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-0.5">
+                                <Sparkles className="w-2.5 h-2.5" /> AI
+                              </span>
+                            ) : (
+                              <span className="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200 flex items-center gap-0.5">
+                                <FileText className="w-2.5 h-2.5" /> Manual
+                              </span>
+                            )}
+                          </div>
 
                           <h3 
                             onClick={() => onOpenResume(resume.id)}

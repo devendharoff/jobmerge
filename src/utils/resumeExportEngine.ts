@@ -78,7 +78,9 @@ export interface ResumeExportSettings {
 export async function generateResumeDocxBlob(
   data: ResumeExportData,
   settings: ResumeExportSettings,
-  userProfile?: { name?: string; email?: string }
+  userProfile?: { name?: string; email?: string },
+  template?: any,
+  accentColor?: string
 ): Promise<{ blob: Blob; fileName: string }> {
   const userName = data.personal.name || userProfile?.name || 'Candidate';
   const roleTitle = data.personal.title || data.targetRole || 'Professional';
@@ -92,6 +94,8 @@ export async function generateResumeDocxBlob(
   const isLetter = settings.paperSize === 'LETTER';
   const pageWidthDxa = isLetter ? 12240 : 11906; // 8.5in or 210mm
   const pageHeightDxa = isLetter ? 15840 : 16838; // 11in or 297mm
+
+  const hexColor = (accentColor || template?.defaultColor || '#00416A').replace('#', '');
 
   const contactItems = [
     data.personal.phone && `Phone: ${data.personal.phone}`,
@@ -114,7 +118,8 @@ export async function generateResumeDocxBlob(
           text: userName,
           bold: true,
           size: 36, // 18pt
-          font: 'Calibri'
+          font: 'Calibri',
+          color: hexColor
         })
       ]
     })
@@ -502,6 +507,26 @@ export async function generateResumeDocxBlob(
  * Guarantees crisp rendering without blank page artifacts by capturing
  * in-place with unscaled transform and waiting for web fonts to load.
  */
+function parseHexColor(hex?: string): [number, number, number] {
+  if (!hex) return [15, 23, 42];
+  const cleaned = hex.replace('#', '').trim();
+  if (cleaned.length === 6) {
+    return [
+      parseInt(cleaned.slice(0, 2), 16) || 15,
+      parseInt(cleaned.slice(2, 4), 16) || 23,
+      parseInt(cleaned.slice(4, 6), 16) || 42
+    ];
+  }
+  if (cleaned.length === 3) {
+    return [
+      parseInt(cleaned[0] + cleaned[0], 16) || 15,
+      parseInt(cleaned[1] + cleaned[1], 16) || 23,
+      parseInt(cleaned[2] + cleaned[2], 16) || 42
+    ];
+  }
+  return [15, 23, 42];
+}
+
 /**
  * Direct programmatic vector PDF generator using jsPDF.
  * Guarantees a direct .pdf file download with exact embedded metadata,
@@ -510,11 +535,15 @@ export async function generateResumeDocxBlob(
 export function generatePureVectorPdf(
   data: ResumeExportData,
   customFileName?: string,
-  userProfile?: { name?: string; email?: string }
+  userProfile?: { name?: string; email?: string },
+  template?: any,
+  accentColor?: string
 ): string {
   const userName = (data.personal?.name || userProfile?.name || 'Candidate').trim();
   const roleTitle = (data.personal?.title || data.targetRole || 'Professional').trim();
   const fileName = customFileName || `${userName.replace(/[^a-zA-Z0-9_\-]/g, '_')}_Resume.pdf`;
+  const templateName = template?.name || 'Standard';
+  const brandRgb = parseHexColor(accentColor || template?.defaultColor || '#00416A');
 
   const pdf = new jsPDF({
     orientation: 'portrait',
@@ -527,11 +556,11 @@ export function generatePureVectorPdf(
     : Array.isArray(data.skills) ? data.skills.join(', ') : '';
 
   pdf.setProperties({
-    title: `${userName} - Professional Resume`,
-    subject: `${roleTitle} Resume`,
+    title: `${userName} - Professional Resume (${templateName})`,
+    subject: `${roleTitle} Resume - ${templateName} Layout`,
     author: userName,
-    keywords: ['Resume', roleTitle, userName, skillsKeywords].filter(Boolean).join(', '),
-    creator: 'JobMerge GoResume Pro - ATS Certified Builder'
+    keywords: ['Resume', roleTitle, userName, templateName, skillsKeywords].filter(Boolean).join(', '),
+    creator: `JobMerge GoResume Pro - ${templateName}`
   });
 
   const cleanText = (t: string) => (t || '')
@@ -547,9 +576,10 @@ export function generatePureVectorPdf(
   const pageWidth = pdf.internal.pageSize.getWidth();
   let y = 45;
 
-  // Header: Name
+  // Header: Name in template brand color
   pdf.setFont('helvetica', 'bold');
-  pdf.setFontSize(18);
+  pdf.setFontSize(20);
+  pdf.setTextColor(brandRgb[0], brandRgb[1], brandRgb[2]);
   pdf.text(cleanText(userName), pageWidth / 2, y, { align: 'center' });
   y += 18;
 
@@ -576,16 +606,17 @@ export function generatePureVectorPdf(
   pdf.text(contacts.join('  •  '), pageWidth / 2, y, { align: 'center' });
   y += 18;
 
-  pdf.setDrawColor(210, 215, 225);
-  pdf.setLineWidth(0.75);
+  // Template Accent Divider Bar
+  pdf.setDrawColor(brandRgb[0], brandRgb[1], brandRgb[2]);
+  pdf.setLineWidth(2);
   pdf.line(margin, y - 4, pageWidth - margin, y - 4);
-  y += 10;
+  y += 12;
 
   // Summary
   if (data.summary) {
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(11);
-    pdf.setTextColor(20, 20, 20);
+    pdf.setTextColor(brandRgb[0], brandRgb[1], brandRgb[2]);
     pdf.text('PROFESSIONAL SUMMARY', margin, y);
     y += 12;
 
@@ -678,14 +709,24 @@ export async function downloadResumePdf(
   element: HTMLElement | null,
   data: ResumeExportData,
   settings: ResumeExportSettings,
-  userProfile?: { name?: string; email?: string }
+  userProfile?: { name?: string; email?: string },
+  template?: any,
+  accentColor?: string
 ): Promise<string> {
   const userName = (data.personal?.name || userProfile?.name || 'Resume').trim();
   const roleTitle = (data.personal?.title || data.targetRole || 'Professional').trim();
   const fileName = `${userName.replace(/[^a-zA-Z0-9_\-]/g, '_')}_Resume.pdf`;
 
-  if (!element) {
-    return generatePureVectorPdf(data, fileName, userProfile);
+  // Robust element resolution: if null or not found, inspect unscaled export host, document, or print wrapper
+  let targetElement = element;
+  if (!targetElement && typeof document !== 'undefined') {
+    targetElement = document.getElementById('resume-export-document') ||
+                    document.getElementById('resume-document') ||
+                    document.getElementById('resume-print-wrapper');
+  }
+
+  if (!targetElement) {
+    return generatePureVectorPdf(data, fileName, userProfile, template, accentColor);
   }
 
   const isLetter = settings.paperSize === 'LETTER';
@@ -706,7 +747,7 @@ export async function downloadResumePdf(
   const prevPlaceholderMinHeight = scaledPlaceholder ? scaledPlaceholder.style.minHeight : '';
 
   let tempContainer: HTMLElement | null = null;
-  let targetElement = element;
+  // targetElement already resolved above
 
   try {
     // If element is already in the live DOM, reset zoom scale temporarily for 1:1 crisp render
@@ -834,7 +875,7 @@ export async function downloadResumePdf(
     return fileName;
   } catch (canvasErr) {
     console.warn('html2canvas render encountered an error, falling back to pure vector PDF export:', canvasErr);
-    return generatePureVectorPdf(data, fileName, userProfile);
+    return generatePureVectorPdf(data, fileName, userProfile, template, accentColor);
   } finally {
     // Restore original zoom and wrapper styles immediately
     if (printWrapper) {
