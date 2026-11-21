@@ -289,9 +289,9 @@ export default function GoResumeDashboard({
                         onOpenTemplateGallery();
                       }
                     }}
-                    className="text-indigo-600 hover:text-indigo-800 font-black flex items-center gap-1"
+                    className="text-indigo-600 hover:text-indigo-800 font-black flex items-center gap-1 cursor-pointer"
                   >
-                    <span>Create AI Plan</span>
+                    <span>Start AI Interview</span>
                     <Sparkles className="w-3 h-3 text-indigo-500" />
                   </button>
                   <span className="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">

@@ -13,6 +13,7 @@ import GoResumeAtsChecker, { computeAtsScore } from './GoResumeAtsChecker';
 import GoResumeTemplateGalleryModal from './GoResumeTemplateGalleryModal';
 import GoResumeMobileWizard from './GoResumeMobileWizard';
 import GoResumeDashboard, { SavedResume } from './GoResumeDashboard';
+import GoResumeAiBuilder from './GoResumeAiBuilder';
 import { generateResumeDocxBlob, downloadResumePdf, generatePureVectorPdf, printResumeDocument } from '../../utils/resumeExportEngine';
 import { extractDocumentTextInBrowser } from '../../utils/browserDocumentExtractor';
 import { classifyResumeText } from '../../utils/resumeClassifier';
@@ -187,8 +188,8 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
     };
   });
 
-  // 2. View Mode: 'dashboard' | 'editor'
-  const [viewMode, setViewMode] = useState<'dashboard' | 'editor'>('dashboard');
+  // 2. View Mode: 'dashboard' | 'editor' | 'ai-builder'
+  const [viewMode, setViewMode] = useState<'dashboard' | 'editor' | 'ai-builder'>('dashboard');
 
   // 3. Saved Resumes List (Strictly user-data driven, zero demo data)
   const [resumes, setResumes] = useState<SavedResume[]>(() => {
@@ -1047,6 +1048,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           }}
           onDownloadResume={(res) => handleDownloadPdf(res)}
           onCreateNew={() => setIsGalleryOpen(true)}
+          onCreateAiResume={() => setViewMode('ai-builder')}
           onTriggerUpload={() => fileInputRef.current?.click()}
           onDuplicateResume={handleDuplicateResume}
           onDeleteResume={handleDeleteResume}
@@ -1097,6 +1099,38 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           </div>
         )}
       </>
+    );
+  }
+
+  // =========================================================================
+  // VIEW 2: AI RESUME BUILDER ("Let's build your resume together.")
+  // =========================================================================
+  if (viewMode === 'ai-builder') {
+    return (
+      <GoResumeAiBuilder
+        currentUser={currentUser}
+        onBackToDashboard={() => setViewMode('dashboard')}
+        onFinishAndOpenStudio={(aiResumeData, title) => {
+          const newResumeId = `res-ai-${Date.now()}`;
+          const newResume: SavedResume = {
+            id: newResumeId,
+            title: title || `${aiResumeData.personal?.name || 'Candidate'} (AI Draft)`,
+            templateId: 'auckland',
+            color: '#4f46e5',
+            fontFamily: 'dmsans',
+            updatedAt: 'Just now',
+            isMaster: false,
+            category: 'ai',
+            tailoredAt: new Date().toISOString(),
+            data: aiResumeData
+          };
+
+          setResumes(prev => [newResume, ...prev]);
+          setActiveResumeId(newResumeId);
+          setViewMode('editor');
+          setActiveDesktopTab('editor');
+        }}
+      />
     );
   }
 

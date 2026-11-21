@@ -2042,6 +2042,181 @@ app.post("/api/ai/extract-project-skills", (req, res) => {
   }
 });
 
+// Ephemeral Token Issuer for Gemini Live Voice Interaction
+app.post("/api/ai/live-token", async (req, res) => {
+  try {
+    const key = process.env.GEMINI_API_KEY;
+    if (!key) {
+      return res.status(503).json({
+        error: "GEMINI_API_KEY environment variable is not configured.",
+        fallbackToText: true
+      });
+    }
+
+    const ai = getAiClient();
+    if (!ai) {
+      return res.status(503).json({
+        error: "GoogleGenAI client could not be initialized.",
+        fallbackToText: true
+      });
+    }
+
+    const token = await (ai as any).authTokens.create({
+      config: {
+        liveEphemeralParameters: {
+          model: 'models/gemini-2.5-flash-native-audio-latest'
+        }
+      }
+    });
+
+    if (!token?.name) {
+      throw new Error("Ephemeral token response was empty.");
+    }
+
+    return res.json({
+      success: true,
+      token: token.name,
+      model: 'models/gemini-2.5-flash-native-audio-latest',
+      wsEndpoint: 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent'
+    });
+  } catch (err: any) {
+    console.error("[Gemini Live Token Error]:", err?.message || err);
+    return res.status(500).json({
+      success: false,
+      error: err?.message || "Failed to mint ephemeral token for Gemini Live.",
+      fallbackToText: true
+    });
+  }
+});
+
+// Conversational AI Resume Interviewer & Extraction Engine
+app.post("/api/ai/resume-interview", async (req, res) => {
+  try {
+    const ai = getAiClient();
+    if (!ai) {
+      return res.status(503).json({ error: "GoogleGenAI client is not initialized" });
+    }
+
+    const { action, messages, currentData, userMessage } = req.body;
+
+    if (action === 'chat') {
+      const historyText = (messages || [])
+        .map((m: { role: string; content: string }) => `${m.role === 'user' ? 'Candidate' : 'Interviewer'}: ${m.content}`)
+        .join('\n');
+
+      const prompt = `
+You are the JobMerge Conversational Resume Interviewer. You act like a world-class, empathetic, highly perceptive executive recruiter and career coach.
+Your goal is to converse with the candidate, understand their background, and turn their experience into a professional resume.
+Keep your responses concise (2 to 4 sentences). Dynamically decide what to ask next based on what the candidate just told you.
+Dig for measurable impact, tools, scale, and specific deliverables. Never invent qualifications.
+If the candidate says "skip" or moves on, acknowledge and move forward.
+
+Conversation so far:
+${historyText}
+Candidate: ${userMessage}
+Interviewer:`;
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-3.5-flash-lite',
+        contents: prompt
+      });
+
+      const reply = response.text?.trim() || "Could you tell me a little more about your recent experience or education?";
+      return res.json({ success: true, reply });
+    }
+
+    if (action === 'extract') {
+      const historyText = (messages || [])
+        .map((m: { role: string; content: string }) => `${m.role === 'user' ? 'Candidate' : 'Interviewer'}: ${m.content}`)
+        .join('\n');
+
+      const prompt = `
+Extract all verified facts from the following resume conversation transcript into structured JSON.
+Do NOT invent unmentioned degrees, dates, metrics, or employers.
+Categorize skills into languages, frameworks, tools, competencies.
+Mark sectionStatus for: personal, education, experience, projects, skills, certifications, summary as "not_started" | "in_progress" | "ready".
+Include nextSuggestedTopic for the next question.
+
+Transcript:
+${historyText}
+
+Previous Data:
+${JSON.stringify(currentData || {}, null, 2)}
+
+Return strictly valid JSON only:
+{
+  "personal": { "name": string, "title": string, "email": string, "phone": string, "location": string, "portfolio": string, "linkedin": string, "github": string },
+  "summary": string,
+  "experience": [{ "company": string, "role": string, "dates": string, "location": string, "description": string, "technologies": string }],
+  "education": [{ "school": string, "degree": string, "year": string, "gpa": string, "coursework": string }],
+  "skills": { "languages": string, "frameworks": string, "tools": string, "competencies": string },
+  "projects": [{ "title": string, "technologies": string, "description": string, "url": string }],
+  "certifications": [string],
+  "sectionStatus": {
+    "personal": "not_started" | "in_progress" | "ready",
+    "education": "not_started" | "in_progress" | "ready",
+    "experience": "not_started" | "in_progress" | "ready",
+    "projects": "not_started" | "in_progress" | "ready",
+    "skills": "not_started" | "in_progress" | "ready",
+    "certifications": "not_started" | "in_progress" | "ready",
+    "summary": "not_started" | "in_progress" | "ready"
+  },
+  "nextSuggestedTopic": string
+}`;
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-3.5-flash-lite',
+        contents: prompt
+      });
+
+      let raw = response.text || '';
+      raw = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+
+      let extractedData: any;
+      try {
+        extractedData = JSON.parse(raw);
+      } catch (e) {
+        extractedData = currentData || {};
+      }
+
+      return res.json({ success: true, data: extractedData });
+    }
+
+    if (action === 'generate_full_resume') {
+      const prompt = `
+Polish the following candidate resume data into an elite, ATS-ready resume draft:
+1. Craft an executive summary.
+2. Upgrade experience and project descriptions using Google X-Y-Z formula and strong action verbs.
+3. Keep all factual constraints strictly accurate.
+Input:
+${JSON.stringify(currentData || {}, null, 2)}
+
+Return strictly valid JSON matching the input ResumeData schema.`;
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-3.5-flash-lite',
+        contents: prompt
+      });
+
+      let raw = response.text || '';
+      raw = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+
+      let finalized = currentData;
+      try {
+        finalized = JSON.parse(raw);
+      } catch (e) {}
+
+      return res.json({ success: true, resumeData: finalized });
+    }
+
+    return res.status(400).json({ error: "Invalid action" });
+  } catch (error: any) {
+    console.error("Error in /api/ai/resume-interview:", error);
+    return res.status(500).json({ error: error.message || "Failed to process interview turn." });
+  }
+});
+
+
 // AI Cover Letter Generator Endpoint
 app.post("/api/generate-cover-letter", async (req, res) => {
   try {

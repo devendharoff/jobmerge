@@ -1,0 +1,1115 @@
+'use client';
+
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { 
+  Mic, MicOff, Send, Sparkles, ArrowRight, ArrowLeft, RefreshCw, 
+  CheckCircle2, Clock, AlertCircle, FileText, ChevronRight, Edit3, 
+  Trash2, Plus, Check, ShieldCheck, X, Volume2, VolumeX, Eye, 
+  Award, Briefcase, GraduationCap, Code, Layers, MessageSquare, 
+  Radio, PhoneOff, Terminal, Sparkle
+} from 'lucide-react';
+import { ResumeData } from './GoResumeTemplateRenderer';
+import { SavedResume } from './GoResumeDashboard';
+import { computeAtsScore, AtsScoreResult } from './GoResumeAtsChecker';
+import { GORESUME_TEMPLATES_CATALOG, findTemplate, GoResumeTemplate } from '../../data/goresumeTemplates';
+
+export interface GoResumeAiBuilderProps {
+  currentUser?: { name: string; email: string };
+  onBackToDashboard: () => void;
+  onFinishAndOpenStudio: (resumeData: ResumeData, title: string) => void;
+}
+
+interface ChatMessage {
+  id: string;
+  role: 'assistant' | 'user' | 'system';
+  content: string;
+  timestamp: string;
+}
+
+type SectionState = 'not_started' | 'in_progress' | 'ready';
+
+interface SectionStatuses {
+  personal: SectionState;
+  education: SectionState;
+  experience: SectionState;
+  projects: SectionState;
+  skills: SectionState;
+  certifications: SectionState;
+  summary: SectionState;
+}
+
+const INITIAL_RESUME_DATA: ResumeData = {
+  personal: {
+    name: '',
+    title: '',
+    email: '',
+    phone: '',
+    location: '',
+    portfolio: '',
+    linkedin: '',
+    github: ''
+  },
+  summary: '',
+  experience: [],
+  education: [],
+  skills: {
+    languages: '',
+    frameworks: '',
+    tools: '',
+    competencies: ''
+  },
+  projects: [],
+  certifications: [],
+  languages: ['English']
+};
+
+export default function GoResumeAiBuilder({
+  currentUser,
+  onBackToDashboard,
+  onFinishAndOpenStudio
+}: GoResumeAiBuilderProps) {
+  // 1. Core State
+  const [sessionStarted, setSessionStarted] = useState<boolean>(false);
+  const [interactionMode, setInteractionMode] = useState<'voice' | 'text'>('text');
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [textInput, setTextInput] = useState('');
+  const [isAiResponding, setIsAiResponding] = useState(false);
+  const [isExtracting, setIsExtracting] = useState(false);
+  const [isFinalizing, setIsFinalizing] = useState(false);
+  const [selectedMobileTab, setSelectedMobileTab] = useState<'interview' | 'extracted' | 'score'>('interview');
+  
+  // 2. Extracted Data State
+  const [extractedData, setExtractedData] = useState<ResumeData>(() => {
+    return {
+      ...INITIAL_RESUME_DATA,
+      personal: {
+        ...INITIAL_RESUME_DATA.personal,
+        name: currentUser?.name || '',
+        email: currentUser?.email || ''
+      }
+    };
+  });
+
+  const [sectionStatuses, setSectionStatuses] = useState<SectionStatuses>({
+    personal: currentUser?.name ? 'in_progress' : 'not_started',
+    education: 'not_started',
+    experience: 'not_started',
+    projects: 'not_started',
+    skills: 'not_started',
+    certifications: 'not_started',
+    summary: 'not_started'
+  });
+
+  // 3. Voice & Microphone Engine State
+  const [isMicActive, setIsMicActive] = useState(false);
+  const [voiceStatus, setVoiceStatus] = useState<'idle' | 'listening' | 'thinking' | 'speaking'>('idle');
+  const [audioLevel, setAudioLevel] = useState<number>(0);
+  const [micError, setMicError] = useState<string | null>(null);
+  const [isMuted, setIsMuted] = useState<boolean>(false);
+
+  // References
+  const chatBottomRef = useRef<HTMLDivElement>(null);
+  const speechRecognitionRef = useRef<any>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
+  const synthRef = useRef<SpeechSynthesis | null>(null);
+
+  // Default reference template for ATS scoring (Auckland - Single Column ATS standard)
+  const referenceTemplate: GoResumeTemplate = useMemo(() => {
+    return findTemplate('auckland') || GORESUME_TEMPLATES_CATALOG[0];
+  }, []);
+
+  // Compute live ATS score based on current extracted data
+  const liveAtsScore: AtsScoreResult = useMemo(() => {
+    return computeAtsScore(extractedData, referenceTemplate);
+  }, [extractedData, referenceTemplate]);
+
+  // Auto-scroll chat to bottom
+  useEffect(() => {
+    chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, isAiResponding]);
+
+  // Clean up audio on unmount
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      synthRef.current = window.speechSynthesis;
+    }
+    return () => {
+      stopVoiceSession();
+      if (synthRef.current?.speaking) {
+        synthRef.current.cancel();
+      }
+    };
+  }, []);
+
+  // 4. Start Session Handlers
+  const handleStartSession = (mode: 'voice' | 'text') => {
+    setSessionStarted(true);
+    setInteractionMode(mode);
+
+    const initialGreeting = currentUser?.name 
+      ? `Hi ${currentUser.name}! I'm your JobMerge AI resume interviewer. Let's build an exceptional, ATS-optimized resume together. To kick off, what is your primary career target or the role you are aiming for?`
+      : `Hello! I'm your JobMerge AI resume interviewer. I'm here to turn your real-world background into a high-impact, ATS-friendly resume. What is your name and the role or field you're targeting?`;
+
+    const welcomeMsg: ChatMessage = {
+      id: `msg-${Date.now()}`,
+      role: 'assistant',
+      content: initialGreeting,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    setMessages([welcomeMsg]);
+
+    if (mode === 'voice') {
+      startVoiceSession(initialGreeting);
+    }
+  };
+
+  // 5. Speech Synthesis Helper for AI voice playback
+  const speakAiResponse = (text: string) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || isMuted) return;
+
+    synthRef.current?.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 1.05;
+    utterance.pitch = 1.0;
+
+    // Pick a natural English voice if available
+    const voices = synthRef.current?.getVoices() || [];
+    const preferredVoice = voices.find(v => (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('David')) && v.lang.startsWith('en'));
+    if (preferredVoice) {
+      utterance.voice = preferredVoice;
+    }
+
+    utterance.onstart = () => {
+      setVoiceStatus('speaking');
+    };
+
+    utterance.onend = () => {
+      setVoiceStatus('listening');
+      // Re-enable mic listener if in voice mode
+      if (isMicActive) {
+        startListeningLoop();
+      }
+    };
+
+    utterance.onerror = () => {
+      setVoiceStatus('listening');
+    };
+
+    synthRef.current?.speak(utterance);
+  };
+
+  // 6. Voice Recognition Listener Loop
+  const startListeningLoop = () => {
+    if (typeof window === 'undefined') return;
+
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setMicError('Speech recognition is not supported in this browser. Please use Google Chrome, Edge, or switch to Text Mode.');
+      setInteractionMode('text');
+      return;
+    }
+
+    try {
+      if (speechRecognitionRef.current) {
+        try { speechRecognitionRef.current.abort(); } catch (e) {}
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = 'en-US';
+
+      recognition.onstart = () => {
+        setVoiceStatus('listening');
+        setMicError(null);
+      };
+
+      recognition.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        if (transcript && transcript.trim()) {
+          handleSendMessage(transcript.trim());
+        }
+      };
+
+      recognition.onerror = (event: any) => {
+        if (event.error !== 'no-speech') {
+          console.warn('Speech recognition error:', event.error);
+        }
+        if (isMicActive && voiceStatus !== 'speaking') {
+          setVoiceStatus('listening');
+        }
+      };
+
+      recognition.onend = () => {
+        if (isMicActive && voiceStatus !== 'speaking' && !isAiResponding) {
+          // Re-arm listener smoothly
+          try { recognition.start(); } catch (e) {}
+        }
+      };
+
+      speechRecognitionRef.current = recognition;
+      recognition.start();
+    } catch (err: any) {
+      console.warn('Error starting speech recognition:', err);
+      setMicError('Could not start microphone listener. Check browser permissions.');
+    }
+  };
+
+  // 7. Voice Session Control
+  const startVoiceSession = async (initialGreeting?: string) => {
+    try {
+      setMicError(null);
+      // Request mic permission
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      setIsMicActive(true);
+      setVoiceStatus(initialGreeting ? 'speaking' : 'listening');
+
+      // Setup audio analyzer for responsive visualizer wave
+      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      const ctx = new AudioCtx();
+      audioContextRef.current = ctx;
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 64;
+      source.connect(analyser);
+
+      const bufferLength = analyser.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+
+      const updateLevel = () => {
+        analyser.getByteFrequencyData(dataArray);
+        let sum = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          sum += dataArray[i];
+        }
+        const avg = sum / bufferLength;
+        setAudioLevel(Math.min(100, Math.round((avg / 255) * 100)));
+        animationFrameRef.current = requestAnimationFrame(updateLevel);
+      };
+      updateLevel();
+
+      if (initialGreeting) {
+        speakAiResponse(initialGreeting);
+      } else {
+        startListeningLoop();
+      }
+    } catch (err: any) {
+      console.error('Microphone access denied or error:', err);
+      setMicError('Microphone permission was denied. Please allow microphone access or switch to Text Mode.');
+      setIsMicActive(false);
+      setInteractionMode('text');
+    }
+  };
+
+  const stopVoiceSession = () => {
+    setIsMicActive(false);
+    setVoiceStatus('idle');
+    if (speechRecognitionRef.current) {
+      try { speechRecognitionRef.current.abort(); } catch (e) {}
+    }
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+    }
+    if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
+      try { audioContextRef.current.close(); } catch (e) {}
+    }
+    if (synthRef.current?.speaking) {
+      synthRef.current.cancel();
+    }
+  };
+
+  // 8. Core Message Dispatch & Continuous Extraction
+  const handleSendMessage = async (textToSend?: string) => {
+    const content = (textToSend || textInput).trim();
+    if (!content || isAiResponding) return;
+
+    setTextInput('');
+
+    // Pause mic listening while AI processes
+    if (speechRecognitionRef.current) {
+      try { speechRecognitionRef.current.abort(); } catch (e) {}
+    }
+
+    const userMsg: ChatMessage = {
+      id: `msg-${Date.now()}`,
+      role: 'user',
+      content,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    const newMessages = [...messages, userMsg];
+    setMessages(newMessages);
+    setIsAiResponding(true);
+    setVoiceStatus('thinking');
+
+    try {
+      // 1. Call AI Interviewer
+      const chatRes = await fetch('/api/ai/resume-interview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'chat',
+          messages: newMessages,
+          currentData: extractedData,
+          userMessage: content
+        })
+      });
+
+      const chatData = await chatRes.json();
+      const aiReply = chatData.reply || "Got that! Could you tell me a little more about your key projects or responsibilities?";
+
+      const aiMsg: ChatMessage = {
+        id: `msg-${Date.now() + 1}`,
+        role: 'assistant',
+        content: aiReply,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+
+      setMessages(prev => [...prev, aiMsg]);
+      setIsAiResponding(false);
+
+      if (interactionMode === 'voice') {
+        speakAiResponse(aiReply);
+      } else {
+        setVoiceStatus('idle');
+      }
+
+      // 2. Trigger non-blocking asynchronous structured extraction in background
+      triggerExtraction([...newMessages, aiMsg]);
+
+    } catch (err) {
+      console.error('Error during AI interview interaction:', err);
+      setIsAiResponding(false);
+      setVoiceStatus('idle');
+      const errorMsg: ChatMessage = {
+        id: `msg-${Date.now() + 1}`,
+        role: 'assistant',
+        content: "I had a brief connection glitch, but I'm ready. Could you repeat that or share your next project?",
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      setMessages(prev => [...prev, errorMsg]);
+    }
+  };
+
+  // Background Structured Information Extraction
+  const triggerExtraction = async (currentHistory: ChatMessage[]) => {
+    setIsExtracting(true);
+    try {
+      const extRes = await fetch('/api/ai/resume-interview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'extract',
+          messages: currentHistory,
+          currentData: extractedData
+        })
+      });
+
+      const extJson = await extRes.json();
+      if (extJson.success && extJson.data) {
+        const d = extJson.data;
+
+        // Merge cleanly without wiping verified user fields
+        setExtractedData(prev => ({
+          personal: {
+            name: d.personal?.name || prev.personal.name,
+            title: d.personal?.title || prev.personal.title,
+            email: d.personal?.email || prev.personal.email,
+            phone: d.personal?.phone || prev.personal.phone,
+            location: d.personal?.location || prev.personal.location,
+            portfolio: d.personal?.portfolio || prev.personal.portfolio,
+            linkedin: d.personal?.linkedin || prev.personal.linkedin,
+            github: d.personal?.github || prev.personal.github,
+            photoUrl: prev.personal.photoUrl
+          },
+          summary: d.summary || prev.summary,
+          experience: Array.isArray(d.experience) && d.experience.length > 0 ? d.experience : prev.experience,
+          education: Array.isArray(d.education) && d.education.length > 0 ? d.education : prev.education,
+          skills: d.skills || prev.skills,
+          projects: Array.isArray(d.projects) && d.projects.length > 0 ? d.projects : prev.projects,
+          certifications: Array.isArray(d.certifications) && d.certifications.length > 0 ? d.certifications : prev.certifications,
+          languages: prev.languages
+        }));
+
+        if (d.sectionStatus) {
+          setSectionStatuses(d.sectionStatus);
+        }
+      }
+    } catch (err) {
+      console.warn('Extraction background sync failed:', err);
+    } finally {
+      setIsExtracting(false);
+    }
+  };
+
+  // 9. Finalize and Handoff to Resume Studio
+  const handleFinalizeAndOpenStudio = async () => {
+    setIsFinalizing(true);
+    stopVoiceSession();
+
+    try {
+      // 1. Run final Google X-Y-Z and summary enhancement pass
+      const polishRes = await fetch('/api/ai/resume-interview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'generate_full_resume',
+          currentData: extractedData
+        })
+      });
+
+      const polishJson = await polishRes.json();
+      const finalData: ResumeData = polishJson.resumeData || extractedData;
+
+      const resumeTitle = finalData.personal.title 
+        ? `${finalData.personal.name || 'AI'} - ${finalData.personal.title} (AI Draft)`
+        : `${finalData.personal.name || 'My'} AI Resume Draft`;
+
+      onFinishAndOpenStudio(finalData, resumeTitle);
+    } catch (err) {
+      console.warn('Final polish fallback to current extracted state:', err);
+      onFinishAndOpenStudio(extractedData, `${extractedData.personal.name || 'AI'} Resume Draft`);
+    } finally {
+      setIsFinalizing(false);
+    }
+  };
+
+  // Helper to format section state badge
+  const renderStatusBadge = (status: SectionState) => {
+    switch (status) {
+      case 'ready':
+        return (
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+            Ready for Review
+          </span>
+        );
+      case 'in_progress':
+        return (
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+            <Clock className="w-3 h-3 text-amber-600" />
+            In Progress
+          </span>
+        );
+      default:
+        return (
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200">
+            Not Started
+          </span>
+        );
+    }
+  };
+
+  // =========================================================================
+  // VIEW: PRE-SESSION WELCOME (Minimal, Premium, Conversation-First)
+  // =========================================================================
+  if (!sessionStarted) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-10 max-w-4xl mx-auto w-full animate-fadeIn">
+        {/* Navigation Back */}
+        <div className="w-full flex items-center justify-between mb-8">
+          <button
+            onClick={onBackToDashboard}
+            className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Dashboard</span>
+          </button>
+
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+            <span>Category 2 • Conversational AI Builder</span>
+          </span>
+        </div>
+
+        {/* Hero Card */}
+        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-8 sm:p-12 text-center max-w-2xl w-full space-y-8">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-indigo-500 text-white flex items-center justify-center mx-auto shadow-md shadow-indigo-500/20">
+            <Sparkles className="w-8 h-8" />
+          </div>
+
+          <div className="space-y-3">
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-display">
+              Let's build your resume together.
+            </h1>
+            <p className="text-sm sm:text-base text-slate-600 max-w-lg mx-auto leading-relaxed font-normal">
+              Tell me about yourself. I'll help turn your experience, education, and skills into a professional resume.
+            </p>
+          </div>
+
+          {/* Primary Action Buttons */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md mx-auto pt-2">
+            <button
+              onClick={() => handleStartSession('voice')}
+              className="py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-3 active:scale-95 cursor-pointer group"
+            >
+              <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <Mic className="w-4 h-4 text-white" />
+              </div>
+              <div className="text-left">
+                <div className="font-extrabold text-sm">Talk to AI</div>
+                <div className="text-[10px] text-white/80 font-normal">Real-time voice interview</div>
+              </div>
+            </button>
+
+            <button
+              onClick={() => handleStartSession('text')}
+              className="py-4 px-6 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200/80 font-bold text-sm transition-all flex items-center justify-center gap-3 active:scale-95 cursor-pointer group"
+            >
+              <div className="w-8 h-8 rounded-full bg-slate-200/80 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <MessageSquare className="w-4 h-4 text-slate-700" />
+              </div>
+              <div className="text-left">
+                <div className="font-extrabold text-sm">Chat with AI</div>
+                <div className="text-[10px] text-slate-500 font-normal">Interactive text interview</div>
+              </div>
+            </button>
+          </div>
+
+          {/* Subtext info */}
+          <div className="pt-4 border-t border-slate-100 flex items-center justify-center gap-6 text-[11px] text-slate-400 font-medium">
+            <span className="flex items-center gap-1.5">
+              <Check className="w-3.5 h-3.5 text-emerald-500" />
+              Adaptive follow-ups
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Check className="w-3.5 h-3.5 text-emerald-500" />
+              Zero invented facts
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Check className="w-3.5 h-3.5 text-emerald-500" />
+              Direct Studio export
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // VIEW: ACTIVE INTERVIEW WORKSPACE
+  // =========================================================================
+  return (
+    <div className="flex-1 flex flex-col h-full bg-[#f8fafc] overflow-hidden">
+      {/* Top Header Bar */}
+      <header className="h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between shrink-0 z-20">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={onBackToDashboard}
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+            title="Back to Dashboard"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+          
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-xs sm:text-sm font-extrabold text-slate-900 font-display">
+                JobMerge AI Resume Interviewer
+              </h2>
+              {interactionMode === 'voice' ? (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-100 text-indigo-700 flex items-center gap-1">
+                  <Radio className="w-3 h-3 text-indigo-600 animate-pulse" />
+                  Voice Mode
+                </span>
+              ) : (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-700 flex items-center gap-1">
+                  <MessageSquare className="w-3 h-3 text-slate-500" />
+                  Text Mode
+                </span>
+              )}
+            </div>
+            <p className="text-[11px] text-slate-400 hidden sm:block">
+              {isExtracting ? 'Extracting resume details in background...' : 'Converting real-world achievements into structured ATS data'}
+            </p>
+          </div>
+        </div>
+
+        {/* Action Controls & Studio Handoff Button */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Mode Switcher */}
+          <div className="flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200/80">
+            <button
+              onClick={() => {
+                if (interactionMode !== 'voice') {
+                  setInteractionMode('voice');
+                  startVoiceSession();
+                }
+              }}
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                interactionMode === 'voice' 
+                  ? 'bg-white text-indigo-700 shadow-xs' 
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <Mic className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Voice</span>
+            </button>
+            <button
+              onClick={() => {
+                if (interactionMode !== 'text') {
+                  setInteractionMode('text');
+                  stopVoiceSession();
+                }
+              }}
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                interactionMode === 'text' 
+                  ? 'bg-white text-indigo-700 shadow-xs' 
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Text</span>
+            </button>
+          </div>
+
+          {/* Finalize Button */}
+          <button
+            onClick={handleFinalizeAndOpenStudio}
+            disabled={isFinalizing}
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-bold text-xs shadow-xs hover:shadow-md transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            {isFinalizing ? (
+              <>
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                <span>Polishing Draft...</span>
+              </>
+            ) : (
+              <>
+                <span>Open in Resume Studio</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </>
+            )}
+          </button>
+        </div>
+      </header>
+
+      {/* Mobile Tab Switcher (< lg) */}
+      <div className="lg:hidden bg-white border-b border-slate-200 px-3 py-1.5 flex items-center justify-around text-xs font-bold text-slate-600">
+        <button
+          onClick={() => setSelectedMobileTab('interview')}
+          className={`py-1 px-3 rounded-lg flex items-center gap-1.5 ${
+            selectedMobileTab === 'interview' ? 'bg-indigo-50 text-indigo-700' : ''
+          }`}
+        >
+          <MessageSquare className="w-3.5 h-3.5" />
+          <span>Interview</span>
+        </button>
+        <button
+          onClick={() => setSelectedMobileTab('extracted')}
+          className={`py-1 px-3 rounded-lg flex items-center gap-1.5 ${
+            selectedMobileTab === 'extracted' ? 'bg-indigo-50 text-indigo-700' : ''
+          }`}
+        >
+          <Layers className="w-3.5 h-3.5" />
+          <span>Extracted Data ({extractedData.experience.length + extractedData.projects.length})</span>
+        </button>
+        <button
+          onClick={() => setSelectedMobileTab('score')}
+          className={`py-1 px-3 rounded-lg flex items-center gap-1.5 ${
+            selectedMobileTab === 'score' ? 'bg-indigo-50 text-indigo-700' : ''
+          }`}
+        >
+          <ShieldCheck className="w-3.5 h-3.5" />
+          <span>ATS Quality ({liveAtsScore.overallScore}%)</span>
+        </button>
+      </div>
+
+      {/* Main Two-Column Layout */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* ================================================================= */}
+        {/* LEFT COLUMN: Conversational Interview Interface (Chat & Voice)    */}
+        {/* ================================================================= */}
+        <div className={`flex-1 flex flex-col bg-white border-r border-slate-200 min-w-0 ${
+          selectedMobileTab !== 'interview' ? 'hidden lg:flex' : 'flex'
+        }`}>
+          {/* Messages Stream */}
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+            {messages.map((m) => {
+              const isAssistant = m.role === 'assistant';
+              return (
+                <div
+                  key={m.id}
+                  className={`flex items-start gap-3 max-w-2xl ${
+                    isAssistant ? 'mr-auto' : 'ml-auto flex-row-reverse'
+                  }`}
+                >
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${
+                    isAssistant 
+                      ? 'bg-gradient-to-tr from-indigo-600 to-indigo-500 text-white shadow-xs' 
+                      : 'bg-slate-200 text-slate-700'
+                  }`}>
+                    {isAssistant ? <Sparkles className="w-4 h-4" /> : 'You'}
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className={`p-4 rounded-2xl text-xs sm:text-sm leading-relaxed ${
+                      isAssistant
+                        ? 'bg-slate-50 border border-slate-200/80 text-slate-800 rounded-tl-xs'
+                        : 'bg-indigo-600 text-white rounded-tr-xs shadow-xs'
+                    }`}>
+                      {m.content}
+                    </div>
+                    <div className={`text-[10px] text-slate-400 px-1 ${!isAssistant ? 'text-right' : ''}`}>
+                      {m.timestamp}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* AI Responding Indicator */}
+            {isAiResponding && (
+              <div className="flex items-start gap-3 max-w-2xl mr-auto animate-pulse">
+                <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                  <Sparkles className="w-4 h-4 animate-spin" />
+                </div>
+                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 rounded-tl-xs flex items-center gap-2 text-xs text-slate-500 font-medium">
+                  <div className="w-2 h-2 rounded-full bg-indigo-500 animate-bounce" />
+                  <div className="w-2 h-2 rounded-full bg-indigo-500 animate-bounce delay-150" />
+                  <div className="w-2 h-2 rounded-full bg-indigo-500 animate-bounce delay-300" />
+                  <span>AI Interviewer is formulating follow-up...</span>
+                </div>
+              </div>
+            )}
+
+            <div ref={chatBottomRef} />
+          </div>
+
+          {/* Voice Visualizer Banner (When in Voice Mode) */}
+          {interactionMode === 'voice' && (
+            <div className="p-4 bg-indigo-50/70 border-t border-indigo-100 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="relative">
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                    voiceStatus === 'listening' 
+                      ? 'bg-emerald-500 text-white ring-4 ring-emerald-200 animate-pulse' 
+                      : voiceStatus === 'speaking'
+                      ? 'bg-indigo-600 text-white ring-4 ring-indigo-200'
+                      : voiceStatus === 'thinking'
+                      ? 'bg-amber-500 text-white ring-4 ring-amber-200'
+                      : 'bg-slate-300 text-slate-600'
+                  }`}>
+                    {isMicActive ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
+                    <span>
+                      {voiceStatus === 'listening' && 'Listening to you... (Speak naturally)'}
+                      {voiceStatus === 'speaking' && 'AI Interviewer speaking...'}
+                      {voiceStatus === 'thinking' && 'Processing your response...'}
+                      {voiceStatus === 'idle' && 'Microphone standby'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    Feel free to speak, interrupt, or say "skip" anytime.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setIsMuted(prev => !prev)}
+                  className={`p-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                    isMuted 
+                      ? 'bg-rose-50 border-rose-200 text-rose-700' 
+                      : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                  }`}
+                  title={isMuted ? 'Unmute AI' : 'Mute AI'}
+                >
+                  {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                </button>
+
+                <button
+                  onClick={stopVoiceSession}
+                  className="px-3 py-2 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
+                >
+                  <PhoneOff className="w-3.5 h-3.5" />
+                  <span>End Voice</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Microphone Permission Warning if Error */}
+          {micError && (
+            <div className="px-4 py-2 bg-rose-50 border-t border-rose-200 text-xs text-rose-700 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{micError}</span>
+              </div>
+              <button 
+                onClick={() => setMicError(null)}
+                className="text-rose-500 hover:text-rose-800"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
+          {/* Bottom Chat Input Form */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSendMessage();
+            }}
+            className="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0"
+          >
+            <input
+              type="text"
+              value={textInput}
+              onChange={(e) => setTextInput(e.target.value)}
+              placeholder={interactionMode === 'voice' ? "You can also type here..." : "Type your answer or ask anything (e.g. 'I led a team of 4...')..."}
+              className="flex-1 px-4 py-2.5 text-xs sm:text-sm bg-slate-50 rounded-xl border border-slate-200 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 outline-none transition-all placeholder:text-slate-400"
+            />
+
+            <button
+              type="submit"
+              disabled={!textInput.trim() || isAiResponding}
+              className="p-2.5 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white disabled:opacity-40 transition-all cursor-pointer shrink-0 shadow-xs"
+              title="Send Response"
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          </form>
+        </div>
+
+        {/* ================================================================= */}
+        {/* RIGHT COLUMN: Live Extracted Resume & Quality Tracker Panel       */}
+        {/* ================================================================= */}
+        <div className={`w-full lg:w-96 xl:w-[420px] bg-slate-50 flex flex-col overflow-y-auto p-4 sm:p-5 space-y-5 shrink-0 ${
+          selectedMobileTab === 'interview' ? 'hidden lg:flex' : 'flex'
+        }`}>
+          {/* Header Status */}
+          <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <h3 className="text-xs sm:text-sm font-black text-slate-900 font-display">
+                Live Extracted Information
+              </h3>
+              <p className="text-[11px] text-slate-500">
+                Updating automatically as you talk with the AI
+              </p>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              {isExtracting ? (
+                <span className="flex items-center gap-1 text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">
+                  <RefreshCw className="w-3 h-3 animate-spin" />
+                  Syncing
+                </span>
+              ) : (
+                <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                  <Check className="w-3 h-3" />
+                  Live
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Section Progress Overview Bar */}
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs space-y-3">
+            <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+              <span>Resume Completeness</span>
+              <span className="text-indigo-600 font-black">{liveAtsScore.completenessScore}%</span>
+            </div>
+            <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div 
+                className="h-full bg-gradient-to-r from-indigo-500 to-indigo-600 rounded-full transition-all duration-500"
+                style={{ width: `${Math.min(100, liveAtsScore.completenessScore)}%` }}
+              />
+            </div>
+
+            {/* Checklist of Section Badges */}
+            <div className="grid grid-cols-2 gap-2 pt-1 text-[11px]">
+              <div className="flex items-center justify-between p-1.5 rounded-lg bg-slate-50">
+                <span className="font-semibold text-slate-600">Personal Info</span>
+                {renderStatusBadge(sectionStatuses.personal)}
+              </div>
+              <div className="flex items-center justify-between p-1.5 rounded-lg bg-slate-50">
+                <span className="font-semibold text-slate-600">Education</span>
+                {renderStatusBadge(sectionStatuses.education)}
+              </div>
+              <div className="flex items-center justify-between p-1.5 rounded-lg bg-slate-50">
+                <span className="font-semibold text-slate-600">Experience</span>
+                {renderStatusBadge(sectionStatuses.experience)}
+              </div>
+              <div className="flex items-center justify-between p-1.5 rounded-lg bg-slate-50">
+                <span className="font-semibold text-slate-600">Projects</span>
+                {renderStatusBadge(sectionStatuses.projects)}
+              </div>
+              <div className="flex items-center justify-between p-1.5 rounded-lg bg-slate-50">
+                <span className="font-semibold text-slate-600">Skills</span>
+                {renderStatusBadge(sectionStatuses.skills)}
+              </div>
+              <div className="flex items-center justify-between p-1.5 rounded-lg bg-slate-50">
+                <span className="font-semibold text-slate-600">Summary</span>
+                {renderStatusBadge(sectionStatuses.summary)}
+              </div>
+            </div>
+          </div>
+
+          {/* SECTION 1: Personal & Contact */}
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5 text-indigo-600" />
+                Target Identity
+              </span>
+              {renderStatusBadge(sectionStatuses.personal)}
+            </div>
+
+            <div className="text-xs space-y-1 pt-1">
+              <div className="font-bold text-slate-900 text-sm">
+                {extractedData.personal.name || <span className="text-slate-400 italic">Name pending...</span>}
+              </div>
+              <div className="text-indigo-600 font-semibold text-xs">
+                {extractedData.personal.title || <span className="text-slate-400 italic font-normal">Target Role pending...</span>}
+              </div>
+              <div className="text-slate-500 text-[11px] flex flex-wrap gap-2 pt-0.5">
+                {extractedData.personal.email && <span>{extractedData.personal.email}</span>}
+                {extractedData.personal.phone && <span>• {extractedData.personal.phone}</span>}
+                {extractedData.personal.location && <span>• {extractedData.personal.location}</span>}
+              </div>
+            </div>
+          </div>
+
+          {/* SECTION 2: Work Experience */}
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                <Briefcase className="w-3.5 h-3.5 text-indigo-600" />
+                Work Experience ({extractedData.experience.length})
+              </span>
+              {renderStatusBadge(sectionStatuses.experience)}
+            </div>
+
+            {extractedData.experience.length === 0 ? (
+              <p className="text-xs text-slate-400 italic pt-1">
+                No work experience recorded yet. Tell the AI about your jobs or internships.
+              </p>
+            ) : (
+              <div className="space-y-3 pt-1">
+                {extractedData.experience.map((exp, idx) => (
+                  <div key={idx} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 text-xs space-y-1">
+                    <div className="font-bold text-slate-900">{exp.role} @ {exp.company}</div>
+                    <div className="text-[10px] text-slate-500 font-medium">{exp.dates} {exp.location ? `• ${exp.location}` : ''}</div>
+                    <p className="text-[11px] text-slate-700 leading-relaxed line-clamp-3">
+                      {exp.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* SECTION 3: Projects */}
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                <Code className="w-3.5 h-3.5 text-indigo-600" />
+                Key Projects ({extractedData.projects.length})
+              </span>
+              {renderStatusBadge(sectionStatuses.projects)}
+            </div>
+
+            {extractedData.projects.length === 0 ? (
+              <p className="text-xs text-slate-400 italic pt-1">
+                No projects added yet. Mention software, research, or creative work to the AI.
+              </p>
+            ) : (
+              <div className="space-y-3 pt-1">
+                {extractedData.projects.map((proj, idx) => (
+                  <div key={idx} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 text-xs space-y-1">
+                    <div className="font-bold text-slate-900">{proj.title}</div>
+                    {proj.technologies && (
+                      <div className="text-[10px] font-mono text-indigo-600">{proj.technologies}</div>
+                    )}
+                    <p className="text-[11px] text-slate-700 leading-relaxed line-clamp-2">
+                      {proj.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* SECTION 4: Education */}
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                <GraduationCap className="w-3.5 h-3.5 text-indigo-600" />
+                Education ({extractedData.education.length})
+              </span>
+              {renderStatusBadge(sectionStatuses.education)}
+            </div>
+
+            {extractedData.education.length === 0 ? (
+              <p className="text-xs text-slate-400 italic pt-1">
+                No degrees recorded. Share your university, major, and graduation year.
+              </p>
+            ) : (
+              <div className="space-y-2 pt-1">
+                {extractedData.education.map((edu, idx) => (
+                  <div key={idx} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 text-xs">
+                    <div className="font-bold text-slate-900">{edu.degree}</div>
+                    <div className="text-[11px] text-slate-600">{edu.school} • {edu.year}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Live ATS Quality Breakdown */}
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                <h4 className="text-xs font-black text-slate-900">ATS Quality Score</h4>
+              </div>
+              <span className="text-sm font-black text-emerald-600">{liveAtsScore.overallScore}/100</span>
+            </div>
+
+            <div className="space-y-2 text-[11px]">
+              <div className="flex items-center justify-between text-slate-600">
+                <span>ATS Readability</span>
+                <span className="font-bold text-slate-900">{liveAtsScore.parsabilityScore}%</span>
+              </div>
+              <div className="flex items-center justify-between text-slate-600">
+                <span>Content Completeness</span>
+                <span className="font-bold text-slate-900">{liveAtsScore.completenessScore}%</span>
+              </div>
+              <div className="flex items-center justify-between text-slate-600">
+                <span>Action Impact (X-Y-Z)</span>
+                <span className="font-bold text-slate-900">{liveAtsScore.impactScore}%</span>
+              </div>
+              <div className="flex items-center justify-between text-slate-600">
+                <span>Skill Keyword Coverage</span>
+                <span className="font-bold text-slate-900">{liveAtsScore.skillsScore}%</span>
+              </div>
+            </div>
+
+            <p className="text-[10px] text-slate-400 pt-1 leading-relaxed border-t border-slate-100">
+              Score is calculated transparently against standard ATS parsing rules. No fake scores are generated.
+            </p>
+          </div>
+
+          {/* Action to Finish */}
+          <div className="pt-2">
+            <button
+              onClick={handleFinalizeAndOpenStudio}
+              disabled={isFinalizing}
+              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>Complete & Open in Resume Studio</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
