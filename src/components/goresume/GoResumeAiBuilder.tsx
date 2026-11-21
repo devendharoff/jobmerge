@@ -345,20 +345,21 @@ export default function GoResumeAiBuilder({
     setVoiceStatus('thinking');
 
     try {
-      // 1. Call AI Interviewer
-      const chatRes = await fetch('/api/ai/resume-interview', {
+      setIsExtracting(true);
+      // Single unified turn: conversational response + live fact extraction + incremental resume building
+      const interviewRes = await fetch('/api/ai/resume-interview', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          action: 'chat',
+          action: 'interview',
           messages: newMessages,
           currentData: extractedData,
           userMessage: content
         })
       });
 
-      const chatData = await chatRes.json();
-      const aiReply = chatData.reply || "Got that! Could you tell me a little more about your key projects or responsibilities?";
+      const interviewData = await interviewRes.json();
+      const aiReply = interviewData.reply || "Got that! Could you tell me a little more about your key projects or responsibilities?";
 
       const aiMsg: ChatMessage = {
         id: `msg-${Date.now() + 1}`,
@@ -370,18 +371,47 @@ export default function GoResumeAiBuilder({
       setMessages(prev => [...prev, aiMsg]);
       setIsAiResponding(false);
 
+      // Instantly update extracted resume data and section statuses from this turn
+      if (interviewData.extractedData) {
+        const d = interviewData.extractedData;
+        setExtractedData(prev => ({
+          personal: {
+            name: d.personal?.name || prev.personal.name,
+            title: d.personal?.title || prev.personal.title,
+            email: d.personal?.email || prev.personal.email,
+            phone: d.personal?.phone || prev.personal.phone,
+            location: d.personal?.location || prev.personal.location,
+            portfolio: d.personal?.portfolio || prev.personal.portfolio,
+            linkedin: d.personal?.linkedin || prev.personal.linkedin,
+            github: d.personal?.github || prev.personal.github,
+            photoUrl: prev.personal.photoUrl
+          },
+          summary: d.summary || prev.summary,
+          experience: Array.isArray(d.experience) && d.experience.length > 0 ? d.experience : prev.experience,
+          education: Array.isArray(d.education) && d.education.length > 0 ? d.education : prev.education,
+          skills: d.skills || prev.skills,
+          projects: Array.isArray(d.projects) && d.projects.length > 0 ? d.projects : prev.projects,
+          certifications: Array.isArray(d.certifications) && d.certifications.length > 0 ? d.certifications : prev.certifications,
+          languages: prev.languages
+        }));
+      }
+
+      if (interviewData.sectionStatus) {
+        setSectionStatuses(interviewData.sectionStatus);
+      }
+
+      setIsExtracting(false);
+
       if (interactionMode === 'voice') {
         speakAiResponse(aiReply);
       } else {
         setVoiceStatus('idle');
       }
 
-      // 2. Trigger non-blocking asynchronous structured extraction in background
-      triggerExtraction([...newMessages, aiMsg]);
-
     } catch (err) {
       console.error('Error during AI interview interaction:', err);
       setIsAiResponding(false);
+      setIsExtracting(false);
       setVoiceStatus('idle');
       const errorMsg: ChatMessage = {
         id: `msg-${Date.now() + 1}`,
@@ -393,7 +423,7 @@ export default function GoResumeAiBuilder({
     }
   };
 
-  // Background Structured Information Extraction
+  // Background Structured Information Extraction (optional refresh)
   const triggerExtraction = async (currentHistory: ChatMessage[]) => {
     setIsExtracting(true);
     try {
@@ -401,17 +431,15 @@ export default function GoResumeAiBuilder({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          action: 'extract',
+          action: 'interview',
           messages: currentHistory,
           currentData: extractedData
         })
       });
 
       const extJson = await extRes.json();
-      if (extJson.success && extJson.data) {
-        const d = extJson.data;
-
-        // Merge cleanly without wiping verified user fields
+      if (extJson.success && extJson.extractedData) {
+        const d = extJson.extractedData;
         setExtractedData(prev => ({
           personal: {
             name: d.personal?.name || prev.personal.name,
@@ -433,8 +461,8 @@ export default function GoResumeAiBuilder({
           languages: prev.languages
         }));
 
-        if (d.sectionStatus) {
-          setSectionStatuses(d.sectionStatus);
+        if (extJson.sectionStatus) {
+          setSectionStatuses(extJson.sectionStatus);
         }
       }
     } catch (err) {

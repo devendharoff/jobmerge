@@ -2099,59 +2099,44 @@ app.post("/api/ai/resume-interview", async (req, res) => {
 
     const { action, messages, currentData, userMessage } = req.body;
 
-    if (action === 'chat') {
+    // 1. PRIMARY REAL-TIME CONVERSATIONAL INTERVIEW & EXTRACTION
+    if (!action || action === 'interview' || action === 'chat') {
       const historyText = (messages || [])
         .map((m: { role: string; content: string }) => `${m.role === 'user' ? 'Candidate' : 'Interviewer'}: ${m.content}`)
         .join('\n');
 
       const prompt = `
-You are the JobMerge Conversational Resume Interviewer. You act like a world-class, empathetic, highly perceptive executive recruiter and career coach.
-Your goal is to converse with the candidate, understand their background, and turn their experience into a professional resume.
-Keep your responses concise (2 to 4 sentences). Dynamically decide what to ask next based on what the candidate just told you.
-Dig for measurable impact, tools, scale, and specific deliverables. Never invent qualifications.
-If the candidate says "skip" or moves on, acknowledge and move forward.
+You are the JobMerge Real-Time Conversational AI Resume Interviewer & Builder.
+You have two simultaneous responsibilities in every turn:
+1. CONVERSE: Be an empathetic, elite executive recruiter and career coach. Keep your conversational reply concise (2 to 4 sentences). Speak naturally, acknowledge what the user said, and dynamically ask an intelligent follow-up question.
+2. EXTRACT & BUILD: Incrementally extract all confirmed facts from the conversation into a structured ATS resume matching the ResumeData schema.
 
-Conversation so far:
-${historyText}
-Candidate: ${userMessage}
-Interviewer:`;
+CORE RULES:
+- Never hallucinate or invent unmentioned degrees, companies, dates, or metrics. Only record and refine what the candidate stated or confirmed.
+- When projects or jobs are mentioned, dig for quantifiable results, tools, and scale (e.g. users, performance %, team size) using Google's X-Y-Z formula (Accomplished [X] as measured by [Y] by doing [Z]).
+- If candidate says "skip" or doesn't have experience in a section, gracefully acknowledge and move to the next high-value section.
+- Categorize skills cleanly into languages, frameworks, tools, and competencies.
+- Maintain and update 'sectionStatus' for: personal, education, experience, projects, skills, certifications, summary ("not_started" | "in_progress" | "ready").
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-3.5-flash-lite',
-        contents: prompt
-      });
-
-      const reply = response.text?.trim() || "Could you tell me a little more about your recent experience or education?";
-      return res.json({ success: true, reply });
-    }
-
-    if (action === 'extract') {
-      const historyText = (messages || [])
-        .map((m: { role: string; content: string }) => `${m.role === 'user' ? 'Candidate' : 'Interviewer'}: ${m.content}`)
-        .join('\n');
-
-      const prompt = `
-Extract all verified facts from the following resume conversation transcript into structured JSON.
-Do NOT invent unmentioned degrees, dates, metrics, or employers.
-Categorize skills into languages, frameworks, tools, competencies.
-Mark sectionStatus for: personal, education, experience, projects, skills, certifications, summary as "not_started" | "in_progress" | "ready".
-Include nextSuggestedTopic for the next question.
-
-Transcript:
-${historyText}
-
-Previous Data:
+Current Structured Resume State:
 ${JSON.stringify(currentData || {}, null, 2)}
 
-Return strictly valid JSON only:
+Full Conversation History:
+${historyText}
+Candidate: ${userMessage || (messages && messages[messages.length - 1]?.content) || ''}
+
+Respond with strictly valid JSON only with this structure:
 {
-  "personal": { "name": string, "title": string, "email": string, "phone": string, "location": string, "portfolio": string, "linkedin": string, "github": string },
-  "summary": string,
-  "experience": [{ "company": string, "role": string, "dates": string, "location": string, "description": string, "technologies": string }],
-  "education": [{ "school": string, "degree": string, "year": string, "gpa": string, "coursework": string }],
-  "skills": { "languages": string, "frameworks": string, "tools": string, "competencies": string },
-  "projects": [{ "title": string, "technologies": string, "description": string, "url": string }],
-  "certifications": [string],
+  "reply": "Conversational interviewer response and follow-up question (2-4 sentences max).",
+  "extractedData": {
+    "personal": { "name": string, "title": string, "email": string, "phone": string, "location": string, "portfolio": string, "linkedin": string, "github": string },
+    "summary": string,
+    "experience": [{ "company": string, "role": string, "dates": string, "location": string, "description": string, "technologies": string }],
+    "education": [{ "school": string, "degree": string, "year": string, "gpa": string, "coursework": string }],
+    "skills": { "languages": string, "frameworks": string, "tools": string, "competencies": string },
+    "projects": [{ "title": string, "technologies": string, "description": string, "url": string }],
+    "certifications": [string]
+  },
   "sectionStatus": {
     "personal": "not_started" | "in_progress" | "ready",
     "education": "not_started" | "in_progress" | "ready",
@@ -2172,14 +2157,22 @@ Return strictly valid JSON only:
       let raw = response.text || '';
       raw = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
 
-      let extractedData: any;
       try {
-        extractedData = JSON.parse(raw);
+        const parsed = JSON.parse(raw);
+        return res.json({
+          success: true,
+          reply: parsed.reply || "Got that! Could you tell me a little more about your key projects or responsibilities?",
+          extractedData: parsed.extractedData || currentData,
+          sectionStatus: parsed.sectionStatus,
+          nextSuggestedTopic: parsed.nextSuggestedTopic
+        });
       } catch (e) {
-        extractedData = currentData || {};
+        return res.json({
+          success: true,
+          reply: "I noted that down. What else can you share about your recent projects, work, or skills?",
+          extractedData: currentData
+        });
       }
-
-      return res.json({ success: true, data: extractedData });
     }
 
     if (action === 'generate_full_resume') {

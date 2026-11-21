@@ -78,12 +78,11 @@ async function runAiBuilderTestSuite() {
     assert.match(routeCode, /wsEndpoint/, "Must return secure WebSocket endpoint");
   });
 
-  trackTest("Resume interview route handles chat, extraction, and Google X-Y-Z polish", () => {
+  trackTest("Resume interview route handles unified real-time interview, extraction, and Google X-Y-Z polish", () => {
     const interviewCode = fs.readFileSync(path.resolve("src/app/api/ai/resume-interview/route.ts"), "utf8");
-    assert.match(interviewCode, /action === 'chat'/, "Must handle chat action");
-    assert.match(interviewCode, /action === 'extract'/, "Must handle structured extract action");
+    assert.match(interviewCode, /action === 'interview' \|\| action === 'chat'/, "Must handle unified real-time interview action");
     assert.match(interviewCode, /action === 'generate_full_resume'/, "Must handle full polish action");
-    assert.match(interviewCode, /NEVER invent/, "Must strictly forbid hallucinating facts in system prompt");
+    assert.match(interviewCode, /Never hallucinate/, "Must strictly forbid hallucinating facts in system prompt");
     assert.match(interviewCode, /Google's X-Y-Z formula/, "Must enforce Google X-Y-Z impact structure");
   });
 
