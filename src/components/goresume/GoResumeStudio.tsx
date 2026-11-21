@@ -931,7 +931,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
     setExportingResume(resumeToExport);
     try {
       // Allow React one render cycle to mount the exact template and data into #resume-export-document
-      await new Promise(r => setTimeout(r, 60));
+      await new Promise(r => setTimeout(r, 120));
 
       const isExportingActiveElement = !targetResume || targetResume.id === activeResume.id;
       const element = document.getElementById('resume-export-document') ||

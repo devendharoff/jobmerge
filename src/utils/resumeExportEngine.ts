@@ -528,18 +528,269 @@ function parseHexColor(hex?: string): [number, number, number] {
   return [15, 23, 42];
 }
 
-const cleanVectorText = (t: string) => (t || '')
-  .replace(/\*\*(.*?)\*\*/g, '$1')
-  .replace(/\*(.*?)\*/g, '$1')
-  .replace(/#{1,6}\s+/g, '')
-  .replace(/[`~_]/g, '')
-  .replace(/[^\x00-\x7F]/g, ' ')
-  .replace(/\s+/g, ' ')
-  .trim();
+function cleanVectorText(t?: string): string {
+  if (!t) return '';
+  return t
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/\*(.*?)\*/g, '$1')
+    .replace(/#{1,6}\s+/g, '')
+    .replace(/[`~_]/g, '')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(/•/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function parseVectorBullets(desc?: string): string[] {
+  if (!desc) return [];
+  return desc
+    .split(/\r?\n|•|▪|\* /)
+    .map(line => line.replace(/^[-*•▪\s]+/, '').trim())
+    .filter(line => line.length > 0);
+}
 
 /**
- * 1. SIDEBAR ARCHETYPE VECTOR PDF RENDERER (Auckland, Stockholm, Puffin, Cambridge, etc.)
- * Draws a real two-column sidebar layout tailored to the chosen template design and colors.
+ * 1. TABLE GRID ARCHETYPE VECTOR PDF RENDERER (Caddisfly, Stonefly, Mayfly)
+ * Structured 2-column table grid with bordered cells, shaded left column,
+ * vertical column divider line, and clear tabular layout.
+ */
+function renderTableGridVectorPdf(
+  pdf: jsPDF,
+  data: ResumeExportData,
+  userName: string,
+  roleTitle: string,
+  brandRgb: [number, number, number],
+  templateName: string
+) {
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const margin = 36;
+  const leftColWidth = 135;
+  const tableWidth = pageWidth - (margin * 2);
+  const rightColX = margin + leftColWidth;
+  const rightColWidth = tableWidth - leftColWidth;
+  let y = 36;
+
+  // Header Box
+  pdf.setFillColor(248, 250, 252);
+  pdf.rect(margin, y, tableWidth, 54, 'F');
+  pdf.setDrawColor(203, 213, 225);
+  pdf.setLineWidth(1);
+  pdf.rect(margin, y, tableWidth, 54, 'S');
+
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(20);
+  pdf.setTextColor(brandRgb[0], brandRgb[1], brandRgb[2]);
+  pdf.text(cleanVectorText(userName).toUpperCase(), margin + 14, y + 24);
+
+  if (roleTitle) {
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(9.5);
+    pdf.setTextColor(71, 85, 105);
+    pdf.text(cleanVectorText(roleTitle).toUpperCase(), margin + 14, y + 42);
+  }
+
+  const contacts = [data.personal?.email, data.personal?.phone, data.personal?.location, data.personal?.linkedin]
+    .filter(Boolean)
+    .map(c => cleanVectorText(c!));
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(8);
+  pdf.setTextColor(100, 116, 139);
+  pdf.text(contacts.slice(0, 2).join('   |   '), pageWidth - margin - 14, y + 22, { align: 'right' });
+  if (contacts.length > 2) {
+    pdf.text(contacts.slice(2).join('   |   '), pageWidth - margin - 14, y + 38, { align: 'right' });
+  }
+
+  y += 66;
+
+  // Helper to draw a table row with shaded left category and bordered cells
+  const drawTableRow = (label: string, renderContent: (cx: number, cy: number, cw: number) => number) => {
+    if (y > 720) {
+      pdf.addPage();
+      y = 38;
+    }
+
+    const rowStartY = y;
+    const contentEndY = renderContent(rightColX + 12, rowStartY + 12, rightColWidth - 24);
+    const rowHeight = Math.max(contentEndY - rowStartY + 10, 32);
+
+    // Left column background (Slate-50)
+    pdf.setFillColor(248, 250, 252);
+    pdf.rect(margin, rowStartY, leftColWidth, rowHeight, 'F');
+
+    // Outer row box
+    pdf.setDrawColor(203, 213, 225);
+    pdf.setLineWidth(0.75);
+    pdf.rect(margin, rowStartY, tableWidth, rowHeight, 'S');
+
+    // Vertical column divider line
+    pdf.line(rightColX, rowStartY, rightColX, rowStartY + rowHeight);
+
+    // Left category label
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(9.5);
+    pdf.setTextColor(brandRgb[0], brandRgb[1], brandRgb[2]);
+    pdf.text(label.toUpperCase(), margin + 12, rowStartY + 18);
+
+    y = rowStartY + rowHeight;
+  };
+
+  // 1. Profile / Summary
+  if (data.summary) {
+    drawTableRow('Profile', (cx, cy, cw) => {
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(8.5);
+      pdf.setTextColor(51, 65, 85);
+      const lines = pdf.splitTextToSize(cleanVectorText(data.summary), cw);
+      pdf.text(lines, cx, cy);
+      return cy + (lines.length * 11);
+    });
+  }
+
+  // 2. Experience
+  if (Array.isArray(data.experience) && data.experience.length > 0) {
+    drawTableRow('Experience', (cx, cy, cw) => {
+      let curY = cy;
+      for (const exp of data.experience) {
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(9.5);
+        pdf.setTextColor(15, 23, 42);
+        pdf.text(cleanVectorText(exp.role || 'Role'), cx, curY);
+
+        if (exp.dates) {
+          pdf.setFont('helvetica', 'normal');
+          pdf.setFontSize(8);
+          pdf.setTextColor(100, 116, 139);
+          pdf.text(cleanVectorText(exp.dates), cx + cw, curY, { align: 'right' });
+        }
+        curY += 12;
+
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(8.5);
+        pdf.setTextColor(brandRgb[0], brandRgb[1], brandRgb[2]);
+        pdf.text(cleanVectorText(exp.company || 'Company'), cx, curY);
+        curY += 11;
+
+        if (exp.description) {
+          pdf.setFont('helvetica', 'normal');
+          pdf.setFontSize(8);
+          pdf.setTextColor(51, 65, 85);
+          const bullets = parseVectorBullets(exp.description);
+          if (bullets.length > 0) {
+            for (const b of bullets) {
+              const bLines = pdf.splitTextToSize(`•  ${cleanVectorText(b)}`, cw - 4);
+              pdf.text(bLines, cx + 4, curY);
+              curY += (bLines.length * 10);
+            }
+          } else {
+            const descLines = pdf.splitTextToSize(cleanVectorText(exp.description), cw);
+            pdf.text(descLines, cx, curY);
+            curY += (descLines.length * 10);
+          }
+        }
+        curY += 8;
+      }
+      return curY;
+    });
+  }
+
+  // 3. Education
+  if (Array.isArray(data.education) && data.education.length > 0) {
+    drawTableRow('Education', (cx, cy, cw) => {
+      let curY = cy;
+      for (const edu of data.education) {
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(9);
+        pdf.setTextColor(15, 23, 42);
+        pdf.text(cleanVectorText(edu.degree || 'Degree'), cx, curY);
+
+        if (edu.year) {
+          pdf.setFont('helvetica', 'normal');
+          pdf.setFontSize(8);
+          pdf.setTextColor(100, 116, 139);
+          pdf.text(cleanVectorText(edu.year), cx + cw, curY, { align: 'right' });
+        }
+        curY += 11;
+
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(8.5);
+        pdf.setTextColor(71, 85, 105);
+        pdf.text(cleanVectorText(edu.school || 'University'), cx, curY);
+        if (edu.gpa) {
+          pdf.text(`GPA: ${cleanVectorText(edu.gpa)}`, cx + cw, curY, { align: 'right' });
+        }
+        curY += 14;
+      }
+      return curY;
+    });
+  }
+
+  // 4. Skills / Expertise
+  const skillsList = typeof data.skills === 'object' && data.skills !== null
+    ? Object.values(data.skills).filter(v => typeof v === 'string').join(', ')
+    : Array.isArray(data.skills) ? data.skills.join(', ') : '';
+
+  if (skillsList) {
+    drawTableRow('Expertise', (cx, cy, cw) => {
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(8.5);
+      pdf.setTextColor(51, 65, 85);
+      const items = skillsList.split(/[,•\n]+/).map(s => cleanVectorText(s)).filter(Boolean);
+      const splitSkills = pdf.splitTextToSize(items.join('   •   '), cw);
+      pdf.text(splitSkills, cx, cy);
+      return cy + (splitSkills.length * 11);
+    });
+  }
+
+  // 5. Projects
+  if (Array.isArray(data.projects) && data.projects.length > 0) {
+    drawTableRow('Projects', (cx, cy, cw) => {
+      let curY = cy;
+      for (const proj of data.projects) {
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(9);
+        pdf.setTextColor(15, 23, 42);
+        pdf.text(cleanVectorText(proj.title || 'Project'), cx, curY);
+        if (proj.technologies) {
+          pdf.setFont('helvetica', 'normal');
+          pdf.setFontSize(8);
+          pdf.setTextColor(100, 116, 139);
+          pdf.text(`[${cleanVectorText(proj.technologies)}]`, cx + cw, curY, { align: 'right' });
+        }
+        curY += 11;
+        if (proj.description) {
+          pdf.setFont('helvetica', 'normal');
+          pdf.setFontSize(8);
+          pdf.setTextColor(51, 65, 85);
+          const pLines = pdf.splitTextToSize(cleanVectorText(proj.description), cw);
+          pdf.text(pLines, cx, curY);
+          curY += (pLines.length * 10);
+        }
+        curY += 6;
+      }
+      return curY;
+    });
+  }
+
+  // 6. Certifications
+  if (Array.isArray(data.certifications) && data.certifications.length > 0) {
+    drawTableRow('Certifications', (cx, cy, cw) => {
+      let curY = cy;
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(8.5);
+      pdf.setTextColor(51, 65, 85);
+      for (const cert of data.certifications) {
+        pdf.text(`•  ${cleanVectorText(cert)}`, cx, curY);
+        curY += 11;
+      }
+      return curY;
+    });
+  }
+}
+
+/**
+ * 2. SIDEBAR ARCHETYPE VECTOR PDF RENDERER (Auckland, Stockholm, Puffin, Cambridge, etc.)
  */
 function renderSidebarVectorPdf(
   pdf: jsPDF,
@@ -556,24 +807,22 @@ function renderSidebarVectorPdf(
   const isDarkSidebar = archetype === 'sidebar-dark';
   const isAcademicSidebar = archetype === 'sidebar-academic';
 
-  // Sidebar background fill
-  if (isDarkSidebar) {
-    pdf.setFillColor(24, 32, 47);
-  } else if (isAcademicSidebar) {
-    pdf.setFillColor(245, 245, 240);
-  } else {
-    pdf.setFillColor(248, 250, 252); // sidebar-light
-  }
-  pdf.rect(0, 0, sidebarWidth, pageHeight, 'F');
-
-  // Dividing border line for light sidebar
-  if (!isDarkSidebar) {
-    pdf.setDrawColor(226, 232, 240);
+  const drawSidebarBg = () => {
+    if (isDarkSidebar) {
+      pdf.setFillColor(24, 32, 47);
+    } else if (isAcademicSidebar) {
+      pdf.setFillColor(245, 245, 240);
+    } else {
+      pdf.setFillColor(248, 250, 252);
+    }
+    pdf.rect(0, 0, sidebarWidth, pageHeight, 'F');
+    pdf.setDrawColor(isDarkSidebar ? 51 : 226, isDarkSidebar ? 65 : 232, isDarkSidebar ? 85 : 240);
     pdf.setLineWidth(1);
     pdf.line(sidebarWidth, 0, sidebarWidth, pageHeight);
-  }
+  };
 
-  // --- LEFT SIDEBAR CONTENT ---
+  drawSidebarBg();
+
   let sy = 35;
   const sbMargin = 18;
   const sbTextWidth = sidebarWidth - (sbMargin * 2);
@@ -588,7 +837,6 @@ function renderSidebarVectorPdf(
   pdf.text(initials, sidebarWidth / 2, sy + 23, { align: 'center' });
   sy += 52;
 
-  // Sidebar Section Helper
   const drawSbHeader = (title: string) => {
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(9);
@@ -602,10 +850,10 @@ function renderSidebarVectorPdf(
     pdf.setDrawColor(isDarkSidebar ? 51 : 203, isDarkSidebar ? 65 : 213, isDarkSidebar ? 85 : 225);
     pdf.setLineWidth(0.5);
     pdf.line(sbMargin, sy, sidebarWidth - sbMargin, sy);
-    sy += 10;
+    sy += 11;
   };
 
-  // Contact Info
+  // Contacts
   drawSbHeader('Contact Details');
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(8);
@@ -645,7 +893,7 @@ function renderSidebarVectorPdf(
     sy += 8;
   }
 
-  // Education
+  // Education in Sidebar
   if (Array.isArray(data.education) && data.education.length > 0) {
     drawSbHeader('Education');
     for (const edu of data.education) {
@@ -695,9 +943,12 @@ function renderSidebarVectorPdf(
   pdf.line(mainX, my, pageWidth - 30, my);
   my += 16;
 
-  // Main Section Header Helper
   const drawMainHeader = (title: string) => {
-    if (my > 740) { pdf.addPage(); my = 40; }
+    if (my > 730) {
+      pdf.addPage();
+      drawSidebarBg();
+      my = 40;
+    }
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(10.5);
     pdf.setTextColor(brandRgb[0], brandRgb[1], brandRgb[2]);
@@ -724,7 +975,11 @@ function renderSidebarVectorPdf(
   if (Array.isArray(data.experience) && data.experience.length > 0) {
     drawMainHeader('Work Experience');
     for (const exp of data.experience) {
-      if (my > 720) { pdf.addPage(); my = 40; }
+      if (my > 720) {
+        pdf.addPage();
+        drawSidebarBg();
+        my = 40;
+      }
       pdf.setFont('helvetica', 'bold');
       pdf.setFontSize(10);
       pdf.setTextColor(15, 23, 42);
@@ -748,9 +1003,24 @@ function renderSidebarVectorPdf(
         pdf.setFont('helvetica', 'normal');
         pdf.setFontSize(8.5);
         pdf.setTextColor(51, 65, 85);
-        const splitDesc = pdf.splitTextToSize(cleanVectorText(exp.description), mainWidth);
-        pdf.text(splitDesc, mainX, my);
-        my += splitDesc.length * 10 + 10;
+        const bullets = parseVectorBullets(exp.description);
+        if (bullets.length > 0) {
+          for (const b of bullets) {
+            if (my > 740) {
+              pdf.addPage();
+              drawSidebarBg();
+              my = 40;
+            }
+            const bLines = pdf.splitTextToSize(`•  ${cleanVectorText(b)}`, mainWidth - 4);
+            pdf.text(bLines, mainX + 4, my);
+            my += bLines.length * 10;
+          }
+        } else {
+          const splitDesc = pdf.splitTextToSize(cleanVectorText(exp.description), mainWidth);
+          pdf.text(splitDesc, mainX, my);
+          my += splitDesc.length * 10;
+        }
+        my += 8;
       }
     }
   }
@@ -759,28 +1029,53 @@ function renderSidebarVectorPdf(
   if (Array.isArray(data.projects) && data.projects.length > 0) {
     drawMainHeader('Key Projects');
     for (const proj of data.projects) {
-      if (my > 720) { pdf.addPage(); my = 40; }
+      if (my > 720) {
+        pdf.addPage();
+        drawSidebarBg();
+        my = 40;
+      }
       pdf.setFont('helvetica', 'bold');
       pdf.setFontSize(9.5);
       pdf.setTextColor(15, 23, 42);
       pdf.text(cleanVectorText(proj.title || 'Project'), mainX, my);
-      my += 10;
-
+      if (proj.technologies) {
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(8);
+        pdf.setTextColor(100, 116, 139);
+        pdf.text(`[${cleanVectorText(proj.technologies)}]`, pageWidth - 30, my, { align: 'right' });
+      }
+      my += 12;
       if (proj.description) {
         pdf.setFont('helvetica', 'normal');
         pdf.setFontSize(8.5);
         pdf.setTextColor(51, 65, 85);
-        const splitPDesc = pdf.splitTextToSize(cleanVectorText(proj.description), mainWidth);
-        pdf.text(splitPDesc, mainX, my);
-        my += splitPDesc.length * 10 + 8;
+        const pLines = pdf.splitTextToSize(cleanVectorText(proj.description), mainWidth);
+        pdf.text(pLines, mainX, my);
+        my += pLines.length * 10 + 6;
       }
+    }
+  }
+
+  // Certifications
+  if (Array.isArray(data.certifications) && data.certifications.length > 0) {
+    drawMainHeader('Certifications');
+    for (const cert of data.certifications) {
+      if (my > 740) {
+        pdf.addPage();
+        drawSidebarBg();
+        my = 40;
+      }
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(8.5);
+      pdf.setTextColor(51, 65, 85);
+      pdf.text(`•  ${cleanVectorText(cert)}`, mainX + 4, my);
+      my += 11;
     }
   }
 }
 
 /**
- * 2. MODERN BANNER ARCHETYPE VECTOR PDF RENDERER (Chafer, Osprey, Kestrel, Budgie, etc.)
- * Draws a full-width colored header block across the top with white candidate typography.
+ * 3. MODERN BANNER ARCHETYPE VECTOR PDF RENDERER (Chafer, Osprey, Kestrel, Budgie, etc.)
  */
 function renderModernBannerVectorPdf(
   pdf: jsPDF,
@@ -791,51 +1086,58 @@ function renderModernBannerVectorPdf(
   templateName: string
 ) {
   const pageWidth = pdf.internal.pageSize.getWidth();
-  const bannerHeight = 88;
-
-  // Header banner rectangle
-  pdf.setFillColor(brandRgb[0], brandRgb[1], brandRgb[2]);
-  pdf.rect(0, 0, pageWidth, bannerHeight, 'F');
-
-  // Candidate Name inside banner
-  pdf.setFont('helvetica', 'bold');
-  pdf.setFontSize(22);
-  pdf.setTextColor(255, 255, 255);
-  pdf.text(cleanVectorText(userName), 40, 36);
-
-  // Role Title inside banner
-  if (roleTitle) {
-    pdf.setFont('helvetica', 'normal');
-    pdf.setFontSize(10.5);
-    pdf.setTextColor(255, 255, 255);
-    pdf.text(cleanVectorText(roleTitle).toUpperCase(), 40, 52);
-  }
-
-  // Contact line inside banner
-  const contacts = [
-    data.personal?.email,
-    data.personal?.phone,
-    data.personal?.location,
-    data.personal?.linkedin
-  ].filter(Boolean).map(c => cleanVectorText(c!));
-  pdf.setFontSize(8.5);
-  pdf.setTextColor(230, 235, 245);
-  pdf.text(contacts.join('   |   '), 40, 70);
-
-  // Body below banner
-  let y = bannerHeight + 24;
   const margin = 40;
   const contentWidth = pageWidth - (margin * 2);
 
-  const drawBannerSection = (title: string) => {
-    if (y > 730) { pdf.addPage(); y = 40; }
-    pdf.setFillColor(241, 245, 249);
-    pdf.rect(margin, y - 2, contentWidth, 16, 'F');
+  // Top Full-Width Banner
+  pdf.setFillColor(brandRgb[0], brandRgb[1], brandRgb[2]);
+  pdf.rect(0, 0, pageWidth, 85, 'F');
+
+  // Candidate Name in Banner
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(22);
+  pdf.setTextColor(255, 255, 255);
+  pdf.text(cleanVectorText(userName).toUpperCase(), margin, 42);
+
+  // Role Title
+  if (roleTitle) {
     pdf.setFont('helvetica', 'bold');
-    pdf.setFontSize(9.5);
+    pdf.setFontSize(10.5);
+    pdf.setTextColor(240, 240, 240);
+    pdf.text(cleanVectorText(roleTitle).toUpperCase(), margin, 60);
+  }
+
+  // Sub-banner Contact Bar
+  pdf.setFillColor(248, 250, 252);
+  pdf.rect(0, 85, pageWidth, 26, 'F');
+  pdf.setDrawColor(226, 232, 240);
+  pdf.setLineWidth(0.75);
+  pdf.line(0, 111, pageWidth, 111);
+
+  const contacts = [data.personal?.email, data.personal?.phone, data.personal?.location, data.personal?.linkedin]
+    .filter(Boolean)
+    .map(c => cleanVectorText(c!));
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(8);
+  pdf.setTextColor(71, 85, 105);
+  pdf.text(contacts.join('   •   '), margin, 101);
+
+  let y = 132;
+
+  const drawBannerSection = (title: string) => {
+    if (y > 730) { pdf.addPage(); y = 45; }
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(10.5);
     pdf.setTextColor(brandRgb[0], brandRgb[1], brandRgb[2]);
-    pdf.text(title.toUpperCase(), margin + 8, y + 9);
-    y += 24;
+    pdf.text(title.toUpperCase(), margin, y);
+    y += 4;
+    pdf.setDrawColor(brandRgb[0], brandRgb[1], brandRgb[2]);
+    pdf.setLineWidth(1.2);
+    pdf.line(margin, y, margin + 45, y);
+    pdf.setDrawColor(226, 232, 240);
+    pdf.setLineWidth(0.5);
+    pdf.line(margin + 45, y, pageWidth - margin, y);
+    y += 14;
   };
 
   // Summary
@@ -849,26 +1151,11 @@ function renderModernBannerVectorPdf(
     y += splitSumm.length * 11 + 10;
   }
 
-  // Skills
-  const skillsKeywords = typeof data.skills === 'object' && data.skills !== null
-    ? Object.values(data.skills).filter(v => typeof v === 'string').join(', ')
-    : Array.isArray(data.skills) ? data.skills.join(', ') : '';
-
-  if (skillsKeywords) {
-    drawBannerSection('Skills & Technical Expertise');
-    pdf.setFont('helvetica', 'normal');
-    pdf.setFontSize(9);
-    pdf.setTextColor(51, 65, 85);
-    const splitSk = pdf.splitTextToSize(cleanVectorText(skillsKeywords), contentWidth);
-    pdf.text(splitSk, margin, y);
-    y += splitSk.length * 11 + 10;
-  }
-
   // Experience
   if (Array.isArray(data.experience) && data.experience.length > 0) {
-    drawBannerSection('Professional Experience');
+    drawBannerSection('Work Experience');
     for (const exp of data.experience) {
-      if (y > 720) { pdf.addPage(); y = 40; }
+      if (y > 720) { pdf.addPage(); y = 45; }
       pdf.setFont('helvetica', 'bold');
       pdf.setFontSize(10);
       pdf.setTextColor(15, 23, 42);
@@ -892,9 +1179,47 @@ function renderModernBannerVectorPdf(
         pdf.setFont('helvetica', 'normal');
         pdf.setFontSize(8.5);
         pdf.setTextColor(51, 65, 85);
-        const splitDesc = pdf.splitTextToSize(cleanVectorText(exp.description), contentWidth);
-        pdf.text(splitDesc, margin, y);
-        y += splitDesc.length * 10 + 10;
+        const bullets = parseVectorBullets(exp.description);
+        if (bullets.length > 0) {
+          for (const b of bullets) {
+            if (y > 740) { pdf.addPage(); y = 45; }
+            const bLines = pdf.splitTextToSize(`•  ${cleanVectorText(b)}`, contentWidth - 4);
+            pdf.text(bLines, margin + 4, y);
+            y += bLines.length * 10;
+          }
+        } else {
+          const splitDesc = pdf.splitTextToSize(cleanVectorText(exp.description), contentWidth);
+          pdf.text(splitDesc, margin, y);
+          y += splitDesc.length * 10;
+        }
+        y += 8;
+      }
+    }
+  }
+
+  // Projects
+  if (Array.isArray(data.projects) && data.projects.length > 0) {
+    drawBannerSection('Key Projects');
+    for (const proj of data.projects) {
+      if (y > 720) { pdf.addPage(); y = 45; }
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(9.5);
+      pdf.setTextColor(15, 23, 42);
+      pdf.text(cleanVectorText(proj.title || 'Project'), margin, y);
+      if (proj.technologies) {
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(8);
+        pdf.setTextColor(100, 116, 139);
+        pdf.text(`[${cleanVectorText(proj.technologies)}]`, pageWidth - margin, y, { align: 'right' });
+      }
+      y += 12;
+      if (proj.description) {
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(8.5);
+        pdf.setTextColor(51, 65, 85);
+        const pLines = pdf.splitTextToSize(cleanVectorText(proj.description), contentWidth);
+        pdf.text(pLines, margin, y);
+        y += pLines.length * 10 + 6;
       }
     }
   }
@@ -903,7 +1228,7 @@ function renderModernBannerVectorPdf(
   if (Array.isArray(data.education) && data.education.length > 0) {
     drawBannerSection('Education');
     for (const edu of data.education) {
-      if (y > 720) { pdf.addPage(); y = 40; }
+      if (y > 720) { pdf.addPage(); y = 45; }
       pdf.setFont('helvetica', 'bold');
       pdf.setFontSize(9.5);
       pdf.setTextColor(15, 23, 42);
@@ -917,11 +1242,38 @@ function renderModernBannerVectorPdf(
       y += 14;
     }
   }
+
+  // Skills
+  const skillsKeywords = typeof data.skills === 'object' && data.skills !== null
+    ? Object.values(data.skills).filter(v => typeof v === 'string').join(', ')
+    : Array.isArray(data.skills) ? data.skills.join(', ') : '';
+
+  if (skillsKeywords) {
+    drawBannerSection('Core Competencies');
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(8.5);
+    pdf.setTextColor(51, 65, 85);
+    const splitSk = pdf.splitTextToSize(cleanVectorText(skillsKeywords), contentWidth);
+    pdf.text(splitSk, margin, y);
+    y += splitSk.length * 11 + 10;
+  }
+
+  // Certifications
+  if (Array.isArray(data.certifications) && data.certifications.length > 0) {
+    drawBannerSection('Certifications');
+    for (const cert of data.certifications) {
+      if (y > 740) { pdf.addPage(); y = 45; }
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(8.5);
+      pdf.setTextColor(51, 65, 85);
+      pdf.text(`•  ${cleanVectorText(cert)}`, margin + 4, y);
+      y += 11;
+    }
+  }
 }
 
 /**
- * 3. ACADEMIC FORMAL SERIF ARCHETYPE VECTOR PDF RENDERER (Harvard, Oxford, Cambridge)
- * Features Ivy League classic serif typography, double border dividers, and centered formal layout.
+ * 4. ACADEMIC FORMAL ARCHETYPE VECTOR PDF RENDERER (Harvard, Oxford, etc.)
  */
 function renderAcademicFormalVectorPdf(
   pdf: jsPDF,
@@ -934,231 +1286,181 @@ function renderAcademicFormalVectorPdf(
   const pageWidth = pdf.internal.pageSize.getWidth();
   const margin = 45;
   const contentWidth = pageWidth - (margin * 2);
-  let y = 42;
+  let y = 45;
 
-  // Header: Centered Academic Name in Times Serif
+  // Masthead: Centered Serif Name
   pdf.setFont('times', 'bold');
   pdf.setFontSize(22);
-  pdf.setTextColor(15, 23, 42);
+  pdf.setTextColor(20, 20, 20);
   pdf.text(cleanVectorText(userName).toUpperCase(), pageWidth / 2, y, { align: 'center' });
-  y += 16;
+  y += 18;
 
-  // Academic Subtitle / Role
   if (roleTitle) {
     pdf.setFont('times', 'italic');
-    pdf.setFontSize(11);
-    pdf.setTextColor(71, 85, 105);
+    pdf.setFontSize(10.5);
+    pdf.setTextColor(60, 60, 60);
     pdf.text(cleanVectorText(roleTitle), pageWidth / 2, y, { align: 'center' });
     y += 14;
   }
 
-  // Contact Info
-  const contacts = [
-    data.personal?.email,
-    data.personal?.phone,
-    data.personal?.location,
-    data.personal?.linkedin
-  ].filter(Boolean).map(c => cleanVectorText(c!));
+  // Centered Contact Strip
+  const contacts = [data.personal?.email, data.personal?.phone, data.personal?.location, data.personal?.linkedin]
+    .filter(Boolean)
+    .map(c => cleanVectorText(c!));
   pdf.setFont('times', 'normal');
-  pdf.setFontSize(9);
-  pdf.setTextColor(51, 65, 85);
-  pdf.text(contacts.join('   •   '), pageWidth / 2, y, { align: 'center' });
+  pdf.setFontSize(8.5);
+  pdf.setTextColor(80, 80, 80);
+  pdf.text(contacts.join('   |   '), pageWidth / 2, y, { align: 'center' });
   y += 12;
 
-  // Double Ivy League Horizontal Line
-  pdf.setDrawColor(15, 23, 42);
-  pdf.setLineWidth(1.2);
+  // Double horizontal rule (separated by 3.5pt so they never touch or cut text)
+  pdf.setDrawColor(brandRgb[0], brandRgb[1], brandRgb[2]);
+  pdf.setLineWidth(1);
   pdf.line(margin, y, pageWidth - margin, y);
-  y += 3;
-  pdf.setLineWidth(0.4);
+  y += 3.5;
+  pdf.setLineWidth(0.5);
   pdf.line(margin, y, pageWidth - margin, y);
-  y += 14;
+  y += 16;
 
   const drawAcademicHeader = (title: string) => {
-    if (y > 730) { pdf.addPage(); y = 42; }
+    if (y > 720) { pdf.addPage(); y = 45; }
     pdf.setFont('times', 'bold');
-    pdf.setFontSize(11);
-    pdf.setTextColor(15, 23, 42);
+    pdf.setFontSize(10.5);
+    pdf.setTextColor(brandRgb[0], brandRgb[1], brandRgb[2]);
     pdf.text(title.toUpperCase(), margin, y);
-    y += 3;
-    pdf.setDrawColor(148, 163, 184);
-    pdf.setLineWidth(0.6);
+    y += 4;
+    pdf.setDrawColor(200, 200, 200);
+    pdf.setLineWidth(0.5);
     pdf.line(margin, y, pageWidth - margin, y);
     y += 12;
   };
 
-  // Education First (Classic Academic Format)
+  // Education First (Ivy League / Academic standard)
   if (Array.isArray(data.education) && data.education.length > 0) {
-    drawAcademicHeader('Education & Credentials');
+    drawAcademicHeader('Education');
     for (const edu of data.education) {
+      if (y > 720) { pdf.addPage(); y = 45; }
       pdf.setFont('times', 'bold');
-      pdf.setFontSize(10);
-      pdf.setTextColor(15, 23, 42);
+      pdf.setFontSize(9.5);
+      pdf.setTextColor(20, 20, 20);
       pdf.text(cleanVectorText(edu.school || 'University'), margin, y);
       if (edu.year) {
         pdf.setFont('times', 'normal');
+        pdf.setFontSize(8.5);
         pdf.text(cleanVectorText(edu.year), pageWidth - margin, y, { align: 'right' });
       }
       y += 11;
       pdf.setFont('times', 'italic');
-      pdf.setFontSize(9.5);
-      pdf.setTextColor(51, 65, 85);
-      pdf.text(cleanVectorText(edu.degree || 'Degree'), margin, y);
+      pdf.setFontSize(8.5);
+      pdf.setTextColor(50, 50, 50);
+      pdf.text(cleanVectorText(edu.degree || 'Degree'), margin + 8, y);
+      if (edu.gpa) {
+        pdf.text(`GPA: ${cleanVectorText(edu.gpa)}`, pageWidth - margin, y, { align: 'right' });
+      }
       y += 14;
     }
   }
 
-  // Summary / Research Interest
-  if (data.summary) {
-    drawAcademicHeader('Research & Professional Summary');
-    pdf.setFont('times', 'normal');
-    pdf.setFontSize(9.5);
-    pdf.setTextColor(30, 41, 59);
-    const splitSumm = pdf.splitTextToSize(cleanVectorText(data.summary), contentWidth);
-    pdf.text(splitSumm, margin, y);
-    y += splitSumm.length * 11 + 10;
-  }
-
-  // Experience
+  // Work Experience
   if (Array.isArray(data.experience) && data.experience.length > 0) {
-    drawAcademicHeader('Academic & Professional Appointments');
+    drawAcademicHeader('Experience');
     for (const exp of data.experience) {
-      if (y > 720) { pdf.addPage(); y = 42; }
+      if (y > 720) { pdf.addPage(); y = 45; }
       pdf.setFont('times', 'bold');
-      pdf.setFontSize(10);
-      pdf.setTextColor(15, 23, 42);
+      pdf.setFontSize(9.5);
+      pdf.setTextColor(20, 20, 20);
       pdf.text(cleanVectorText(exp.role || 'Role'), margin, y);
       if (exp.dates) {
         pdf.setFont('times', 'normal');
+        pdf.setFontSize(8.5);
         pdf.text(cleanVectorText(exp.dates), pageWidth - margin, y, { align: 'right' });
       }
       y += 11;
       pdf.setFont('times', 'italic');
-      pdf.setFontSize(9.5);
-      pdf.setTextColor(71, 85, 105);
-      pdf.text(cleanVectorText(exp.company || 'Institution'), margin, y);
+      pdf.setFontSize(9);
+      pdf.setTextColor(brandRgb[0], brandRgb[1], brandRgb[2]);
+      pdf.text(cleanVectorText(exp.company || 'Company'), margin + 8, y);
       y += 10;
 
       if (exp.description) {
         pdf.setFont('times', 'normal');
-        pdf.setFontSize(9);
-        pdf.setTextColor(30, 41, 59);
-        const splitDesc = pdf.splitTextToSize(cleanVectorText(exp.description), contentWidth);
-        pdf.text(splitDesc, margin, y);
-        y += splitDesc.length * 11 + 10;
+        pdf.setFontSize(8.5);
+        pdf.setTextColor(50, 50, 50);
+        const bullets = parseVectorBullets(exp.description);
+        if (bullets.length > 0) {
+          for (const b of bullets) {
+            if (y > 740) { pdf.addPage(); y = 45; }
+            const bLines = pdf.splitTextToSize(`•  ${cleanVectorText(b)}`, contentWidth - 12);
+            pdf.text(bLines, margin + 8, y);
+            y += bLines.length * 10;
+          }
+        } else {
+          const splitD = pdf.splitTextToSize(cleanVectorText(exp.description), contentWidth - 8);
+          pdf.text(splitD, margin + 8, y);
+          y += splitD.length * 10;
+        }
+        y += 8;
       }
+    }
+  }
+
+  // Projects
+  if (Array.isArray(data.projects) && data.projects.length > 0) {
+    drawAcademicHeader('Projects & Publications');
+    for (const proj of data.projects) {
+      if (y > 720) { pdf.addPage(); y = 45; }
+      pdf.setFont('times', 'bold');
+      pdf.setFontSize(9.5);
+      pdf.setTextColor(20, 20, 20);
+      pdf.text(cleanVectorText(proj.title || 'Project'), margin, y);
+      if (proj.technologies) {
+        pdf.setFont('times', 'normal');
+        pdf.setFontSize(8);
+        pdf.text(`[${cleanVectorText(proj.technologies)}]`, pageWidth - margin, y, { align: 'right' });
+      }
+      y += 11;
+      if (proj.description) {
+        pdf.setFont('times', 'normal');
+        pdf.setFontSize(8.5);
+        pdf.setTextColor(50, 50, 50);
+        const pLines = pdf.splitTextToSize(cleanVectorText(proj.description), contentWidth - 8);
+        pdf.text(pLines, margin + 8, y);
+        y += pLines.length * 10 + 6;
+      }
+    }
+  }
+
+  // Skills
+  const skillsKeywords = typeof data.skills === 'object' && data.skills !== null
+    ? Object.values(data.skills).filter(v => typeof v === 'string').join(', ')
+    : Array.isArray(data.skills) ? data.skills.join(', ') : '';
+
+  if (skillsKeywords) {
+    drawAcademicHeader('Skills & Competencies');
+    pdf.setFont('times', 'normal');
+    pdf.setFontSize(8.5);
+    pdf.setTextColor(50, 50, 50);
+    const splitSk = pdf.splitTextToSize(cleanVectorText(skillsKeywords), contentWidth);
+    pdf.text(splitSk, margin, y);
+    y += splitSk.length * 11 + 10;
+  }
+
+  // Certifications
+  if (Array.isArray(data.certifications) && data.certifications.length > 0) {
+    drawAcademicHeader('Certifications & Honors');
+    for (const cert of data.certifications) {
+      if (y > 740) { pdf.addPage(); y = 45; }
+      pdf.setFont('times', 'normal');
+      pdf.setFontSize(8.5);
+      pdf.setTextColor(50, 50, 50);
+      pdf.text(`•  ${cleanVectorText(cert)}`, margin + 8, y);
+      y += 11;
     }
   }
 }
 
 /**
- * 4. TABLE GRID ARCHETYPE VECTOR PDF RENDERER (Caddisfly, Stonefly, Mayfly)
- * Two-column table layout with category/dates on the left column and rich details on the right.
- */
-function renderTableGridVectorPdf(
-  pdf: jsPDF,
-  data: ResumeExportData,
-  userName: string,
-  roleTitle: string,
-  brandRgb: [number, number, number],
-  templateName: string
-) {
-  const pageWidth = pdf.internal.pageSize.getWidth();
-  const margin = 36;
-  const leftColWidth = 135;
-  const rightColX = margin + leftColWidth + 15;
-  const rightColWidth = pageWidth - rightColX - margin;
-  let y = 38;
-
-  // Header Box
-  pdf.setFillColor(248, 250, 252);
-  pdf.rect(margin, y, pageWidth - (margin * 2), 52, 'F');
-  pdf.setDrawColor(226, 232, 240);
-  pdf.rect(margin, y, pageWidth - (margin * 2), 52, 'S');
-
-  pdf.setFont('helvetica', 'bold');
-  pdf.setFontSize(20);
-  pdf.setTextColor(brandRgb[0], brandRgb[1], brandRgb[2]);
-  pdf.text(cleanVectorText(userName), margin + 14, y + 24);
-
-  if (roleTitle) {
-    pdf.setFont('helvetica', 'normal');
-    pdf.setFontSize(10);
-    pdf.setTextColor(71, 85, 105);
-    pdf.text(cleanVectorText(roleTitle).toUpperCase(), margin + 14, y + 40);
-  }
-
-  const contacts = [data.personal?.email, data.personal?.phone, data.personal?.location].filter(Boolean).map(c => cleanVectorText(c!));
-  pdf.setFontSize(8);
-  pdf.setTextColor(100, 116, 139);
-  pdf.text(contacts.join('  •  '), pageWidth - margin - 14, y + 24, { align: 'right' });
-  y += 66;
-
-  const drawTableRow = (label: string, renderRight: () => number) => {
-    if (y > 730) { pdf.addPage(); y = 38; }
-    const startY = y;
-
-    // Left label box
-    pdf.setFont('helvetica', 'bold');
-    pdf.setFontSize(9);
-    pdf.setTextColor(brandRgb[0], brandRgb[1], brandRgb[2]);
-    pdf.text(label.toUpperCase(), margin, y + 10);
-
-    const endY = renderRight();
-    const rowHeight = Math.max(endY - startY, 24);
-
-    // Subtle horizontal divider line
-    pdf.setDrawColor(226, 232, 240);
-    pdf.setLineWidth(0.5);
-    pdf.line(margin, startY + rowHeight + 4, pageWidth - margin, startY + rowHeight + 4);
-    y = startY + rowHeight + 14;
-  };
-
-  // Summary row
-  if (data.summary) {
-    drawTableRow('Profile', () => {
-      pdf.setFont('helvetica', 'normal');
-      pdf.setFontSize(8.5);
-      pdf.setTextColor(51, 65, 85);
-      const splitS = pdf.splitTextToSize(cleanVectorText(data.summary), rightColWidth);
-      pdf.text(splitS, rightColX, y + 8);
-      return y + (splitS.length * 10) + 10;
-    });
-  }
-
-  // Experience row
-  if (Array.isArray(data.experience) && data.experience.length > 0) {
-    drawTableRow('Experience', () => {
-      let ry = y + 8;
-      for (const exp of data.experience) {
-        pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(9.5);
-        pdf.setTextColor(15, 23, 42);
-        pdf.text(`${cleanVectorText(exp.role || 'Role')} — ${cleanVectorText(exp.company || 'Company')}`, rightColX, ry);
-        if (exp.dates) {
-          pdf.setFont('helvetica', 'normal');
-          pdf.setFontSize(8);
-          pdf.setTextColor(100, 116, 139);
-          pdf.text(cleanVectorText(exp.dates), pageWidth - margin, ry, { align: 'right' });
-        }
-        ry += 11;
-        if (exp.description) {
-          pdf.setFont('helvetica', 'normal');
-          pdf.setFontSize(8.5);
-          pdf.setTextColor(51, 65, 85);
-          const splitD = pdf.splitTextToSize(cleanVectorText(exp.description), rightColWidth);
-          pdf.text(splitD, rightColX, ry);
-          ry += splitD.length * 10 + 6;
-        }
-      }
-      return ry;
-    });
-  }
-}
-
-/**
- * 5. SINGLE-COLUMN ATS ACCENT-BAR RENDERER (Shark, Falcon, Jaguar, Wolf, Cheetah, etc.)
- * High-performing ATS single-column layout with left solid accent bars on section titles.
+ * 5. SINGLE-COLUMN ATS ACCENT-BAR RENDERER (Shark, Falcon, Canary, Wolf, Cheetah, etc.)
  */
 function renderAtsVectorPdf(
   pdf: jsPDF,
@@ -1178,48 +1480,48 @@ function renderAtsVectorPdf(
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(20);
   pdf.setTextColor(brandRgb[0], brandRgb[1], brandRgb[2]);
-  pdf.text(cleanVectorText(userName), pageWidth / 2, y, { align: 'center' });
-  y += 18;
+  pdf.text(cleanVectorText(userName).toUpperCase(), margin, y);
+  y += 16;
 
-  // Role
+  // Role Title
   if (roleTitle) {
-    pdf.setFont('helvetica', 'normal');
-    pdf.setFontSize(11);
-    pdf.setTextColor(80, 80, 80);
-    pdf.text(cleanVectorText(roleTitle).toUpperCase(), pageWidth / 2, y, { align: 'center' });
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(10.5);
+    pdf.setTextColor(71, 85, 105);
+    pdf.text(cleanVectorText(roleTitle).toUpperCase(), margin, y);
     y += 14;
   }
 
-  // Contact Info
+  // Contact line
+  const contacts = [data.personal?.email, data.personal?.phone, data.personal?.location, data.personal?.linkedin]
+    .filter(Boolean)
+    .map(c => cleanVectorText(c!));
   pdf.setFont('helvetica', 'normal');
-  pdf.setFontSize(9);
-  pdf.setTextColor(60, 60, 60);
-  const contacts = [
-    data.personal?.email,
-    data.personal?.phone,
-    data.personal?.location,
-    data.personal?.linkedin,
-    data.personal?.portfolio || data.personal?.github
-  ].filter(Boolean).map(c => cleanVectorText(c!));
-  pdf.text(contacts.join('  •  '), pageWidth / 2, y, { align: 'center' });
-  y += 16;
+  pdf.setFontSize(8);
+  pdf.setTextColor(100, 116, 139);
+  pdf.text(contacts.join('   •   '), margin, y);
+  y += 10;
 
-  // Template Accent Divider Bar
-  pdf.setDrawColor(brandRgb[0], brandRgb[1], brandRgb[2]);
-  pdf.setLineWidth(2);
-  pdf.line(margin, y - 4, pageWidth - margin, y - 4);
-  y += 12;
+  // Thin dividing line
+  pdf.setDrawColor(226, 232, 240);
+  pdf.setLineWidth(0.75);
+  pdf.line(margin, y, pageWidth - margin, y);
+  y += 16;
 
   const drawAtsHeader = (title: string) => {
     if (y > 730) { pdf.addPage(); y = 45; }
     // Solid vertical accent bar
     pdf.setFillColor(brandRgb[0], brandRgb[1], brandRgb[2]);
-    pdf.rect(margin, y - 9, 4, 12, 'F');
+    pdf.rect(margin, y - 9, 3.5, 12, 'F');
 
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(10.5);
-    pdf.setTextColor(15, 23, 42);
-    pdf.text(title.toUpperCase(), margin + 10, y);
+    pdf.setTextColor(brandRgb[0], brandRgb[1], brandRgb[2]);
+    pdf.text(title.toUpperCase(), margin + 9, y);
+    y += 4;
+    pdf.setDrawColor(226, 232, 240);
+    pdf.setLineWidth(0.5);
+    pdf.line(margin, y, pageWidth - margin, y);
     y += 12;
   };
 
@@ -1227,26 +1529,11 @@ function renderAtsVectorPdf(
   if (data.summary) {
     drawAtsHeader('Professional Summary');
     pdf.setFont('helvetica', 'normal');
-    pdf.setFontSize(9.5);
-    pdf.setTextColor(50, 50, 50);
-    const splitSummary = pdf.splitTextToSize(cleanVectorText(data.summary), contentWidth);
-    pdf.text(splitSummary, margin, y);
-    y += splitSummary.length * 12 + 10;
-  }
-
-  // Skills
-  const skillsKeywords = typeof data.skills === 'object' && data.skills !== null
-    ? Object.values(data.skills).filter(v => typeof v === 'string').join(', ')
-    : Array.isArray(data.skills) ? data.skills.join(', ') : '';
-
-  if (skillsKeywords) {
-    drawAtsHeader('Core Competencies & Technical Skills');
-    pdf.setFont('helvetica', 'normal');
-    pdf.setFontSize(9.5);
-    pdf.setTextColor(50, 50, 50);
-    const splitSkills = pdf.splitTextToSize(cleanVectorText(skillsKeywords), contentWidth);
-    pdf.text(splitSkills, margin, y);
-    y += splitSkills.length * 12 + 10;
+    pdf.setFontSize(8.5);
+    pdf.setTextColor(51, 65, 85);
+    const splitSumm = pdf.splitTextToSize(cleanVectorText(data.summary), contentWidth);
+    pdf.text(splitSumm, margin, y);
+    y += splitSumm.length * 11 + 10;
   }
 
   // Experience
@@ -1255,23 +1542,69 @@ function renderAtsVectorPdf(
     for (const exp of data.experience) {
       if (y > 720) { pdf.addPage(); y = 45; }
       pdf.setFont('helvetica', 'bold');
-      pdf.setFontSize(10);
-      pdf.setTextColor(30, 30, 30);
-      pdf.text(`${cleanVectorText(exp.role || 'Role')}  —  ${cleanVectorText(exp.company || 'Company')}`, margin, y);
+      pdf.setFontSize(9.5);
+      pdf.setTextColor(15, 23, 42);
+      pdf.text(cleanVectorText(exp.role || 'Role'), margin, y);
+
       if (exp.dates) {
         pdf.setFont('helvetica', 'normal');
-        pdf.setTextColor(90, 90, 90);
+        pdf.setFontSize(8);
+        pdf.setTextColor(100, 116, 139);
         pdf.text(cleanVectorText(exp.dates), pageWidth - margin, y, { align: 'right' });
       }
       y += 12;
 
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(8.5);
+      pdf.setTextColor(brandRgb[0], brandRgb[1], brandRgb[2]);
+      pdf.text(cleanVectorText(exp.company || 'Company'), margin, y);
+      y += 10;
+
       if (exp.description) {
         pdf.setFont('helvetica', 'normal');
-        pdf.setFontSize(9);
-        pdf.setTextColor(60, 60, 60);
-        const splitDesc = pdf.splitTextToSize(cleanVectorText(exp.description), contentWidth - 10);
-        pdf.text(splitDesc, margin + 6, y);
-        y += splitDesc.length * 11 + 8;
+        pdf.setFontSize(8);
+        pdf.setTextColor(51, 65, 85);
+        const bullets = parseVectorBullets(exp.description);
+        if (bullets.length > 0) {
+          for (const b of bullets) {
+            if (y > 740) { pdf.addPage(); y = 45; }
+            const bLines = pdf.splitTextToSize(`•  ${cleanVectorText(b)}`, contentWidth - 4);
+            pdf.text(bLines, margin + 4, y);
+            y += bLines.length * 10;
+          }
+        } else {
+          const splitDesc = pdf.splitTextToSize(cleanVectorText(exp.description), contentWidth);
+          pdf.text(splitDesc, margin, y);
+          y += splitDesc.length * 10;
+        }
+        y += 8;
+      }
+    }
+  }
+
+  // Projects
+  if (Array.isArray(data.projects) && data.projects.length > 0) {
+    drawAtsHeader('Key Projects');
+    for (const proj of data.projects) {
+      if (y > 720) { pdf.addPage(); y = 45; }
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(9);
+      pdf.setTextColor(15, 23, 42);
+      pdf.text(cleanVectorText(proj.title || 'Project'), margin, y);
+      if (proj.technologies) {
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(8);
+        pdf.setTextColor(100, 116, 139);
+        pdf.text(`[${cleanVectorText(proj.technologies)}]`, pageWidth - margin, y, { align: 'right' });
+      }
+      y += 12;
+      if (proj.description) {
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(8);
+        pdf.setTextColor(51, 65, 85);
+        const pLines = pdf.splitTextToSize(cleanVectorText(proj.description), contentWidth);
+        pdf.text(pLines, margin, y);
+        y += pLines.length * 10 + 6;
       }
     }
   }
@@ -1282,15 +1615,44 @@ function renderAtsVectorPdf(
     for (const edu of data.education) {
       if (y > 720) { pdf.addPage(); y = 45; }
       pdf.setFont('helvetica', 'bold');
-      pdf.setFontSize(9.5);
-      pdf.setTextColor(30, 30, 30);
+      pdf.setFontSize(9);
+      pdf.setTextColor(15, 23, 42);
       pdf.text(`${cleanVectorText(edu.degree || 'Degree')}  —  ${cleanVectorText(edu.school || 'University')}`, margin, y);
       if (edu.year) {
         pdf.setFont('helvetica', 'normal');
-        pdf.setTextColor(90, 90, 90);
+        pdf.setFontSize(8);
+        pdf.setTextColor(100, 116, 139);
         pdf.text(cleanVectorText(edu.year), pageWidth - margin, y, { align: 'right' });
       }
-      y += 14;
+      y += 13;
+    }
+  }
+
+  // Skills
+  const skillsKeywords = typeof data.skills === 'object' && data.skills !== null
+    ? Object.values(data.skills).filter(v => typeof v === 'string').join(', ')
+    : Array.isArray(data.skills) ? data.skills.join(', ') : '';
+
+  if (skillsKeywords) {
+    drawAtsHeader('Core Competencies');
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(8);
+    pdf.setTextColor(51, 65, 85);
+    const splitSk = pdf.splitTextToSize(cleanVectorText(skillsKeywords), contentWidth);
+    pdf.text(splitSk, margin, y);
+    y += splitSk.length * 10 + 10;
+  }
+
+  // Certifications
+  if (Array.isArray(data.certifications) && data.certifications.length > 0) {
+    drawAtsHeader('Certifications');
+    for (const cert of data.certifications) {
+      if (y > 740) { pdf.addPage(); y = 45; }
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(8);
+      pdf.setTextColor(51, 65, 85);
+      pdf.text(`•  ${cleanVectorText(cert)}`, margin + 4, y);
+      y += 11;
     }
   }
 }
@@ -1333,7 +1695,6 @@ export function generatePureVectorPdf(
 
   const archetype = template ? getTemplateArchetype(template) : 'ats-minimal';
 
-  // Route to the exact design archetype matching the user's selected template
   if (['sidebar-dark', 'sidebar-light', 'sidebar-academic'].includes(archetype)) {
     renderSidebarVectorPdf(pdf, data, userName, roleTitle, brandRgb, archetype, templateName);
   } else if (archetype === 'modern-banner') {
@@ -1343,7 +1704,6 @@ export function generatePureVectorPdf(
   } else if (archetype === 'table-grid') {
     renderTableGridVectorPdf(pdf, data, userName, roleTitle, brandRgb, templateName);
   } else {
-    // ats-accent-bar, ats-boxed-header, ats-technical-matrix, ats-executive-grid, ats-minimal
     renderAtsVectorPdf(pdf, data, userName, roleTitle, brandRgb, archetype, templateName);
   }
 
@@ -1363,7 +1723,6 @@ export async function downloadResumePdf(
   const roleTitle = (data.personal?.title || data.targetRole || 'Professional').trim();
   const fileName = `${userName.replace(/[^a-zA-Z0-9_\-]/g, '_')}_Resume.pdf`;
 
-  // Robust element resolution: inspect unscaled export host first, then live document, then wrapper
   let targetElement = element;
   if (!targetElement && typeof document !== 'undefined') {
     targetElement = document.getElementById('resume-export-document') ||
@@ -1379,7 +1738,6 @@ export async function downloadResumePdf(
   const pdfWidth = isLetter ? 612 : 595.28;
   const pdfHeight = isLetter ? 792 : 841.89;
 
-  // Locate outer container and wrapper to reset transform during capture
   const printWrapper = typeof document !== 'undefined' ? document.getElementById('resume-print-wrapper') : null;
   const printOuter = typeof document !== 'undefined' ? document.getElementById('resume-print-outer') : null;
   const scaledPlaceholder = typeof document !== 'undefined' ? document.getElementById('resume-scaled-placeholder') : null;
@@ -1394,7 +1752,6 @@ export async function downloadResumePdf(
   let tempContainer: HTMLElement | null = null;
 
   try {
-    // If element is already in live DOM, ensure 100% opacity, visibility, and 1:1 scale
     const exportHost = typeof document !== 'undefined' ? document.getElementById('resume-export-host') : null;
     if (exportHost) {
       exportHost.style.zIndex = '-99999';
@@ -1418,7 +1775,6 @@ export async function downloadResumePdf(
         printOuter.style.minHeight = '1123px';
       }
     } else {
-      // Element is detached; append to body at (0,0) with opacity 1 and zIndex -99999 so html2canvas can measure bounds
       tempContainer = document.createElement('div');
       tempContainer.style.position = 'fixed';
       tempContainer.style.left = '0';
@@ -1432,20 +1788,17 @@ export async function downloadResumePdf(
       document.body.appendChild(tempContainer);
     }
 
-    // Ensure all web fonts are completely loaded
     if ((document as any).fonts && (document as any).fonts.ready) {
       try {
         await (document as any).fonts.ready;
       } catch (e) {}
     }
 
-    // Allow browser reflow
-    await new Promise(resolve => setTimeout(resolve, 80));
+    await new Promise(resolve => setTimeout(resolve, 100));
 
-    const renderWidth = targetElement.offsetWidth || 794;
-    const renderHeight = targetElement.offsetHeight || 1123;
+    const renderWidth = 794;
+    const renderHeight = targetElement.scrollHeight || targetElement.offsetHeight || 1123;
 
-    // Ensure all <img> tags have crossOrigin set to prevent canvas tainting
     const images = targetElement.querySelectorAll('img');
     images.forEach(img => {
       if (!img.crossOrigin) {
@@ -1453,7 +1806,6 @@ export async function downloadResumePdf(
       }
     });
 
-    // Render canvas at 2x scale with onclone guarantee
     const canvas = await html2canvas(targetElement, {
       scale: 2,
       useCORS: true,
@@ -1464,25 +1816,53 @@ export async function downloadResumePdf(
       height: renderHeight,
       scrollX: 0,
       scrollY: 0,
-      windowWidth: 1200,
-      imageTimeout: 12000,
-      onclone: (clonedDoc: any) => {
-        const host = clonedDoc.getElementById('resume-export-host');
-        if (host) {
-          host.style.position = 'static';
-          host.style.opacity = '1';
-          host.style.visibility = 'visible';
-          host.style.left = '0';
-          host.style.top = '0';
-          host.style.zIndex = '99999';
-          host.style.display = 'block';
-        }
-        const clonedEl = clonedDoc.getElementById('resume-export-document') || clonedDoc.getElementById('resume-document');
-        if (clonedEl) {
-          clonedEl.style.opacity = '1';
-          clonedEl.style.visibility = 'visible';
-          clonedEl.style.transform = 'none';
-          clonedEl.style.position = 'static';
+      windowWidth: 794,
+      windowHeight: renderHeight,
+      imageTimeout: 15000,
+      onclone: (clonedDoc: any, clonedEl: any) => {
+        const target = clonedEl ||
+                       clonedDoc.getElementById('resume-export-document') ||
+                       clonedDoc.getElementById('resume-document') ||
+                       clonedDoc.getElementById('resume-print-wrapper');
+        if (target) {
+          // Normalize Tailwind divide-y and divide-x borders for html2canvas
+          const divideYElements = target.querySelectorAll('.divide-y');
+          divideYElements.forEach((parent: any) => {
+            const children = Array.from(parent.children);
+            for (let i = 1; i < children.length; i++) {
+              (children[i] as HTMLElement).style.borderTop = '1px solid #cbd5e1';
+            }
+          });
+          const divideXElements = target.querySelectorAll('.divide-x');
+          divideXElements.forEach((parent: any) => {
+            const children = Array.from(parent.children);
+            for (let i = 1; i < children.length; i++) {
+              (children[i] as HTMLElement).style.borderLeft = '1px solid #cbd5e1';
+            }
+          });
+
+          // Isolate target directly onto clonedDoc.body at (0, 0)
+          clonedDoc.body.innerHTML = '';
+          target.style.position = 'relative';
+          target.style.left = '0px';
+          target.style.top = '0px';
+          target.style.margin = '0px';
+          target.style.padding = '0px';
+          target.style.width = '794px';
+          target.style.minHeight = '1123px';
+          target.style.transform = 'none';
+          target.style.opacity = '1';
+          target.style.visibility = 'visible';
+          target.style.display = 'block';
+          target.style.backgroundColor = '#ffffff';
+
+          clonedDoc.body.style.margin = '0px';
+          clonedDoc.body.style.padding = '0px';
+          clonedDoc.body.style.width = '794px';
+          clonedDoc.body.style.minHeight = '1123px';
+          clonedDoc.body.style.backgroundColor = '#ffffff';
+          clonedDoc.body.style.overflow = 'visible';
+          clonedDoc.body.appendChild(target);
         }
       }
     });
@@ -1524,7 +1904,7 @@ export async function downloadResumePdf(
     pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
     heightLeft -= pdfHeight;
 
-    // Subsequent pages only if resume content meaningfully overflows (> 25pt)
+    // Subsequent pages
     while (heightLeft > 25) {
       position = position - pdfHeight;
       pdf.addPage();
@@ -1538,7 +1918,6 @@ export async function downloadResumePdf(
     console.warn('html2canvas render encountered an error, falling back to tailored vector PDF export:', canvasErr);
     return generatePureVectorPdf(data, fileName, userProfile, template, accentColor);
   } finally {
-    // Restore original zoom and wrapper styles immediately
     if (printWrapper) {
       printWrapper.style.transform = prevWrapperTransform;
       printWrapper.style.transformOrigin = prevWrapperTransformOrigin;
@@ -1557,11 +1936,7 @@ export async function downloadResumePdf(
   }
 }
 
-/**
- * Isolated iframe printing for 100% vector, CSS-accurate print preview.
- * Prevents UI layout collapse, avoids blank page artifacts, and completely
- * strips out editor controls, inputs, headers, and navigation bars.
- */
+
 export function printResumeDocument(element: HTMLElement, title: string = 'Resume'): void {
   const iframe = document.createElement('iframe');
   iframe.style.position = 'fixed';
