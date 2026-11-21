@@ -5,7 +5,7 @@ import {
   Briefcase, Bolt, Users, ShieldCheck, Heart, Sparkles, 
   TrendingUp, Bookmark, MessageSquare, ArrowUpRight, Mail, Send, Globe, ChevronDown, Bell,
   FileText, Cpu, BarChart3, Layers, Bot, CheckCircle2, DollarSign, Activity, FileSpreadsheet, Play, Lock, Laptop, Building2, Menu, X, Key, ExternalLink, ShieldAlert, Compass, Eye, Filter,
-  LayoutDashboard, Home as HomeIcon
+  LayoutDashboard, Home as HomeIcon, Crown
 } from 'lucide-react';
 import { ActiveScreen, Job } from '../types';
 import { sanitizeInput, sanitizeUrl, isValidEmail, checkRateLimit } from '../utils/security';
@@ -1456,6 +1456,14 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <span className="text-gray-200">|</span>
               <button onClick={() => setActiveModal('security')} className="hover:text-emerald-600 text-emerald-600 font-extrabold transition-colors cursor-pointer uppercase tracking-wider text-[10px] flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" /> Security Shield
+              </button>
+              <span className="text-gray-200">|</span>
+              <button 
+                onClick={() => onAdminLogin ? onAdminLogin() : onNavigate('AdminSignIn')} 
+                className="hover:text-indigo-600 text-slate-500 font-extrabold transition-colors cursor-pointer uppercase tracking-wider text-[10px] flex items-center gap-1"
+                title="Super Admin Portal"
+              >
+                <Crown className="w-3.5 h-3.5 text-amber-500" /> Admin Portal
               </button>
 
             </div>

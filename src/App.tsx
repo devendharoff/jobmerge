@@ -2124,6 +2124,20 @@ export default function App() {
                     >
                       <Code2 className="w-5 h-5 text-[#4f46e5]" />
                     </button>
+
+                    <button
+                      onClick={() => {
+                        if (isAdminUser) {
+                          setActiveScreen('AdminDashboard');
+                        } else {
+                          setActiveScreen('AdminSignIn');
+                        }
+                      }}
+                      className="p-2.5 rounded-2xl transition-all cursor-pointer relative text-amber-500 hover:bg-amber-50"
+                      title="Admin Console"
+                    >
+                      <ShieldCheck className="w-5 h-5" />
+                    </button>
                   </nav>
                 </div>
 
@@ -2244,6 +2258,24 @@ export default function App() {
                         <span>README Studio</span>
                       </div>
                       <span className="px-2 py-0.5 bg-indigo-50 text-[#4f46e5] border border-indigo-100 rounded-full text-[10px] font-black">69 Skins</span>
+                    </button>
+
+                    {/* Admin Console Switcher */}
+                    <button
+                      onClick={() => {
+                        if (isAdminUser) {
+                          setActiveScreen('AdminDashboard');
+                        } else {
+                          setActiveScreen('AdminSignIn');
+                        }
+                      }}
+                      className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold text-slate-700 hover:text-indigo-600 hover:bg-amber-50/60 transition-all cursor-pointer border border-transparent hover:border-amber-200"
+                    >
+                      <div className="flex items-center gap-3">
+                        <ShieldCheck className="w-4 h-4 text-amber-500" />
+                        <span>Admin Console</span>
+                      </div>
+                      <span className="px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-[9px] font-black">Portal</span>
                     </button>
 
                     {/* VIP Unlimited Plan Widget Card */}
