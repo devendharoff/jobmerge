@@ -1236,6 +1236,16 @@ export default function App() {
       } else if (urlParams.get('admin') === 'true' || window.location.hash === '#admin') {
         setActiveScreen('AdminSignIn');
       }
+
+      // Secure Admin Hotkey: Ctrl+Shift+A / Cmd+Shift+A
+      const handleAdminHotkey = (e: KeyboardEvent) => {
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+          e.preventDefault();
+          setActiveScreen('AdminSignIn');
+        }
+      };
+      window.addEventListener('keydown', handleAdminHotkey);
+      return () => window.removeEventListener('keydown', handleAdminHotkey);
     }
   }, []);
 
@@ -2125,19 +2135,15 @@ export default function App() {
                       <Code2 className="w-5 h-5 text-[#4f46e5]" />
                     </button>
 
-                    <button
-                      onClick={() => {
-                        if (isAdminUser) {
-                          setActiveScreen('AdminDashboard');
-                        } else {
-                          setActiveScreen('AdminSignIn');
-                        }
-                      }}
-                      className="p-2.5 rounded-2xl transition-all cursor-pointer relative text-amber-500 hover:bg-amber-50"
-                      title="Admin Console"
-                    >
-                      <ShieldCheck className="w-5 h-5" />
-                    </button>
+                    {isAdminUser && (
+                      <button
+                        onClick={() => setActiveScreen('AdminDashboard')}
+                        className="p-2.5 rounded-2xl transition-all cursor-pointer relative text-amber-500 hover:bg-amber-50"
+                        title="Admin Console"
+                      >
+                        <ShieldCheck className="w-5 h-5" />
+                      </button>
+                    )}
                   </nav>
                 </div>
 
@@ -2260,23 +2266,19 @@ export default function App() {
                       <span className="px-2 py-0.5 bg-indigo-50 text-[#4f46e5] border border-indigo-100 rounded-full text-[10px] font-black">69 Skins</span>
                     </button>
 
-                    {/* Admin Console Switcher */}
-                    <button
-                      onClick={() => {
-                        if (isAdminUser) {
-                          setActiveScreen('AdminDashboard');
-                        } else {
-                          setActiveScreen('AdminSignIn');
-                        }
-                      }}
-                      className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold text-slate-700 hover:text-indigo-600 hover:bg-amber-50/60 transition-all cursor-pointer border border-transparent hover:border-amber-200"
-                    >
-                      <div className="flex items-center gap-3">
-                        <ShieldCheck className="w-4 h-4 text-amber-500" />
-                        <span>Admin Console</span>
-                      </div>
-                      <span className="px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-[9px] font-black">Portal</span>
-                    </button>
+                    {/* Admin Console Switcher (Only visible when authenticated as Super Admin) */}
+                    {isAdminUser && (
+                      <button
+                        onClick={() => setActiveScreen('AdminDashboard')}
+                        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold text-slate-700 hover:text-indigo-600 hover:bg-amber-50/60 transition-all cursor-pointer border border-transparent hover:border-amber-200"
+                      >
+                        <div className="flex items-center gap-3">
+                          <ShieldCheck className="w-4 h-4 text-amber-500" />
+                          <span>Admin Console</span>
+                        </div>
+                        <span className="px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-[9px] font-black">Super Admin</span>
+                      </button>
+                    )}
 
                     {/* VIP Unlimited Plan Widget Card */}
                     <div className="my-3 p-3.5 bg-gradient-to-br from-indigo-50/90 via-indigo-50/50 to-indigo-100/60 border border-indigo-100 rounded-2xl space-y-2.5 shadow-xs">
