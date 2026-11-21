@@ -116,6 +116,8 @@ export default function GoResumeAiBuilder({
   const chatBottomRef = useRef<HTMLDivElement>(null);
   const speechRecognitionRef = useRef<any>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
   const animationFrameRef = useRef<number | null>(null);
   const synthRef = useRef<SpeechSynthesis | null>(null);
 
@@ -509,32 +511,67 @@ export default function GoResumeAiBuilder({
   const startVoiceSession = async (initialGreeting?: string, existingStream?: MediaStream) => {
     try {
       setMicError(null);
-      // Use existing granted stream or request mic permission
-      const stream = existingStream || await navigator.mediaDevices.getUserMedia({ audio: true });
+      // Use existing granted stream or request fresh active mic stream with optimal audio constraints
+      let stream = existingStream;
+      if (!stream || !stream.active || stream.getAudioTracks().length === 0 || stream.getAudioTracks()[0].readyState === 'ended') {
+        stream = await navigator.mediaDevices.getUserMedia({ 
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          } 
+        });
+      }
+
+      // Ensure all tracks are active and unmuted
+      stream.getAudioTracks().forEach(track => {
+        track.enabled = true;
+      });
+
+      mediaStreamRef.current = stream;
       setIsMicActive(true);
       setMicPermissionState('granted');
       setVoiceStatus(initialGreeting ? 'speaking' : 'listening');
 
-      // Setup audio analyzer for responsive visualizer wave
+      // Setup Web Audio graph and resume AudioContext so browser OS device and tab indicator activate
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
       const ctx = new AudioCtx();
       audioContextRef.current = ctx;
+
+      // Resume context if suspended so browser actively pulls audio
+      if (ctx.state === 'suspended') {
+        await ctx.resume().catch(() => {});
+      }
+
       const source = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
-      analyser.fftSize = 64;
+      analyser.fftSize = 128;
+      analyser.smoothingTimeConstant = 0.5;
       source.connect(analyser);
+      analyserRef.current = analyser;
+
+      // CRITICAL FOR BROWSER ACTIVE MIC INDICATOR:
+      // Connecting through a silent gain node to destination forces the browser audio pipeline 
+      // to actively read from the microphone without acoustic feedback, ensuring the browser tab 
+      // displays the active red recording badge and address bar microphone icon.
+      const silentGain = ctx.createGain();
+      silentGain.gain.value = 0;
+      source.connect(silentGain);
+      silentGain.connect(ctx.destination);
 
       const bufferLength = analyser.frequencyBinCount;
       const dataArray = new Uint8Array(bufferLength);
 
       const updateLevel = () => {
-        analyser.getByteFrequencyData(dataArray);
+        if (!mediaStreamRef.current || !analyserRef.current) return;
+        analyserRef.current.getByteFrequencyData(dataArray);
         let sum = 0;
         for (let i = 0; i < bufferLength; i++) {
           sum += dataArray[i];
         }
         const avg = sum / bufferLength;
-        setAudioLevel(Math.min(100, Math.round((avg / 255) * 100)));
+        const normalized = Math.min(100, Math.round((avg / 255) * 130));
+        setAudioLevel(normalized);
         animationFrameRef.current = requestAnimationFrame(updateLevel);
       };
       updateLevel();
@@ -555,14 +592,23 @@ export default function GoResumeAiBuilder({
   const stopVoiceSession = () => {
     setIsMicActive(false);
     setVoiceStatus('idle');
+    setAudioLevel(0);
     if (speechRecognitionRef.current) {
       try { speechRecognitionRef.current.abort(); } catch (e) {}
     }
     if (animationFrameRef.current) {
       cancelAnimationFrame(animationFrameRef.current);
+      animationFrameRef.current = null;
     }
     if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
       try { audioContextRef.current.close(); } catch (e) {}
+      audioContextRef.current = null;
+    }
+    if (mediaStreamRef.current) {
+      try {
+        mediaStreamRef.current.getTracks().forEach(track => track.stop());
+      } catch (e) {}
+      mediaStreamRef.current = null;
     }
     if (synthRef.current?.speaking) {
       synthRef.current.cancel();
@@ -1276,7 +1322,7 @@ export default function GoResumeAiBuilder({
           {interactionMode === 'voice' && (
             <div className="p-4 bg-indigo-50/70 border-t border-indigo-100 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="relative">
+                <div className="relative flex items-center gap-2">
                   <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
                     voiceStatus === 'listening' 
                       ? 'bg-emerald-500 text-white ring-4 ring-emerald-200 animate-pulse' 
@@ -1288,6 +1334,16 @@ export default function GoResumeAiBuilder({
                   }`}>
                     {isMicActive ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
                   </div>
+
+                  {/* Dynamic Voice Input Waveform Bars */}
+                  {isMicActive && (
+                    <div className="flex items-center gap-1 h-6 px-2 py-1 rounded-lg bg-white/90 border border-slate-200 shadow-2xs" title={`Audio input level: ${audioLevel}%`}>
+                      <span className="w-1 rounded-full bg-emerald-500 transition-all duration-75" style={{ height: `${Math.max(4, Math.min(20, (audioLevel / 100) * 20))}px` }} />
+                      <span className="w-1 rounded-full bg-emerald-500 transition-all duration-75" style={{ height: `${Math.max(4, Math.min(22, (audioLevel / 100) * 22 + 3))}px` }} />
+                      <span className="w-1 rounded-full bg-emerald-500 transition-all duration-75" style={{ height: `${Math.max(4, Math.min(24, (audioLevel / 100) * 24 + 4))}px` }} />
+                      <span className="w-1 rounded-full bg-emerald-500 transition-all duration-75" style={{ height: `${Math.max(4, Math.min(20, (audioLevel / 100) * 18 + 2))}px` }} />
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -1298,9 +1354,15 @@ export default function GoResumeAiBuilder({
                       {voiceStatus === 'thinking' && 'Processing your response...'}
                       {voiceStatus === 'idle' && 'Microphone standby'}
                     </span>
+                    {isMicActive && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-ping" />
+                        Mic Live
+                      </span>
+                    )}
                   </div>
                   <p className="text-[11px] text-slate-500">
-                    Feel free to speak, interrupt, or say "skip" anytime.
+                    Feel free to speak, interrupt, or say &ldquo;skip&rdquo; anytime.
                   </p>
                 </div>
               </div>
