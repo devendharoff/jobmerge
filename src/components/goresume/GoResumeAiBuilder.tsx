@@ -111,6 +111,7 @@ export default function GoResumeAiBuilder({
   const [isMicPermissionModalOpen, setIsMicPermissionModalOpen] = useState<boolean>(false);
   const [micPermissionState, setMicPermissionState] = useState<'prompt' | 'granted' | 'denied' | 'requesting'>('prompt');
   const [pendingVoiceGreeting, setPendingVoiceGreeting] = useState<string | null>(null);
+  const [selectedVoicePersona, setSelectedVoicePersona] = useState<'kore' | 'puck' | 'aoede'>('kore');
 
   // References
   const chatBottomRef = useRef<HTMLDivElement>(null);
@@ -120,6 +121,8 @@ export default function GoResumeAiBuilder({
   const analyserRef = useRef<AnalyserNode | null>(null);
   const animationFrameRef = useRef<number | null>(null);
   const synthRef = useRef<SpeechSynthesis | null>(null);
+  const activeUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const speechWatchdogRef = useRef<any>(null);
 
   // 4. Old / Existing Resume Upload & Extraction State
   const [isUploadingResume, setIsUploadingResume] = useState(false);
@@ -407,42 +410,101 @@ export default function GoResumeAiBuilder({
     setInteractionMode('text');
   };
 
-  // 5. Speech Synthesis Helper for AI voice playback
+  // 5. Fluent Speech Synthesis with Chrome GC Protection and Auto-Recovery Watchdog
   const speakAiResponse = (text: string) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window) || isMuted) return;
-
-    synthRef.current?.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 1.05;
-    utterance.pitch = 1.0;
-
-    // Pick a natural English voice if available
-    const voices = synthRef.current?.getVoices() || [];
-    const preferredVoice = voices.find(v => (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('David')) && v.lang.startsWith('en'));
-    if (preferredVoice) {
-      utterance.voice = preferredVoice;
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      setVoiceStatus('listening');
+      if (isMicActive) startListeningLoop();
+      return;
     }
 
-    utterance.onstart = () => {
-      setVoiceStatus('speaking');
-    };
-
-    utterance.onend = () => {
+    if (isMuted) {
       setVoiceStatus('listening');
-      // Re-enable mic listener if in voice mode
-      if (isMicActive) {
-        startListeningLoop();
+      if (isMicActive) startListeningLoop();
+      return;
+    }
+
+    try {
+      // Clear any pending watchdog
+      if (speechWatchdogRef.current) {
+        clearTimeout(speechWatchdogRef.current);
+        speechWatchdogRef.current = null;
       }
-    };
 
-    utterance.onerror = () => {
+      window.speechSynthesis.cancel();
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      activeUtteranceRef.current = utterance;
+      // Retain utterance on window to prevent Chrome V8 garbage-collection freeze
+      (window as any).__activeUtterance = utterance;
+
+      utterance.rate = 1.0; // Human-paced, calm, clear cadence
+      utterance.pitch = 1.0;
+
+      // Select high-fluency neural voice
+      const voices = window.speechSynthesis.getVoices() || [];
+      let fluentVoice: SpeechSynthesisVoice | undefined;
+
+      if (selectedVoicePersona === 'puck') {
+        // Natural male voice (Guy / David / George / Natural)
+        fluentVoice = voices.find(v => (v.name.includes('Guy') || v.name.includes('David') || v.name.includes('George') || v.name.includes('Natural')) && v.lang.startsWith('en'));
+      } else if (selectedVoicePersona === 'aoede') {
+        // Warm international voice
+        fluentVoice = voices.find(v => (v.name.includes('Aria') || v.name.includes('Google') || v.name.includes('Sonia') || v.name.includes('Neerja')) && v.lang.startsWith('en'));
+      } else {
+        // Default Kore (Natural female executive voice)
+        fluentVoice = voices.find(v => (v.name.includes('Jenny') || v.name.includes('Google US English') || v.name.includes('Samantha') || v.name.includes('Natural') || v.name.includes('Zira')) && v.lang.startsWith('en'));
+      }
+
+      if (!fluentVoice) {
+        fluentVoice = voices.find(v => v.lang.startsWith('en'));
+      }
+      if (fluentVoice) {
+        utterance.voice = fluentVoice;
+      }
+
+      const finishSpeakingAndListen = () => {
+        if (speechWatchdogRef.current) {
+          clearTimeout(speechWatchdogRef.current);
+          speechWatchdogRef.current = null;
+        }
+        activeUtteranceRef.current = null;
+        (window as any).__activeUtterance = null;
+        setVoiceStatus('listening');
+        if (isMicActive) {
+          startListeningLoop();
+        }
+      };
+
+      utterance.onstart = () => {
+        setVoiceStatus('speaking');
+      };
+
+      utterance.onend = finishSpeakingAndListen;
+      utterance.onerror = (e) => {
+        console.warn('Speech playback error, auto-recovering:', e);
+        finishSpeakingAndListen();
+      };
+
+      // Watchdog Timer: Guarantees that if the browser drops onend, the microphone listener ALWAYS recovers
+      const estimatedWords = text.trim().split(/\s+/).length;
+      const expectedDurationMs = Math.max(3000, Math.min(30000, (estimatedWords / 2.2) * 1000 + 2000));
+      speechWatchdogRef.current = setTimeout(() => {
+        finishSpeakingAndListen();
+      }, expectedDurationMs);
+
+      window.speechSynthesis.speak(utterance);
+    } catch (err) {
+      console.warn('Speech playback failed, recovering listener:', err);
       setVoiceStatus('listening');
-    };
-
-    synthRef.current?.speak(utterance);
+      if (isMicActive) startListeningLoop();
+    }
   };
 
-  // 6. Voice Recognition Listener Loop
+  // 6. Voice Recognition Listener Loop with Resilient Auto-Recovery
   const startListeningLoop = () => {
     if (typeof window === 'undefined') return;
 
@@ -459,7 +521,7 @@ export default function GoResumeAiBuilder({
       }
 
       const recognition = new SpeechRecognition();
-      recognition.continuous = false;
+      recognition.continuous = true;
       recognition.interimResults = false;
       recognition.lang = 'en-US';
 
@@ -469,7 +531,8 @@ export default function GoResumeAiBuilder({
       };
 
       recognition.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript;
+        const lastResultIndex = event.results.length - 1;
+        const transcript = event.results[lastResultIndex]?.[0]?.transcript;
         if (transcript && transcript.trim()) {
           handleSendMessage(transcript.trim());
         }
@@ -479,14 +542,14 @@ export default function GoResumeAiBuilder({
         if (event.error !== 'no-speech') {
           console.warn('Speech recognition error:', event.error);
         }
-        if (isMicActive && voiceStatus !== 'speaking') {
-          setVoiceStatus('listening');
+        if (isMicActive && voiceStatus !== 'speaking' && !isAiResponding) {
+          try { recognition.start(); } catch (e) {}
         }
       };
 
       recognition.onend = () => {
         if (isMicActive && voiceStatus !== 'speaking' && !isAiResponding) {
-          // Re-arm listener smoothly
+          // Re-arm listener smoothly so session never stays frozen
           try { recognition.start(); } catch (e) {}
         }
       };
@@ -699,14 +762,18 @@ export default function GoResumeAiBuilder({
       console.error('Error during AI interview interaction:', err);
       setIsAiResponding(false);
       setIsExtracting(false);
-      setVoiceStatus('idle');
       const errorMsg: ChatMessage = {
         id: `msg-${Date.now() + 1}`,
         role: 'assistant',
-        content: "I had a brief connection glitch, but I'm ready. Could you repeat that or share your next project?",
+        content: "I heard you, but had a brief connection pause. Could you tell me a little more about your key projects or target role?",
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
       setMessages(prev => [...prev, errorMsg]);
+      if (interactionMode === 'voice') {
+        speakAiResponse(errorMsg.content);
+      } else {
+        setVoiceStatus('idle');
+      }
     }
   };
 
@@ -1360,6 +1427,18 @@ export default function GoResumeAiBuilder({
               </div>
 
               <div className="flex items-center gap-2">
+                {/* Voice Persona Selector */}
+                <select
+                  value={selectedVoicePersona}
+                  onChange={(e) => setSelectedVoicePersona(e.target.value as any)}
+                  className="px-2 py-1.5 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-700 outline-none cursor-pointer hover:bg-slate-50 transition-all shadow-2xs"
+                  title="Select AI Agent Voice Persona"
+                >
+                  <option value="kore">🎙️ Kore (Fluent Female)</option>
+                  <option value="puck">🎙️ Puck (Natural Male)</option>
+                  <option value="aoede">🎙️ Aoede (Global English)</option>
+                </select>
+
                 <button
                   onClick={() => setIsMuted(prev => !prev)}
                   className={`p-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${

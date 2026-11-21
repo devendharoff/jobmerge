@@ -74,6 +74,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
   const [dossierTab, setDossierTab] = useState<'profile' | 'applications' | 'resumes' | 'governance'>('profile');
   const [statusChangeReason, setStatusChangeReason] = useState<string>('');
 
+  // Early Access Program Requests State
+  const [adminTab, setAdminTab] = useState<'candidates' | 'earlyAccess'>('candidates');
+  const [earlyAccessRequests, setEarlyAccessRequests] = useState<any[]>([]);
+  const [isLoadingRequests, setIsLoadingRequests] = useState<boolean>(false);
+  const [requestFilter, setRequestFilter] = useState<'All' | 'pending' | 'approved' | 'rejected'>('All');
+  const [requestSearch, setRequestSearch] = useState<string>('');
+
   const getAdminAuthHeaders = (): Record<string, string> => {
     try {
       const token = sessionStorage.getItem('jobmerge_admin_token');
@@ -125,8 +132,52 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
     }
   };
 
+  // Fetch Early Access Requests for Auto-Apply
+  const fetchEarlyAccessRequests = async (showNotification = false) => {
+    setIsLoadingRequests(true);
+    try {
+      const res = await fetch('/api/auto-apply/early-access?all=true');
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.requests)) {
+          setEarlyAccessRequests(data.requests);
+          if (showNotification) {
+            showToast?.(`✅ Loaded ${data.requests.length} early access requests.`);
+          }
+        }
+      }
+    } catch (err) {
+      console.warn("Could not fetch early access requests:", err);
+    } finally {
+      setIsLoadingRequests(false);
+    }
+  };
+
+  const handleUpdateEarlyAccessStatus = async (requestId: string, action: 'approve' | 'reject', candidateName?: string) => {
+    try {
+      const res = await fetch('/api/auto-apply/early-access', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, requestId })
+      });
+      if (res.ok) {
+        setEarlyAccessRequests(prev => prev.map(r => r.id === requestId ? { ...r, status: action === 'approve' ? 'approved' : 'rejected' } : r));
+        if (action === 'approve') {
+          showToast?.(`🎉 Access Approved: ${candidateName || 'Candidate'} can now download the extension and view developer setup instructions!`);
+        } else {
+          showToast?.(`ℹ️ Request rejected for ${candidateName || 'Candidate'}.`);
+        }
+      } else {
+        showToast?.('⚠️ Failed to update early access status.');
+      }
+    } catch (_) {
+      showToast?.('⚠️ Network error updating early access status.');
+    }
+  };
+
   useEffect(() => {
     fetchRealUsers();
+    fetchEarlyAccessRequests();
   }, []);
 
   // 3. Load Candidate 360 Dossier
@@ -304,6 +355,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
     return matchesSearch && matchesPlan && matchesStatus;
   });
 
+  // Filtered Early Access Requests List
+  const pendingRequestsCount = earlyAccessRequests.filter(r => r.status === 'pending').length;
+  const filteredRequests = earlyAccessRequests.filter(req => {
+    const q = requestSearch.toLowerCase();
+    const matchesSearch = 
+      (req.name || '').toLowerCase().includes(q) || 
+      (req.email || '').toLowerCase().includes(q) ||
+      (req.targetRole || '').toLowerCase().includes(q) ||
+      (req.purpose || '').toLowerCase().includes(q);
+    
+    const matchesFilter = requestFilter === 'All' || req.status === requestFilter;
+    return matchesSearch && matchesFilter;
+  });
+
   return (
     <div className="max-w-7xl mx-auto space-y-8 animate-fade-in pb-16">
       
@@ -440,8 +505,52 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
 
       </div>
 
-      {/* User Management Section */}
-      <div className="bg-white rounded-3xl border border-gray-200/80 shadow-sm overflow-hidden">
+      {/* Admin Section Tabs */}
+      <div className="flex items-center gap-3 border-b border-gray-200/80 pb-2">
+        <button
+          onClick={() => setAdminTab('candidates')}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+            adminTab === 'candidates'
+              ? 'bg-slate-900 text-white shadow-md'
+              : 'bg-white hover:bg-gray-50 text-gray-600 border border-gray-200'
+          }`}
+        >
+          <Users className="w-4 h-4" />
+          <span>Candidate Governance</span>
+          <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${adminTab === 'candidates' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-700'}`}>
+            {metrics ? metrics.totalUsers : users.length}
+          </span>
+        </button>
+
+        <button
+          onClick={() => {
+            setAdminTab('earlyAccess');
+            fetchEarlyAccessRequests();
+          }}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+            adminTab === 'earlyAccess'
+              ? 'bg-slate-900 text-white shadow-md'
+              : 'bg-white hover:bg-gray-50 text-gray-600 border border-gray-200'
+          }`}
+        >
+          <Sparkles className="w-4 h-4 text-amber-500" />
+          <span>Auto-Apply Early Access</span>
+          {pendingRequestsCount > 0 ? (
+            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-white animate-pulse">
+              {pendingRequestsCount} Pending
+            </span>
+          ) : (
+            <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${adminTab === 'earlyAccess' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-700'}`}>
+              {earlyAccessRequests.length}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* Conditionally Render Section */}
+      {adminTab === 'candidates' ? (
+        /* User Management Section */
+        <div className="bg-white rounded-3xl border border-gray-200/80 shadow-sm overflow-hidden">
         
         {/* Controls Toolbar */}
         <div className="p-6 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gray-50/50">
@@ -705,6 +814,204 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
         </div>
 
       </div>
+      ) : (
+        /* Early Access Requests View */
+        <div className="bg-white rounded-3xl border border-gray-200/80 shadow-sm overflow-hidden">
+          
+          {/* Controls Toolbar */}
+          <div className="p-6 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gray-50/50">
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg font-black text-gray-900 tracking-tight font-display">
+                  Auto-Apply Early Access Requests
+                </h2>
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  Developer Mode Cohort
+                </span>
+              </div>
+              <p className="text-xs text-gray-500 font-medium mt-0.5">
+                Review candidate applications. When approved, candidate unlocks the extension ZIP and developer mode setup guide.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Search Input */}
+              <div className="relative min-w-[240px]">
+                <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Search applicants, roles, purpose..."
+                  value={requestSearch}
+                  onChange={(e) => setRequestSearch(e.target.value)}
+                  className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl text-xs font-medium text-gray-900 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 shadow-2xs"
+                />
+              </div>
+
+              {/* Status Filter Pills */}
+              <div className="flex bg-gray-200/70 p-1 rounded-xl gap-1">
+                {(['All', 'pending', 'approved', 'rejected'] as const).map((filter) => (
+                  <button
+                    key={filter}
+                    onClick={() => setRequestFilter(filter)}
+                    className={`px-3 py-1 rounded-lg text-xs font-extrabold capitalize transition-all cursor-pointer ${
+                      requestFilter === filter
+                        ? 'bg-white text-gray-900 shadow-2xs'
+                        : 'text-gray-500 hover:text-gray-900'
+                    }`}
+                  >
+                    {filter === 'pending' && pendingRequestsCount > 0
+                      ? `Pending (${pendingRequestsCount})`
+                      : filter}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                onClick={() => fetchEarlyAccessRequests(true)}
+                disabled={isLoadingRequests}
+                className="px-3.5 py-2 bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isLoadingRequests ? 'animate-spin' : ''}`} />
+                <span>Refresh</span>
+              </button>
+
+              <a
+                href="/jobmerge-extension.zip"
+                download
+                className="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shadow-2xs"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Extension (.zip)</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Table */}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-gray-50 border-b border-gray-200/80 text-[11px] font-black uppercase text-gray-400 tracking-wider">
+                  <th className="py-3.5 px-6">Applicant</th>
+                  <th className="py-3.5 px-4">Target Role</th>
+                  <th className="py-3.5 px-4">Purpose &amp; Use Case</th>
+                  <th className="py-3.5 px-4 text-center">Status</th>
+                  <th className="py-3.5 px-4 text-center">Requested At</th>
+                  <th className="py-3.5 px-6 text-right">Approval Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 text-xs font-medium text-gray-700">
+                {filteredRequests.map((req) => (
+                  <tr key={req.id} className="hover:bg-indigo-50/20 transition-colors">
+                    <td className="py-4 px-6">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 flex items-center justify-center font-black text-sm shrink-0">
+                          {req.name ? req.name.charAt(0).toUpperCase() : 'C'}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-bold text-gray-900 text-sm truncate">{req.name || 'Candidate'}</p>
+                          <p className="text-gray-400 text-xs truncate">{req.email}</p>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td className="py-4 px-4">
+                      <span className="font-bold text-gray-800 text-xs">
+                        {req.targetRole || 'Software Professional'}
+                      </span>
+                    </td>
+
+                    <td className="py-4 px-4 max-w-xs md:max-w-md">
+                      <p className="text-xs text-gray-600 line-clamp-2 leading-relaxed bg-slate-50 p-2 rounded-lg border border-slate-100">
+                        {req.purpose || 'No purpose specified'}
+                      </p>
+                    </td>
+
+                    <td className="py-4 px-4 text-center">
+                      {req.status === 'approved' && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                          <span>Approved</span>
+                        </span>
+                      )}
+                      {req.status === 'pending' && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">
+                          <Clock className="w-3 h-3 text-amber-600 animate-pulse" />
+                          <span>In Review</span>
+                        </span>
+                      )}
+                      {req.status === 'rejected' && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">
+                          <X className="w-3 h-3 text-rose-600" />
+                          <span>Rejected</span>
+                        </span>
+                      )}
+                    </td>
+
+                    <td className="py-4 px-4 text-center text-gray-400 text-[11px] whitespace-nowrap">
+                      {req.createdAt ? new Date(req.createdAt).toLocaleDateString() : 'Recent'}
+                    </td>
+
+                    <td className="py-4 px-6 text-right whitespace-nowrap">
+                      <div className="flex items-center justify-end gap-2">
+                        {req.status !== 'approved' && (
+                          <button
+                            onClick={() => handleUpdateEarlyAccessStatus(req.id, 'approve', req.name)}
+                            className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1 cursor-pointer transition-all shadow-xs active:scale-95"
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                            <span>Approve &amp; Grant Access</span>
+                          </button>
+                        )}
+                        {req.status === 'pending' && (
+                          <button
+                            onClick={() => handleUpdateEarlyAccessStatus(req.id, 'reject', req.name)}
+                            className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 font-bold text-xs flex items-center gap-1 cursor-pointer transition-all active:scale-95"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                            <span>Reject</span>
+                          </button>
+                        )}
+                        {req.status === 'approved' && (
+                          <button
+                            onClick={() => handleUpdateEarlyAccessStatus(req.id, 'reject', req.name)}
+                            className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition-all cursor-pointer"
+                            title="Revoke cohort access"
+                          >
+                            Revoke
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+
+                {filteredRequests.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="py-12 text-center text-gray-400">
+                      <div className="flex flex-col items-center justify-center gap-2">
+                        <Sparkles className="w-8 h-8 text-gray-300" />
+                        <p className="font-bold text-sm text-gray-700">No early access requests found</p>
+                        <p className="text-xs text-gray-400 max-w-sm">
+                          {requestSearch
+                            ? `No requests match "${requestSearch}".`
+                            : 'When candidates submit requests from the Auto-Apply tab, they will appear here for admin review.'}
+                        </p>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Footer info bar */}
+          <div className="p-4 bg-gray-50 border-t border-gray-200/80 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 font-medium gap-2">
+            <span>Showing {filteredRequests.length} of {earlyAccessRequests.length} early access requests</span>
+            <span>Approved candidates automatically unlock the Chrome Extension ZIP download &amp; instructions.</span>
+          </div>
+
+        </div>
+      )}
 
       {/* Candidate 360° Dossier Inspection Modal */}
       {selectedUser && (

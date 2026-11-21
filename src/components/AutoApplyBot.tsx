@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
-  Sparkles, Square, Lock, Bell, CheckCircle2, ShieldCheck, Zap, ArrowRight, FileText, Check
+  Sparkles, Square, Lock, Bell, CheckCircle2, ShieldCheck, Zap, ArrowRight, FileText, Check, Download, Laptop, ExternalLink, Clock, Sliders
 } from 'lucide-react';
 import { JobApplication, UserProfile, PLAN_LIMITS } from '../types';
 import AutoApplyTemplateSelectorModal from './dashboard/AutoApplyTemplateSelectorModal';
@@ -13,7 +13,8 @@ import {
 import { 
   TargetPortal, PORTAL_CONFIGS, STRATEGY_PRESETS, 
   AutoApplyPersona, AutoApplyStats, 
-  ActivityTimelineItem, ApplicationRecord 
+  ActivityTimelineItem, ApplicationRecord,
+  StrategyPreset, AutoApplyTab
 } from './autoapply/types';
 import AutoApplySimpleDashboard from './autoapply/AutoApplySimpleDashboard';
 import AutoApplySetupModal from './autoapply/AutoApplySetupModal';
@@ -21,6 +22,8 @@ import ApplicationDetailDrawer from './autoapply/ApplicationDetailDrawer';
 import ExtensionHelpModal from './autoapply/ExtensionHelpModal';
 import ResumeIoScreeningWizardModal from './autoapply/ResumeIoScreeningWizardModal';
 import AutoApplyPreflightDrawer from './autoapply/AutoApplyPreflightDrawer';
+import AutoApplyEarlyAccessBanner from './autoapply/AutoApplyEarlyAccessBanner';
+import AutoApplyEarlyAccessModal from './autoapply/AutoApplyEarlyAccessModal';
 
 export type { TargetPortal } from './autoapply/types';
 
@@ -37,25 +40,31 @@ export default function AutoApplyBot({
   onOpenPricing,
   onNavigateToResumeStudio
 }: AutoApplyBotProps) {
-  // Waitlist Notification State
-  const [isWaitlistNotified, setIsWaitlistNotified] = useState<boolean>(() => {
-    try {
-      if (typeof window !== 'undefined') {
-        return localStorage.getItem('jobmerge_autoapply_waitlist') === 'true';
-      }
-    } catch (_) {}
-    return false;
-  });
+  // Early Access Program State
+  const [isEarlyAccessModalOpen, setIsEarlyAccessModalOpen] = useState<boolean>(false);
+  const [earlyAccessStatus, setEarlyAccessStatus] = useState<'none' | 'pending' | 'approved' | 'rejected'>('none');
+  const [activeView, setActiveView] = useState<'announcement' | 'dashboard'>('dashboard');
 
-  const handleJoinWaitlist = () => {
-    try {
-      localStorage.setItem('jobmerge_autoapply_waitlist', 'true');
-      setIsWaitlistNotified(true);
-      showToast("🎉 You're on the early-access waitlist!");
-    } catch (_) {
-      setIsWaitlistNotified(true);
+  // Query early access status for candidate on mount / userProfile change
+  useEffect(() => {
+    const candidateEmail = userProfile?.email || 
+      (typeof window !== 'undefined' ? localStorage.getItem('jobmerge_user_email') || localStorage.getItem('jobmerge_early_access_email') : null);
+    
+    if (candidateEmail) {
+      fetch(`/api/auto-apply/early-access?email=${encodeURIComponent(candidateEmail)}`)
+        .then(r => r.json())
+        .then(data => {
+          if (data.status) {
+            setEarlyAccessStatus(data.status);
+            if (data.status === 'approved') {
+              // Approved cohort members default to dashboard or can toggle
+              setActiveView('dashboard');
+            }
+          }
+        })
+        .catch(() => {});
     }
-  };
+  }, [userProfile?.email]);
   // Target Portal Selection State
   const [targetPortal, setTargetPortal] = useState<TargetPortal>(() => {
     try {
@@ -80,6 +89,47 @@ export default function AutoApplyBot({
   const [switchNumber, setSwitchNumber] = useState<number>(30);
   const [totalApplicationsLimit, setTotalApplicationsLimit] = useState<number>(30);
   const [botStartTime, setBotStartTime] = useState<string | null>(null);
+  const [selectedPresetId, setSelectedPresetId] = useState<string>('intern-student');
+
+  const handleApplyPreset = (preset: StrategyPreset) => {
+    setSelectedPresetId(preset.id);
+    if (preset.titles && preset.titles.length > 0) setTargetJobTitles(preset.titles);
+    if (preset.location && preset.location.length > 0) setTargetLocations(preset.location);
+    if (preset.portal) setTargetPortal(preset.portal);
+    if (preset.datePosted) setDatePosted(preset.datePosted);
+    if (preset.candidateType) updatePersona({ candidateType: preset.candidateType });
+    showToast(`🎯 Applied Preset: ${preset.name}`);
+  };
+
+  const handleSaveCustomPreset = (name: string) => {
+    showToast(`💾 Saved custom preset "${name}"`);
+  };
+
+  const handleExportHistoryCSV = () => {
+    if (historyJobs.length === 0) {
+      showToast('No applications to export yet.');
+      return;
+    }
+    const headers = ['Title', 'Company', 'Location', 'Platform', 'Status', 'Date Applied', 'Job Link'];
+    const rows = historyJobs.map(j => [
+      `"${(j.title || '').replace(/"/g, '""')}"`,
+      `"${(j.company || '').replace(/"/g, '""')}"`,
+      `"${(j.location || '').replace(/"/g, '""')}"`,
+      `"${j.platform || ''}"`,
+      `"${j.status || ''}"`,
+      `"${j.appliedOn || ''}"`,
+      `"${j.jobLink || ''}"`
+    ]);
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `jobmerge_applications_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('📥 Downloaded application history CSV');
+  };
 
   // Persona State for Form Auto-Fill
   const loadSavedPersona = (): AutoApplyPersona => {
@@ -730,7 +780,7 @@ export default function AutoApplyBot({
   };
 
   return (
-    <div className="w-full flex-1 flex flex-col items-center justify-center min-h-[calc(100vh-14rem)] py-6 sm:py-10 px-4 text-center font-sans relative">
+    <div className="w-full flex-1 flex flex-col items-center justify-start min-h-[calc(100vh-14rem)] py-4 sm:py-6 px-4 font-sans relative">
       
       {/* Toast Notice */}
       {toastNotice && (
@@ -746,106 +796,230 @@ export default function AutoApplyBot({
         <div className="w-[400px] h-[300px] bg-amber-500/5 rounded-full blur-3xl ml-32 -mt-20" />
       </div>
 
-      {/* CENTERED CLEAN LOCKED HERO CARD */}
-      <div className="w-full max-w-xl bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-9 shadow-xl relative text-center animate-fade-in my-auto">
-        
-        {/* Lock Icon with Glowing Ping */}
-        <div className="relative inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-600 mb-4 sm:mb-5">
-          <Lock className="w-7 h-7 sm:w-8 sm:h-8" />
-          <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-amber-500"></span>
-          </span>
-        </div>
-
-        {/* Status Badge */}
-        <div className="flex items-center justify-center gap-2 mb-3">
-          <span className="px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">
-            Available Soon • v1.1 Rollout
-          </span>
-        </div>
-
-        {/* Heading & Subtitle */}
-        <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-          Autonomous Auto-Apply Bot
-        </h2>
-        <p className="mt-2.5 text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-          Our companion browser extension is completing Google Chrome Web Store review and portal compliance certification. Direct automated submissions will unlock in our upcoming update.
-        </p>
-
-        {/* Highlights 3-Card Grid */}
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
-          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between">
-            <div className="flex items-center gap-1.5 text-indigo-600 font-bold text-xs mb-1">
-              <Zap className="w-3.5 h-3.5 shrink-0" />
-              <span>Multi-Portal</span>
-            </div>
-            <p className="text-[11px] text-slate-600 leading-snug">
-              LinkedIn Easy Apply, Internshala & Naukri form sync.
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between">
-            <div className="flex items-center gap-1.5 text-emerald-600 font-bold text-xs mb-1">
-              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-              <span>Deterministic</span>
-            </div>
-            <p className="text-[11px] text-slate-600 leading-snug">
-              Pure ATS accuracy using your verified master profile.
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between">
-            <div className="flex items-center gap-1.5 text-sky-600 font-bold text-xs mb-1">
-              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-              <span>Anti-Ban</span>
-            </div>
-            <p className="text-[11px] text-slate-600 leading-snug">
-              Human-cadence scrolling, jitter delays & rate limits.
-            </p>
-          </div>
-        </div>
-
-        {/* Action CTAs */}
-        <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <button
-            onClick={handleJoinWaitlist}
-            disabled={isWaitlistNotified}
-            className={`w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${
-              isWaitlistNotified
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
-                : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-md hover:shadow-lg active:scale-98'
-            }`}
-          >
-            {isWaitlistNotified ? (
-              <>
-                <Check className="w-4 h-4 text-emerald-600" />
-                <span>You're on Early Access Waitlist</span>
-              </>
-            ) : (
-              <>
-                <Bell className="w-4 h-4" />
-                <span>Notify Me When Live</span>
-              </>
-            )}
-          </button>
-
-          {onNavigateToResumeStudio && (
-            <button
-              onClick={onNavigateToResumeStudio}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 transition-all cursor-pointer active:scale-98"
-            >
-              <FileText className="w-4 h-4 text-[#4f46e5]" />
-              <span>Build ATS Resume Now</span>
-              <ArrowRight className="w-4 h-4 ml-0.5 text-slate-400" />
-            </button>
-          )}
-        </div>
-
-        <p className="mt-4 text-[11px] text-slate-400">
-          Tip: Build your ATS Resume now in Resume Studio so your credentials are 100% submission-ready.
-        </p>
+      {/* Top Program Announcement Banner */}
+      <div className="w-full max-w-5xl mb-6">
+        <AutoApplyEarlyAccessBanner
+          status={earlyAccessStatus}
+          onOpenModal={() => setIsEarlyAccessModalOpen(true)}
+        />
       </div>
+
+      {/* Active View: Dashboard for approved members vs Announcement / Early Access Card */}
+      {activeView === 'dashboard' ? (
+        <div className="w-full max-w-7xl">
+          <div className="flex items-center justify-between mb-4 px-2">
+            <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span>Cohort Workspace Active</span>
+            </span>
+            <button
+              onClick={() => setActiveView('announcement')}
+              className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors cursor-pointer"
+            >
+              ← Back to Program Overview &amp; Setup Guide
+            </button>
+          </div>
+
+          <AutoApplySimpleDashboard
+            isBotRunning={isBotRunning || engineState === 'running' || engineState === 'applying'}
+            isPaused={isPaused}
+            engineState={engineState}
+            targetPortal={targetPortal}
+            stats={stats}
+            totalLimit={totalApplicationsLimit}
+            currentJob={currentJobProcessing}
+            targetJobTitles={targetJobTitles}
+            targetLocations={targetLocations}
+            persona={persona}
+            liveFeed={liveFeed}
+            recentApplications={historyJobs}
+            isExtensionConnected={isExtensionConnected}
+            extensionVersion={extensionVersion}
+            botStartTime={botStartTime}
+            onStart={handleInitiateStartFlow}
+            onPause={handlePauseBot}
+            onResume={handleResumeBot}
+            onStop={handleStopBot}
+            onOpenConfigDrawer={() => setIsSetupModalOpen(true)}
+            onOpenScreeningModal={() => setIsScreeningModalOpen(true)}
+            onOpenExtensionHelp={() => setShowDisconnectHelp(true)}
+            onSelectApplication={(app) => setSelectedApplication(app)}
+            onUpdatePersona={updatePersona}
+            activeTemplate={activeAtsTemplate}
+            onOpenTemplateModal={() => setIsTemplateModalOpen(true)}
+            onSelectPortal={(p) => setTargetPortal(p)}
+            onAddJobTitle={handleAddJobTitle}
+            onRemoveJobTitle={handleRemoveJobTitle}
+            onAddLocation={handleAddLocation}
+            onRemoveLocation={handleRemoveLocation}
+            datePosted={datePosted}
+            onChangeDatePosted={setDatePosted}
+            easyApplyOnly={easyApplyOnly}
+            onToggleEasyApply={() => setEasyApplyOnly(!easyApplyOnly)}
+            onChangeTotalLimit={setTotalApplicationsLimit}
+            switchLimit={switchNumber}
+            onChangeSwitchLimit={setSwitchNumber}
+            selectedPresetId={selectedPresetId}
+            onApplyPreset={handleApplyPreset}
+            onSaveCustomPreset={handleSaveCustomPreset}
+            rawLogs={rawLogs}
+            onExportReport={handleExportHistoryCSV}
+          />
+        </div>
+      ) : (
+        /* CENTERED CLEAN ANNOUNCEMENT & EARLY ACCESS HERO CARD */
+        <div className="w-full max-w-xl bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-9 shadow-xl relative text-center animate-fade-in my-auto">
+          
+          {/* Lock / Rocket Icon with Glowing Ping */}
+          <div className="relative inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 mb-4 sm:mb-5">
+            {earlyAccessStatus === 'approved' ? (
+              <CheckCircle2 className="w-7 h-7 sm:w-8 sm:h-8 text-emerald-600" />
+            ) : earlyAccessStatus === 'pending' ? (
+              <Clock className="w-7 h-7 sm:w-8 sm:h-8 text-amber-600 animate-pulse" />
+            ) : (
+              <Sparkles className="w-7 h-7 sm:w-8 sm:h-8" />
+            )}
+            <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+              <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
+                earlyAccessStatus === 'approved' ? 'bg-emerald-400' : earlyAccessStatus === 'pending' ? 'bg-amber-400' : 'bg-indigo-400'
+              }`}></span>
+              <span className={`relative inline-flex rounded-full h-3.5 w-3.5 ${
+                earlyAccessStatus === 'approved' ? 'bg-emerald-500' : earlyAccessStatus === 'pending' ? 'bg-amber-500' : 'bg-indigo-500'
+              }`}></span>
+            </span>
+          </div>
+
+          {/* Status Badge */}
+          <div className="flex items-center justify-center gap-2 mb-3">
+            {earlyAccessStatus === 'approved' ? (
+              <span className="px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
+                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Developer Cohort • Access Approved</span>
+              </span>
+            ) : earlyAccessStatus === 'pending' ? (
+              <span className="px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-amber-600 animate-pulse" />
+                <span>Request Under Admin Review</span>
+              </span>
+            ) : (
+              <span className="px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Limited Early Access Program • Private Cohort
+              </span>
+            )}
+          </div>
+
+          {/* Heading & Subtitle */}
+          <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+            Autonomous Auto-Apply Bot
+          </h2>
+          <p className="mt-2.5 text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+            {earlyAccessStatus === 'approved'
+              ? 'Your developer cohort access is active! Download your Chrome Extension package (.zip) and follow our step-by-step developer mode guide to unpack and run.'
+              : earlyAccessStatus === 'pending'
+              ? 'Your early access request is in the administrator queue. Once approved, the extension ZIP and developer mode instructions will unlock right here.'
+              : 'Our high-speed submission bot runs via a specialized desktop Chrome extension. Apply for limited early access with your name and purpose to join the private beta cohort.'}
+          </p>
+
+          {/* Highlights 3-Card Grid */}
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between">
+              <div className="flex items-center gap-1.5 text-indigo-600 font-bold text-xs mb-1">
+                <Zap className="w-3.5 h-3.5 shrink-0" />
+                <span>Multi-Portal</span>
+              </div>
+              <p className="text-[11px] text-slate-600 leading-snug">
+                LinkedIn Easy Apply, Internshala &amp; Naukri form sync.
+              </p>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between">
+              <div className="flex items-center gap-1.5 text-emerald-600 font-bold text-xs mb-1">
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                <span>Deterministic</span>
+              </div>
+              <p className="text-[11px] text-slate-600 leading-snug">
+                Pure ATS accuracy using your verified master profile.
+              </p>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between">
+              <div className="flex items-center gap-1.5 text-sky-600 font-bold text-xs mb-1">
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                <span>Anti-Ban</span>
+              </div>
+              <p className="text-[11px] text-slate-600 leading-snug">
+                Human-cadence scrolling, jitter delays &amp; rate limits.
+              </p>
+            </div>
+          </div>
+
+          {/* Action CTAs */}
+          <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+            {earlyAccessStatus === 'approved' ? (
+              <>
+                <button
+                  onClick={() => setIsEarlyAccessModalOpen(true)}
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Download Extension &amp; Setup Guide</span>
+                </button>
+
+                <button
+                  onClick={() => setActiveView('dashboard')}
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all cursor-pointer active:scale-98"
+                >
+                  <Sliders className="w-4 h-4" />
+                  <span>Open Auto-Apply Dashboard</span>
+                </button>
+              </>
+            ) : earlyAccessStatus === 'pending' ? (
+              <button
+                onClick={() => setIsEarlyAccessModalOpen(true)}
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 transition-all cursor-pointer active:scale-98"
+              >
+                <Clock className="w-4 h-4 text-amber-600 animate-pulse" />
+                <span>View Request Status (In Admin Review)</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => setIsEarlyAccessModalOpen(true)}
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>Request Early Access (Name &amp; Purpose)</span>
+              </button>
+            )}
+
+            {onNavigateToResumeStudio && (
+              <button
+                onClick={onNavigateToResumeStudio}
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 transition-all cursor-pointer active:scale-98"
+              >
+                <FileText className="w-4 h-4 text-[#4f46e5]" />
+                <span>Build ATS Resume Now</span>
+                <ArrowRight className="w-4 h-4 ml-0.5 text-slate-400" />
+              </button>
+            )}
+          </div>
+
+          <p className="mt-4 text-[11px] text-slate-400">
+            Approved members receive direct extension (.zip) download and step-by-step Chrome Developer Mode instructions.
+          </p>
+        </div>
+      )}
+
+      {/* Early Access Request & Developer Mode Instructions Modal */}
+      <AutoApplyEarlyAccessModal
+        isOpen={isEarlyAccessModalOpen}
+        onClose={() => setIsEarlyAccessModalOpen(false)}
+        userName={userProfile?.name}
+        userEmail={userProfile?.email}
+        onAccessApproved={() => {
+          setEarlyAccessStatus('approved');
+          setActiveView('dashboard');
+        }}
+      />
 
       {/* CENTERED, PROPERLY SIZED, ENGAGING SETUP MODAL */}
       <AutoApplySetupModal

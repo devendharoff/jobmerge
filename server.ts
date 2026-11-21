@@ -2209,6 +2209,214 @@ Return strictly valid JSON matching the input ResumeData schema.`;
   }
 });
 
+// Auto-Apply Early Access Program Endpoints
+app.get("/api/auto-apply/early-access", async (req, res) => {
+  try {
+    const earlyAccessPath = path.join(process.cwd(), "data", "autoapply_early_access.json");
+    let requests: any[] = [];
+    if (fs.existsSync(earlyAccessPath)) {
+      try {
+        const data = JSON.parse(fs.readFileSync(earlyAccessPath, "utf8"));
+        requests = data.requests || [];
+      } catch (_) {}
+    }
+    const email = req.query.email as string;
+    const getAll = req.query.all === "true";
+
+    if (getAll) {
+      // Merge with Supabase profiles having early access overrides
+      if (supabase) {
+        try {
+          const { data: dbProfiles } = await supabase
+            .from("profiles")
+            .select("email, name, role, quota_overrides, updated_at");
+          
+          if (dbProfiles) {
+            for (const p of dbProfiles) {
+              const ea = p.quota_overrides?.autoapply_early_access;
+              if (ea && ea.status) {
+                const normEmail = (p.email || "").toLowerCase();
+                if (!requests.some(r => (r.email || "").toLowerCase() === normEmail)) {
+                  requests.push({
+                    id: `sb_${normEmail}`,
+                    name: p.name || ea.name || "Candidate",
+                    email: normEmail,
+                    targetRole: ea.targetRole || p.role || "Software Professional",
+                    purpose: ea.purpose || "Auto-Apply early access request",
+                    status: ea.status,
+                    createdAt: ea.requestedAt || p.updated_at || new Date().toISOString(),
+                    approvedAt: ea.approvedAt
+                  });
+                }
+              }
+            }
+          }
+        } catch (_) {}
+      }
+
+      return res.json({ success: true, requests });
+    }
+
+    if (email) {
+      const normalized = email.trim().toLowerCase();
+      let match = requests.find((r: any) => r.email?.toLowerCase() === normalized);
+
+      // Check Supabase profiles in real time
+      if (supabase) {
+        try {
+          const { data: dbProfile } = await supabase
+            .from("profiles")
+            .select("email, name, role, quota_overrides")
+            .eq("email", normalized)
+            .maybeSingle();
+
+          const ea = dbProfile?.quota_overrides?.autoapply_early_access;
+          if (ea && ea.status) {
+            match = {
+              id: match?.id || `sb_${normalized}`,
+              name: dbProfile.name || ea.name || match?.name || "Candidate",
+              email: normalized,
+              targetRole: ea.targetRole || dbProfile.role || match?.targetRole || "Software Professional",
+              purpose: ea.purpose || match?.purpose || "Auto-Apply Early Access",
+              status: ea.status,
+              createdAt: ea.requestedAt || match?.createdAt || new Date().toISOString(),
+              approvedAt: ea.approvedAt || match?.approvedAt
+            };
+          }
+        } catch (_) {}
+      }
+
+      if (match) {
+        return res.json({ success: true, status: match.status, request: match });
+      }
+      return res.json({ success: true, status: "none" });
+    }
+
+    return res.json({ success: true, requests });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message || "Failed to read early access data" });
+  }
+});
+
+app.post("/api/auto-apply/early-access", async (req, res) => {
+  try {
+    const earlyAccessPath = path.join(process.cwd(), "data", "autoapply_early_access.json");
+    let data = { requests: [] as any[] };
+    if (fs.existsSync(earlyAccessPath)) {
+      data = JSON.parse(fs.readFileSync(earlyAccessPath, "utf8"));
+    }
+
+    const { action, name, email, targetRole, purpose, requestId } = req.body;
+
+    if (action === "request") {
+      if (!email || !email.includes("@")) {
+        return res.status(400).json({ error: "Valid email is required" });
+      }
+
+      const normalized = email.trim().toLowerCase();
+      const existingIdx = data.requests.findIndex(r => r.email?.toLowerCase() === normalized);
+
+      const record = {
+        id: existingIdx >= 0 ? data.requests[existingIdx].id : `req_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: name?.trim() || "Candidate",
+        email: normalized,
+        targetRole: targetRole?.trim() || "Software Professional",
+        purpose: purpose?.trim() || "Automated job search with tailored ATS resumes.",
+        status: existingIdx >= 0 ? data.requests[existingIdx].status : "pending",
+        createdAt: existingIdx >= 0 ? data.requests[existingIdx].createdAt : new Date().toISOString()
+      };
+
+      if (existingIdx >= 0) {
+        data.requests[existingIdx] = record;
+      } else {
+        data.requests.unshift(record);
+      }
+
+      fs.writeFileSync(earlyAccessPath, JSON.stringify(data, null, 2), "utf8");
+
+      // Sync to Supabase Profiles
+      if (supabase) {
+        try {
+          const { data: existingProfile } = await supabase
+            .from("profiles")
+            .select("quota_overrides")
+            .eq("email", normalized)
+            .maybeSingle();
+
+          const currentOverrides = existingProfile?.quota_overrides || {};
+          await supabase.from("profiles").upsert({
+            email: normalized,
+            name: record.name,
+            role: record.targetRole,
+            quota_overrides: {
+              ...currentOverrides,
+              autoapply_early_access: {
+                status: record.status,
+                name: record.name,
+                targetRole: record.targetRole,
+                purpose: record.purpose,
+                requestedAt: record.createdAt
+              }
+            },
+            updated_at: new Date().toISOString()
+          }, { onConflict: "email" });
+        } catch (sbErr) {
+          console.warn("[EarlyAccess Express] Supabase sync warning:", sbErr);
+        }
+      }
+
+      return res.json({ success: true, status: record.status, request: record });
+    }
+
+    if (action === "approve" || action === "reject") {
+      const match = data.requests.find(r => r.id === requestId);
+      if (!match) return res.status(404).json({ error: "Request not found" });
+
+      match.status = action === "approve" ? "approved" : "rejected";
+      if (action === "approve") {
+        match.approvedAt = new Date().toISOString();
+      }
+
+      fs.writeFileSync(earlyAccessPath, JSON.stringify(data, null, 2), "utf8");
+
+      // Sync to Supabase Profiles
+      if (supabase) {
+        try {
+          const targetEmail = match.email.trim().toLowerCase();
+          const { data: existingProfile } = await supabase
+            .from("profiles")
+            .select("quota_overrides")
+            .eq("email", targetEmail)
+            .maybeSingle();
+
+          const currentOverrides = existingProfile?.quota_overrides || {};
+          const currentEa = currentOverrides.autoapply_early_access || {};
+          await supabase.from("profiles").update({
+            quota_overrides: {
+              ...currentOverrides,
+              autoapply_early_access: {
+                ...currentEa,
+                status: match.status,
+                approvedAt: match.approvedAt || null,
+                updatedAt: new Date().toISOString()
+              }
+            },
+            updated_at: new Date().toISOString()
+          }).eq("email", targetEmail);
+        } catch (sbErr) {
+          console.warn("[EarlyAccess Express] Supabase status update warning:", sbErr);
+        }
+      }
+
+      return res.json({ success: true, updated: match });
+    }
+
+    return res.status(400).json({ error: "Invalid action" });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message || "Failed to update early access data" });
+  }
+});
+
 
 // AI Cover Letter Generator Endpoint
 app.post("/api/generate-cover-letter", async (req, res) => {

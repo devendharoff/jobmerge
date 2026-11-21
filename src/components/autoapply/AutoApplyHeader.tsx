@@ -20,6 +20,8 @@ interface AutoApplyHeaderProps {
   onStop: () => void;
   onOpenExtensionHelp: () => void;
   onOpenConfiguration: () => void;
+  onOpenTemplateModal?: () => void;
+  onOpenScreeningModal?: () => void;
 }
 
 export default function AutoApplyHeader({
@@ -37,6 +39,8 @@ export default function AutoApplyHeader({
   onStop,
   onOpenExtensionHelp,
   onOpenConfiguration,
+  onOpenTemplateModal,
+  onOpenScreeningModal,
 }: AutoApplyHeaderProps) {
   const portalConfig = PORTAL_CONFIGS[targetPortal] || PORTAL_CONFIGS.LinkedIn;
 
@@ -153,44 +157,48 @@ export default function AutoApplyHeader({
           </div>
         </div>
 
-        {/* Stepper Progress Bar */}
+        {/* Stepper Progress Bar (Desktop) */}
         <div className="mt-8 pt-6 border-t border-slate-200/60 hidden md:grid grid-cols-4 gap-4">
           <div 
             onClick={() => onSelectTab('configuration')}
             className="flex items-start gap-3 cursor-pointer group"
           >
-            <div className="w-7 h-7 rounded-full bg-indigo-600 text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+            <div className={`w-7 h-7 rounded-full font-black text-xs flex items-center justify-center shrink-0 shadow-xs transition-transform group-hover:scale-105 ${
+              currentTab === 'configuration'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 text-slate-700 border border-slate-200 group-hover:border-indigo-400'
+            }`}>
               1
             </div>
             <div>
               <p className="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">Set Preferences</p>
-              <p className="text-[11px] text-slate-400 font-medium">Choose roles, locations, filters</p>
+              <p className="text-[11px] text-slate-400 font-medium">Roles, locations &amp; limits</p>
             </div>
           </div>
 
           <div 
-            onClick={() => onSelectTab('configuration')}
+            onClick={() => onOpenTemplateModal ? onOpenTemplateModal() : onSelectTab('overview')}
             className="flex items-start gap-3 cursor-pointer group"
           >
-            <div className="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 border border-slate-200 group-hover:border-indigo-400 transition-colors">
+            <div className="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 border border-slate-200 group-hover:border-indigo-400 group-hover:scale-105 transition-all">
               2
             </div>
             <div>
               <p className="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">Select Resume</p>
-              <p className="text-[11px] text-slate-400 font-medium">Pick or customize ATS style</p>
+              <p className="text-[11px] text-slate-400 font-medium">ATS Style &amp; strategy</p>
             </div>
           </div>
 
           <div 
-            onClick={() => onSelectTab('configuration')}
+            onClick={() => onOpenScreeningModal ? onOpenScreeningModal() : onSelectTab('configuration')}
             className="flex items-start gap-3 cursor-pointer group"
           >
-            <div className="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 border border-slate-200 group-hover:border-indigo-400 transition-colors">
+            <div className="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 border border-slate-200 group-hover:border-indigo-400 group-hover:scale-105 transition-all">
               3
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">Review & Configure</p>
-              <p className="text-[11px] text-slate-400 font-medium">Set limits and platforms</p>
+              <p className="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">Screening Questions</p>
+              <p className="text-[11px] text-slate-400 font-medium">Eligibility &amp; answers</p>
             </div>
           </div>
 
@@ -198,18 +206,47 @@ export default function AutoApplyHeader({
             onClick={onStart}
             className="flex items-start gap-3 cursor-pointer group"
           >
-            <div className={`w-7 h-7 rounded-full font-bold text-xs flex items-center justify-center shrink-0 transition-all ${
+            <div className={`w-7 h-7 rounded-full font-bold text-xs flex items-center justify-center shrink-0 transition-all group-hover:scale-105 ${
               isBotRunning 
-                ? 'bg-emerald-500 text-white shadow-xs' 
-                : 'bg-slate-100 text-slate-700 border border-slate-200 group-hover:border-indigo-400'
+                ? 'bg-emerald-500 text-white shadow-xs animate-pulse' 
+                : 'bg-indigo-600 text-white shadow-xs'
             }`}>
               4
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">Start Automation</p>
-              <p className="text-[11px] text-slate-400 font-medium">Sit back and let it run</p>
+              <p className="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
+                {isBotRunning ? 'Running Automation' : 'Review & Launch'}
+              </p>
+              <p className="text-[11px] text-slate-400 font-medium">
+                {isBotRunning ? 'Live portal execution' : 'Pre-flight check & start'}
+              </p>
             </div>
           </div>
+        </div>
+
+        {/* 4 Steps Mobile App Strip */}
+        <div className="mt-4 pt-3.5 border-t border-slate-200/60 md:hidden grid grid-cols-4 gap-1.5 select-none">
+          {[
+            { step: 1, label: 'Preferences', action: () => onSelectTab('configuration') },
+            { step: 2, label: 'Resume', action: () => onOpenTemplateModal ? onOpenTemplateModal() : onSelectTab('overview') },
+            { step: 3, label: 'Screening', action: () => onOpenScreeningModal ? onOpenScreeningModal() : onSelectTab('configuration') },
+            { step: 4, label: 'Launch', action: onStart },
+          ].map((s) => (
+            <button
+              key={s.step}
+              onClick={s.action}
+              className="p-2 rounded-xl bg-white/80 border border-slate-200/90 flex flex-col items-center justify-center text-center cursor-pointer active:scale-95 transition-all shadow-2xs"
+            >
+              <div className={`w-5 h-5 rounded-full font-black text-[10px] flex items-center justify-center mb-0.5 ${
+                s.step === 4 && isBotRunning 
+                  ? 'bg-emerald-500 text-white' 
+                  : 'bg-indigo-50 text-indigo-700'
+              }`}>
+                {s.step}
+              </div>
+              <span className="text-[10px] font-bold text-slate-800 truncate w-full">{s.label}</span>
+            </button>
+          ))}
         </div>
       </div>
 
