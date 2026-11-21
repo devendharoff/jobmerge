@@ -314,29 +314,15 @@ export default function GoResumeAiBuilder({
     }
   };
 
-  // 5. Start Session Handlers with Explicit Permission Checking
+  // 5. Start Session Handlers with Direct Native User-Gesture Permission Request
   const handleStartSession = (mode: 'voice' | 'text') => {
     const initialGreeting = pendingVoiceGreeting || (currentUser?.name 
       ? `Hi ${currentUser.name}! I'm your JobMerge AI resume assistant. Let's go live to build an exceptional, ATS-optimized resume together. To kick off, what is your primary career target or the role you are aiming for?`
       : `Hello! I'm your JobMerge AI resume assistant. Let's go live to turn your real-world background into a high-impact, ATS-friendly resume. What is your name and the role or field you're targeting?`);
 
     if (mode === 'voice') {
-      if (micPermissionState === 'granted') {
-        setSessionStarted(true);
-        setInteractionMode('voice');
-        const welcomeMsg: ChatMessage = {
-          id: `msg-${Date.now()}`,
-          role: 'assistant',
-          content: initialGreeting,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        };
-        setMessages([welcomeMsg]);
-        startVoiceSession(initialGreeting);
-      } else {
-        // Explicitly open in-app permission dialog
-        setPendingVoiceGreeting(initialGreeting);
-        setIsMicPermissionModalOpen(true);
-      }
+      setPendingVoiceGreeting(initialGreeting);
+      handleGrantMicrophonePermission(initialGreeting);
       return;
     }
 
@@ -354,21 +340,24 @@ export default function GoResumeAiBuilder({
   // Switch to voice mode from header
   const handleSwitchToVoice = () => {
     if (isMicActive && interactionMode === 'voice') return;
-    if (micPermissionState === 'granted') {
-      setInteractionMode('voice');
-      startVoiceSession();
-    } else {
-      setPendingVoiceGreeting(null);
-      setIsMicPermissionModalOpen(true);
-    }
+    handleGrantMicrophonePermission();
   };
 
   // Request & grant microphone access handler
-  const handleGrantMicrophonePermission = async () => {
+  const handleGrantMicrophonePermission = async (greetingOverride?: string) => {
     setMicPermissionState('requesting');
     setMicError(null);
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (typeof window === 'undefined' || !navigator?.mediaDevices?.getUserMedia) {
+        throw new Error('Microphone API is not supported or accessible in this browser context (requires HTTPS or localhost).');
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        }
+      });
       setMicPermissionState('granted');
       setIsMicPermissionModalOpen(false);
 
@@ -377,22 +366,25 @@ export default function GoResumeAiBuilder({
       }
       setInteractionMode('voice');
 
-      if (pendingVoiceGreeting && messages.length === 0) {
+      const greeting = greetingOverride || pendingVoiceGreeting || (currentUser?.name 
+        ? `Hi ${currentUser.name}! I'm your JobMerge AI resume assistant. Let's go live to build an exceptional, ATS-optimized resume together. To kick off, what is your primary career target or the role you are aiming for?`
+        : `Hello! I'm your JobMerge AI resume assistant. Let's go live to turn your real-world background into a high-impact, ATS-friendly resume. What is your name and the role or field you're targeting?`);
+
+      if (messages.length === 0) {
         const welcomeMsg: ChatMessage = {
           id: `msg-${Date.now()}`,
           role: 'assistant',
-          content: pendingVoiceGreeting,
+          content: greeting,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         };
         setMessages([welcomeMsg]);
-        startVoiceSession(pendingVoiceGreeting, stream);
-      } else {
-        startVoiceSession(undefined, stream);
       }
+      startVoiceSession(greeting, stream);
     } catch (err: any) {
-      console.warn('Microphone permission request was denied:', err);
+      console.warn('Microphone permission request was denied or failed:', err);
       setMicPermissionState('denied');
-      setMicError('Microphone access was denied. You can enable it in your browser URL bar or continue with Text Mode.');
+      setMicError(err.message || 'Microphone access was denied. You can enable it in your browser URL bar or continue with Text Mode.');
+      setIsMicPermissionModalOpen(true);
     }
   };
 
@@ -895,7 +887,7 @@ export default function GoResumeAiBuilder({
           {/* Actions */}
           <div className="space-y-2.5 pt-1">
             <button
-              onClick={handleGrantMicrophonePermission}
+              onClick={() => handleGrantMicrophonePermission()}
               disabled={micPermissionState === 'requesting'}
               className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >

@@ -79,10 +79,10 @@ export function middleware(request: NextRequest) {
   // D. Referrer Policy - Protect user privacy across external navigation
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
 
-  // E. Permissions Policy - Restrict unauthorized hardware device access
+  // E. Permissions Policy - Restrict unauthorized hardware device access while allowing microphone for AI Voice Interview
   response.headers.set(
     'Permissions-Policy',
-    'camera=(), microphone=(), geolocation=(), browsing-topics=(), payment=(self "https://checkout.razorpay.com")'
+    'camera=(), microphone=(self), geolocation=(), browsing-topics=(), payment=(self "https://checkout.razorpay.com")'
   );
 
   // F. XSS Filter Guard

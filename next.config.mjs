@@ -50,7 +50,7 @@ const nextConfig = {
           },
           {
             key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=(), browsing-topics=(), payment=(self "https://checkout.razorpay.com")',
+            value: 'camera=(), microphone=(self), geolocation=(), browsing-topics=(), payment=(self "https://checkout.razorpay.com")',
           },
           {
             key: 'X-XSS-Protection',
