@@ -237,7 +237,7 @@ export default function GoResumeDashboard({
                 </div>
               </div>
 
-              {/* Category 2 Card: AI-Generated Resume & Optimization Plan */}
+              {/* Category 2 Card: AI Resume Builder */}
               <div 
                 onClick={() => {
                   if (selectedCategory === 'ai') setSelectedCategory('all');
@@ -257,7 +257,7 @@ export default function GoResumeDashboard({
                         : 'bg-indigo-100 text-indigo-700'
                     }`}>
                       <Sparkles className="w-3 h-3" />
-                      <span>Category 2 • AI Optimization Plan</span>
+                      <span>Category 2 • AI Resume Builder</span>
                     </span>
 
                     {selectedCategory === 'ai' && (
@@ -269,10 +269,10 @@ export default function GoResumeDashboard({
 
                   <div>
                     <h3 className="text-sm sm:text-base font-black text-slate-900 font-display">
-                      Tailor Per Job Description (AI Plan)
+                      AI Resume Builder
                     </h3>
                     <p className="text-xs text-slate-500 font-medium leading-relaxed mt-1">
-                      Target specific job descriptions. Instead of a blind rewrite, generate a step-by-step ATS Optimization Plan with gap analysis and verified Google X-Y-Z bullet points.
+                      Dedicated AI Resume Builder workflow tailored for intelligent career targets and job-specific optimization.
                     </p>
                   </div>
                 </div>
@@ -380,7 +380,7 @@ export default function GoResumeDashboard({
                   className="px-5 py-2.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-xl shadow-xs hover:shadow-md transition-all inline-flex items-center gap-2 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>{selectedCategory === 'ai' ? 'Create AI Resume Plan' : 'Create Your First Resume'}</span>
+                  <span>{selectedCategory === 'ai' ? 'Create AI Resume' : 'Create Your First Resume'}</span>
                 </button>
               </div>
             ) : (

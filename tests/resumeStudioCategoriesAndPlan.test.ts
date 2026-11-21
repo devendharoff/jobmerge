@@ -276,17 +276,18 @@ async function runCategoriesAndPlanTestSuite() {
   test("GoResumeDashboard contains Category 1 & Category 2 cards and filter pills", () => {
     const dashCode = fs.readFileSync(path.resolve("src/components/goresume/GoResumeDashboard.tsx"), "utf8");
     assert.match(dashCode, /Category 1 • Manual Resume/i, "Must contain Category 1 card header");
-    assert.match(dashCode, /Category 2 • AI Optimization Plan/i, "Must contain Category 2 card header");
+    assert.match(dashCode, /Category 2 • AI Resume Builder/i, "Must contain Category 2 card header");
     assert.match(dashCode, /selectedCategory === 'manual'/, "Must support manual category filter");
     assert.match(dashCode, /selectedCategory === 'ai'/, "Must support AI category filter");
     assert.match(dashCode, /getResumeCategory/, "Must export and use getResumeCategory helper");
   });
 
-  test("GoResumeStudio updates tab labels to Manual Content and Optimization Plan", () => {
+  test("GoResumeStudio keeps manual resume building pure (Content, Design & Fonts, ATS Review)", () => {
     const studioCode = fs.readFileSync(path.resolve("src/components/goresume/GoResumeStudio.tsx"), "utf8");
-    assert.match(studioCode, /Manual Content/i, "Must label manual editor tab as Manual Content");
-    assert.match(studioCode, /Optimization Plan/i, "Must label tailor tab as Optimization Plan");
-    assert.match(studioCode, /Generate ATS Optimization Plan/i, "Must offer Generate ATS Optimization Plan button");
+    assert.ok(!studioCode.includes('Optimization Plan'), "Must not include Optimization Plan in manual resume building");
+    assert.match(studioCode, /<span>Content<\/span>/, "Must label editor tab as Content");
+    assert.match(studioCode, /Design & Fonts/, "Must contain Design & Fonts tab");
+    assert.match(studioCode, /ATS Review/, "Must contain ATS Review tab");
   });
 
   test("SmartTailorEngine presents 4-phase step-by-step optimization plan structure", () => {

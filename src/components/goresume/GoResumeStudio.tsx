@@ -286,8 +286,8 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
   const [zoomScale, setZoomScale] = useState<number>(0.85);
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   const [isAtsDrawerOpen, setIsAtsDrawerOpen] = useState(false);
-  const [activeDesktopTab, setActiveDesktopTab] = useState<'editor' | 'design' | 'tailor' | 'ats'>('editor');
-  const [activeMobileTab, setActiveMobileTab] = useState<'edit' | 'preview' | 'templates' | 'tailor' | 'ats'>('edit');
+  const [activeDesktopTab, setActiveDesktopTab] = useState<'editor' | 'design' | 'ats'>('editor');
+  const [activeMobileTab, setActiveMobileTab] = useState<'edit' | 'preview'>('edit');
   const [tailoringTargetRole, setTailoringTargetRole] = useState(userProfile?.role || 'Software Engineer');
   const [tailoringTargetCompany, setTailoringTargetCompany] = useState('');
   const [tailoringJobDescription, setTailoringJobDescription] = useState('');
@@ -399,7 +399,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
         if (parsed.company) setTailoringTargetCompany(parsed.company);
         if (parsed.description) setTailoringJobDescription(parsed.description);
         if (parsed.jobId) setTailoringJobId(parsed.jobId);
-        setActiveDesktopTab('tailor');
+        setActiveDesktopTab('editor');
         sessionStorage.removeItem('jobmerge_target_job_for_tailoring');
       }
     } catch (e) {}
@@ -1423,7 +1423,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
       </div>
 
       {/* ===================================================================== */}
-      {/* MOBILE SEGMENTED 3-PILL TOP BAR (< md) - GoResume Tab Switcher */}
+      {/* MOBILE SEGMENTED 2-PILL TOP BAR (< md) - Content & Preview */}
       {/* ===================================================================== */}
       <div className="no-print md:hidden bg-slate-50/90 border-b border-slate-200/90 px-3 py-2 flex items-center justify-between gap-2 shrink-0 z-30 shadow-2xs">
         {/* Tab 1: Editor */}
@@ -1436,7 +1436,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           }`}
         >
           <Edit3 className="w-3.5 h-3.5" />
-          <span>Editor</span>
+          <span>Content</span>
         </button>
 
         {/* Tab 2: Preview */}
@@ -1450,19 +1450,6 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
         >
           <Eye className="w-3.5 h-3.5" />
           <span>Preview</span>
-        </button>
-
-        {/* Tab 3: Plan */}
-        <button
-          onClick={() => setActiveMobileTab('tailor')}
-          className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-            activeMobileTab === 'tailor'
-              ? 'bg-[#4f46e5] text-white shadow-xs'
-              : 'bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-100'
-          }`}
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Plan</span>
         </button>
       </div>
 
@@ -1564,44 +1551,6 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
             </div>
           </div>
         )}
-
-        {/* TAILOR TAB: MOBILE AI SMART TAILOR */}
-        {activeMobileTab === 'tailor' && (
-          <div className="flex-1 overflow-y-auto bg-slate-50 p-4 pb-28">
-            <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#4f46e5]" />
-                  <h3 className="font-bold text-sm text-slate-900">Smart Resume Tailoring</h3>
-                </div>
-                <button
-                  onClick={() => setActiveMobileTab('preview')}
-                  className="text-xs text-[#4f46e5] font-bold hover:underline"
-                >
-                  View Preview →
-                </button>
-              </div>
-
-              <SmartTailorEngine
-                tailoringData={tailoringResponse}
-                isLoading={isTailoringLoading}
-                onGenerate={handleGenerateTailoring}
-                onAcceptSuggestion={handleAcceptTailoringSuggestion}
-                onRejectSuggestion={handleRejectTailoringSuggestion}
-                onRestoreOriginal={handleRestoreTailoringOriginal}
-                onAcceptAllVerified={handleAcceptAllVerifiedSuggestions}
-                onApplyChangesAndProceed={() => {
-                  handleSaveTailoredResume();
-                  setActiveMobileTab('preview');
-                }}
-                onProvideClarification={handleProvideClarification}
-                onReviewManually={() => setActiveMobileTab('edit')}
-                targetRole={tailoringTargetRole}
-                targetCompany={tailoringTargetCompany}
-              />
-            </div>
-          </div>
-        )}
       </div>
 
       {/* ===================================================================== */}
@@ -1627,8 +1576,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 }`}
               >
                 <FileText className="w-3.5 h-3.5 text-slate-500" />
-                <span className="hidden sm:inline">Manual Content</span>
-                <span className="sm:hidden">Manual</span>
+                <span>Content</span>
               </button>
               <button
                 onClick={() => setActiveDesktopTab('design')}
@@ -1641,18 +1589,6 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 <Sliders className="w-3.5 h-3.5 text-slate-500" />
                 <span className="hidden sm:inline">Design & Fonts</span>
                 <span className="sm:hidden">Design</span>
-              </button>
-              <button
-                onClick={() => setActiveDesktopTab('tailor')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
-                  activeDesktopTab === 'tailor' 
-                    ? 'bg-white text-indigo-700 shadow-xs border border-indigo-200/60' 
-                    : 'text-slate-600 hover:text-indigo-700 hover:bg-white/40'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                <span className="hidden sm:inline">Optimization Plan</span>
-                <span className="sm:hidden">Plan</span>
               </button>
               <button
                 onClick={() => setActiveDesktopTab('ats')}
@@ -1839,152 +1775,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
               />
             )}
 
-            {activeDesktopTab === 'tailor' && (
-              <div className="space-y-6">
-                {tailoringNotice && (
-                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 flex items-center justify-between">
-                    <span>{tailoringNotice}</span>
-                    <button onClick={() => setTailoringNotice(null)} className="text-emerald-600 hover:text-emerald-900">
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
 
-                {existingJobTailoredResume && (
-                  <div className="p-4 bg-indigo-50 border border-indigo-200 rounded-xl space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-bold text-indigo-900">
-                      <Sparkles className="w-4 h-4 text-indigo-600" />
-                      <span>Existing Tailored Resume Found</span>
-                    </div>
-                    <p className="text-xs text-indigo-700">
-                      You already have a tailored version saved for {existingJobTailoredResume.targetCompany || existingJobTailoredResume.targetJobTitle || 'this role'}.
-                    </p>
-                    <div className="flex items-center gap-2 pt-1">
-                      <button
-                        onClick={() => handleLoadExistingTailoredResume(existingJobTailoredResume.id)}
-                        className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition-colors"
-                      >
-                        Load Saved Version
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {!tailoringResponse ? (
-                  <div className="space-y-4">
-                    <div className="p-4 rounded-xl border border-indigo-200 bg-indigo-50/50 space-y-1">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-black uppercase text-indigo-700 tracking-wider">Category 2 • AI Optimization Plan</span>
-                        <span className="text-[10px] font-bold text-indigo-600 bg-white px-2 py-0.5 rounded-full border border-indigo-200">Non-Destructive</span>
-                      </div>
-                      <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-indigo-600" />
-                        Target Job Description & ATS Action Plan
-                      </h3>
-                      <p className="text-xs text-slate-600 leading-relaxed">
-                        Generate a transparent, 4-phase ATS Optimization Plan with missing keyword analysis, score delta projections, and verified bullet point proposals. Master resume is preserved.
-                      </p>
-                    </div>
-
-                    <div className="space-y-3">
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">Target Job Title</label>
-                        <input
-                          type="text"
-                          value={tailoringTargetRole}
-                          onChange={(e) => setTailoringTargetRole(e.target.value)}
-                          placeholder="e.g. Senior Full-Stack Engineer"
-                          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 outline-none"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">Target Company</label>
-                        <input
-                          type="text"
-                          value={tailoringTargetCompany}
-                          onChange={(e) => setTailoringTargetCompany(e.target.value)}
-                          placeholder="e.g. Stripe, Linear, JobMerge"
-                          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 outline-none"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">
-                          Job Description <span className="text-rose-500">*</span>
-                        </label>
-                        <textarea
-                          rows={8}
-                          value={tailoringJobDescription}
-                          onChange={(e) => setTailoringJobDescription(e.target.value)}
-                          placeholder="Paste the target job description here..."
-                          className="w-full p-3 text-xs rounded-xl border border-slate-200 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 outline-none resize-y"
-                        />
-                      </div>
-
-                      {tailoringError && (
-                        <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-start gap-2">
-                          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                          <span>{tailoringError}</span>
-                        </div>
-                      )}
-
-                      <button
-                        onClick={handleGenerateTailoring}
-                        disabled={isTailoringLoading}
-                        className="w-full py-2.5 px-4 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white text-xs font-bold rounded-xl shadow-md flex items-center justify-center gap-2 transition-all disabled:opacity-50"
-                      >
-                        {isTailoringLoading ? (
-                          <>
-                            <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                            <span>Building ATS Optimization Plan...</span>
-                          </>
-                        ) : (
-                          <>
-                            <Sparkles className="w-3.5 h-3.5" />
-                            <span>Generate ATS Optimization Plan</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                      <div>
-                        <h4 className="text-xs font-bold text-slate-800">
-                          Tailoring for: {tailoringTargetRole} {tailoringTargetCompany ? `@ ${tailoringTargetCompany}` : ''}
-                        </h4>
-                        <p className="text-[11px] text-slate-500">
-                          {tailoringResponse.suggestions.length} suggestions generated • Master resume is preserved
-                        </p>
-                      </div>
-                      <button
-                        onClick={() => setTailoringResponse(null)}
-                        className="text-xs text-indigo-600 hover:text-indigo-800 font-bold"
-                      >
-                        Edit Job Info
-                      </button>
-                    </div>
-
-                    <SmartTailorEngine
-                      tailoringData={tailoringResponse}
-                      isLoading={isTailoringLoading}
-                      onGenerate={handleGenerateTailoring}
-                      onAcceptSuggestion={handleAcceptTailoringSuggestion}
-                      onRejectSuggestion={handleRejectTailoringSuggestion}
-                      onRestoreOriginal={handleRestoreTailoringOriginal}
-                      onAcceptAllVerified={handleAcceptAllVerifiedSuggestions}
-                      onApplyChangesAndProceed={handleSaveTailoredResume}
-                      onProvideClarification={handleProvideClarification}
-                      onReviewManually={() => setActiveDesktopTab('editor')}
-                      targetRole={tailoringTargetRole}
-                      targetCompany={tailoringTargetCompany}
-                    />
-                  </div>
-                )}
-              </div>
-            )}
           </div>
         </div>
 
