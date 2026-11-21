@@ -4,7 +4,7 @@ import {
   ShieldCheck, CheckCircle2, Clock, ArrowRight, LayoutGrid, 
   ExternalLink, LogOut, User, UploadCloud, Eye, Edit3, Award, Flame,
   Home, Briefcase, Settings, X, ChevronRight, Lock, MoreHorizontal,
-  Calendar, Check, ChevronDown, Linkedin
+  Calendar, Check, ChevronDown, Linkedin, Radio
 } from 'lucide-react';
 import { GORESUME_TEMPLATES_CATALOG, GoResumeTemplate, findTemplate } from '../../data/goresumeTemplates';
 import GoResumeTemplateRenderer, { ResumeData } from './GoResumeTemplateRenderer';
@@ -289,10 +289,10 @@ export default function GoResumeDashboard({
                         onOpenTemplateGallery();
                       }
                     }}
-                    className="text-indigo-600 hover:text-indigo-800 font-black flex items-center gap-1 cursor-pointer"
+                    className="text-indigo-600 hover:text-indigo-800 font-black flex items-center gap-1.5 cursor-pointer"
                   >
-                    <span>Start AI Interview</span>
-                    <Sparkles className="w-3 h-3 text-indigo-500" />
+                    <span>Go Live</span>
+                    <Radio className="w-3.5 h-3.5 text-rose-500 animate-pulse" />
                   </button>
                   <span className="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">
                     {aiCount} {aiCount === 1 ? 'Resume' : 'Resumes'}

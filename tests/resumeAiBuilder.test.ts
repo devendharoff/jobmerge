@@ -33,10 +33,10 @@ async function runAiBuilderTestSuite() {
   // -------------------------------------------------------------------------
   console.log("\n--- [TEST GROUP 1: UI COMPONENT & ARCHITECTURE INTEGRITY] ---");
 
-  trackTest("GoResumeDashboard provides direct Category 2 trigger and Start AI Interview action", () => {
+  trackTest("GoResumeDashboard provides direct Category 2 trigger and Go Live action", () => {
     const dashCode = fs.readFileSync(path.resolve("src/components/goresume/GoResumeDashboard.tsx"), "utf8");
     assert.match(dashCode, /Category 2 • AI Resume Builder/i, "Must highlight Category 2 AI Resume Builder");
-    assert.match(dashCode, /Start AI Interview/i, "Must provide Start AI Interview action");
+    assert.match(dashCode, /Go Live/i, "Must provide Go Live action");
     assert.match(dashCode, /onCreateAiResume/, "Must support onCreateAiResume prop");
   });
 
@@ -48,12 +48,21 @@ async function runAiBuilderTestSuite() {
     assert.match(studioCode, /category: 'ai'/, "AI created resume must be tagged category: 'ai'");
   });
 
-  trackTest("GoResumeAiBuilder presents premium conversation-first opening screen", () => {
+  trackTest("GoResumeAiBuilder presents premium conversation-first opening screen with Go Live actions", () => {
     const builderCode = fs.readFileSync(path.resolve("src/components/goresume/GoResumeAiBuilder.tsx"), "utf8");
     assert.match(builderCode, /Let's build your resume together\./i, "Must feature exact heading");
     assert.match(builderCode, /Tell me about yourself\. I'll help turn your experience, education, and skills into a professional resume\./i, "Must feature exact supporting text");
-    assert.match(builderCode, /Talk to AI/i, "Must offer Talk to AI voice action");
-    assert.match(builderCode, /Chat with AI/i, "Must offer Chat with AI text action");
+    assert.match(builderCode, /Go Live/i, "Must offer Go Live action");
+    assert.match(builderCode, /Go Live \(Text\)/i, "Must offer Go Live (Text) action");
+  });
+
+  trackTest("GoResumeAiBuilder supports old resume file upload and extracts background for live conversation", () => {
+    const builderCode = fs.readFileSync(path.resolve("src/components/goresume/GoResumeAiBuilder.tsx"), "utf8");
+    assert.match(builderCode, /Upload Old Resume|Upload old resume/i, "Must offer upload old resume action");
+    assert.match(builderCode, /handleUploadExistingResume/, "Must have dedicated handler for existing resume upload");
+    assert.match(builderCode, /extractDocumentTextInBrowser/, "Must use browser-based document text extraction");
+    assert.match(builderCode, /classifyResumeText/, "Must use resume classifier for structured mapping");
+    assert.match(builderCode, /uploadFileInputRef/, "Must provide file input for PDF, DOCX, and TXT");
   });
 
   trackTest("GoResumeAiBuilder includes live section progress and ATS quality metrics", () => {

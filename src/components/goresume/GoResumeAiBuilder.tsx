@@ -6,12 +6,14 @@ import {
   CheckCircle2, Clock, AlertCircle, FileText, ChevronRight, Edit3, 
   Trash2, Plus, Check, ShieldCheck, X, Volume2, VolumeX, Eye, 
   Award, Briefcase, GraduationCap, Code, Layers, MessageSquare, 
-  Radio, PhoneOff, Terminal, Sparkle
+  Radio, PhoneOff, Terminal, Sparkle, UploadCloud, FileUp
 } from 'lucide-react';
 import { ResumeData } from './GoResumeTemplateRenderer';
 import { SavedResume } from './GoResumeDashboard';
 import { computeAtsScore, AtsScoreResult } from './GoResumeAtsChecker';
 import { GORESUME_TEMPLATES_CATALOG, findTemplate, GoResumeTemplate } from '../../data/goresumeTemplates';
+import { extractDocumentTextInBrowser } from '../../utils/browserDocumentExtractor';
+import { classifyResumeText } from '../../utils/resumeClassifier';
 
 export interface GoResumeAiBuilderProps {
   currentUser?: { name: string; email: string };
@@ -117,6 +119,12 @@ export default function GoResumeAiBuilder({
   const animationFrameRef = useRef<number | null>(null);
   const synthRef = useRef<SpeechSynthesis | null>(null);
 
+  // 4. Old / Existing Resume Upload & Extraction State
+  const [isUploadingResume, setIsUploadingResume] = useState(false);
+  const [uploadNotice, setUploadNotice] = useState<string | null>(null);
+  const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
+  const uploadFileInputRef = useRef<HTMLInputElement>(null);
+
   // Check initial microphone permission state if supported by browser
   useEffect(() => {
     if (typeof window !== 'undefined' && navigator?.permissions?.query) {
@@ -165,11 +173,150 @@ export default function GoResumeAiBuilder({
     };
   }, []);
 
-  // 4. Start Session Handlers with Explicit Permission Checking
+  // 4. Old / Existing Resume Upload & Structured Extraction
+  const handleUploadExistingResume = async (file: File) => {
+    if (!file) return;
+    setIsUploadingResume(true);
+    setUploadNotice(`Reading ${file.name} and extracting content...`);
+
+    try {
+      const rawText = await extractDocumentTextInBrowser(file);
+      if (!rawText || rawText.trim().length < 30) {
+        setUploadNotice('Could not extract readable text from this file. Please ensure it is a text-based PDF, DOCX, or TXT file.');
+        setIsUploadingResume(false);
+        return;
+      }
+
+      setUploadNotice('Parsing work history, education, and skills with AI engine...');
+      await new Promise(r => setTimeout(r, 60));
+      const classified = classifyResumeText(rawText);
+
+      const formatSkillBucket = (val: any) => {
+        if (!val) return '';
+        if (Array.isArray(val)) return val.join(', ');
+        return String(val);
+      };
+
+      const currentSkillsObj = Array.isArray(extractedData.skills)
+        ? { languages: extractedData.skills.join(', '), frameworks: '', tools: '', competencies: '' }
+        : (extractedData.skills || {});
+
+      const extractedSkills = {
+        languages: formatSkillBucket(classified.skills?.languages) || currentSkillsObj.languages || '',
+        frameworks: formatSkillBucket(classified.skills?.frameworks) || currentSkillsObj.frameworks || '',
+        tools: formatSkillBucket(classified.skills?.tools || classified.skills?.databases) || currentSkillsObj.tools || '',
+        competencies: formatSkillBucket(classified.skills?.competencies) || currentSkillsObj.competencies || ''
+      };
+
+      const mappedData: ResumeData = {
+        personal: {
+          name: classified.personal?.name || currentUser?.name || extractedData.personal.name || file.name.replace(/\.[^/.]+$/, ''),
+          title: classified.personal?.title || extractedData.personal.title || 'Professional',
+          email: classified.personal?.email || currentUser?.email || extractedData.personal.email || '',
+          phone: classified.personal?.phone || extractedData.personal.phone || '',
+          location: classified.personal?.location || extractedData.personal.location || '',
+          portfolio: classified.personal?.portfolio || extractedData.personal.portfolio || '',
+          linkedin: classified.personal?.linkedin || extractedData.personal.linkedin || '',
+          github: classified.personal?.github || extractedData.personal.github || '',
+          photoUrl: extractedData.personal.photoUrl
+        },
+        summary: classified.summary || extractedData.summary || '',
+        experience: (classified.experience && classified.experience.length > 0)
+          ? classified.experience.map((exp: any, idx: number) => ({
+              company: exp.company || '',
+              role: exp.role || '',
+              dates: exp.dates || '',
+              location: exp.location || '',
+              description: exp.description || '',
+              technologies: exp.technologies || ''
+            }))
+          : extractedData.experience,
+        education: (classified.education && classified.education.length > 0)
+          ? classified.education.map((edu: any, idx: number) => ({
+              school: edu.school || '',
+              degree: edu.degree || '',
+              year: edu.year || '',
+              gpa: edu.gpa,
+              coursework: edu.coursework
+            }))
+          : extractedData.education,
+        skills: extractedSkills,
+        projects: (classified.projects && classified.projects.length > 0)
+          ? classified.projects.map((proj: any, idx: number) => ({
+              title: proj.title || '',
+              technologies: proj.technologies || '',
+              description: proj.description || '',
+              url: proj.url || ''
+            }))
+          : extractedData.projects,
+        certifications: (classified.certifications && classified.certifications.length > 0)
+          ? classified.certifications.map((c: any) => typeof c === 'string' ? c : (c.name || c.title || '')).filter(Boolean)
+          : extractedData.certifications,
+        languages: extractedData.languages || ['English']
+      };
+
+      setExtractedData(mappedData);
+      setUploadedFileName(file.name);
+      const hasSkills = Array.isArray(mappedData.skills)
+        ? mappedData.skills.length > 0
+        : Boolean(mappedData.skills?.languages || mappedData.skills?.frameworks || mappedData.skills?.tools || mappedData.skills?.competencies);
+
+      setSectionStatuses({
+        personal: mappedData.personal.name ? 'ready' : 'in_progress',
+        summary: mappedData.summary ? 'ready' : 'in_progress',
+        experience: mappedData.experience.length > 0 ? 'ready' : 'not_started',
+        education: mappedData.education.length > 0 ? 'ready' : 'not_started',
+        projects: mappedData.projects.length > 0 ? 'ready' : 'not_started',
+        skills: hasSkills ? 'ready' : 'not_started',
+        certifications: mappedData.certifications.length > 0 ? 'ready' : 'not_started'
+      });
+
+      const expCount = mappedData.experience.length;
+      const eduCount = mappedData.education.length;
+      const projCount = mappedData.projects.length;
+      const topRole = mappedData.experience[0]?.role || mappedData.personal.title || 'your background';
+      const topCompany = mappedData.experience[0]?.company || '';
+
+      const aiIntroGreeting = `I've extracted your background from ${file.name}! I see your experience as ${topRole}${topCompany ? ` at ${topCompany}` : ''}, and education at ${mappedData.education[0]?.school || 'university'}. Let's go live to refine your impact bullets with Google's X-Y-Z formula, fill in any missing details, and optimize for your target role. What specific job or company are you aiming for next?`;
+
+      if (sessionStarted) {
+        const systemMsg: ChatMessage = {
+          id: `msg-${Date.now()}`,
+          role: 'system',
+          content: `Extracted data from "${file.name}" (${expCount} experiences, ${eduCount} degrees, ${projCount} projects loaded).`,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+        const assistantMsg: ChatMessage = {
+          id: `msg-${Date.now() + 1}`,
+          role: 'assistant',
+          content: aiIntroGreeting,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+        setMessages(prev => [...prev, systemMsg, assistantMsg]);
+
+        if (interactionMode === 'voice') {
+          speakAiResponse(aiIntroGreeting);
+        }
+      } else {
+        setPendingVoiceGreeting(aiIntroGreeting);
+      }
+
+      setUploadNotice(`Extracted: ${expCount} experiences, ${eduCount} degrees, ${projCount} projects from ${file.name}.`);
+      setTimeout(() => setUploadNotice(null), 5000);
+    } catch (err: any) {
+      console.error('Error extracting uploaded resume:', err);
+      setUploadNotice('Failed to parse uploaded resume. You can still Go Live to share your experience conversationally.');
+      setTimeout(() => setUploadNotice(null), 5000);
+    } finally {
+      setIsUploadingResume(false);
+    }
+  };
+
+  // 5. Start Session Handlers with Explicit Permission Checking
   const handleStartSession = (mode: 'voice' | 'text') => {
-    const initialGreeting = currentUser?.name 
-      ? `Hi ${currentUser.name}! I'm your JobMerge AI resume interviewer. Let's build an exceptional, ATS-optimized resume together. To kick off, what is your primary career target or the role you are aiming for?`
-      : `Hello! I'm your JobMerge AI resume interviewer. I'm here to turn your real-world background into a high-impact, ATS-friendly resume. What is your name and the role or field you're targeting?`;
+    const initialGreeting = pendingVoiceGreeting || (currentUser?.name 
+      ? `Hi ${currentUser.name}! I'm your JobMerge AI resume assistant. Let's go live to build an exceptional, ATS-optimized resume together. To kick off, what is your primary career target or the role you are aiming for?`
+      : `Hello! I'm your JobMerge AI resume assistant. Let's go live to turn your real-world background into a high-impact, ATS-friendly resume. What is your name and the role or field you're targeting?`);
 
     if (mode === 'voice') {
       if (micPermissionState === 'granted') {
@@ -739,6 +886,19 @@ export default function GoResumeAiBuilder({
     return (
       <>
         {renderMicPermissionModal()}
+        <input
+          type="file"
+          ref={uploadFileInputRef}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) {
+              handleUploadExistingResume(file);
+              e.target.value = '';
+            }
+          }}
+          accept=".pdf,.docx,.txt"
+          className="hidden"
+        />
         <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-10 max-w-4xl mx-auto w-full animate-fadeIn">
         {/* Navigation Back */}
         <div className="w-full flex items-center justify-between mb-8">
@@ -751,8 +911,8 @@ export default function GoResumeAiBuilder({
           </button>
 
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-            <span>Category 2 • Conversational AI Builder</span>
+            <Radio className="w-3 h-3 text-rose-500 animate-pulse" />
+            <span>Category 2 • Go Live AI Builder</span>
           </span>
         </div>
 
@@ -771,6 +931,19 @@ export default function GoResumeAiBuilder({
             </p>
           </div>
 
+          {/* Uploaded Old Resume Success Banner */}
+          {uploadedFileName && (
+            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-left space-y-1 animate-fadeIn">
+              <div className="flex items-center gap-2 text-xs font-black text-emerald-800">
+                <Check className="w-4 h-4 text-emerald-600" />
+                <span>Extracted details from &ldquo;{uploadedFileName}&rdquo;</span>
+              </div>
+              <p className="text-[11px] text-emerald-700">
+                Loaded {extractedData.experience.length} experiences, {extractedData.education.length} degrees, and {extractedData.projects.length} projects. Go Live below to refine your metrics with AI!
+              </p>
+            </div>
+          )}
+
           {/* Primary Action Buttons */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md mx-auto pt-2">
             <button
@@ -781,8 +954,11 @@ export default function GoResumeAiBuilder({
                 <Mic className="w-4 h-4 text-white" />
               </div>
               <div className="text-left">
-                <div className="font-extrabold text-sm">Talk to AI</div>
-                <div className="text-[10px] text-white/80 font-normal">Real-time voice interview</div>
+                <div className="font-extrabold text-sm flex items-center gap-1.5">
+                  <span>Go Live</span>
+                  <Radio className="w-2.5 h-2.5 text-rose-300 animate-pulse" />
+                </div>
+                <div className="text-[10px] text-white/80 font-normal">Real-time voice conversation</div>
               </div>
             </button>
 
@@ -794,14 +970,57 @@ export default function GoResumeAiBuilder({
                 <MessageSquare className="w-4 h-4 text-slate-700" />
               </div>
               <div className="text-left">
-                <div className="font-extrabold text-sm">Chat with AI</div>
+                <div className="font-extrabold text-sm">Go Live (Text)</div>
                 <div className="text-[10px] text-slate-500 font-normal">Interactive text interview</div>
               </div>
             </button>
           </div>
 
+          {/* Upload Old / Existing Resume Option */}
+          <div className="pt-2 border-t border-slate-100">
+            <div className="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80 hover:bg-slate-50 transition-all flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-indigo-100/70 text-indigo-700 flex items-center justify-center shrink-0">
+                  <UploadCloud className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-slate-900">
+                    Unable to recall all details? Upload old resume
+                  </div>
+                  <div className="text-[11px] text-slate-500">
+                    Upload your old PDF or DOCX. We'll extract your background and level it up through live conversation.
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => uploadFileInputRef.current?.click()}
+                disabled={isUploadingResume}
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-indigo-600 font-extrabold text-xs shadow-2xs hover:border-indigo-300 transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center gap-1.5 disabled:opacity-50"
+              >
+                {isUploadingResume ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>Extracting...</span>
+                  </>
+                ) : (
+                  <>
+                    <FileUp className="w-3.5 h-3.5" />
+                    <span>Upload Old Resume</span>
+                  </>
+                )}
+              </button>
+            </div>
+            {uploadNotice && (
+              <p className="text-[11px] text-indigo-600 font-medium mt-2 animate-fadeIn text-center">
+                {uploadNotice}
+              </p>
+            )}
+          </div>
+
           {/* Subtext info */}
-          <div className="pt-4 border-t border-slate-100 flex items-center justify-center gap-6 text-[11px] text-slate-400 font-medium">
+          <div className="pt-2 flex items-center justify-center gap-6 text-[11px] text-slate-400 font-medium">
             <span className="flex items-center gap-1.5">
               <Check className="w-3.5 h-3.5 text-emerald-500" />
               Adaptive follow-ups
@@ -827,6 +1046,19 @@ export default function GoResumeAiBuilder({
   return (
     <>
       {renderMicPermissionModal()}
+      <input
+        type="file"
+        ref={uploadFileInputRef}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) {
+            handleUploadExistingResume(file);
+            e.target.value = '';
+          }
+        }}
+        accept=".pdf,.docx,.txt"
+        className="hidden"
+      />
       <div className="flex-1 flex flex-col h-full bg-[#f8fafc] overflow-hidden">
       {/* Top Header Bar */}
       <header className="h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between shrink-0 z-20">
@@ -841,29 +1073,51 @@ export default function GoResumeAiBuilder({
           
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-xs sm:text-sm font-extrabold text-slate-900 font-display">
-                JobMerge AI Resume Interviewer
+              <h2 className="text-xs sm:text-sm font-extrabold text-slate-900 font-display flex items-center gap-1.5">
+                <span>JobMerge AI Resume Builder</span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">
+                  <Radio className="w-2.5 h-2.5 text-rose-600 animate-pulse" />
+                  Go Live
+                </span>
               </h2>
               {interactionMode === 'voice' ? (
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-100 text-indigo-700 flex items-center gap-1">
                   <Radio className="w-3 h-3 text-indigo-600 animate-pulse" />
-                  Voice Mode
+                  Voice
                 </span>
               ) : (
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-700 flex items-center gap-1">
                   <MessageSquare className="w-3 h-3 text-slate-500" />
-                  Text Mode
+                  Text
                 </span>
               )}
             </div>
             <p className="text-[11px] text-slate-400 hidden sm:block">
-              {isExtracting ? 'Extracting resume details in background...' : 'Converting real-world achievements into structured ATS data'}
+              {uploadedFileName 
+                ? `Refining extracted background from ${uploadedFileName}` 
+                : (isExtracting ? 'Extracting resume details in background...' : 'Converting real-world achievements into structured ATS data')}
             </p>
           </div>
         </div>
 
         {/* Action Controls & Studio Handoff Button */}
         <div className="flex items-center gap-2 sm:gap-3">
+          {/* Quick upload old resume button */}
+          <button
+            type="button"
+            onClick={() => uploadFileInputRef.current?.click()}
+            disabled={isUploadingResume}
+            className="px-2.5 py-1.5 sm:px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer border border-slate-200/80 disabled:opacity-50"
+            title="Upload old resume to extract facts into this live session"
+          >
+            {isUploadingResume ? (
+              <RefreshCw className="w-3.5 h-3.5 animate-spin text-indigo-600" />
+            ) : (
+              <UploadCloud className="w-3.5 h-3.5 text-slate-600" />
+            )}
+            <span className="hidden md:inline">Upload Old Resume</span>
+          </button>
+
           {/* Mode Switcher */}
           <div className="flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200/80">
             <button
@@ -958,6 +1212,16 @@ export default function GoResumeAiBuilder({
           {/* Messages Stream */}
           <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
             {messages.map((m) => {
+              if (m.role === 'system') {
+                return (
+                  <div key={m.id} className="flex justify-center my-2 animate-fadeIn">
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/90 shadow-2xs">
+                      <FileUp className="w-3.5 h-3.5 text-indigo-600" />
+                      <span>{m.content}</span>
+                    </span>
+                  </div>
+                );
+              }
               const isAssistant = m.role === 'assistant';
               return (
                 <div
