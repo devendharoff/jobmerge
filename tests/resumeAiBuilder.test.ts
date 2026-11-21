@@ -66,6 +66,17 @@ async function runAiBuilderTestSuite() {
     assert.match(builderCode, /computeAtsScore/, "Must reuse live computeAtsScore without mock scores");
   });
 
+  trackTest("GoResumeAiBuilder prompts for microphone permission with clear browser guidance and text fallback", () => {
+    const builderCode = fs.readFileSync(path.resolve("src/components/goresume/GoResumeAiBuilder.tsx"), "utf8");
+    assert.match(builderCode, /Allow Microphone Access/i, "Must have explicit in-app microphone permission heading");
+    assert.match(builderCode, /isMicPermissionModalOpen/, "Must track microphone permission modal visibility state");
+    assert.match(builderCode, /navigator\.permissions\.query/, "Must query browser microphone permission status");
+    assert.match(builderCode, /Microphone is blocked in your browser/i, "Must instruct user when microphone permission is denied");
+    assert.match(builderCode, /address bar/i, "Must provide clear browser URL bar unblocking guidance");
+    assert.match(builderCode, /Continue with Text Mode Instead/i, "Must offer immediate fallback to text mode without dead ends");
+    assert.match(builderCode, /handleGrantMicrophonePermission/, "Must provide permission grant handler");
+  });
+
   // -------------------------------------------------------------------------
   // TEST GROUP 2: SERVER-SIDE GEMINI LIVE & EXTRACTION API ENDPOINTS
   // -------------------------------------------------------------------------

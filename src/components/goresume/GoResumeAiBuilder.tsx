@@ -106,6 +106,9 @@ export default function GoResumeAiBuilder({
   const [audioLevel, setAudioLevel] = useState<number>(0);
   const [micError, setMicError] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState<boolean>(false);
+  const [isMicPermissionModalOpen, setIsMicPermissionModalOpen] = useState<boolean>(false);
+  const [micPermissionState, setMicPermissionState] = useState<'prompt' | 'granted' | 'denied' | 'requesting'>('prompt');
+  const [pendingVoiceGreeting, setPendingVoiceGreeting] = useState<string | null>(null);
 
   // References
   const chatBottomRef = useRef<HTMLDivElement>(null);
@@ -113,6 +116,26 @@ export default function GoResumeAiBuilder({
   const audioContextRef = useRef<AudioContext | null>(null);
   const animationFrameRef = useRef<number | null>(null);
   const synthRef = useRef<SpeechSynthesis | null>(null);
+
+  // Check initial microphone permission state if supported by browser
+  useEffect(() => {
+    if (typeof window !== 'undefined' && navigator?.permissions?.query) {
+      navigator.permissions.query({ name: 'microphone' as any })
+        .then((status) => {
+          setMicPermissionState(status.state as any);
+          status.onchange = () => {
+            setMicPermissionState(status.state as any);
+            if (status.state === 'denied') {
+              setIsMicActive(false);
+              setVoiceStatus('idle');
+            }
+          };
+        })
+        .catch(() => {
+          // Graceful fallback for browsers without microphone query permission support
+        });
+    }
+  }, []);
 
   // Default reference template for ATS scoring (Auckland - Single Column ATS standard)
   const referenceTemplate: GoResumeTemplate = useMemo(() => {
@@ -142,27 +165,105 @@ export default function GoResumeAiBuilder({
     };
   }, []);
 
-  // 4. Start Session Handlers
+  // 4. Start Session Handlers with Explicit Permission Checking
   const handleStartSession = (mode: 'voice' | 'text') => {
-    setSessionStarted(true);
-    setInteractionMode(mode);
-
     const initialGreeting = currentUser?.name 
       ? `Hi ${currentUser.name}! I'm your JobMerge AI resume interviewer. Let's build an exceptional, ATS-optimized resume together. To kick off, what is your primary career target or the role you are aiming for?`
       : `Hello! I'm your JobMerge AI resume interviewer. I'm here to turn your real-world background into a high-impact, ATS-friendly resume. What is your name and the role or field you're targeting?`;
 
+    if (mode === 'voice') {
+      if (micPermissionState === 'granted') {
+        setSessionStarted(true);
+        setInteractionMode('voice');
+        const welcomeMsg: ChatMessage = {
+          id: `msg-${Date.now()}`,
+          role: 'assistant',
+          content: initialGreeting,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+        setMessages([welcomeMsg]);
+        startVoiceSession(initialGreeting);
+      } else {
+        // Explicitly open in-app permission dialog
+        setPendingVoiceGreeting(initialGreeting);
+        setIsMicPermissionModalOpen(true);
+      }
+      return;
+    }
+
+    setSessionStarted(true);
+    setInteractionMode('text');
     const welcomeMsg: ChatMessage = {
       id: `msg-${Date.now()}`,
       role: 'assistant',
       content: initialGreeting,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
-
     setMessages([welcomeMsg]);
+  };
 
-    if (mode === 'voice') {
-      startVoiceSession(initialGreeting);
+  // Switch to voice mode from header
+  const handleSwitchToVoice = () => {
+    if (isMicActive && interactionMode === 'voice') return;
+    if (micPermissionState === 'granted') {
+      setInteractionMode('voice');
+      startVoiceSession();
+    } else {
+      setPendingVoiceGreeting(null);
+      setIsMicPermissionModalOpen(true);
     }
+  };
+
+  // Request & grant microphone access handler
+  const handleGrantMicrophonePermission = async () => {
+    setMicPermissionState('requesting');
+    setMicError(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      setMicPermissionState('granted');
+      setIsMicPermissionModalOpen(false);
+
+      if (!sessionStarted) {
+        setSessionStarted(true);
+      }
+      setInteractionMode('voice');
+
+      if (pendingVoiceGreeting && messages.length === 0) {
+        const welcomeMsg: ChatMessage = {
+          id: `msg-${Date.now()}`,
+          role: 'assistant',
+          content: pendingVoiceGreeting,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+        setMessages([welcomeMsg]);
+        startVoiceSession(pendingVoiceGreeting, stream);
+      } else {
+        startVoiceSession(undefined, stream);
+      }
+    } catch (err: any) {
+      console.warn('Microphone permission request was denied:', err);
+      setMicPermissionState('denied');
+      setMicError('Microphone access was denied. You can enable it in your browser URL bar or continue with Text Mode.');
+    }
+  };
+
+  // Fallback to text mode from permission dialog
+  const handleFallbackToTextMode = () => {
+    setIsMicPermissionModalOpen(false);
+    if (!sessionStarted) {
+      setSessionStarted(true);
+      const greeting = pendingVoiceGreeting || (currentUser?.name 
+        ? `Hi ${currentUser.name}! I'm your JobMerge AI resume interviewer. Let's build an exceptional, ATS-optimized resume together. To kick off, what is your primary career target or the role you are aiming for?`
+        : `Hello! I'm your JobMerge AI resume interviewer. I'm here to turn your real-world background into a high-impact, ATS-friendly resume. What is your name and the role or field you're targeting?`);
+      const welcomeMsg: ChatMessage = {
+        id: `msg-${Date.now()}`,
+        role: 'assistant',
+        content: greeting,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      setMessages([welcomeMsg]);
+    }
+    setInteractionMode('text');
   };
 
   // 5. Speech Synthesis Helper for AI voice playback
@@ -258,12 +359,13 @@ export default function GoResumeAiBuilder({
   };
 
   // 7. Voice Session Control
-  const startVoiceSession = async (initialGreeting?: string) => {
+  const startVoiceSession = async (initialGreeting?: string, existingStream?: MediaStream) => {
     try {
       setMicError(null);
-      // Request mic permission
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // Use existing granted stream or request mic permission
+      const stream = existingStream || await navigator.mediaDevices.getUserMedia({ audio: true });
       setIsMicActive(true);
+      setMicPermissionState('granted');
       setVoiceStatus(initialGreeting ? 'speaking' : 'listening');
 
       // Setup audio analyzer for responsive visualizer wave
@@ -531,11 +633,113 @@ export default function GoResumeAiBuilder({
   };
 
   // =========================================================================
+  // VIEW: MICROPHONE PERMISSION REQUEST MODAL
+  // =========================================================================
+  const renderMicPermissionModal = () => {
+    if (!isMicPermissionModalOpen) return null;
+
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
+        <div 
+          role="dialog"
+          aria-labelledby="mic-modal-title"
+          className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl p-6 sm:p-8 max-w-lg w-full space-y-6 relative animate-scaleUp"
+        >
+          {/* Close button */}
+          <button
+            onClick={handleFallbackToTextMode}
+            className="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+            title="Close dialog"
+            aria-label="Close dialog"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          {/* Modal Header Icon & Titles */}
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center shrink-0 text-indigo-600">
+              <Mic className="w-6 h-6 animate-pulse" />
+            </div>
+            <div className="space-y-1">
+              <h3 id="mic-modal-title" className="text-lg font-extrabold text-slate-900 font-display">
+                Allow Microphone Access
+              </h3>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                JobMerge requires microphone access to conduct your real-time conversational resume interview.
+              </p>
+            </div>
+          </div>
+
+          {/* Value and Privacy Points */}
+          <div className="space-y-2.5 p-4 rounded-2xl bg-slate-50 border border-slate-100 text-xs">
+            <div className="flex items-start gap-2.5 text-slate-700">
+              <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <span><strong>Hands-Free Speech Interaction:</strong> Speak naturally as the AI interviewer asks you targeted questions.</span>
+            </div>
+            <div className="flex items-start gap-2.5 text-slate-700">
+              <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <span><strong>Real-time Extraction:</strong> Your spoken words are transcribed and organized into resume sections live.</span>
+            </div>
+            <div className="flex items-start gap-2.5 text-slate-700">
+              <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
+              <span><strong>Private &amp; Secure:</strong> No continuous raw audio files are stored or sold. You can mute or stop anytime.</span>
+            </div>
+          </div>
+
+          {/* Denied / Blocked Warning Instructions */}
+          {micPermissionState === 'denied' && (
+            <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 space-y-1">
+              <div className="font-bold flex items-center gap-1.5 text-amber-900">
+                <AlertCircle className="w-4 h-4 text-amber-600" />
+                Microphone is blocked in your browser
+              </div>
+              <p className="text-[11px] leading-relaxed text-amber-700">
+                To allow microphone access, click the <strong>lock or site settings icon</strong> next to the URL in your browser&apos;s address bar, change <strong>Microphone</strong> to <strong>Allow</strong>, then click &ldquo;Try Again&rdquo; below or continue in Text Mode.
+              </p>
+            </div>
+          )}
+
+          {/* Actions */}
+          <div className="space-y-2.5 pt-1">
+            <button
+              onClick={handleGrantMicrophonePermission}
+              disabled={micPermissionState === 'requesting'}
+              className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              {micPermissionState === 'requesting' ? (
+                <>
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <span>Requesting Browser Access...</span>
+                </>
+              ) : (
+                <>
+                  <Mic className="w-4 h-4" />
+                  <span>{micPermissionState === 'denied' ? 'Try Again & Allow Microphone' : 'Allow Microphone & Continue'}</span>
+                </>
+              )}
+            </button>
+
+            <button
+              onClick={handleFallbackToTextMode}
+              className="w-full py-3 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <MessageSquare className="w-4 h-4 text-slate-500" />
+              <span>Continue with Text Mode Instead</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // =========================================================================
   // VIEW: PRE-SESSION WELCOME (Minimal, Premium, Conversation-First)
   // =========================================================================
   if (!sessionStarted) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-10 max-w-4xl mx-auto w-full animate-fadeIn">
+      <>
+        {renderMicPermissionModal()}
+        <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-10 max-w-4xl mx-auto w-full animate-fadeIn">
         {/* Navigation Back */}
         <div className="w-full flex items-center justify-between mb-8">
           <button
@@ -613,6 +817,7 @@ export default function GoResumeAiBuilder({
           </div>
         </div>
       </div>
+      </>
     );
   }
 
@@ -620,7 +825,9 @@ export default function GoResumeAiBuilder({
   // VIEW: ACTIVE INTERVIEW WORKSPACE
   // =========================================================================
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#f8fafc] overflow-hidden">
+    <>
+      {renderMicPermissionModal()}
+      <div className="flex-1 flex flex-col h-full bg-[#f8fafc] overflow-hidden">
       {/* Top Header Bar */}
       <header className="h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between shrink-0 z-20">
         <div className="flex items-center gap-3">
@@ -660,12 +867,7 @@ export default function GoResumeAiBuilder({
           {/* Mode Switcher */}
           <div className="flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200/80">
             <button
-              onClick={() => {
-                if (interactionMode !== 'voice') {
-                  setInteractionMode('voice');
-                  startVoiceSession();
-                }
-              }}
+              onClick={handleSwitchToVoice}
               className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                 interactionMode === 'voice' 
                   ? 'bg-white text-indigo-700 shadow-xs' 
@@ -1139,5 +1341,6 @@ export default function GoResumeAiBuilder({
         </div>
       </div>
     </div>
+  </>
   );
 }
