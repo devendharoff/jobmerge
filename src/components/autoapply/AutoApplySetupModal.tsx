@@ -135,7 +135,7 @@ export default function AutoApplySetupModal({
 
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition-colors cursor-pointer shrink-0"
+            className="min-w-[44px] min-h-[44px] p-2.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition-colors cursor-pointer shrink-0 flex items-center justify-center"
           >
             <X className="w-5 h-5" />
           </button>
@@ -266,7 +266,7 @@ export default function AutoApplySetupModal({
                     onChange={(e) => setNewTitle(e.target.value)}
                     onKeyDown={handleTitleKeyDown}
                     placeholder={targetJobTitles.length === 0 ? "Type role & hit Enter..." : "Add another role..."}
-                    className="flex-1 min-w-[140px] bg-transparent border-none text-xs font-semibold focus:outline-none px-1 text-slate-800 placeholder-slate-400"
+                    className="flex-1 min-w-[140px] bg-transparent border-none text-base sm:text-xs font-semibold focus:outline-none px-1 text-slate-800 placeholder-slate-400"
                   />
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
@@ -314,7 +314,7 @@ export default function AutoApplySetupModal({
                     onChange={(e) => setNewLoc(e.target.value)}
                     onKeyDown={handleLocKeyDown}
                     placeholder="Type city or remote and hit Enter..."
-                    className="flex-1 min-w-[140px] bg-transparent border-none text-xs font-semibold focus:outline-none px-1 text-slate-800 placeholder-slate-400"
+                    className="flex-1 min-w-[140px] bg-transparent border-none text-base sm:text-xs font-semibold focus:outline-none px-1 text-slate-800 placeholder-slate-400"
                   />
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
@@ -512,7 +512,7 @@ export default function AutoApplySetupModal({
                   value={persona.targetResumeName}
                   onChange={(e) => onUpdatePersona({ targetResumeName: e.target.value, resumeFilename: e.target.value })}
                   placeholder="e.g. Candidate_Resume.pdf"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-600"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-600 text-base sm:text-xs"
                 />
 
                 {modalExtractNotice && (

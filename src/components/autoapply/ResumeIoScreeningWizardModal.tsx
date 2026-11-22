@@ -135,7 +135,7 @@ export default function ResumeIoScreeningWizardModal({
 
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer shrink-0"
+            className="min-w-[44px] min-h-[44px] p-2.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer shrink-0 flex items-center justify-center"
             aria-label="Close"
           >
             <X className="w-5 h-5" />

@@ -29,9 +29,19 @@ export interface AdminAuditLog {
   timestamp: string;
 }
 
+export interface AdminNote {
+  id: string;
+  targetUserEmail: string;
+  adminEmail: string;
+  category: 'General' | 'Interview' | 'Compliance' | 'Verification' | 'VIP Support';
+  note: string;
+  createdAt: string;
+}
+
 interface GovernanceData {
   users: Record<string, UserGovernance>;
   auditLogs: AdminAuditLog[];
+  notes?: AdminNote[];
 }
 
 const DATA_DIR = path.join(process.cwd(), 'data');
@@ -88,6 +98,7 @@ function ensureStorage(): void {
       governanceCache = JSON.parse(raw);
       if (!governanceCache.users) governanceCache.users = {};
       if (!governanceCache.auditLogs) governanceCache.auditLogs = [];
+      if (!governanceCache.notes) governanceCache.notes = [];
     }
   } catch (err) {
     console.warn('[AdminStore] Storage initialization warning:', err);
@@ -282,4 +293,76 @@ export function isUserBlocked(email?: string): { blocked: boolean; reason?: stri
     };
   }
   return { blocked: false };
+}
+
+// ---------------- Admin Internal Notes ----------------
+export function addAdminNote(data: {
+  targetUserEmail: string;
+  adminEmail?: string;
+  category: AdminNote['category'];
+  note: string;
+}): AdminNote {
+  if (!governanceCache.notes) governanceCache.notes = [];
+  const noteObj: AdminNote = {
+    id: `note_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+    targetUserEmail: data.targetUserEmail.toLowerCase().trim(),
+    adminEmail: (data.adminEmail || 'avasarama04@gmail.com').toLowerCase().trim(),
+    category: data.category,
+    note: data.note.trim(),
+    createdAt: new Date().toISOString()
+  };
+  governanceCache.notes.unshift(noteObj);
+  // Keep last 1000 notes
+  if (governanceCache.notes.length > 1000) {
+    governanceCache.notes = governanceCache.notes.slice(0, 1000);
+  }
+  persist();
+  return noteObj;
+}
+
+export function getAdminNotes(filterEmail?: string): AdminNote[] {
+  if (!governanceCache.notes) governanceCache.notes = [];
+  if (filterEmail) {
+    const target = filterEmail.toLowerCase().trim();
+    return governanceCache.notes.filter(n => n.targetUserEmail === target);
+  }
+  return governanceCache.notes;
+}
+
+export function deleteAdminNote(noteId: string): boolean {
+  if (!governanceCache.notes) return false;
+  const initialLen = governanceCache.notes.length;
+  governanceCache.notes = governanceCache.notes.filter(n => n.id !== noteId);
+  if (governanceCache.notes.length !== initialLen) {
+    persist();
+    return true;
+  }
+  return false;
+}
+
+// ---------------- Demo & Test Data Cleanup ----------------
+export function pruneDemoAndTestUsers(): { removedCount: number; remainingCount: number } {
+  const allEmails = Object.keys(governanceCache.users);
+  let removedCount = 0;
+  for (const email of allEmails) {
+    const isTest = email.includes('test') || 
+                   email.includes('example') || 
+                   email.includes('spammer') || 
+                   email.startsWith('demo') ||
+                   email.startsWith('candidate.test.');
+    if (isTest) {
+      delete governanceCache.users[email];
+      removedCount++;
+    }
+  }
+  governanceCache.auditLogs = (governanceCache.auditLogs || []).filter(
+    l => !l.targetUserEmail?.includes('test') && !l.targetUserEmail?.includes('example') && !l.targetUserEmail?.includes('spammer')
+  );
+  if (governanceCache.notes) {
+    governanceCache.notes = governanceCache.notes.filter(
+      n => !n.targetUserEmail?.includes('test') && !n.targetUserEmail?.includes('example')
+    );
+  }
+  persist();
+  return { removedCount, remainingCount: Object.keys(governanceCache.users).length };
 }

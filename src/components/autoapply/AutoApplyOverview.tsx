@@ -131,7 +131,7 @@ export default function AutoApplyOverview({
             </div>
 
             {/* Gauge + Active Subtitle Row */}
-            <div className="flex items-center gap-5 pt-2">
+            <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-4 sm:gap-5 pt-2">
               <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
                 <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
                   <circle
@@ -448,7 +448,7 @@ export default function AutoApplyOverview({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs flex-1 max-w-4xl">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 text-xs flex-1 max-w-4xl">
           {/* Target Roles */}
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
@@ -521,13 +521,13 @@ export default function AutoApplyOverview({
         </button>
       </div>
 
-      {/* RECENT APPLICATIONS TABLE */}
-      <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+      {/* RECENT APPLICATIONS TABLE / CARDS */}
+      <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs space-y-4">
         
         {/* Table Header & Tabs */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-            <h3 className="text-sm font-black text-slate-900 tracking-tight font-display mr-2 shrink-0">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 border-b border-slate-100 pb-4">
+          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5">
+            <h3 className="text-sm font-black text-slate-900 tracking-tight font-display mr-1 sm:mr-2 shrink-0">
               Recent Applications
             </h3>
 
@@ -542,7 +542,7 @@ export default function AutoApplyOverview({
               <button
                 key={tab.label}
                 onClick={() => setHistoryFilter(tab.label)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
+                className={`px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
                   historyFilter === tab.label
                     ? 'bg-indigo-600 text-white shadow-xs'
                     : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
@@ -559,29 +559,111 @@ export default function AutoApplyOverview({
           </div>
 
           {/* Search & Actions */}
-          <div className="flex items-center gap-2">
-            <div className="relative">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <div className="relative flex-1 sm:flex-initial">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search applications..."
-                className="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-indigo-500 w-48 sm:w-56 font-medium text-slate-900"
+                className="pl-8 pr-3 py-2 sm:py-1.5 text-base sm:text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-indigo-500 w-full sm:w-56 font-medium text-slate-900"
               />
             </div>
 
             <button
               onClick={onNavigateToHistory}
-              className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
+              className="px-3.5 py-2 sm:py-1.5 min-h-[40px] sm:min-h-[34px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer shrink-0"
             >
               View All
             </button>
           </div>
         </div>
 
-        {/* Table Content */}
-        <div className="overflow-x-auto">
+        {/* Mobile Application Cards (<768px: zero horizontal scroll, thumb-friendly tap) */}
+        <div className="md:hidden space-y-2.5">
+          {filteredApplications.length === 0 ? (
+            <div className="py-8 text-center text-xs text-slate-400">
+              No applications match your filter.
+            </div>
+          ) : (
+            filteredApplications.slice(0, 6).map((app, index) => {
+              const companyName = app.company || 'TechCorp';
+              let logoUrl = '/assets/logos/software_companies/google.png';
+              const lower = companyName.toLowerCase();
+              if (lower.includes('microsoft')) logoUrl = '/assets/logos/software_companies/microsoft.png';
+              else if (lower.includes('amazon')) logoUrl = 'https://cdn.simpleicons.org/amazon/FF9900';
+              else if (lower.includes('swiggy')) logoUrl = 'https://cdn.simpleicons.org/swiggy/FC8019';
+              else if (lower.includes('zomato')) logoUrl = 'https://cdn.simpleicons.org/zomato/CB202D';
+              else if (lower.includes('meta')) logoUrl = '/assets/logos/software_companies/meta.png';
+
+              return (
+                <div
+                  key={app.id || index}
+                  onClick={() => onSelectApplication(app)}
+                  className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-slate-100/90 border border-slate-200/80 active:scale-[0.99] transition-all cursor-pointer space-y-2.5 text-left"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-xs font-black text-slate-900 truncate">
+                        {app.title}
+                      </h4>
+                      <div className="flex items-center gap-1.5 mt-1">
+                        <div className="w-4 h-4 rounded-md bg-white border border-slate-200 p-0.5 flex items-center justify-center shrink-0">
+                          <img
+                            src={logoUrl}
+                            alt={companyName}
+                            className="w-full h-full object-contain"
+                            onError={(e) => { (e.target as HTMLImageElement).src = 'https://cdn.simpleicons.org/google'; }}
+                          />
+                        </div>
+                        <span className="text-[11px] font-bold text-slate-700 truncate">{companyName}</span>
+                        <span className="text-slate-300">•</span>
+                        <span className="text-[10px] text-slate-500 truncate">{app.location || 'Remote'}</span>
+                      </div>
+                    </div>
+
+                    <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider inline-flex items-center gap-1 shrink-0 ${
+                      app.status === 'Applied'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : app.status === 'Processing'
+                        ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                        : app.status === 'In Review'
+                        ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                        : app.status === 'Interview'
+                        ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                        : 'bg-rose-50 text-rose-700 border border-rose-200'
+                    }`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${
+                        app.status === 'Applied' ? 'bg-emerald-500' :
+                        app.status === 'Processing' ? 'bg-indigo-500 animate-pulse' :
+                        app.status === 'In Review' ? 'bg-amber-500' :
+                        app.status === 'Interview' ? 'bg-indigo-500' : 'bg-rose-500'
+                      }`} />
+                      <span>{app.status}</span>
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-200/50 text-[10px] text-slate-400">
+                    <div className="flex items-center gap-1.5">
+                      <img
+                        src={PORTAL_CONFIGS[app.platform]?.logo || PORTAL_CONFIGS.LinkedIn.logo}
+                        alt={app.platform}
+                        className="w-3.5 h-3.5 object-contain"
+                        onError={(e) => { (e.target as HTMLImageElement).src = PORTAL_CONFIGS.LinkedIn.fallbackLogo; }}
+                      />
+                      <span className="font-semibold text-slate-600">{app.platform}</span>
+                    </div>
+                    <span>{app.appliedOn}</span>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table Content (hidden on mobile) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-100 text-slate-400 font-bold uppercase text-[10px] tracking-wider">

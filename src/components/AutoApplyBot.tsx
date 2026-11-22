@@ -796,13 +796,15 @@ export default function AutoApplyBot({
         <div className="w-[400px] h-[300px] bg-amber-500/5 rounded-full blur-3xl ml-32 -mt-20" />
       </div>
 
-      {/* Top Program Announcement Banner */}
-      <div className="w-full max-w-5xl mb-6">
-        <AutoApplyEarlyAccessBanner
-          status={earlyAccessStatus}
-          onOpenModal={() => setIsEarlyAccessModalOpen(true)}
-        />
-      </div>
+      {/* Top Program Announcement Banner - Only displayed on Dashboard view to prevent duplicate banner stacking on mobile */}
+      {activeView === 'dashboard' && (
+        <div className="w-full max-w-5xl mb-4 sm:mb-6">
+          <AutoApplyEarlyAccessBanner
+            status={earlyAccessStatus}
+            onOpenModal={() => setIsEarlyAccessModalOpen(true)}
+          />
+        </div>
+      )}
 
       {/* Active View: Dashboard for approved members vs Announcement / Early Access Card */}
       {activeView === 'dashboard' ? (
@@ -868,16 +870,16 @@ export default function AutoApplyBot({
         </div>
       ) : (
         /* CENTERED CLEAN ANNOUNCEMENT & EARLY ACCESS HERO CARD */
-        <div className="w-full max-w-xl bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-9 shadow-xl relative text-center animate-fade-in my-auto">
+        <div className="w-full max-w-xl bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-9 shadow-xl relative text-center animate-fade-in my-auto">
           
           {/* Lock / Rocket Icon with Glowing Ping */}
-          <div className="relative inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 mb-4 sm:mb-5">
+          <div className="relative inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 mb-3 sm:mb-5">
             {earlyAccessStatus === 'approved' ? (
-              <CheckCircle2 className="w-7 h-7 sm:w-8 sm:h-8 text-emerald-600" />
+              <CheckCircle2 className="w-6 h-6 sm:w-8 sm:h-8 text-emerald-600" />
             ) : earlyAccessStatus === 'pending' ? (
-              <Clock className="w-7 h-7 sm:w-8 sm:h-8 text-amber-600 animate-pulse" />
+              <Clock className="w-6 h-6 sm:w-8 sm:h-8 text-amber-600 animate-pulse" />
             ) : (
-              <Sparkles className="w-7 h-7 sm:w-8 sm:h-8" />
+              <Sparkles className="w-6 h-6 sm:w-8 sm:h-8" />
             )}
             <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
               <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
@@ -890,19 +892,19 @@ export default function AutoApplyBot({
           </div>
 
           {/* Status Badge */}
-          <div className="flex items-center justify-center gap-2 mb-3">
+          <div className="flex items-center justify-center gap-2 mb-2.5 sm:mb-3">
             {earlyAccessStatus === 'approved' ? (
-              <span className="px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
+              <span className="px-3 py-1 rounded-full text-[11px] sm:text-xs font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
                 <Check className="w-3.5 h-3.5 text-emerald-600" />
                 <span>Developer Cohort • Access Approved</span>
               </span>
             ) : earlyAccessStatus === 'pending' ? (
-              <span className="px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1.5">
+              <span className="px-3 py-1 rounded-full text-[11px] sm:text-xs font-black uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-amber-600 animate-pulse" />
                 <span>Request Under Admin Review</span>
               </span>
             ) : (
-              <span className="px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
+              <span className="px-3 py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
                 Limited Early Access Program • Private Cohort
               </span>
             )}
@@ -912,7 +914,7 @@ export default function AutoApplyBot({
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
             Autonomous Auto-Apply Bot
           </h2>
-          <p className="mt-2.5 text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+          <p className="mt-2 text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
             {earlyAccessStatus === 'approved'
               ? 'Your developer cohort access is active! Download your Chrome Extension package (.zip) and follow our step-by-step developer mode guide to unpack and run.'
               : earlyAccessStatus === 'pending'
@@ -920,46 +922,46 @@ export default function AutoApplyBot({
               : 'Our high-speed submission bot runs via a specialized desktop Chrome extension. Apply for limited early access with your name and purpose to join the private beta cohort.'}
           </p>
 
-          {/* Highlights 3-Card Grid */}
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between">
-              <div className="flex items-center gap-1.5 text-indigo-600 font-bold text-xs mb-1">
+          {/* Highlights: Compact on mobile, 3-card on desktop */}
+          <div className="mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 text-left">
+            <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-slate-50 border border-slate-200/70 flex sm:flex-col items-center sm:items-start gap-2.5 sm:gap-0 justify-between">
+              <div className="flex items-center gap-1.5 text-indigo-600 font-bold text-xs sm:mb-1 shrink-0">
                 <Zap className="w-3.5 h-3.5 shrink-0" />
                 <span>Multi-Portal</span>
               </div>
               <p className="text-[11px] text-slate-600 leading-snug">
-                LinkedIn Easy Apply, Internshala &amp; Naukri form sync.
+                LinkedIn Easy Apply, Internshala &amp; Naukri sync.
               </p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between">
-              <div className="flex items-center gap-1.5 text-emerald-600 font-bold text-xs mb-1">
+            <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-slate-50 border border-slate-200/70 flex sm:flex-col items-center sm:items-start gap-2.5 sm:gap-0 justify-between">
+              <div className="flex items-center gap-1.5 text-emerald-600 font-bold text-xs sm:mb-1 shrink-0">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                 <span>Deterministic</span>
               </div>
               <p className="text-[11px] text-slate-600 leading-snug">
-                Pure ATS accuracy using your verified master profile.
+                Pure ATS accuracy from verified master profile.
               </p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between">
-              <div className="flex items-center gap-1.5 text-sky-600 font-bold text-xs mb-1">
+            <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-slate-50 border border-slate-200/70 flex sm:flex-col items-center sm:items-start gap-2.5 sm:gap-0 justify-between">
+              <div className="flex items-center gap-1.5 text-sky-600 font-bold text-xs sm:mb-1 shrink-0">
                 <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                 <span>Anti-Ban</span>
               </div>
               <p className="text-[11px] text-slate-600 leading-snug">
-                Human-cadence scrolling, jitter delays &amp; rate limits.
+                Human-cadence scrolling &amp; jitter rate limits.
               </p>
             </div>
           </div>
 
           {/* Action CTAs */}
-          <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <div className="mt-5 sm:mt-7 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3">
             {earlyAccessStatus === 'approved' ? (
               <>
                 <button
                   onClick={() => setIsEarlyAccessModalOpen(true)}
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98"
+                  className="w-full sm:w-auto min-h-[48px] px-5 py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98"
                 >
                   <Download className="w-4 h-4" />
                   <span>Download Extension &amp; Setup Guide</span>
@@ -967,7 +969,7 @@ export default function AutoApplyBot({
 
                 <button
                   onClick={() => setActiveView('dashboard')}
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all cursor-pointer active:scale-98"
+                  className="w-full sm:w-auto min-h-[48px] px-5 py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all cursor-pointer active:scale-98"
                 >
                   <Sliders className="w-4 h-4" />
                   <span>Open Auto-Apply Dashboard</span>
@@ -976,7 +978,7 @@ export default function AutoApplyBot({
             ) : earlyAccessStatus === 'pending' ? (
               <button
                 onClick={() => setIsEarlyAccessModalOpen(true)}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 transition-all cursor-pointer active:scale-98"
+                className="w-full sm:w-auto min-h-[48px] px-5 py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 transition-all cursor-pointer active:scale-98"
               >
                 <Clock className="w-4 h-4 text-amber-600 animate-pulse" />
                 <span>View Request Status (In Admin Review)</span>
@@ -984,10 +986,11 @@ export default function AutoApplyBot({
             ) : (
               <button
                 onClick={() => setIsEarlyAccessModalOpen(true)}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98"
+                className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98"
               >
                 <Sparkles className="w-4 h-4" />
-                <span>Request Early Access (Name &amp; Purpose)</span>
+                <span>Request Early Access</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
             )}
 

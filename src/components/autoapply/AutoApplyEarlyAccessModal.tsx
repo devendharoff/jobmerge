@@ -90,33 +90,34 @@ export default function AutoApplyEarlyAccessModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
       <div 
         role="dialog"
         aria-modal="true"
-        className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl p-6 sm:p-8 max-w-xl w-full max-h-[90vh] overflow-y-auto space-y-6 relative animate-scaleUp"
+        className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl p-5 sm:p-7 max-w-xl w-full max-h-[88vh] overflow-y-auto overscroll-contain space-y-5 sm:space-y-6 relative animate-scaleUp"
       >
-        {/* Close Button */}
+        {/* Close Button with 44x44px touch target */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+          aria-label="Close dialog"
+          className="absolute top-4 right-4 sm:top-5 sm:right-5 min-w-[44px] min-h-[44px] p-2.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer flex items-center justify-center"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Modal Header */}
-        <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-indigo-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/20">
-            <Sparkles className="w-6 h-6" />
+        <div className="flex items-start gap-3 sm:gap-4 pr-10">
+          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-indigo-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/20">
+            <Sparkles className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           <div>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200 mb-1">
               Private Beta • Limited Cohort
             </div>
-            <h2 className="text-xl font-extrabold text-slate-900 font-display">
+            <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 font-display">
               Auto-Apply Early Access
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">
               Autonomous job submissions on LinkedIn &amp; Indeed via the JobMerge Chrome Extension.
             </p>
           </div>
@@ -126,10 +127,10 @@ export default function AutoApplyEarlyAccessModal({
         {/* CASE 1: APPROVED — SHOW EXTENSION DOWNLOAD & DEVELOPER MODE GUIDE   */}
         {/* =================================================================== */}
         {status === 'approved' ? (
-          <div className="space-y-6 animate-fadeIn">
+          <div className="space-y-5 sm:space-y-6 animate-fadeIn">
             <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1">
               <div className="flex items-center gap-2 text-xs font-black text-emerald-800">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>Early Access Granted by Admin!</span>
               </div>
               <p className="text-[11px] text-emerald-700 leading-relaxed">
@@ -141,7 +142,7 @@ export default function AutoApplyEarlyAccessModal({
             <a
               href="/jobmerge-extension.zip"
               download="jobmerge-extension.zip"
-              className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full min-h-[48px] py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
             >
               <Download className="w-4 h-4" />
               <span>Download Chrome Extension (.ZIP)</span>
@@ -154,7 +155,7 @@ export default function AutoApplyEarlyAccessModal({
                 <span>How to Install in Chrome Developer Mode:</span>
               </h4>
 
-              <ol className="space-y-3 text-xs text-slate-700">
+              <ol className="space-y-2.5 sm:space-y-3 text-xs text-slate-700">
                 <li className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
                   <span className="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
                   <div className="space-y-0.5">
@@ -171,7 +172,7 @@ export default function AutoApplyEarlyAccessModal({
                       <button
                         type="button"
                         onClick={() => copyToClipboard('chrome://extensions', 'step2')}
-                        className="text-[10px] text-indigo-600 hover:underline flex items-center gap-1 cursor-pointer"
+                        className="text-[10px] text-indigo-600 hover:underline flex items-center gap-1 cursor-pointer min-h-[36px] py-1 px-2"
                       >
                         {copiedStep === 'step2' ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
                         <span>{copiedStep === 'step2' ? 'Copied URL' : 'Copy URL'}</span>
@@ -214,7 +215,7 @@ export default function AutoApplyEarlyAccessModal({
           <div className="space-y-4 animate-fadeIn">
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
               <div className="flex items-center gap-2 text-xs font-black text-amber-900">
-                <Clock className="w-4 h-4 text-amber-600 animate-pulse" />
+                <Clock className="w-4 h-4 text-amber-600 animate-pulse shrink-0" />
                 <span>Request Submitted — In Admin Review</span>
               </div>
               <p className="text-[11px] text-amber-800 leading-relaxed">
@@ -227,7 +228,7 @@ export default function AutoApplyEarlyAccessModal({
 
             <button
               onClick={onClose}
-              className="w-full py-3 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all cursor-pointer"
+              className="w-full min-h-[48px] py-3 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all cursor-pointer active:scale-98"
             >
               Got it, close
             </button>
@@ -237,7 +238,7 @@ export default function AutoApplyEarlyAccessModal({
           /* CASE 3: REQUEST FORM                                                */
           /* =================================================================== */
           <form onSubmit={handleSubmitRequest} className="space-y-4 animate-fadeIn">
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 text-xs text-slate-600 leading-relaxed">
+            <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-50 border border-slate-100 text-[11px] sm:text-xs text-slate-600 leading-relaxed">
               Auto-Apply is currently open to an invite-only limited cohort. Enter your details below to request access from the JobMerge team.
             </div>
 
@@ -249,7 +250,7 @@ export default function AutoApplyEarlyAccessModal({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Alex Johnson"
-                className="w-full px-4 py-2.5 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 outline-none"
+                className="w-full px-4 py-3 sm:py-2.5 text-base sm:text-xs rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 outline-none"
               />
             </div>
 
@@ -261,7 +262,7 @@ export default function AutoApplyEarlyAccessModal({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="e.g. alex@example.com"
-                className="w-full px-4 py-2.5 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 outline-none"
+                className="w-full px-4 py-3 sm:py-2.5 text-base sm:text-xs rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 outline-none"
               />
             </div>
 
@@ -273,7 +274,7 @@ export default function AutoApplyEarlyAccessModal({
                 value={targetRole}
                 onChange={(e) => setTargetRole(e.target.value)}
                 placeholder="e.g. Senior Frontend Engineer, React/Next.js Developer"
-                className="w-full px-4 py-2.5 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 outline-none"
+                className="w-full px-4 py-3 sm:py-2.5 text-base sm:text-xs rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 outline-none"
               />
             </div>
 
@@ -285,7 +286,7 @@ export default function AutoApplyEarlyAccessModal({
                 value={purpose}
                 onChange={(e) => setPurpose(e.target.value)}
                 placeholder="Tell us what jobs you are targeting and why you want to use the auto-apply extension..."
-                className="w-full px-4 py-2.5 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 outline-none resize-none"
+                className="w-full px-4 py-3 sm:py-2.5 text-base sm:text-xs rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 outline-none resize-none"
               />
             </div>
 
@@ -293,7 +294,7 @@ export default function AutoApplyEarlyAccessModal({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="w-full min-h-[48px] py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 active:scale-98"
               >
                 <span>{isLoading ? 'Submitting Request...' : 'Submit Early Access Request'}</span>
                 <ArrowRight className="w-4 h-4" />

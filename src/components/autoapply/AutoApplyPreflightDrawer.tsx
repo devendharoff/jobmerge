@@ -102,7 +102,7 @@ export default function AutoApplyPreflightDrawer({
 
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-200/50 transition-colors cursor-pointer shrink-0"
+            className="min-w-[44px] min-h-[44px] p-2.5 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-200/50 transition-colors cursor-pointer shrink-0 flex items-center justify-center"
             aria-label="Close Pre-Flight Drawer"
           >
             <X className="w-5 h-5" />

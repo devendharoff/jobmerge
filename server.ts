@@ -50,7 +50,11 @@ import {
   resetUserUsage, 
   incrementUserUsage, 
   getAuditLogs, 
-  isUserBlocked 
+  isUserBlocked,
+  addAdminNote,
+  getAdminNotes,
+  deleteAdminNote,
+  pruneDemoAndTestUsers
 } from "./services/adminStore.js";
 
 
@@ -2983,9 +2987,13 @@ app.get("/api/admin/metrics", adminAuthMiddleware, async (req, res) => {
     }
 
     // Merge users from governance cache if totalUsers is 0
-    const govEmails = Object.keys(governances);
-    if (totalUsers < govEmails.length) {
-      totalUsers = Math.max(totalUsers, govEmails.length);
+    const realGovernances = Object.entries(governances).filter(([email]) => {
+      const e = email.toLowerCase();
+      return !e.includes('candidate.test.') && !e.includes('example.com') && !e.includes('spammer.org') && !e.startsWith('test_');
+    });
+
+    if (totalUsers < realGovernances.length) {
+      totalUsers = Math.max(totalUsers, realGovernances.length);
     }
 
     let proCount = 0;
@@ -2994,7 +3002,7 @@ app.get("/api/admin/metrics", adminAuthMiddleware, async (req, res) => {
     let totalScans = 0;
     let totalAutoApplies = 0;
 
-    Object.values(governances).forEach(g => {
+    realGovernances.forEach(([_, g]) => {
       if (g.plan === 'Pro') proCount++;
       if (g.plan === 'VIP') vipCount++;
       if (g.status === 'blocked' || g.status === 'suspended') blockedCount++;
@@ -3125,9 +3133,22 @@ app.get("/api/admin/users", adminAuthMiddleware, async (req, res) => {
         applicationsCount: appCountMap[email] || 0,
         resumesCount: resumeCountMap[email] || 0,
         autoApplyStatus: (gov.usage?.autoAppliesUsed && gov.usage.autoAppliesUsed > 0) ? 'Active' : 'Idle',
-        lastActive: gov.lastActive ? new Date(gov.lastActive).toLocaleDateString() : 'Recent'
+        lastActive: gov.lastActive ? new Date(gov.lastActive).toLocaleDateString() : 'Recent',
+        notesCount: getAdminNotes(email).length
       };
     });
+
+    // Exclude demo / test accounts by default unless explicitly requested
+    const includeTests = req.query.includeTests === 'true';
+    if (!includeTests) {
+      formattedUsers = formattedUsers.filter(u => {
+        const e = (u.email || '').toLowerCase();
+        return !e.includes('candidate.test.') && 
+               !e.includes('example.com') && 
+               !e.includes('spammer.org') &&
+               !e.startsWith('test_');
+      });
+    }
 
     // Apply Filters
     if (search && typeof search === 'string' && search.trim()) {
@@ -3214,16 +3235,89 @@ app.get("/api/admin/user/:email/details", adminAuthMiddleware, async (req, res) 
 
     // Fetch audit trail
     const auditLogs = getAuditLogs(email);
+    const notes = getAdminNotes(email);
 
     return res.json({
       profile,
       governance: gov,
       applications,
       resumes,
-      auditLogs
+      auditLogs,
+      notes
     });
   } catch (err: any) {
     console.error("Error fetching user dossier:", err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// 3b. Admin Internal Notes Management
+app.get("/api/admin/notes", adminAuthMiddleware, (req, res) => {
+  try {
+    const email = req.query.email as string | undefined;
+    const notes = getAdminNotes(email);
+    return res.json(notes);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/admin/notes", adminAuthMiddleware, (req, res) => {
+  try {
+    const { targetUserEmail, category, note, adminEmail } = req.body;
+    if (!targetUserEmail || !note) {
+      return res.status(400).json({ error: "targetUserEmail and note text are required." });
+    }
+    const created = addAdminNote({
+      targetUserEmail,
+      category: category || 'General',
+      note,
+      adminEmail: adminEmail || 'avasarama04@gmail.com'
+    });
+    return res.json({ success: true, note: created });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete("/api/admin/notes/:id", adminAuthMiddleware, (req, res) => {
+  try {
+    const noteId = req.params.id;
+    const deleted = deleteAdminNote(noteId);
+    return res.json({ success: deleted });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// 3c. Prune Demo and Test Data
+app.post("/api/admin/cleanup-demo", adminAuthMiddleware, (req, res) => {
+  try {
+    const pruneResult = pruneDemoAndTestUsers();
+    
+    // Also prune demo requests from early access json
+    const earlyAccessPath = path.join(process.cwd(), 'data', 'autoapply_early_access.json');
+    if (fs.existsSync(earlyAccessPath)) {
+      try {
+        const raw = fs.readFileSync(earlyAccessPath, 'utf8');
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.requests)) {
+          parsed.requests = parsed.requests.filter((r: any) => 
+            !r.id?.includes('demo') && 
+            !r.email?.includes('example.com') && 
+            !r.email?.includes('test')
+          );
+          fs.writeFileSync(earlyAccessPath, JSON.stringify(parsed, null, 2), 'utf8');
+        }
+      } catch (_) {}
+    }
+
+    return res.json({ 
+      success: true, 
+      message: `Cleaned ${pruneResult.removedCount} test/demo candidate records.`,
+      pruneResult 
+    });
+  } catch (err: any) {
     return res.status(500).json({ error: err.message });
   }
 });

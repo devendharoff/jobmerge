@@ -1,23 +1,3 @@
 {
-  "requests": [
-    {
-      "id": "req_demo_001",
-      "name": "Sarah Jenkins",
-      "email": "sarah.j@example.com",
-      "targetRole": "Lead Frontend Engineer",
-      "purpose": "Applying to high-volume remote senior React/TypeScript positions across LinkedIn and Indeed.",
-      "status": "approved",
-      "createdAt": "2026-11-20T14:22:00.000Z",
-      "approvedAt": "2026-11-20T15:10:00.000Z"
-    },
-    {
-      "id": "req_demo_002",
-      "name": "David Chen",
-      "email": "david.chen@example.com",
-      "targetRole": "Backend Systems Architect",
-      "purpose": "Automating job searches for distributed systems roles with customized ATS resumes.",
-      "status": "pending",
-      "createdAt": "2026-11-21T08:30:00.000Z"
-    }
-  ]
+  "requests": []
 }

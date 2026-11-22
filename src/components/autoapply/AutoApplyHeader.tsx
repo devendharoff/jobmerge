@@ -47,7 +47,7 @@ export default function AutoApplyHeader({
   return (
     <div className="space-y-4">
       {/* Top Banner Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-slate-50/70 to-indigo-50/30 border border-slate-200/80 shadow-xs p-6 md:p-8">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-white via-slate-50/70 to-indigo-50/30 border border-slate-200/80 shadow-xs p-5 sm:p-6 md:p-8">
         
         {/* Subtle Decorative Backdrop Elements */}
         <div className="absolute -top-12 -right-12 w-80 h-80 rounded-full bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-transparent blur-2xl pointer-events-none" />
@@ -79,8 +79,8 @@ export default function AutoApplyHeader({
         </div>
 
         {/* Header Main Row */}
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-1.5 max-w-2xl">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
+          <div className="space-y-1 sm:space-y-1.5 max-w-2xl">
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">
                 Auto Apply
@@ -100,7 +100,7 @@ export default function AutoApplyHeader({
               </div>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-display">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 tracking-tight font-display">
               Automate your <span className="text-indigo-600 bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">job applications.</span>
             </h1>
             <p className="text-xs sm:text-sm font-medium text-slate-500 leading-relaxed">
@@ -109,21 +109,21 @@ export default function AutoApplyHeader({
           </div>
 
           {/* Header Action Controls */}
-          <div className="flex items-center gap-3 shrink-0 flex-wrap sm:flex-nowrap">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 flex-wrap sm:flex-nowrap w-full sm:w-auto">
             {!isBotRunning ? (
               <button
                 onClick={onStart}
-                className="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2.5 shadow-md shadow-indigo-600/20 active:scale-98 transition-all cursor-pointer"
+                className="w-full sm:w-auto min-h-[44px] px-5 sm:px-6 py-2.5 sm:py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-indigo-600/20 active:scale-98 transition-all cursor-pointer"
               >
                 <span>Configure & Start</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 w-full sm:w-auto">
                 {isPaused ? (
                   <button
                     onClick={onResume}
-                    className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
+                    className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 fill-white" />
                     <span>Resume</span>
@@ -131,7 +131,7 @@ export default function AutoApplyHeader({
                 ) : (
                   <button
                     onClick={onPause}
-                    className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
+                    className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
                   >
                     <Pause className="w-3.5 h-3.5 fill-white" />
                     <span>Pause</span>
@@ -139,7 +139,7 @@ export default function AutoApplyHeader({
                 )}
                 <button
                   onClick={onStop}
-                  className="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
+                  className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
                 >
                   <Square className="w-3.5 h-3.5 fill-white" />
                   <span>Stop Engine</span>
@@ -149,7 +149,7 @@ export default function AutoApplyHeader({
 
             <button
               onClick={onOpenConfiguration}
-              className="p-3 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 shadow-2xs transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] p-2.5 sm:p-3 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 shadow-2xs transition-colors cursor-pointer flex items-center justify-center"
               title="Configure Application Settings"
             >
               <Settings className="w-4 h-4" />
@@ -157,7 +157,7 @@ export default function AutoApplyHeader({
           </div>
         </div>
 
-        {/* Stepper Progress Bar (Desktop) */}
+        {/* Stepper Progress Bar (Desktop only, mobile avoids 8-button clutter) */}
         <div className="mt-8 pt-6 border-t border-slate-200/60 hidden md:grid grid-cols-4 gap-4">
           <div 
             onClick={() => onSelectTab('configuration')}
@@ -223,85 +223,61 @@ export default function AutoApplyHeader({
             </div>
           </div>
         </div>
-
-        {/* 4 Steps Mobile App Strip */}
-        <div className="mt-4 pt-3.5 border-t border-slate-200/60 md:hidden grid grid-cols-4 gap-1.5 select-none">
-          {[
-            { step: 1, label: 'Preferences', action: () => onSelectTab('configuration') },
-            { step: 2, label: 'Resume', action: () => onOpenTemplateModal ? onOpenTemplateModal() : onSelectTab('overview') },
-            { step: 3, label: 'Screening', action: () => onOpenScreeningModal ? onOpenScreeningModal() : onSelectTab('configuration') },
-            { step: 4, label: 'Launch', action: onStart },
-          ].map((s) => (
-            <button
-              key={s.step}
-              onClick={s.action}
-              className="p-2 rounded-xl bg-white/80 border border-slate-200/90 flex flex-col items-center justify-center text-center cursor-pointer active:scale-95 transition-all shadow-2xs"
-            >
-              <div className={`w-5 h-5 rounded-full font-black text-[10px] flex items-center justify-center mb-0.5 ${
-                s.step === 4 && isBotRunning 
-                  ? 'bg-emerald-500 text-white' 
-                  : 'bg-indigo-50 text-indigo-700'
-              }`}>
-                {s.step}
-              </div>
-              <span className="text-[10px] font-bold text-slate-800 truncate w-full">{s.label}</span>
-            </button>
-          ))}
-        </div>
       </div>
 
-      {/* Navigation Sub-Tabs Bar */}
-      <div className="flex items-center justify-between border-b border-slate-200/80 px-1">
-        <div className="flex items-center gap-1 sm:gap-2">
+      {/* Navigation Sub-Tabs Bar (Clean horizontal scroll on mobile with 44px min tap targets) */}
+      <div className="flex items-center justify-between border-b border-slate-200/80 px-1 overflow-x-auto no-scrollbar scroll-smooth">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0 py-0.5">
           <button
             onClick={() => onSelectTab('overview')}
-            className={`px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-2 border-b-2 -mb-px ${
+            className={`px-3.5 sm:px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-2 border-b-2 -mb-px shrink-0 whitespace-nowrap ${
               currentTab === 'overview'
                 ? 'border-indigo-600 text-indigo-600 bg-white/70'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <Layers className="w-3.5 h-3.5" />
+            <Layers className="w-3.5 h-3.5 shrink-0" />
             <span>Overview</span>
           </button>
 
           <button
             onClick={() => onSelectTab('configuration')}
-            className={`px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-2 border-b-2 -mb-px ${
+            className={`px-3.5 sm:px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-2 border-b-2 -mb-px shrink-0 whitespace-nowrap ${
               currentTab === 'configuration'
                 ? 'border-indigo-600 text-indigo-600 bg-white/70'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <Sliders className="w-3.5 h-3.5" />
+            <Sliders className="w-3.5 h-3.5 shrink-0" />
             <span>Configuration</span>
           </button>
 
           <button
             onClick={() => onSelectTab('live')}
-            className={`px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-2 border-b-2 -mb-px ${
+            className={`px-3.5 sm:px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-2 border-b-2 -mb-px shrink-0 whitespace-nowrap ${
               currentTab === 'live'
                 ? 'border-indigo-600 text-indigo-600 bg-white/70'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <Activity className="w-3.5 h-3.5" />
+            <Activity className="w-3.5 h-3.5 shrink-0" />
             <span>Live Activity</span>
             {isBotRunning && (
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping shrink-0" />
             )}
           </button>
 
           <button
             onClick={() => onSelectTab('history')}
-            className={`px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-2 border-b-2 -mb-px ${
+            className={`px-3.5 sm:px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-2 border-b-2 -mb-px shrink-0 whitespace-nowrap ${
               currentTab === 'history'
                 ? 'border-indigo-600 text-indigo-600 bg-white/70'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <Clock className="w-3.5 h-3.5" />
-            <span>Application History</span>
+            <Clock className="w-3.5 h-3.5 shrink-0" />
+            <span className="sm:hidden">History</span>
+            <span className="hidden sm:inline">Application History</span>
           </button>
         </div>
 
