@@ -56,8 +56,35 @@ export async function GET(req: Request) {
     const data = readData();
 
     if (getAll) {
-      // Merge with any Supabase profiles that have early access status
+      // Merge with Supabase autoapply_early_access table and profiles
       if (supabase) {
+        try {
+          const { data: eaRecords } = await supabase
+            .from('autoapply_early_access')
+            .select('*');
+          if (eaRecords) {
+            for (const rec of eaRecords) {
+              const normEmail = rec.email.toLowerCase();
+              const idx = data.requests.findIndex(r => r.email.toLowerCase() === normEmail);
+              const formatted: EarlyAccessRecord = {
+                id: rec.id,
+                name: rec.name,
+                email: normEmail,
+                targetRole: rec.target_role || 'Software Professional',
+                purpose: rec.purpose || '',
+                status: rec.status,
+                createdAt: rec.created_at,
+                approvedAt: rec.reviewed_at || undefined
+              };
+              if (idx >= 0) {
+                data.requests[idx] = { ...data.requests[idx], ...formatted };
+              } else {
+                data.requests.push(formatted);
+              }
+            }
+          }
+        } catch (_) {}
+
         try {
           const { data: dbProfiles } = await supabase
             .from('profiles')
@@ -173,9 +200,20 @@ export async function POST(req: Request) {
 
       writeData(data);
 
-      // Two-Way Sync to Supabase Profiles
+      // Two-Way Sync to Supabase Profiles & autoapply_early_access
       if (supabase) {
         try {
+          // Upsert to dedicated autoapply_early_access table
+          await supabase.from('autoapply_early_access').upsert({
+            id: newRecord.id,
+            email: normalizedEmail,
+            name: newRecord.name,
+            target_role: newRecord.targetRole,
+            purpose: newRecord.purpose,
+            status: newRecord.status,
+            created_at: newRecord.createdAt
+          }, { onConflict: 'email' });
+
           const { data: existingProfile } = await supabase
             .from('profiles')
             .select('quota_overrides')
@@ -230,10 +268,16 @@ export async function POST(req: Request) {
 
       writeData(data);
 
-      // Two-Way Sync to Supabase Profiles
+      // Two-Way Sync to Supabase Profiles & autoapply_early_access
       if (supabase) {
         try {
           const targetEmail = record.email.trim().toLowerCase();
+
+          await supabase.from('autoapply_early_access').update({
+            status: record.status,
+            reviewed_at: record.approvedAt || new Date().toISOString()
+          }).eq('email', targetEmail);
+
           const { data: existingProfile } = await supabase
             .from('profiles')
             .select('quota_overrides')

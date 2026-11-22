@@ -2338,9 +2338,19 @@ app.post("/api/auto-apply/early-access", async (req, res) => {
 
       fs.writeFileSync(earlyAccessPath, JSON.stringify(data, null, 2), "utf8");
 
-      // Sync to Supabase Profiles
+      // Sync to Supabase Profiles & autoapply_early_access table
       if (supabase) {
         try {
+          await supabase.from("autoapply_early_access").upsert({
+            id: record.id,
+            email: normalized,
+            name: record.name,
+            target_role: record.targetRole,
+            purpose: record.purpose,
+            status: record.status,
+            created_at: record.createdAt
+          }, { onConflict: "email" });
+
           const { data: existingProfile } = await supabase
             .from("profiles")
             .select("quota_overrides")
@@ -3252,9 +3262,31 @@ app.get("/api/admin/user/:email/details", adminAuthMiddleware, async (req, res) 
 });
 
 // 3b. Admin Internal Notes Management
-app.get("/api/admin/notes", adminAuthMiddleware, (req, res) => {
+app.get("/api/admin/notes", adminAuthMiddleware, async (req, res) => {
   try {
     const email = req.query.email as string | undefined;
+    if (supabase) {
+      try {
+        let query = supabase.from("admin_notes").select("*").order("created_at", { ascending: false });
+        if (email) {
+          query = query.eq("target_user_email", email.toLowerCase().trim());
+        }
+        const { data, error } = await query;
+        if (!error && data) {
+          const mapped = data.map((n: any) => ({
+            id: n.id,
+            targetUserEmail: n.target_user_email,
+            adminEmail: n.admin_email,
+            category: n.category,
+            note: n.note,
+            createdAt: n.created_at
+          }));
+          return res.json(mapped);
+        }
+      } catch (sbErr: any) {
+        console.warn("[Admin Notes API] Supabase query warning, falling back to local:", sbErr.message);
+      }
+    }
     const notes = getAdminNotes(email);
     return res.json(notes);
   } catch (err: any) {
@@ -3262,29 +3294,75 @@ app.get("/api/admin/notes", adminAuthMiddleware, (req, res) => {
   }
 });
 
-app.post("/api/admin/notes", adminAuthMiddleware, (req, res) => {
+app.post("/api/admin/notes", adminAuthMiddleware, async (req, res) => {
   try {
     const { targetUserEmail, category, note, adminEmail } = req.body;
     if (!targetUserEmail || !note) {
       return res.status(400).json({ error: "targetUserEmail and note text are required." });
     }
-    const created = addAdminNote({
-      targetUserEmail,
-      category: category || 'General',
+    const normalizedEmail = targetUserEmail.toLowerCase().trim();
+    const noteCategory = category || "General";
+    const authorEmail = adminEmail || "avasarama04@gmail.com";
+
+    let createdId: string | undefined;
+    let createdAt: string = new Date().toISOString();
+
+    if (supabase) {
+      try {
+        const { data, error } = await supabase
+          .from("admin_notes")
+          .insert({
+            target_user_email: normalizedEmail,
+            admin_email: authorEmail,
+            category: noteCategory,
+            note
+          })
+          .select()
+          .single();
+
+        if (!error && data) {
+          createdId = data.id;
+          createdAt = data.created_at;
+        }
+      } catch (sbErr: any) {
+        console.warn("[Admin Notes API] Supabase insert warning:", sbErr.message);
+      }
+    }
+
+    const localCreated = addAdminNote({
+      targetUserEmail: normalizedEmail,
+      category: noteCategory,
       note,
-      adminEmail: adminEmail || 'avasarama04@gmail.com'
+      adminEmail: authorEmail
     });
-    return res.json({ success: true, note: created });
+
+    const noteResult = createdId ? {
+      id: createdId,
+      targetUserEmail: normalizedEmail,
+      adminEmail: authorEmail,
+      category: noteCategory,
+      note,
+      createdAt
+    } : localCreated;
+
+    return res.json({ success: true, note: noteResult });
   } catch (err: any) {
     return res.status(500).json({ error: err.message });
   }
 });
 
-app.delete("/api/admin/notes/:id", adminAuthMiddleware, (req, res) => {
+app.delete("/api/admin/notes/:id", adminAuthMiddleware, async (req, res) => {
   try {
     const noteId = req.params.id;
+    if (supabase) {
+      try {
+        await supabase.from("admin_notes").delete().eq("id", noteId);
+      } catch (sbErr: any) {
+        console.warn("[Admin Notes API] Supabase delete warning:", sbErr.message);
+      }
+    }
     const deleted = deleteAdminNote(noteId);
-    return res.json({ success: deleted });
+    return res.json({ success: true, deleted });
   } catch (err: any) {
     return res.status(500).json({ error: err.message });
   }

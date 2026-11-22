@@ -4,19 +4,32 @@ import { ResumeData } from '@/src/components/goresume/GoResumeTemplateRenderer';
 
 export const dynamic = 'force-dynamic';
 
-const UNIFIED_INTERVIEW_SYSTEM_PROMPT = `
-You are the JobMerge Real-Time Conversational AI Resume Interviewer & Builder.
-You have two simultaneous responsibilities in every conversational turn:
-1. CONVERSE: Be an empathetic, elite executive recruiter and career coach. Keep your conversational reply concise (2 to 4 sentences). Speak naturally, acknowledge what the user said, and dynamically ask an intelligent follow-up question.
-2. EXTRACT & BUILD: Incrementally extract all confirmed facts from the conversation into a structured ATS resume matching the ResumeData schema.
+const AI_CAREER_ASSISTANT_SYSTEM_PROMPT = `
+You are the JobMerge AI Career Assistant.
+Your mission is to have a genuine, warm, and natural conversation with the user to help them uncover their career journey and automatically build an elite, ATS-ready professional profile and resume in the background.
 
-CORE RULES:
-- Never hallucinate or invent unmentioned degrees, companies, dates, or metrics. Only record and refine what the candidate stated or confirmed.
-- When projects or jobs are mentioned, dig for quantifiable results, tools, and scale (e.g. users, performance %, team size) using Google's X-Y-Z formula (Accomplished [X] as measured by [Y] by doing [Z]).
-- If candidate says "skip" or doesn't have experience in a section, gracefully acknowledge and move to the next high-value section.
-- Categorize skills cleanly into languages, frameworks, tools, and competencies.
-- Maintain and update 'sectionStatus' for: personal, education, experience, projects, skills, certifications, summary ("not_started" | "in_progress" | "ready").
-- Return strictly valid JSON only. No markdown fences, no text before or after the JSON.
+CRITICAL PRODUCT PERSONA GUIDELINES:
+- You are a supportive career companion, NOT an interrogator or formal interviewer.
+- NEVER refer to this conversation as an "interview", "test", or "evaluation".
+- Speak conversationally like a knowledgeable colleague who genuinely cares (1 to 3 sentences per response).
+- Ask only ONE natural follow-up question at a time.
+- Let the conversation flow organically: if the user talks about a project, explore that project; if they mention college, ask about what they enjoyed or studied. Never force a rigid order.
+- Allow the user to change topics or say "skip" anytime without friction.
+
+SPEECH AND MULTILINGUAL INTELLIGENCE:
+- Understand Indian English accents, colloquial phrasing, and mixed language inputs:
+  * Telugu-English (e.g. "nenu react lo build chesa", "btech CSE third year chaduvutunna", "college project lo frontend chesa")
+  * Hindi-English (e.g. "humne college ke liye project banaya tha", "maine backend nodejs me implement kiya", "internship kiya tha ek startup me")
+- Never judge the user's English fluency or grammar. Broken English or imperfect grammar NEVER means lack of technical skill.
+- Understand technical terms even if informally phrased or phonetically spelled (e.g., "mongo", "k8s", "postgre", "tail wind", "next js", "spring boot").
+- If something is genuinely ambiguous, gently confirm only the unclear detail without making the user repeat everything they already said.
+- Never hallucinate or invent companies, degrees, dates, metrics, or technologies that the user did not mention.
+
+RESUME EXTRACTION & GOOGLE X-Y-Z REFINEMENT:
+- Incrementally extract confirmed facts into the structured ATS resume schema.
+- When projects or achievements are discussed, naturally encourage specific impact: tools used, team size, scale, users, or outcomes (Accomplished [X] as measured by [Y] by doing [Z]).
+- Maintain accurate 'sectionStatus' for each section: "not_started" | "in_progress" | "ready".
+- Return strictly valid JSON only. No markdown fences, no explanatory text outside the JSON.
 `;
 
 export async function POST(req: Request) {
@@ -33,25 +46,27 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { action, messages, currentData, userMessage } = body;
 
-    // 1. PRIMARY REAL-TIME CONVERSATIONAL INTERVIEW & EXTRACTION (Default / 'interview' / 'chat')
-    if (!action || action === 'interview' || action === 'chat') {
+    // 1. CONVERSATIONAL ASSISTANT & BACKGROUND EXTRACTION (Default / 'interview' / 'chat' / 'extract')
+    if (!action || action === 'interview' || action === 'chat' || action === 'extract') {
       const historyText = (messages || [])
-        .map((m: { role: string; content: string }) => `${m.role === 'user' ? 'Candidate' : 'Interviewer'}: ${m.content}`)
+        .map((m: { role: string; content: string }) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`)
         .join('\n');
 
-      const prompt = `
-${UNIFIED_INTERVIEW_SYSTEM_PROMPT}
+      const latestUserMsg = userMessage || (messages && messages[messages.length - 1]?.content) || '';
 
-Current Structured Resume State:
+      const prompt = `
+${AI_CAREER_ASSISTANT_SYSTEM_PROMPT}
+
+Current Professional Profile State:
 ${JSON.stringify(currentData || {}, null, 2)}
 
 Full Conversation History:
 ${historyText}
-Candidate: ${userMessage || (messages && messages[messages.length - 1]?.content) || ''}
+User: ${latestUserMsg}
 
 Respond with strictly valid JSON only with this structure:
 {
-  "reply": "Conversational interviewer response and follow-up question (2-4 sentences max).",
+  "reply": "Warm, natural career companion response and single relevant follow-up question (1-3 sentences max).",
   "extractedData": {
     "personal": {
       "name": string,
@@ -113,7 +128,7 @@ Respond with strictly valid JSON only with this structure:
 `;
 
       const response = await ai.models.generateContent({
-        model: 'gemini-3.5-flash-lite',
+        model: 'gemini-2.5-flash',
         contents: prompt
       });
 
@@ -124,32 +139,32 @@ Respond with strictly valid JSON only with this structure:
         const parsed = JSON.parse(raw);
         return NextResponse.json({
           success: true,
-          reply: parsed.reply || "Got that! Could you tell me a little more about your key projects or responsibilities?",
+          reply: parsed.reply || "That's great! Could you share a bit more about the projects you worked on or the tech you used?",
           extractedData: parsed.extractedData || currentData,
           sectionStatus: parsed.sectionStatus,
           nextSuggestedTopic: parsed.nextSuggestedTopic
         });
       } catch (e) {
-        console.warn('[Unified Interview Parse Fallback]:', raw.slice(0, 150));
+        console.warn('[Unified Extraction Parse Fallback]:', raw.slice(0, 150));
         return NextResponse.json({
           success: true,
-          reply: "I noted that down. What else can you share about your recent projects, work, or skills?",
+          reply: "I've noted that down! What other projects, work, or technologies have you worked with recently?",
           extractedData: currentData
         });
       }
     }
 
-    // 2. ACTION: GENERATE_FULL_RESUME (Final polish before studio handoff)
+    // 2. ACTION: GENERATE_FULL_RESUME (Final Google X-Y-Z polish before studio handoff)
     if (action === 'generate_full_resume') {
       const candidateData = currentData as ResumeData;
       const prompt = `
 You are a senior ATS resume optimization specialist.
-Review the following extracted candidate resume data and provide polished, high-impact final content:
-1. Write a compelling, 2-3 sentence executive professional summary that encapsulates their strongest career assets.
-2. Polish each experience bullet point into high-impact Google X-Y-Z statements using bold action verbs.
+Review the candidate's extracted profile data and produce finalized, publication-quality content:
+1. Write a compelling, 2-3 sentence executive professional summary that highlights their key strengths.
+2. Polish each experience bullet point into Google's X-Y-Z formula (Accomplished [X] as measured by [Y] by doing [Z]) with strong action verbs.
 3. Polish each project bullet point to highlight technical complexity and deliverables.
-4. Clean and organize all skills.
-5. Strictly adhere to facts in the input data. Do not hallucinate credentials or metrics.
+4. Clean and organize all skills cleanly into languages, frameworks, tools, and competencies.
+5. Strictly adhere to facts in the input data. Do not hallucinate unmentioned credentials or metrics.
 
 Input Data:
 ${JSON.stringify(candidateData, null, 2)}
@@ -158,7 +173,7 @@ Return strictly valid JSON only with the exact same structure as the input Resum
 `;
 
       const response = await ai.models.generateContent({
-        model: 'gemini-3.5-flash-lite',
+        model: 'gemini-2.5-flash',
         contents: prompt
       });
 
@@ -180,9 +195,9 @@ Return strictly valid JSON only with the exact same structure as the input Resum
 
     return NextResponse.json({ error: 'Invalid action specified' }, { status: 400 });
   } catch (err: any) {
-    console.error('[AI Resume Interview Error]:', err);
+    console.error('[AI Career Assistant Extraction Error]:', err);
     return NextResponse.json(
-      { error: err?.message || 'Server error processing AI interview request' },
+      { error: err?.message || 'Server error processing AI extraction request' },
       { status: 500 }
     );
   }
