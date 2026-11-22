@@ -2060,8 +2060,8 @@ export default function App() {
               ? 'fixed inset-y-0 left-0 z-50 w-72 p-5 animate-slide-in'
               : 'hidden lg:flex lg:h-screen lg:fixed lg:top-0 lg:bottom-0 lg:left-0 z-30 ' + (isSidebarCollapsed ? 'lg:w-16 items-center py-5' : 'lg:w-64 p-5')
           }`}>
-            {isSidebarCollapsed ? (
-              /* COLLAPSED DOCK SIDEBAR MODE (Image 1 preference) */
+            {!isMobileMenuOpen && isSidebarCollapsed ? (
+              /* COLLAPSED DOCK SIDEBAR MODE (Desktop only, never inside mobile drawer) */
               <div className="flex flex-col items-center justify-between h-full w-full">
                 <div className="space-y-6 flex flex-col items-center">
                   {/* Top Logo Icon (Click expands full sidebar) */}
@@ -2165,27 +2165,45 @@ export default function App() {
                 </div>
               </div>
             ) : (
-              /* EXPANDED SIDEBAR MODE (Image 2 preference) */
+              /* EXPANDED SIDEBAR MODE */
               <div className="flex flex-col justify-between h-full space-y-6">
                 <div className="space-y-6 overflow-y-auto pr-1 scrollbar-none">
                   {/* Logo Header */}
                   <div className="flex items-center justify-between">
                     <button 
-                      onClick={() => setIsSidebarCollapsed(prev => !prev)}
+                      onClick={() => {
+                        if (isMobileMenuOpen) {
+                          setIsMobileMenuOpen(false);
+                        } else {
+                          setIsSidebarCollapsed(prev => !prev);
+                        }
+                      }}
                       className="flex items-center gap-2 focus:outline-none cursor-pointer group"
-                      title="Collapse Sidebar"
+                      title={isMobileMenuOpen ? "JobMerge" : "Collapse Sidebar"}
                     >
                       <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-8 w-auto object-contain group-hover:scale-105 transition-transform" />
                       <span className="font-extrabold text-xl text-gray-900 tracking-tight font-display font-black">JobMerge</span>
                     </button>
 
-                    <button 
-                      onClick={() => setIsSidebarCollapsed(prev => !prev)}
-                      className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer"
-                      title="Collapse Dock Sidebar"
-                    >
-                      <ChevronLeft className="w-5 h-5" />
-                    </button>
+                    {/* Mobile close button (X) vs Desktop collapse button (<) */}
+                    {isMobileMenuOpen ? (
+                      <button 
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
+                        title="Close Menu"
+                        aria-label="Close Navigation Menu"
+                      >
+                        <X className="w-5 h-5" />
+                      </button>
+                    ) : (
+                      <button 
+                        onClick={() => setIsSidebarCollapsed(prev => !prev)}
+                        className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer"
+                        title="Collapse Dock Sidebar"
+                      >
+                        <ChevronLeft className="w-5 h-5" />
+                      </button>
+                    )}
                   </div>
 
                   {/* Navigation Section */}
@@ -2193,7 +2211,7 @@ export default function App() {
                     <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-3 mb-2">Navigation</p>
                     
                     <button
-                      onClick={() => setActiveDashboardTab('Dashboard')}
+                      onClick={() => { setActiveDashboardTab('Dashboard'); setIsMobileMenuOpen(false); }}
                       className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
                         activeDashboardTab === 'Dashboard'
                           ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
@@ -2207,7 +2225,7 @@ export default function App() {
                     </button>
 
                     <button
-                      onClick={() => setActiveDashboardTab('JobStudio')}
+                      onClick={() => { setActiveDashboardTab('JobStudio'); setIsMobileMenuOpen(false); }}
                       className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
                         activeDashboardTab === 'JobStudio'
                           ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
@@ -2222,7 +2240,7 @@ export default function App() {
                     </button>
 
                     <button
-                      onClick={() => setActiveDashboardTab('AutoApply')}
+                      onClick={() => { setActiveDashboardTab('AutoApply'); setIsMobileMenuOpen(false); }}
                       className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
                         activeDashboardTab === 'AutoApply'
                           ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
@@ -2233,11 +2251,11 @@ export default function App() {
                         <Bot className="w-4 h-4 text-[#4f46e5]" />
                         <span>Auto Apply</span>
                       </div>
-                      <span className="px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-[10px] font-black">Soon</span>
+                      <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[10px] font-black">Beta</span>
                     </button>
 
                     <button
-                      onClick={() => setActiveDashboardTab('Portfolios')}
+                      onClick={() => { setActiveDashboardTab('Portfolios'); setIsMobileMenuOpen(false); }}
                       className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
                         activeDashboardTab === 'Portfolios'
                           ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
@@ -2252,7 +2270,7 @@ export default function App() {
                     </button>
 
                     <button
-                      onClick={() => setActiveDashboardTab('ReadmeStudio')}
+                      onClick={() => { setActiveDashboardTab('ReadmeStudio'); setIsMobileMenuOpen(false); }}
                       className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
                         activeDashboardTab === 'ReadmeStudio'
                           ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
@@ -2269,7 +2287,7 @@ export default function App() {
                     {/* Admin Console Switcher (Only visible when authenticated as Super Admin) */}
                     {isAdminUser && (
                       <button
-                        onClick={() => setActiveScreen('AdminDashboard')}
+                        onClick={() => { setActiveScreen('AdminDashboard'); setIsMobileMenuOpen(false); }}
                         className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold text-slate-700 hover:text-indigo-600 hover:bg-amber-50/60 transition-all cursor-pointer border border-transparent hover:border-amber-200"
                       >
                         <div className="flex items-center gap-3">
@@ -2310,7 +2328,7 @@ export default function App() {
                 {/* Footer User Profile Block */}
                 <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
                   <div 
-                    onClick={() => setActiveDashboardTab('Profile')}
+                    onClick={() => { setActiveDashboardTab('Profile'); setIsMobileMenuOpen(false); }}
                     className="flex items-center gap-3 min-w-0 cursor-pointer hover:opacity-80 transition-opacity"
                   >
                     <div className="relative shrink-0">

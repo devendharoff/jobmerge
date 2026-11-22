@@ -153,7 +153,7 @@ export default function ResumeIoScreeningWizardModal({
         {/* =================================================================== */}
         {/* SCROLLABLE QUESTIONNAIRE CONTENT */}
         {/* =================================================================== */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-7 space-y-4 sm:space-y-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-7 pb-8 sm:pb-8 space-y-4 sm:space-y-6">
 
           {/* SECTION 1: PROFILE & CONTACT INFORMATION */}
           <section className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-4 sm:p-5 space-y-3.5 sm:space-y-4 shadow-2xs">
@@ -208,15 +208,15 @@ export default function ResumeIoScreeningWizardModal({
                     className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 transition-all shadow-2xs"
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Phone Number <span className="text-rose-500">*</span>
                   </label>
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 min-w-0 w-full">
                     <select
                       value={persona.phoneCountryCode || '+91'}
                       onChange={(e) => onUpdatePersona({ phoneCountryCode: e.target.value })}
-                      className="h-11 px-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#4f46e5] shadow-2xs"
+                      className="h-11 px-2 sm:px-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#4f46e5] shadow-2xs shrink-0"
                     >
                       <option value="+91">🇮🇳 +91</option>
                       <option value="+1">🇺🇸 +1</option>
@@ -230,7 +230,7 @@ export default function ResumeIoScreeningWizardModal({
                       value={persona.phoneNumber}
                       onChange={(e) => onUpdatePersona({ phoneNumber: e.target.value })}
                       placeholder="e.g. 9876500000"
-                      className="flex-1 h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 transition-all shadow-2xs"
+                      className="flex-1 min-w-0 w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-base sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 transition-all shadow-2xs"
                     />
                   </div>
                 </div>
@@ -407,7 +407,7 @@ export default function ResumeIoScreeningWizardModal({
                 <label className="block text-xs font-semibold text-slate-700 mb-2">
                   Will you now or in the future require visa sponsorship to work? <span className="text-rose-500">*</span>
                 </label>
-                <div className="flex items-center gap-6">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-6">
                   <label className="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
                     <input
                       type="radio"
@@ -442,7 +442,7 @@ export default function ResumeIoScreeningWizardModal({
           </section>
 
           {/* SECTION 4: COMPENSATION & NOTICE PERIOD */}
-          <section className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4 shadow-2xs">
+          <section className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 space-y-3.5 sm:space-y-4 shadow-2xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
                 <DollarSign className="w-4 h-4 text-[#4f46e5]" />
@@ -453,15 +453,15 @@ export default function ResumeIoScreeningWizardModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Desired Salary */}
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Desired Annual Salary <span className="text-rose-500">*</span>
                 </label>
-                <div className="flex gap-2">
+                <div className="flex gap-2 min-w-0 w-full">
                   <select
                     value={persona.desiredSalaryCurrency || 'INR'}
                     onChange={(e) => onUpdatePersona({ desiredSalaryCurrency: e.target.value })}
-                    className="h-11 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#4f46e5] shadow-2xs"
+                    className="h-11 px-2.5 sm:px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-xs font-bold text-slate-800 focus:outline-none focus:border-[#4f46e5] shadow-2xs shrink-0 w-24"
                   >
                     <option value="INR">₹ INR</option>
                     <option value="USD">$ USD</option>
@@ -474,20 +474,20 @@ export default function ResumeIoScreeningWizardModal({
                     value={persona.desiredSalary}
                     onChange={(e) => onUpdatePersona({ desiredSalary: e.target.value })}
                     placeholder="e.g. 15,00,000 or 120,000"
-                    className="flex-1 h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 transition-all shadow-2xs"
+                    className="flex-1 min-w-0 w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-base sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 transition-all shadow-2xs"
                   />
                 </div>
               </div>
 
               {/* Notice Period */}
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Notice Period / Availability <span className="text-rose-500">*</span>
                 </label>
                 <select
                   value={persona.noticePeriod || '30'}
                   onChange={(e) => onUpdatePersona({ noticePeriod: e.target.value })}
-                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 shadow-2xs"
+                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-base sm:text-sm font-medium text-slate-900 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 shadow-2xs"
                 >
                   <option value="0">Immediate Joiner (0 days)</option>
                   <option value="15">15 Days</option>
@@ -508,23 +508,23 @@ export default function ResumeIoScreeningWizardModal({
             <button
               type="button"
               onClick={() => setIsOptionalQuestionsOpen(!isOptionalQuestionsOpen)}
-              className="w-full p-4 sm:p-5 flex items-center justify-between text-left hover:bg-slate-100/60 transition-colors cursor-pointer"
+              className="w-full p-3.5 sm:p-5 flex items-center justify-between text-left hover:bg-slate-100/60 transition-colors cursor-pointer"
             >
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center font-bold text-xs shadow-2xs">
+              <div className="flex items-start gap-2.5 min-w-0 pr-2">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center font-bold text-xs shadow-2xs shrink-0 mt-0.5">
                   5
                 </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900">
+                <div className="min-w-0">
+                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
                     Optional Screening Questions (Demographics & Compliance)
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">
                     Gender, ethnicity, disability, veteran status, and driver's license.
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <span className="text-xs font-semibold text-slate-400 hidden sm:inline">
                   {isOptionalQuestionsOpen ? 'Hide' : 'Expand (Optional)'}
                 </span>
