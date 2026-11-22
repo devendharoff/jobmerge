@@ -35,11 +35,29 @@
         "resumesCreated": 0
       },
       "lastActive": "2026-11-22T16:11:23.165Z",
-      "updatedAt": "2026-11-22T16:30:52.926Z",
+      "updatedAt": "2026-11-22T16:43:02.720Z",
       "statusReason": "Test teardown unblock"
     }
   },
   "auditLogs": [
+    {
+      "id": "audit_1795365782720_vecr3",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "unblock_user",
+      "details": "Account status updated from suspended to active",
+      "reason": "Test teardown unblock",
+      "timestamp": "2026-11-22T16:43:02.720Z"
+    },
+    {
+      "id": "audit_1795365782720_4b6g2",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "suspend_user",
+      "details": "Account status updated from active to suspended",
+      "reason": "Detected abusive bot pattern",
+      "timestamp": "2026-11-22T16:43:02.720Z"
+    },
     {
       "id": "audit_1795365052926_gecp6",
       "adminEmail": "admin_security_bot",

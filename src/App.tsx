@@ -2640,32 +2640,95 @@ export default function App() {
       )}
 
       {activeScreen === 'AdminDashboard' && (
-        <div className="flex-1 flex flex-col lg:flex-row lg:h-screen lg:overflow-hidden bg-slate-950 text-slate-100 relative font-sans">
+        <div className="flex-1 flex flex-col lg:flex-row lg:h-screen lg:overflow-hidden bg-[#F8FAFC] text-slate-900 relative font-sans">
           
-          {/* Admin Sidebar Navigation */}
-          <aside className="bg-slate-900 border-r border-slate-800 flex flex-col justify-between shrink-0 select-none shadow-xl w-64 p-5">
+          {/* Mobile Top Navigation Bar (Eliminates desktop sidebar stacking on mobile) */}
+          <div className="lg:hidden w-full bg-white border-b border-slate-200/80 px-4 py-3 sticky top-0 z-40 shadow-2xs flex flex-col gap-2.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[#4f46e5]">
+                  <ShieldCheck className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="font-extrabold text-sm text-slate-900 tracking-tight block">JobMerge Admin</span>
+                  <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Enterprise Suite</span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setActiveScreen('Dashboard')}
+                  className="text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl transition-all cursor-pointer"
+                >
+                  Candidate View
+                </button>
+                <button
+                  onClick={() => {
+                    setUserProfile(DEFAULT_USER);
+                    setIsLoggedIn(false);
+                    setActiveScreen('Landing');
+                    showToast('👑 Logged out of Admin Portal');
+                  }}
+                  className="p-1.5 text-slate-400 hover:text-slate-700 rounded-xl"
+                  title="Log out"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Mobile Segmented Tab Selector */}
+            <div className="grid grid-cols-2 bg-slate-100 p-1 rounded-xl gap-1">
+              <button
+                onClick={() => setAdminTab('users')}
+                className={`py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  adminTab === 'users'
+                    ? 'bg-white text-[#4f46e5] shadow-xs'
+                    : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span>Users &amp; Governance</span>
+              </button>
+
+              <button
+                onClick={() => setAdminTab('portfolios')}
+                className={`py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  adminTab === 'portfolios'
+                    ? 'bg-white text-[#4f46e5] shadow-xs'
+                    : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <span>Portfolio CMS</span>
+              </button>
+            </div>
+          </div>
+          
+          {/* Admin Sidebar Navigation (Hidden on mobile; mobile uses sticky top nav above) */}
+          <aside className="hidden lg:flex flex-col justify-between shrink-0 select-none w-64 p-5 bg-white border-r border-slate-200/80 shadow-xs">
             <div className="space-y-6 text-left">
               {/* Logo Header */}
               <div className="flex items-center gap-2.5 px-1">
-                <div className="w-9 h-9 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+                <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[#4f46e5]">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="font-black text-base text-white tracking-tight font-display block">JobMerge Admin</span>
-                  <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Enterprise Suite</span>
+                  <span className="font-extrabold text-base text-slate-900 tracking-tight font-display block">JobMerge Admin</span>
+                  <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Enterprise Suite</span>
                 </div>
               </div>
 
               {/* Sidebar Menu */}
               <div className="space-y-1.5">
-                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-3 mb-2">Platform Governance</p>
+                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-3 mb-2">Platform Governance</p>
                 
                 <button
                   onClick={() => setAdminTab('users')}
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     adminTab === 'users'
-                      ? 'bg-indigo-600 text-white font-extrabold shadow-md border border-indigo-500/30'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                      ? 'bg-indigo-50 text-[#4f46e5] font-extrabold border border-indigo-100 shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -2673,7 +2736,7 @@ export default function App() {
                     <span>Users &amp; Candidates</span>
                   </div>
                   <span className={`text-[10px] px-2 py-0.5 rounded-full font-black ${
-                    adminTab === 'users' ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-400'
+                    adminTab === 'users' ? 'bg-[#4f46e5] text-white' : 'bg-slate-100 text-slate-500'
                   }`}>
                     Live
                   </span>
@@ -2683,15 +2746,15 @@ export default function App() {
                   onClick={() => setAdminTab('portfolios')}
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     adminTab === 'portfolios'
-                      ? 'bg-indigo-600 text-white font-extrabold shadow-md border border-indigo-500/30'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                      ? 'bg-indigo-50 text-[#4f46e5] font-extrabold border border-indigo-100 shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <Sparkles className="w-4 h-4 text-amber-400" />
+                    <Sparkles className="w-4 h-4 text-amber-500" />
                     <span>Portfolio CMS</span>
                   </div>
-                  <span className="text-[10px] bg-amber-500/10 text-amber-300 border border-amber-500/20 px-2 py-0.5 rounded-full font-black">
+                  <span className="text-[10px] bg-amber-50 text-amber-700 border border-amber-200/60 px-2 py-0.5 rounded-full font-black">
                     CMS
                   </span>
                 </button>
@@ -2699,16 +2762,16 @@ export default function App() {
             </div>
 
             {/* Admin Profile & Log Out */}
-            <div className="pt-4 border-t border-slate-800 flex flex-col gap-3 text-left">
+            <div className="pt-4 border-t border-slate-100 flex flex-col gap-3 text-left">
               <div className="flex items-center gap-3">
                 <img 
                   alt="Super Admin" 
-                  className="w-9 h-9 rounded-full object-cover border border-slate-700"
+                  className="w-9 h-9 rounded-full object-cover border border-slate-200 shadow-2xs"
                   src="https://lh3.googleusercontent.com/aida-public/AB6AXuDygoxBzgjRmZYQ4uIK-GWpjX_FRMByJYrQaV21iuO5-rVvqyFlrzVyxl_a1Vcm27q1W7sFuhkMlLVR0tTqYVJoQ_mPM9ClMRvetN0pCsTVbfoPUpak2f47mmUgJszUtvyU7xBedtbLVrFoIn914KkawqLINIJSkVz9Ued9DSm94XU2wea25YULzaNxYy7taAF-ScbG7PpLXXO0ds-Nvkdy27DQk0fsT8Ms7bQZIsO0Q25v5WbYfdSQB_bKWY4CWlCAwVzoiGXYg3RJ" 
                 />
-                <div className="text-left">
-                  <p className="text-xs font-black text-white leading-tight">Super Admin</p>
-                  <p className="text-[10px] text-slate-400 font-bold leading-tight">avasarama04@gmail.com</p>
+                <div className="text-left overflow-hidden">
+                  <p className="text-xs font-bold text-slate-900 leading-tight truncate">Super Admin</p>
+                  <p className="text-[10px] text-slate-500 font-medium leading-tight truncate">avasarama04@gmail.com</p>
                 </div>
               </div>
               <button 
@@ -2718,7 +2781,7 @@ export default function App() {
                   setActiveScreen('Landing');
                   showToast('👑 Logged out of Admin Portal');
                 }}
-                className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5"
               >
                 Log Out
               </button>
@@ -2726,29 +2789,29 @@ export default function App() {
           </aside>
 
           {/* Admin Main Body */}
-          <main className="flex-1 flex flex-col min-w-0 bg-slate-950 overflow-hidden">
-            {/* Top Bar */}
-            <header className="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 px-6 sm:px-8 py-3.5 flex items-center justify-between">
+          <main className="flex-1 flex flex-col min-w-0 bg-[#F8FAFC] overflow-hidden">
+            {/* Top Bar (Desktop) */}
+            <header className="hidden lg:flex bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-6 sm:px-8 py-3.5 items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="text-xs font-bold text-slate-300">Cluster Status: Healthy</span>
+                  <span className="text-xs font-bold text-slate-700">Cluster Status: Healthy</span>
                 </div>
-                <span className="text-slate-600 hidden sm:inline">•</span>
-                <span className="text-xs text-slate-400 hidden sm:inline">
+                <span className="text-slate-300 hidden sm:inline">•</span>
+                <span className="text-xs text-slate-500 hidden sm:inline font-medium">
                   {adminTab === 'users' ? 'Candidate Governance & Operations' : 'Portfolio Catalog & Prompt Management'}
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
                 <button
                   onClick={() => setActiveScreen('Dashboard')}
-                  className="text-xs font-bold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-750 border border-slate-700 px-3 py-1.5 rounded-xl transition-all cursor-pointer"
+                  className="text-xs font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 px-3 py-1.5 rounded-xl transition-all cursor-pointer"
                 >
                   Candidate View
                 </button>
                 <button
                   onClick={() => setActiveScreen('Landing')}
-                  className="text-xs font-bold text-indigo-300 hover:text-white bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/30 px-3 py-1.5 rounded-xl transition-all cursor-pointer"
+                  className="text-xs font-bold text-[#4f46e5] hover:text-[#4338ca] bg-indigo-50 hover:bg-indigo-100/70 border border-indigo-100 px-3 py-1.5 rounded-xl transition-all cursor-pointer"
                 >
                   Landing Page
                 </button>
@@ -2756,7 +2819,7 @@ export default function App() {
             </header>
 
             {/* Panel Content wrapper */}
-            <div className="flex-1 overflow-y-auto p-8 scrollbar-thin">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 scrollbar-thin">
               <ErrorBoundary sectionName="Admin Administration Console" onNavigateHome={() => setActiveScreen('Dashboard')}>
                 {adminTab === 'users' ? (
                   <AdminPanel 

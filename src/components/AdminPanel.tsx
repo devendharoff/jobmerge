@@ -546,26 +546,26 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
   }, [allNotes, notesSearch, notesCategoryFilter]);
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 text-slate-100 animate-fade-in pb-16">
+    <div className="max-w-7xl mx-auto space-y-6 text-slate-900 animate-fade-in pb-16">
       
       {/* ========================================================================= */}
-      {/* TOP COMMAND HEADER: Unified OLED Dark Theme & Real Telemetry Controls     */}
+      {/* TOP COMMAND HEADER: Authentic SaaS Light Theme & Real Telemetry Controls */}
       {/* ========================================================================= */}
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl relative overflow-hidden">
+      <div className="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl p-6 sm:p-7 shadow-xs relative overflow-hidden">
         {/* Subtle decorative glow accents */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-emerald-600/5 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-50/60 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-emerald-50/50 rounded-full blur-2xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-bold">
-              <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-[#4f46e5] text-xs font-bold">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#4f46e5]" />
               <span>Super Admin Operations &amp; Candidate Governance</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight font-display">
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-display">
               Administrative Command Center
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400 max-w-2xl font-medium leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-500 max-w-2xl font-medium leading-relaxed">
               Real-time platform governance. Inspect Candidate 360° dossiers, log internal admin notes, manage subscription tiers, moderate account access, and audit telemetry with zero mock clutter.
             </p>
           </div>
@@ -576,10 +576,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
             <button 
               onClick={() => fetchRealUsers(true)}
               disabled={isDbLoading}
-              className="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-750 text-slate-200 hover:text-white font-bold text-xs rounded-xl border border-slate-700 transition-all cursor-pointer flex items-center gap-2 active:scale-95 disabled:opacity-50"
+              className="px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 font-bold text-xs rounded-xl border border-slate-200 transition-all cursor-pointer flex items-center gap-2 active:scale-95 disabled:opacity-50 shadow-2xs"
               title="Refresh database records directly from Supabase"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-indigo-400 ${isDbLoading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-[#4f46e5] ${isDbLoading ? 'animate-spin' : ''}`} />
               <span>{isDbLoading ? 'Syncing...' : 'Sync Data'}</span>
             </button>
 
@@ -587,26 +587,26 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
             <button
               onClick={handleCleanupDemoData}
               disabled={isCleaningDemo}
-              className="px-3.5 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-bold text-xs rounded-xl border border-rose-500/30 transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 disabled:opacity-50"
+              className="px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl border border-rose-200 transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 disabled:opacity-50 shadow-2xs"
               title="Remove any lingering test users or demo requests"
             >
-              <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+              <Trash2 className="w-3.5 h-3.5 text-rose-500" />
               <span>{isCleaningDemo ? 'Purging...' : 'Purge Demo Data'}</span>
             </button>
 
             {/* Export CSV */}
             <button
               onClick={handleExportCSV}
-              className="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-750 text-slate-200 font-bold text-xs rounded-xl border border-slate-700 transition-all cursor-pointer flex items-center gap-2 active:scale-95"
+              className="px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-all cursor-pointer flex items-center gap-2 active:scale-95 shadow-2xs"
               title="Download full candidate list as CSV"
             >
-              <Download className="w-3.5 h-3.5 text-emerald-400" />
+              <Download className="w-3.5 h-3.5 text-emerald-600" />
               <span>Export CSV</span>
             </button>
 
             {/* Super Admin Status Badge */}
-            <div className="px-3.5 py-2.5 bg-indigo-600/20 border border-indigo-500/40 rounded-xl text-indigo-300 text-xs font-black flex items-center gap-2 shadow-xs">
-              <Crown className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+            <div className="px-3.5 py-2.5 bg-amber-50 border border-amber-200/80 rounded-xl text-amber-800 text-xs font-bold flex items-center gap-2 shadow-2xs">
+              <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
               <span>Master Admin Active</span>
             </div>
           </div>
@@ -614,88 +614,88 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
       </div>
 
       {/* ========================================================================= */}
-      {/* TELEMETRY KPI METRICS: High-density, OLED Dark Cards with Visual Accents */}
+      {/* TELEMETRY KPI METRICS: High-density, Clean SaaS Cards with Visual Accents */}
       {/* ========================================================================= */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         {/* Metric 1: Total Real Registered Candidates */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 relative overflow-hidden transition-all hover:border-slate-700">
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-5 relative overflow-hidden transition-all hover:border-slate-300 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Registered Candidates</span>
-            <div className="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 flex items-center justify-center font-bold">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Registered Candidates</span>
+            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-[#4f46e5] border border-indigo-100 flex items-center justify-center font-bold">
               <Users className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline justify-between">
-            <span className="text-2xl sm:text-3xl font-black text-white font-display">
+            <span className="text-2xl sm:text-3xl font-black text-slate-900 font-display">
               {metrics ? metrics.totalUsers.toLocaleString() : users.length}
             </span>
-            <span className="inline-flex items-center text-[10px] font-black uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
-              <CheckCircle2 className="w-3 h-3 mr-1" /> Live Sync
+            <span className="inline-flex items-center text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+              <CheckCircle2 className="w-3 h-3 mr-1 text-emerald-600" /> Live Sync
             </span>
           </div>
-          <p className="text-xs text-slate-400 mt-2 font-medium">
+          <p className="text-xs text-slate-500 mt-2 font-medium">
             {metrics ? `${metrics.freeCount} Free Starter • ${metrics.paidSubscribers} Subscribed` : 'Verified database profiles'}
           </p>
         </div>
 
         {/* Metric 2: Paid Subscribers & Conversion */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 relative overflow-hidden transition-all hover:border-slate-700">
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-5 relative overflow-hidden transition-all hover:border-slate-300 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Paid Subscribers</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center font-bold">
-              <Crown className="w-4 h-4 fill-amber-400/20" />
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Paid Subscribers</span>
+            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center font-bold">
+              <Crown className="w-4 h-4 fill-amber-400" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline justify-between">
-            <span className="text-2xl sm:text-3xl font-black text-white font-display">
+            <span className="text-2xl sm:text-3xl font-black text-slate-900 font-display">
               {metrics ? metrics.paidSubscribers : users.filter(u => u.plan !== 'Free').length}
             </span>
-            <span className="inline-flex items-center text-[10px] font-black uppercase tracking-wider text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-full">
+            <span className="inline-flex items-center text-[10px] font-black uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full">
               {metrics ? metrics.conversionRate : '0%'} Conv.
             </span>
           </div>
-          <p className="text-xs text-slate-400 mt-2 font-medium">
+          <p className="text-xs text-slate-500 mt-2 font-medium">
             {metrics ? `${metrics.proCount} Pro (₹499) • ${metrics.vipCount} VIP (₹1,499)` : 'Active paid accounts'}
           </p>
         </div>
 
         {/* Metric 3: Estimated Monthly Recurring Revenue */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 relative overflow-hidden transition-all hover:border-slate-700">
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-5 relative overflow-hidden transition-all hover:border-slate-300 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Estimated MRR</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center font-bold">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Estimated MRR</span>
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center font-bold">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline justify-between">
-            <span className="text-2xl sm:text-3xl font-black text-emerald-400 font-display">
+            <span className="text-2xl sm:text-3xl font-black text-emerald-600 font-display">
               ₹{(metrics ? metrics.estimatedMRR : 0).toLocaleString()}
             </span>
-            <span className="inline-flex items-center text-[10px] font-black uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+            <span className="inline-flex items-center text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
               <TrendingUp className="w-3 h-3 mr-1" /> Active
             </span>
           </div>
-          <p className="text-xs text-slate-400 mt-2 font-medium">Monthly billing from Pro &amp; VIP tiers</p>
+          <p className="text-xs text-slate-500 mt-2 font-medium">Monthly billing from Pro &amp; VIP tiers</p>
         </div>
 
         {/* Metric 4: Platform Resumes & Submissions */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 relative overflow-hidden transition-all hover:border-slate-700">
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-5 relative overflow-hidden transition-all hover:border-slate-300 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cloud Resumes &amp; Jobs</span>
-            <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center justify-center font-bold">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Cloud Resumes &amp; Jobs</span>
+            <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 border border-purple-200 flex items-center justify-center font-bold">
               <Activity className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline justify-between">
-            <span className="text-2xl sm:text-3xl font-black text-white font-display">
+            <span className="text-2xl sm:text-3xl font-black text-slate-900 font-display">
               {metrics ? metrics.totalResumes : 0}
             </span>
-            <span className="inline-flex items-center text-[10px] font-black uppercase tracking-wider text-slate-400 bg-slate-800 border border-slate-700 px-2 py-0.5 rounded-full">
+            <span className="inline-flex items-center text-[10px] font-black uppercase tracking-wider text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">
               {metrics ? `${metrics.totalApplications} applied` : '0 applied'}
             </span>
           </div>
-          <p className="text-xs text-slate-400 mt-2 font-medium">
+          <p className="text-xs text-slate-500 mt-2 font-medium">
             {metrics ? `${metrics.totalScans} ATS scans • ${metrics.totalAutoApplies} auto-applies` : 'Cloud telemetry'}
           </p>
         </div>
@@ -705,19 +705,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
       {/* ========================================================================= */}
       {/* SECTION TABS: Candidate Governance | Auto-Apply Cohort | Admin Notes      */}
       {/* ========================================================================= */}
-      <div className="flex items-center gap-2 border-b border-slate-800 pb-3 overflow-x-auto scrollbar-thin">
+      <div className="flex items-center gap-2 border-b border-slate-200 pb-3 overflow-x-auto scrollbar-thin">
         <button
           onClick={() => setAdminSection('candidates')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
             adminSection === 'candidates'
-              ? 'bg-indigo-600 text-white shadow-md border border-indigo-500/40'
-              : 'bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-800'
+              ? 'bg-[#4f46e5] text-white shadow-xs'
+              : 'bg-white hover:bg-slate-50 text-slate-600 border border-slate-200/80 shadow-2xs'
           }`}
         >
           <Users className="w-4 h-4" />
           <span>Candidate Governance</span>
           <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-            adminSection === 'candidates' ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-300'
+            adminSection === 'candidates' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
           }`}>
             {metrics ? metrics.totalUsers : users.length}
           </span>
@@ -730,19 +730,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
           }}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
             adminSection === 'earlyAccess'
-              ? 'bg-indigo-600 text-white shadow-md border border-indigo-500/40'
-              : 'bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-800'
+              ? 'bg-[#4f46e5] text-white shadow-xs'
+              : 'bg-white hover:bg-slate-50 text-slate-600 border border-slate-200/80 shadow-2xs'
           }`}
         >
-          <Sparkles className="w-4 h-4 text-amber-400" />
+          <Sparkles className="w-4 h-4 text-amber-500" />
           <span>Auto-Apply Early Access</span>
           {pendingRequestsCount > 0 ? (
-            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950 animate-pulse">
+            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-white animate-pulse">
               {pendingRequestsCount} Pending
             </span>
           ) : (
             <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-              adminSection === 'earlyAccess' ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-300'
+              adminSection === 'earlyAccess' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
             }`}>
               {earlyAccessRequests.length}
             </span>
@@ -756,14 +756,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
           }}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
             adminSection === 'notesLedger'
-              ? 'bg-indigo-600 text-white shadow-md border border-indigo-500/40'
-              : 'bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-800'
+              ? 'bg-[#4f46e5] text-white shadow-xs'
+              : 'bg-white hover:bg-slate-50 text-slate-600 border border-slate-200/80 shadow-2xs'
           }`}
         >
-          <MessageSquare className="w-4 h-4 text-emerald-400" />
+          <MessageSquare className="w-4 h-4 text-emerald-600" />
           <span>Admin Notes &amp; Audit Trail</span>
           <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-            adminSection === 'notesLedger' ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-300'
+            adminSection === 'notesLedger' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
           }`}>
             {allNotes.length}
           </span>
@@ -774,15 +774,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
       {/* VIEW 1: CANDIDATE GOVERNANCE TABLE                                        */}
       {/* ========================================================================= */}
       {adminSection === 'candidates' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl shadow-xl overflow-hidden">
+        <div className="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl shadow-xs overflow-hidden">
           
           {/* Controls Bar */}
-          <div className="p-5 border-b border-slate-800/80 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/60">
+          <div className="p-5 border-b border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/50">
             <div>
-              <h2 className="text-base sm:text-lg font-black text-white tracking-tight">
+              <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight font-display">
                 Registered Candidates Directory
               </h2>
-              <p className="text-xs text-slate-400 font-medium mt-0.5">
+              <p className="text-xs text-slate-500 font-medium mt-0.5">
                 Inspect 360° candidate files, log internal team notes, adjust plan quotas, or moderate access.
               </p>
             </div>
@@ -796,12 +796,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                   placeholder="Filter name, email, role, skill..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-9 pr-8 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
+                  className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 transition-colors shadow-2xs"
                 />
                 {searchTerm && (
                   <button 
                     onClick={() => setSearchTerm('')} 
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -809,15 +809,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
               </div>
 
               {/* Plan Filter Pills */}
-              <div className="flex bg-slate-950 border border-slate-800 p-1 rounded-xl gap-1">
+              <div className="flex bg-slate-100 border border-slate-200/80 p-1 rounded-xl gap-1">
                 {(['All', 'Free', 'Pro', 'VIP'] as const).map((filter) => (
                   <button
                     key={filter}
                     onClick={() => setPlanFilter(filter)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       planFilter === filter
-                        ? 'bg-indigo-600 text-white'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-white text-[#4f46e5] shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     {filter}
@@ -826,15 +826,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
               </div>
 
               {/* Status Filter Pills */}
-              <div className="flex bg-slate-950 border border-slate-800 p-1 rounded-xl gap-1">
+              <div className="flex bg-slate-100 border border-slate-200/80 p-1 rounded-xl gap-1">
                 {(['All', 'active', 'suspended', 'blocked'] as const).map((s) => (
                   <button
                     key={s}
                     onClick={() => setStatusFilter(s)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold capitalize transition-all cursor-pointer ${
                       statusFilter === s
-                        ? 'bg-indigo-600 text-white'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-white text-[#4f46e5] shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     {s}
@@ -848,7 +848,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-950/60 border-b border-slate-800 text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                <tr className="bg-slate-50 border-b border-slate-200/80 text-[10px] font-black uppercase text-slate-500 tracking-wider">
                   <th className="py-3 px-5">Candidate Profile</th>
                   <th className="py-3 px-4">Account Status</th>
                   <th className="py-3 px-4">Subscription Plan</th>
@@ -857,9 +857,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                   <th className="py-3 px-5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80 text-xs font-medium text-slate-300">
+              <tbody className="divide-y divide-slate-100 text-xs font-medium text-slate-700">
                 {filteredUsers.map((u) => (
-                  <tr key={u.id} className="hover:bg-slate-800/40 transition-colors group">
+                  <tr key={u.id} className="hover:bg-slate-50/60 transition-colors group">
                     
                     {/* Candidate Identity */}
                     <td className="py-3.5 px-5 cursor-pointer" onClick={() => openCandidateDossier(u, 'profile')}>
@@ -867,18 +867,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                         <img 
                           src={u.avatarUrl} 
                           alt={u.name} 
-                          className="w-9 h-9 rounded-full object-cover border border-slate-700 shadow-xs shrink-0" 
+                          className="w-9 h-9 rounded-full object-cover border border-slate-200 shadow-2xs shrink-0" 
                         />
                         <div className="min-w-0">
-                          <div className="font-extrabold text-white flex items-center gap-1.5 group-hover:text-indigo-400 transition-colors">
+                          <div className="font-extrabold text-slate-900 flex items-center gap-1.5 group-hover:text-[#4f46e5] transition-colors">
                             <span className="truncate">{u.name}</span>
-                            {u.plan === 'VIP' && <Crown className="w-3.5 h-3.5 text-amber-400 fill-amber-400 shrink-0" />}
-                            {u.plan === 'Pro' && <Zap className="w-3.5 h-3.5 text-indigo-400 fill-indigo-400 shrink-0" />}
+                            {u.plan === 'VIP' && <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />}
+                            {u.plan === 'Pro' && <Zap className="w-3.5 h-3.5 text-[#4f46e5] fill-[#4f46e5] shrink-0" />}
                           </div>
-                          <div className="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5 truncate">
+                          <div className="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5 truncate">
                             <span className="truncate">{u.email}</span>
                             <span>•</span>
-                            <span className="text-slate-500 truncate">{u.role}</span>
+                            <span className="text-slate-400 truncate">{u.role}</span>
                           </div>
                         </div>
                       </div>
@@ -887,16 +887,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                     {/* Status Pill */}
                     <td className="py-3.5 px-4">
                       {u.status === 'blocked' ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-rose-500/10 text-rose-400 border border-rose-500/20 rounded-full font-black text-[10px] uppercase tracking-wider">
-                          <Ban className="w-3 h-3 text-rose-400" /> Blocked
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-full font-bold text-[10px] uppercase tracking-wider">
+                          <Ban className="w-3 h-3 text-rose-600" /> Blocked
                         </span>
                       ) : u.status === 'suspended' ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-full font-black text-[10px] uppercase tracking-wider">
-                          <ShieldAlert className="w-3 h-3 text-amber-400" /> Suspended
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-full font-bold text-[10px] uppercase tracking-wider">
+                          <ShieldAlert className="w-3 h-3 text-amber-600" /> Suspended
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full font-black text-[10px] uppercase tracking-wider">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Active
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full font-bold text-[10px] uppercase tracking-wider">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Active
                         </span>
                       )}
                     </td>
@@ -904,17 +904,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                     {/* Subscription Plan */}
                     <td className="py-3.5 px-4">
                       {u.plan === 'VIP' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-500/10 text-amber-300 border border-amber-500/30 rounded-full font-black text-[10px] uppercase tracking-wider">
-                          <Crown className="w-3 h-3 fill-amber-400" /> VIP Plan
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-200/80 rounded-full font-bold text-[10px] uppercase tracking-wider">
+                          <Crown className="w-3 h-3 fill-amber-500 text-amber-500" /> VIP Plan
                         </span>
                       )}
                       {u.plan === 'Pro' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 rounded-full font-black text-[10px] uppercase tracking-wider">
-                          <Zap className="w-3 h-3 fill-indigo-400" /> Pro Plan
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 text-[#4f46e5] border border-indigo-200 rounded-full font-bold text-[10px] uppercase tracking-wider">
+                          <Zap className="w-3 h-3 fill-[#4f46e5] text-[#4f46e5]" /> Pro Plan
                         </span>
                       )}
                       {u.plan === 'Free' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-800 text-slate-400 border border-slate-700 rounded-full font-bold text-[10px] uppercase tracking-wider">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 text-slate-600 border border-slate-200 rounded-full font-bold text-[10px] uppercase tracking-wider">
                           Free Starter
                         </span>
                       )}
@@ -922,11 +922,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
 
                     {/* Applications & ATS Scans Activity */}
                     <td className="py-3.5 px-4 text-center">
-                      <div className="inline-flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 text-[11px] font-bold text-slate-300" title="Applications Submitted">
+                      <div className="inline-flex items-center gap-1.5">
+                        <span className="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-700" title="Applications Submitted">
                           {u.applicationsCount} jobs
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 text-[11px] font-bold text-slate-400" title="ATS Scans Used">
+                        <span className="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-500" title="ATS Scans Used">
                           {u.atsScansUsed} scans
                         </span>
                       </div>
@@ -938,8 +938,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                         onClick={() => openCandidateDossier(u, 'notes')}
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                           (u.notesCount || 0) > 0
-                            ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 hover:bg-emerald-500/20'
-                            : 'bg-slate-800/80 text-slate-400 hover:text-white border border-slate-700/80'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                            : 'bg-slate-50 text-slate-500 hover:text-slate-800 border border-slate-200 hover:bg-slate-100'
                         }`}
                         title="View or add internal notes for this candidate"
                       >
@@ -955,10 +955,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                         {/* Inspect Dossier */}
                         <button
                           onClick={() => openCandidateDossier(u, 'profile')}
-                          className="px-2.5 py-1 bg-slate-800 hover:bg-slate-750 text-slate-200 hover:text-white font-bold rounded-lg text-xs border border-slate-700 transition-all cursor-pointer flex items-center gap-1"
+                          className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 font-bold rounded-lg text-xs border border-slate-200 transition-all cursor-pointer flex items-center gap-1"
                           title="Open Candidate 360° Dossier"
                         >
-                          <Eye className="w-3.5 h-3.5 text-indigo-400" />
+                          <Eye className="w-3.5 h-3.5 text-[#4f46e5]" />
                           <span>Inspect</span>
                         </button>
 
@@ -968,8 +968,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                           onClick={() => handlePlanChange(u, 'Pro')}
                           className={`px-2 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                             u.plan === 'Pro' 
-                              ? 'bg-indigo-500/10 text-indigo-400/50 cursor-default opacity-50 border border-transparent' 
-                              : 'bg-indigo-500/10 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30'
+                              ? 'bg-indigo-50 text-indigo-300 cursor-default opacity-50 border border-transparent' 
+                              : 'bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200'
                           }`}
                           title="Promote User to Pro Plan (₹499/mo)"
                         >
@@ -982,8 +982,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                           onClick={() => handlePlanChange(u, 'VIP')}
                           className={`px-2 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                             u.plan === 'VIP' 
-                              ? 'bg-amber-500/10 text-amber-400/50 cursor-default opacity-50 border border-transparent' 
-                              : 'bg-amber-500/10 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/30'
+                              ? 'bg-amber-50 text-amber-400 cursor-default opacity-50 border border-transparent' 
+                              : 'bg-amber-50 hover:bg-amber-500 text-amber-800 hover:text-slate-950 border border-amber-200'
                           }`}
                           title="Promote User to VIP Plan (₹1,499/mo)"
                         >
@@ -995,7 +995,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                           <button
                             disabled={updatingUserId === u.id}
                             onClick={() => handleStatusChange(u, 'active', 'Reinstated by admin')}
-                            className="px-2.5 py-1 bg-emerald-500/10 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 rounded-lg text-xs font-bold transition-all cursor-pointer"
+                            className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 rounded-lg text-xs font-bold transition-all cursor-pointer"
                             title="Unblock Candidate"
                           >
                             Unblock
@@ -1004,7 +1004,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                           <button
                             disabled={updatingUserId === u.id}
                             onClick={() => handleStatusChange(u, 'blocked', 'Suspended by admin')}
-                            className="p-1.5 bg-rose-500/10 hover:bg-rose-600 text-rose-400 hover:text-white border border-rose-500/30 rounded-lg text-xs font-bold transition-all cursor-pointer"
+                            className="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-bold transition-all cursor-pointer"
                             title="Block candidate account"
                           >
                             <Ban className="w-3.5 h-3.5" />
@@ -1018,15 +1018,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
 
                 {filteredUsers.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="py-16 text-center text-slate-400 font-medium">
+                    <td colSpan={6} className="py-16 text-center text-slate-500 font-medium">
                       {isDbLoading ? (
                         <div className="flex items-center justify-center gap-2">
-                          <RefreshCw className="w-4 h-4 animate-spin text-indigo-400" />
+                          <RefreshCw className="w-4 h-4 animate-spin text-[#4f46e5]" />
                           <span>Querying verified candidate records...</span>
                         </div>
                       ) : (
                         <div className="space-y-1">
-                          <p className="font-bold text-white">No candidates match your filter</p>
+                          <p className="font-bold text-slate-900">No candidates match your filter</p>
                           <p className="text-xs text-slate-500">Try adjusting your search keywords or tier filter.</p>
                         </div>
                       )}
@@ -1038,11 +1038,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
           </div>
 
           {/* Table Footer */}
-          <div className="p-4 bg-slate-950/70 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 font-medium gap-2">
-            <span>Showing <strong className="text-slate-200">{filteredUsers.length}</strong> of <strong className="text-slate-200">{users.length}</strong> authenticated records</span>
-            <span>Last Database Sync: <strong className="text-slate-300">{lastSyncTime}</strong></span>
-            <span className="text-emerald-400 font-bold flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <div className="p-4 bg-slate-50/75 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 font-medium gap-2">
+            <span>Showing <strong className="text-slate-800">{filteredUsers.length}</strong> of <strong className="text-slate-800">{users.length}</strong> authenticated records</span>
+            <span>Last Database Sync: <strong className="text-slate-700">{lastSyncTime}</strong></span>
+            <span className="text-emerald-700 font-bold flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               Live Telemetry Stream
             </span>
           </div>
@@ -1054,19 +1054,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
       {/* VIEW 2: AUTO-APPLY EARLY ACCESS REVIEW                                    */}
       {/* ========================================================================= */}
       {adminSection === 'earlyAccess' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl shadow-xl overflow-hidden">
+        <div className="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl shadow-xs overflow-hidden">
           
-          <div className="p-5 border-b border-slate-800/80 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/60">
+          <div className="p-5 border-b border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/50">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-black text-white tracking-tight">
+                <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight font-display">
                   Auto-Apply Developer Cohort Applications
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-50 text-[#4f46e5] border border-indigo-100">
                   Chrome Extension Access
                 </span>
               </div>
-              <p className="text-xs text-slate-400 font-medium mt-0.5">
+              <p className="text-xs text-slate-500 font-medium mt-0.5">
                 Review candidate applications. When approved, candidate automatically unlocks the extension ZIP and developer setup instructions.
               </p>
             </div>
@@ -1079,19 +1079,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                   placeholder="Search applicants, roles, purpose..."
                   value={requestSearch}
                   onChange={(e) => setRequestSearch(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                  className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 shadow-2xs"
                 />
               </div>
 
-              <div className="flex bg-slate-950 border border-slate-800 p-1 rounded-xl gap-1">
+              <div className="flex bg-slate-100 border border-slate-200/80 p-1 rounded-xl gap-1">
                 {(['All', 'pending', 'approved', 'rejected'] as const).map((filter) => (
                   <button
                     key={filter}
                     onClick={() => setRequestFilter(filter)}
                     className={`px-3 py-1 rounded-lg text-xs font-bold capitalize transition-all cursor-pointer ${
                       requestFilter === filter
-                        ? 'bg-indigo-600 text-white'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-white text-[#4f46e5] shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     {filter === 'pending' && pendingRequestsCount > 0
@@ -1104,7 +1104,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
               <a
                 href="/jobmerge-extension.zip"
                 download
-                className="px-3 py-2 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5"
+                className="px-3 py-2 bg-indigo-50 hover:bg-indigo-100/80 text-[#4f46e5] border border-indigo-200 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shadow-2xs"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Extension (.zip)</span>
@@ -1115,7 +1115,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-950/60 border-b border-slate-800 text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                <tr className="bg-slate-50 border-b border-slate-200/80 text-[10px] font-black uppercase text-slate-500 tracking-wider">
                   <th className="py-3 px-5">Applicant</th>
                   <th className="py-3 px-4">Target Role</th>
                   <th className="py-3 px-4">Use Case &amp; Purpose</th>
@@ -1124,53 +1124,53 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                   <th className="py-3 px-5 text-right">Approval Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80 text-xs font-medium text-slate-300">
+              <tbody className="divide-y divide-slate-100 text-xs font-medium text-slate-700">
                 {filteredRequests.map((req) => (
-                  <tr key={req.id} className="hover:bg-slate-800/30 transition-colors">
+                  <tr key={req.id} className="hover:bg-slate-50/60 transition-colors">
                     <td className="py-3.5 px-5">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center font-black text-xs shrink-0">
+                        <div className="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-100 text-[#4f46e5] flex items-center justify-center font-bold text-xs shrink-0">
                           {req.name ? req.name.charAt(0).toUpperCase() : 'C'}
                         </div>
                         <div className="min-w-0">
-                          <p className="font-bold text-white text-xs truncate">{req.name || 'Candidate'}</p>
-                          <p className="text-slate-400 text-[11px] truncate">{req.email}</p>
+                          <p className="font-bold text-slate-900 text-xs truncate">{req.name || 'Candidate'}</p>
+                          <p className="text-slate-500 text-[11px] truncate">{req.email}</p>
                         </div>
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-4 font-bold text-slate-200">
+                    <td className="py-3.5 px-4 font-bold text-slate-800">
                       {req.targetRole || 'Professional'}
                     </td>
 
                     <td className="py-3.5 px-4 max-w-sm">
-                      <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed bg-slate-950/60 p-2 rounded-lg border border-slate-800">
+                      <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed bg-slate-50 p-2 rounded-lg border border-slate-200/70">
                         {req.purpose || 'No description provided'}
                       </p>
                     </td>
 
                     <td className="py-3.5 px-4 text-center">
                       {req.status === 'approved' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                          <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                           <span>Approved</span>
                         </span>
                       )}
                       {req.status === 'pending' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                          <Clock className="w-3 h-3 text-amber-400 animate-pulse" />
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">
+                          <Clock className="w-3 h-3 text-amber-600 animate-pulse" />
                           <span>In Review</span>
                         </span>
                       )}
                       {req.status === 'rejected' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-500/10 text-rose-400 border border-rose-500/20">
-                          <X className="w-3 h-3 text-rose-400" />
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">
+                          <X className="w-3 h-3 text-rose-600" />
                           <span>Rejected</span>
                         </span>
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4 text-center text-slate-400 text-[11px] whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-center text-slate-500 text-[11px] whitespace-nowrap">
                       {req.createdAt ? new Date(req.createdAt).toLocaleDateString() : 'Recent'}
                     </td>
 
@@ -1179,7 +1179,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                         {req.status !== 'approved' && (
                           <button
                             onClick={() => handleUpdateEarlyAccessStatus(req.id, 'approve', req.name)}
-                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1 cursor-pointer transition-all shadow-xs active:scale-95"
+                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1 cursor-pointer transition-all shadow-2xs active:scale-95"
                           >
                             <Check className="w-3.5 h-3.5" />
                             <span>Approve</span>
@@ -1188,7 +1188,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                         {req.status === 'pending' && (
                           <button
                             onClick={() => handleUpdateEarlyAccessStatus(req.id, 'reject', req.name)}
-                            className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700 font-bold text-xs transition-all cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 font-bold text-xs transition-all cursor-pointer"
                           >
                             Reject
                           </button>
@@ -1196,7 +1196,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                         {req.status === 'approved' && (
                           <button
                             onClick={() => handleUpdateEarlyAccessStatus(req.id, 'reject', req.name)}
-                            className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 text-xs font-bold transition-all cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition-all cursor-pointer"
                             title="Revoke access"
                           >
                             Revoke
@@ -1209,10 +1209,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
 
                 {filteredRequests.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="py-16 text-center text-slate-400">
+                    <td colSpan={6} className="py-16 text-center text-slate-500">
                       <div className="flex flex-col items-center justify-center gap-2">
-                        <Sparkles className="w-8 h-8 text-slate-600" />
-                        <p className="font-bold text-sm text-white">No early access requests pending</p>
+                        <Sparkles className="w-8 h-8 text-slate-400" />
+                        <p className="font-bold text-sm text-slate-800">No early access requests pending</p>
                         <p className="text-xs text-slate-500 max-w-sm">
                           {requestSearch
                             ? `No requests match "${requestSearch}".`
@@ -1226,7 +1226,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
             </table>
           </div>
 
-          <div className="p-4 bg-slate-950/70 border-t border-slate-800 text-xs text-slate-400">
+          <div className="p-4 bg-slate-50/75 border-t border-slate-200 text-xs text-slate-500">
             Showing {filteredRequests.length} candidate requests. Approved candidates unlock Chrome Developer Mode package.
           </div>
 
@@ -1237,19 +1237,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
       {/* VIEW 3: DEDICATED ADMIN NOTES & AUDIT TRAIL LEDGER                        */}
       {/* ========================================================================= */}
       {adminSection === 'notesLedger' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl shadow-xl overflow-hidden space-y-5 p-6">
+        <div className="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl shadow-xs overflow-hidden space-y-5 p-6">
           
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/80 pb-5">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-black text-white tracking-tight">
+                <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight font-display">
                   Platform Internal Notes &amp; Audit Records
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
                   Team Governance
                 </span>
               </div>
-              <p className="text-xs text-slate-400 font-medium mt-0.5">
+              <p className="text-xs text-slate-500 font-medium mt-0.5">
                 Centralized ledger of reviewer annotations, candidate interview notes, compliance warnings, and system logs.
               </p>
             </div>
@@ -1262,19 +1262,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                   placeholder="Search notes or candidate emails..."
                   value={notesSearch}
                   onChange={(e) => setNotesSearch(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                  className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 shadow-2xs"
                 />
               </div>
 
-              <div className="flex bg-slate-950 border border-slate-800 p-1 rounded-xl gap-1">
+              <div className="flex bg-slate-100 border border-slate-200/80 p-1 rounded-xl gap-1">
                 {(['All', 'General', 'Interview', 'Compliance', 'VIP Support'] as const).map((cat) => (
                   <button
                     key={cat}
                     onClick={() => setNotesCategoryFilter(cat)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       notesCategoryFilter === cat
-                        ? 'bg-indigo-600 text-white'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-white text-[#4f46e5] shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     {cat}
@@ -1290,35 +1290,35 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
               {filteredNotes.map((note) => (
                 <div 
                   key={note.id}
-                  className="p-4 bg-slate-950/80 border border-slate-800 rounded-2xl flex flex-col justify-between space-y-3 hover:border-slate-700 transition-all group"
+                  className="p-4 bg-white border border-slate-200/80 rounded-2xl flex flex-col justify-between space-y-3 hover:border-slate-300 transition-all shadow-xs group"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${
-                        note.category === 'Compliance' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' :
-                        note.category === 'VIP Support' ? 'bg-amber-500/10 text-amber-300 border border-amber-500/20' :
-                        note.category === 'Interview' ? 'bg-indigo-500/10 text-indigo-300 border border-indigo-500/20' :
-                        'bg-slate-800 text-slate-300 border border-slate-700'
+                        note.category === 'Compliance' ? 'bg-rose-50 text-rose-700 border border-rose-200' :
+                        note.category === 'VIP Support' ? 'bg-amber-50 text-amber-700 border border-amber-200' :
+                        note.category === 'Interview' ? 'bg-indigo-50 text-[#4f46e5] border border-indigo-200' :
+                        'bg-slate-100 text-slate-700 border border-slate-200'
                       }`}>
                         {note.category}
                       </span>
-                      <span className="text-[10px] text-slate-500 font-mono">
+                      <span className="text-[10px] text-slate-400 font-mono">
                         {new Date(note.createdAt).toLocaleDateString()}
                       </span>
                     </div>
 
-                    <p className="text-xs text-slate-200 leading-relaxed whitespace-pre-wrap">
+                    <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">
                       {note.note}
                     </p>
                   </div>
 
-                  <div className="pt-2 border-t border-slate-850 flex items-center justify-between text-[11px]">
-                    <span className="font-bold text-indigo-400 truncate max-w-[180px]">
+                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                    <span className="font-bold text-[#4f46e5] truncate max-w-[180px]">
                       {note.targetUserEmail}
                     </span>
                     <button
                       onClick={() => handleDeleteNote(note.id, note.targetUserEmail)}
-                      className="text-slate-500 hover:text-rose-400 p-1 rounded transition-colors"
+                      className="text-slate-400 hover:text-rose-600 p-1 rounded transition-colors cursor-pointer"
                       title="Delete note"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -1328,9 +1328,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
               ))}
             </div>
           ) : (
-            <div className="py-16 text-center bg-slate-950/40 rounded-2xl border border-slate-800/60 space-y-2">
-              <MessageSquare className="w-8 h-8 text-slate-600 mx-auto" />
-              <p className="font-bold text-white text-sm">No internal notes logged</p>
+            <div className="py-16 text-center bg-slate-50/50 rounded-2xl border border-slate-200/60 space-y-2">
+              <MessageSquare className="w-8 h-8 text-slate-400 mx-auto" />
+              <p className="font-bold text-slate-800 text-sm">No internal notes logged</p>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
                 Open any candidate dossier from Candidate Governance to attach structured reviewer notes and tags.
               </p>
@@ -1344,54 +1344,54 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
       {/* MODAL: CANDIDATE 360° DOSSIER COMMAND MODAL                                */}
       {/* ========================================================================= */}
       {selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-fade-in">
-          <div className="bg-slate-900 w-full max-w-4xl rounded-3xl shadow-2xl border border-slate-800 overflow-hidden flex flex-col max-h-[92vh]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
+          <div className="bg-white w-full max-w-4xl rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
             
             {/* Modal Header */}
-            <div className="p-5 sm:p-6 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+            <div className="p-5 sm:p-6 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
               <div className="flex items-center gap-3.5 min-w-0">
                 <img 
                   src={selectedUser.avatarUrl} 
                   alt={selectedUser.name} 
-                  className="w-12 h-12 rounded-2xl object-cover border border-slate-700 shadow-md shrink-0"
+                  className="w-12 h-12 rounded-2xl object-cover border border-slate-200 shadow-xs shrink-0"
                 />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-lg font-black text-white font-display truncate">{selectedUser.name}</h2>
+                    <h2 className="text-lg font-black text-slate-900 font-display truncate">{selectedUser.name}</h2>
                     {selectedUser.plan === 'VIP' && (
-                      <span className="px-2 py-0.5 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-full text-[10px] font-black uppercase tracking-wider">
+                      <span className="px-2 py-0.5 bg-amber-50 text-amber-800 border border-amber-200/80 rounded-full text-[10px] font-black uppercase tracking-wider">
                         VIP Tier
                       </span>
                     )}
                     {selectedUser.plan === 'Pro' && (
-                      <span className="px-2 py-0.5 bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 rounded-full text-[10px] font-black uppercase tracking-wider">
+                      <span className="px-2 py-0.5 bg-indigo-50 text-[#4f46e5] border border-indigo-200 rounded-full text-[10px] font-black uppercase tracking-wider">
                         Pro Tier
                       </span>
                     )}
                     {selectedUser.status === 'blocked' && (
-                      <span className="px-2 py-0.5 bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-full text-[10px] font-black uppercase tracking-wider">
+                      <span className="px-2 py-0.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-full text-[10px] font-black uppercase tracking-wider">
                         BLOCKED
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-slate-400 mt-0.5 flex items-center gap-2 truncate">
-                    <span className="text-slate-300">{selectedUser.email}</span>
+                  <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-2 truncate">
+                    <span className="text-slate-600 font-medium">{selectedUser.email}</span>
                     <span>•</span>
-                    <span className="text-indigo-400 font-semibold">{selectedUser.role}</span>
+                    <span className="text-[#4f46e5] font-semibold">{selectedUser.role}</span>
                   </p>
                 </div>
               </div>
 
               <button 
                 onClick={() => setSelectedUser(null)}
-                className="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-750 flex items-center justify-center text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Dossier Tabs Navigation */}
-            <div className="flex border-b border-slate-800 bg-slate-950/60 px-5 gap-1 pt-2 overflow-x-auto scrollbar-thin">
+            <div className="flex border-b border-slate-200 bg-slate-50/70 px-5 gap-1 pt-2 overflow-x-auto scrollbar-thin">
               {[
                 { id: 'profile', label: 'Overview & Bio', icon: Users },
                 { id: 'notes', label: `Internal Notes (${dossierData?.notes?.length || selectedUser.notesCount || 0})`, icon: MessageSquare },
@@ -1407,8 +1407,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                     onClick={() => setDossierTab(tab.id as any)}
                     className={`flex items-center gap-1.5 px-3.5 py-2 font-bold text-xs rounded-t-xl transition-all cursor-pointer border-b-2 whitespace-nowrap ${
                       active 
-                        ? 'bg-slate-900 text-indigo-400 border-indigo-500 shadow-xs' 
-                        : 'text-slate-400 hover:text-slate-200 border-transparent hover:bg-slate-900/40'
+                        ? 'bg-white text-[#4f46e5] border-[#4f46e5] shadow-2xs' 
+                        : 'text-slate-500 hover:text-slate-800 border-transparent hover:bg-slate-100/60'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
@@ -1419,33 +1419,33 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
             </div>
 
             {/* Dossier Content Body */}
-            <div className="p-6 overflow-y-auto flex-1 space-y-6 text-slate-200">
+            <div className="p-6 overflow-y-auto flex-1 space-y-6 text-slate-700">
               
               {/* Tab 1: Profile & Bio */}
               {dossierTab === 'profile' && (
                 <div className="space-y-6">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-                    <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-xl">
+                    <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
                       <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">Experience</span>
-                      <p className="text-base font-black text-white mt-1">
+                      <p className="text-base font-black text-slate-900 mt-1">
                         {dossierData?.profile?.experience_years || selectedUser.experienceYears || 0} Years
                       </p>
                     </div>
-                    <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-xl">
+                    <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
                       <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">Target Compensation</span>
-                      <p className="text-base font-black text-white mt-1 truncate">
+                      <p className="text-base font-black text-slate-900 mt-1 truncate">
                         {dossierData?.profile?.desired_salary || selectedUser.desiredSalary || 'Flexible'}
                       </p>
                     </div>
-                    <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-xl">
+                    <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
                       <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">ATS Scans Run</span>
-                      <p className="text-base font-black text-white mt-1">
+                      <p className="text-base font-black text-slate-900 mt-1">
                         {selectedUser.atsScansUsed} Scans
                       </p>
                     </div>
-                    <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-xl">
+                    <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
                       <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">Auto-Applies</span>
-                      <p className="text-base font-black text-white mt-1">
+                      <p className="text-base font-black text-slate-900 mt-1">
                         {selectedUser.autoAppliesUsed} Runs
                       </p>
                     </div>
@@ -1453,24 +1453,24 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
 
                   {/* Skills tags */}
                   <div>
-                    <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider mb-2">Verified Skill Set</h3>
+                    <h3 className="text-[10px] font-black uppercase text-slate-500 tracking-wider mb-2">Verified Skill Set</h3>
                     <div className="flex flex-wrap gap-1.5">
                       {(dossierData?.profile?.skills || selectedUser.skills || []).length > 0 ? (
                         (dossierData?.profile?.skills || selectedUser.skills || []).map((s: string) => (
-                          <span key={s} className="px-2.5 py-1 bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-bold rounded-lg">
+                          <span key={s} className="px-2.5 py-1 bg-indigo-50 border border-indigo-100 text-[#4f46e5] text-xs font-bold rounded-lg">
                             {s}
                           </span>
                         ))
                       ) : (
-                        <span className="text-xs text-slate-500 italic">No skills listed yet on profile.</span>
+                        <span className="text-xs text-slate-400 italic">No skills listed yet on profile.</span>
                       )}
                     </div>
                   </div>
 
                   {/* Resume Content */}
                   <div>
-                    <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider mb-2">Primary Stored Resume Content</h3>
-                    <div className="p-4 bg-slate-950 text-slate-300 font-mono text-xs rounded-xl max-h-56 overflow-y-auto whitespace-pre-wrap leading-relaxed border border-slate-800">
+                    <h3 className="text-[10px] font-black uppercase text-slate-500 tracking-wider mb-2">Primary Stored Resume Content</h3>
+                    <div className="p-4 bg-slate-50 text-slate-700 font-mono text-xs rounded-xl max-h-56 overflow-y-auto whitespace-pre-wrap leading-relaxed border border-slate-200">
                       {dossierData?.profile?.resume_text || 'No raw resume text stored.'}
                     </div>
                   </div>
@@ -1481,10 +1481,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
               {dossierTab === 'notes' && (
                 <div className="space-y-5">
                   {/* Note Creator Form */}
-                  <div className="p-4 bg-slate-950 border border-slate-800 rounded-2xl space-y-3">
+                  <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                        <MessageSquare className="w-3.5 h-3.5 text-indigo-400" />
+                      <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                        <MessageSquare className="w-3.5 h-3.5 text-[#4f46e5]" />
                         <span>Log Internal Admin Note</span>
                       </h4>
                       <div className="flex gap-1.5">
@@ -1495,8 +1495,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                             onClick={() => setNewNoteCategory(cat)}
                             className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
                               newNoteCategory === cat 
-                                ? 'bg-indigo-600 text-white' 
-                                : 'bg-slate-800 text-slate-400 hover:text-white'
+                                ? 'bg-[#4f46e5] text-white' 
+                                : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900'
                             }`}
                           >
                             {cat}
@@ -1510,14 +1510,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                       value={newNoteText}
                       onChange={(e) => setNewNoteText(e.target.value)}
                       placeholder="Add interviewer notes, salary expectations, verification remarks, or moderation tags..."
-                      className="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 resize-none"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 resize-none shadow-2xs"
                     />
 
                     <div className="flex justify-end">
                       <button
                         onClick={() => handleAddNote(selectedUser.email)}
                         disabled={isSubmittingNote || !newNoteText.trim()}
-                        className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 cursor-pointer transition-all shadow-xs"
+                        className="px-4 py-2 bg-[#4f46e5] hover:bg-[#4338ca] disabled:opacity-50 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 cursor-pointer transition-all shadow-xs"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>{isSubmittingNote ? 'Saving...' : 'Save Note'}</span>
@@ -1527,39 +1527,39 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
 
                   {/* Notes List */}
                   <div className="space-y-3">
-                    <h4 className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                    <h4 className="text-[10px] font-black uppercase tracking-wider text-slate-500">
                       Historical Notes &amp; Observations
                     </h4>
 
                     {(dossierData?.notes && dossierData.notes.length > 0) ? (
                       <div className="space-y-2.5">
                         {dossierData.notes.map((note) => (
-                          <div key={note.id} className="p-3.5 bg-slate-950 border border-slate-800 rounded-xl space-y-2">
+                          <div key={note.id} className="p-3.5 bg-white border border-slate-200 rounded-xl space-y-2 shadow-2xs">
                             <div className="flex items-center justify-between">
-                              <span className="px-2 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-[10px] font-bold">
+                              <span className="px-2 py-0.5 rounded bg-indigo-50 border border-indigo-100 text-[#4f46e5] text-[10px] font-bold">
                                 {note.category}
                               </span>
                               <div className="flex items-center gap-3">
-                                <span className="text-[10px] text-slate-500 font-mono">
+                                <span className="text-[10px] text-slate-400 font-mono">
                                   {new Date(note.createdAt).toLocaleString()}
                                 </span>
                                 <button
                                   onClick={() => handleDeleteNote(note.id, selectedUser.email)}
-                                  className="text-slate-500 hover:text-rose-400 transition-colors"
+                                  className="text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
                                   title="Delete note"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
                               </div>
                             </div>
-                            <p className="text-xs text-slate-200 leading-relaxed whitespace-pre-wrap">
+                            <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">
                               {note.note}
                             </p>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <div className="text-center py-8 bg-slate-950/50 rounded-xl border border-slate-800/60 text-xs text-slate-500">
+                      <div className="text-center py-8 bg-slate-50 rounded-xl border border-slate-200/60 text-xs text-slate-400">
                         No internal notes recorded yet for this candidate.
                       </div>
                     )}
@@ -1571,14 +1571,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
               {dossierTab === 'applications' && (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold text-white">Application Trail (Manual + Auto-Apply Extension)</h3>
-                    <span className="text-xs text-slate-400">Total: {dossierData?.applications?.length || 0} jobs</span>
+                    <h3 className="text-xs font-bold text-slate-900">Application Trail (Manual + Auto-Apply Extension)</h3>
+                    <span className="text-xs text-slate-500">Total: {dossierData?.applications?.length || 0} jobs</span>
                   </div>
 
                   {dossierData?.applications && dossierData.applications.length > 0 ? (
-                    <div className="border border-slate-800 rounded-xl overflow-hidden">
+                    <div className="border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
                       <table className="w-full text-left text-xs">
-                        <thead className="bg-slate-950 border-b border-slate-800 text-slate-400 font-bold uppercase text-[10px]">
+                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
                           <tr>
                             <th className="py-2.5 px-4">Role Title</th>
                             <th className="py-2.5 px-4">Company</th>
@@ -1586,14 +1586,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                             <th className="py-2.5 px-4">Status</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-800/80">
+                        <tbody className="divide-y divide-slate-100">
                           {dossierData.applications.map((app: any, idx: number) => (
-                            <tr key={app.id || idx} className="hover:bg-slate-950/60">
-                              <td className="py-2.5 px-4 font-bold text-white">{app.job_title}</td>
-                              <td className="py-2.5 px-4 text-slate-300">{app.company}</td>
-                              <td className="py-2.5 px-4 text-slate-500">{app.applied_date}</td>
+                            <tr key={app.id || idx} className="hover:bg-slate-50/60">
+                              <td className="py-2.5 px-4 font-bold text-slate-900">{app.job_title}</td>
+                              <td className="py-2.5 px-4 text-slate-600">{app.company}</td>
+                              <td className="py-2.5 px-4 text-slate-400">{app.applied_date}</td>
                               <td className="py-2.5 px-4">
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-[#4f46e5] border border-indigo-100">
                                   {app.status || 'Applied'}
                                 </span>
                               </td>
@@ -1603,7 +1603,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                       </table>
                     </div>
                   ) : (
-                    <div className="text-center py-10 bg-slate-950/50 rounded-xl text-slate-500 text-xs font-medium">
+                    <div className="text-center py-10 bg-slate-50 rounded-xl text-slate-400 text-xs font-medium">
                       No applications recorded yet for this candidate.
                     </div>
                   )}
@@ -1613,23 +1613,23 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
               {/* Tab 4: Resumes */}
               {dossierTab === 'resumes' && (
                 <div className="space-y-4">
-                  <h3 className="text-xs font-bold text-white">Stored Resumes in Supabase</h3>
+                  <h3 className="text-xs font-bold text-slate-900">Stored Resumes in Supabase</h3>
                   {dossierData?.resumes && dossierData.resumes.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {dossierData.resumes.map((r: any) => (
-                        <div key={r.id} className="p-3.5 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between">
+                        <div key={r.id} className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
                           <div>
-                            <p className="font-bold text-white text-xs">{r.title || r.file_name || 'Resume'}</p>
-                            <p className="text-[11px] text-slate-400 mt-0.5">Template: {r.template_id || 'Modern'}</p>
+                            <p className="font-bold text-slate-900 text-xs">{r.title || r.file_name || 'Resume'}</p>
+                            <p className="text-[11px] text-slate-500 mt-0.5">Template: {r.template_id || 'Modern'}</p>
                           </div>
-                          <span className="text-[10px] text-slate-500 font-mono">
+                          <span className="text-[10px] text-slate-400 font-mono">
                             {r.created_at ? new Date(r.created_at).toLocaleDateString() : ''}
                           </span>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <div className="text-center py-10 bg-slate-950/50 rounded-xl text-slate-500 text-xs font-medium">
+                    <div className="text-center py-10 bg-slate-50 rounded-xl text-slate-400 text-xs font-medium">
                       No tailored resume documents created yet.
                     </div>
                   )}
@@ -1640,12 +1640,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
               {dossierTab === 'governance' && (
                 <div className="space-y-5">
                   {/* Plan Promotion */}
-                  <div className="p-4 bg-slate-950 border border-slate-800 rounded-2xl space-y-2.5">
-                    <h3 className="text-xs font-black uppercase text-indigo-300 tracking-wider flex items-center gap-1.5">
-                      <Crown className="w-4 h-4 text-amber-400" />
+                  <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-2.5">
+                    <h3 className="text-xs font-black uppercase text-indigo-700 tracking-wider flex items-center gap-1.5">
+                      <Crown className="w-4 h-4 text-amber-500" />
                       Plan Tier Assignment
                     </h3>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-500">
                       Promote or demote candidate tier. Updates will instantly broadcast live to the candidate's active session.
                     </p>
                     <div className="flex flex-wrap gap-2 pt-1">
@@ -1653,7 +1653,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                         onClick={() => handlePlanChange(selectedUser, 'Free')}
                         disabled={selectedUser.plan === 'Free'}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                          selectedUser.plan === 'Free' ? 'bg-slate-800 text-slate-600 cursor-default' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
+                          selectedUser.plan === 'Free' ? 'bg-slate-200 text-slate-500 cursor-default' : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-2xs'
                         }`}
                       >
                         Free Starter
@@ -1662,7 +1662,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                         onClick={() => handlePlanChange(selectedUser, 'Pro')}
                         disabled={selectedUser.plan === 'Pro'}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                          selectedUser.plan === 'Pro' ? 'bg-indigo-600 text-white cursor-default' : 'bg-indigo-500/10 hover:bg-indigo-600 hover:text-white text-indigo-300 border border-indigo-500/30'
+                          selectedUser.plan === 'Pro' ? 'bg-[#4f46e5] text-white cursor-default shadow-xs' : 'bg-indigo-50 hover:bg-[#4f46e5] hover:text-white text-[#4f46e5] border border-indigo-200'
                         }`}
                       >
                         ⚡ Job Hunter Pro (₹499)
@@ -1671,7 +1671,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                         onClick={() => handlePlanChange(selectedUser, 'VIP')}
                         disabled={selectedUser.plan === 'VIP'}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                          selectedUser.plan === 'VIP' ? 'bg-amber-500 text-slate-950 cursor-default' : 'bg-amber-500/10 hover:bg-amber-500 hover:text-slate-950 text-amber-300 border border-amber-500/30'
+                          selectedUser.plan === 'VIP' ? 'bg-amber-500 text-white cursor-default shadow-xs' : 'bg-amber-50 hover:bg-amber-500 hover:text-white text-amber-800 border border-amber-200'
                         }`}
                       >
                         👑 Career Accelerator VIP (₹1,499)
@@ -1680,24 +1680,24 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                   </div>
 
                   {/* Quota Reset */}
-                  <div className="p-4 bg-slate-950 border border-slate-800 rounded-2xl space-y-2.5">
-                    <h3 className="text-xs font-black uppercase text-slate-300 tracking-wider flex items-center gap-1.5">
-                      <RotateCcw className="w-4 h-4 text-slate-400" />
+                  <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-2.5">
+                    <h3 className="text-xs font-black uppercase text-slate-700 tracking-wider flex items-center gap-1.5">
+                      <RotateCcw className="w-4 h-4 text-slate-500" />
                       Usage &amp; Quota Overrides
                     </h3>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-500">
                       Reset quota usage counters for ATS scans or Auto-Applies.
                     </p>
                     <div className="flex gap-2">
                       <button
                         onClick={() => handleResetUsage(selectedUser, 'atsScans')}
-                        className="px-3 py-1.5 bg-slate-800 hover:bg-slate-750 text-slate-200 font-bold text-xs rounded-xl border border-slate-700 cursor-pointer"
+                        className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 cursor-pointer shadow-2xs"
                       >
                         Reset ATS Scans to 0
                       </button>
                       <button
                         onClick={() => handleResetUsage(selectedUser, 'autoApplies')}
-                        className="px-3 py-1.5 bg-slate-800 hover:bg-slate-750 text-slate-200 font-bold text-xs rounded-xl border border-slate-700 cursor-pointer"
+                        className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 cursor-pointer shadow-2xs"
                       >
                         Reset Auto-Applies to 0
                       </button>
@@ -1705,12 +1705,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                   </div>
 
                   {/* Danger Zone */}
-                  <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-2xl space-y-2.5">
-                    <h3 className="text-xs font-black uppercase text-rose-300 tracking-wider flex items-center gap-1.5">
-                      <AlertTriangle className="w-4 h-4 text-rose-400" />
+                  <div className="p-4 bg-rose-50/70 border border-rose-200 rounded-2xl space-y-2.5">
+                    <h3 className="text-xs font-black uppercase text-rose-800 tracking-wider flex items-center gap-1.5">
+                      <AlertTriangle className="w-4 h-4 text-rose-600" />
                       Account Access Moderation
                     </h3>
-                    <p className="text-xs text-rose-300/80">
+                    <p className="text-xs text-rose-700/90">
                       Blocking a user revokes their API access and prevents further automatic application submissions.
                     </p>
 
@@ -1720,13 +1720,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                         placeholder="Reason for block or suspension..."
                         value={statusChangeReason}
                         onChange={(e) => setStatusChangeReason(e.target.value)}
-                        className="w-full px-3 py-2 bg-slate-950 border border-rose-500/30 rounded-xl text-xs text-white focus:outline-none focus:border-rose-500"
+                        className="w-full px-3 py-2 bg-white border border-rose-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/10 shadow-2xs"
                       />
                       <div className="flex gap-2 pt-1">
                         {selectedUser.status === 'blocked' ? (
                           <button
                             onClick={() => handleStatusChange(selectedUser, 'active', 'Reinstated by admin')}
-                            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl cursor-pointer"
+                            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl cursor-pointer shadow-2xs"
                           >
                             Unblock Candidate Account
                           </button>
@@ -1734,13 +1734,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                           <>
                             <button
                               onClick={() => handleStatusChange(selectedUser, 'suspended', statusChangeReason)}
-                              className="px-3.5 py-2 bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs rounded-xl cursor-pointer"
+                              className="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl cursor-pointer shadow-2xs"
                             >
                               Suspend Account
                             </button>
                             <button
                               onClick={() => handleStatusChange(selectedUser, 'blocked', statusChangeReason)}
-                              className="px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-xl cursor-pointer"
+                              className="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl cursor-pointer shadow-2xs"
                             >
                               Block Account Completely
                             </button>
@@ -1755,10 +1755,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 bg-slate-950 border-t border-slate-800 flex justify-end">
+            <div className="p-4 bg-slate-50 border-t border-slate-200 flex justify-end">
               <button 
                 onClick={() => setSelectedUser(null)}
-                className="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl transition-all cursor-pointer"
+                className="px-5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs rounded-xl transition-all cursor-pointer shadow-2xs"
               >
                 Close Dossier
               </button>
