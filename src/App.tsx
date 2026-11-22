@@ -2628,41 +2628,53 @@ export default function App() {
           <aside className="bg-slate-900 border-r border-slate-800 flex flex-col justify-between shrink-0 select-none shadow-xl w-64 p-5">
             <div className="space-y-6 text-left">
               {/* Logo Header */}
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-6 h-6 text-indigo-400" />
-                <span className="font-extrabold text-lg text-white tracking-tight font-display font-black">JobMerge Admin</span>
+              <div className="flex items-center gap-2.5 px-1">
+                <div className="w-9 h-9 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <span className="font-black text-base text-white tracking-tight font-display block">JobMerge Admin</span>
+                  <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Enterprise Suite</span>
+                </div>
               </div>
 
               {/* Sidebar Menu */}
               <div className="space-y-1.5">
-                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-3 mb-2">Management</p>
+                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-3 mb-2">Platform Governance</p>
                 
                 <button
                   onClick={() => setAdminTab('users')}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     adminTab === 'users'
-                      ? 'bg-indigo-600 text-white font-extrabold shadow-md border border-indigo-500/20'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-850'
+                      ? 'bg-indigo-600 text-white font-extrabold shadow-md border border-indigo-500/30'
+                      : 'text-slate-400 hover:text-white hover:bg-slate-800'
                   }`}
                 >
-                  <Users className="w-4 h-4" />
-                  <span>Users & Systems</span>
+                  <div className="flex items-center gap-3">
+                    <Users className="w-4 h-4" />
+                    <span>Users &amp; Candidates</span>
+                  </div>
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-black ${
+                    adminTab === 'users' ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-400'
+                  }`}>
+                    Live
+                  </span>
                 </button>
 
                 <button
                   onClick={() => setAdminTab('portfolios')}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     adminTab === 'portfolios'
-                      ? 'bg-indigo-600 text-white font-extrabold shadow-md border border-indigo-500/20'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-850'
+                      ? 'bg-indigo-600 text-white font-extrabold shadow-md border border-indigo-500/30'
+                      : 'text-slate-400 hover:text-white hover:bg-slate-800'
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     <Sparkles className="w-4 h-4 text-amber-400" />
                     <span>Portfolio CMS</span>
                   </div>
-                  <span className="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full font-black">
-                    NEW
+                  <span className="text-[10px] bg-amber-500/10 text-amber-300 border border-amber-500/20 px-2 py-0.5 rounded-full font-black">
+                    CMS
                   </span>
                 </button>
               </div>
@@ -2698,17 +2710,31 @@ export default function App() {
           {/* Admin Main Body */}
           <main className="flex-1 flex flex-col min-w-0 bg-slate-950 overflow-hidden">
             {/* Top Bar */}
-            <header className="bg-slate-900/60 backdrop-blur-md border-b border-slate-800/85 px-8 py-4 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-xs font-bold text-slate-400">System Status: Online</span>
+            <header className="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 px-6 sm:px-8 py-3.5 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-xs font-bold text-slate-300">Cluster Status: Healthy</span>
+                </div>
+                <span className="text-slate-600 hidden sm:inline">•</span>
+                <span className="text-xs text-slate-400 hidden sm:inline">
+                  {adminTab === 'users' ? 'Candidate Governance & Operations' : 'Portfolio Catalog & Prompt Management'}
+                </span>
               </div>
-              <button
-                onClick={() => setActiveScreen('Landing')}
-                className="text-xs font-bold text-slate-400 hover:text-white bg-slate-800 border border-slate-750 hover:border-slate-650 px-3.5 py-1.5 rounded-xl transition-all cursor-pointer"
-              >
-                View Landing Page
-              </button>
+              <div className="flex items-center gap-2.5">
+                <button
+                  onClick={() => setActiveScreen('Dashboard')}
+                  className="text-xs font-bold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-750 border border-slate-700 px-3 py-1.5 rounded-xl transition-all cursor-pointer"
+                >
+                  Candidate View
+                </button>
+                <button
+                  onClick={() => setActiveScreen('Landing')}
+                  className="text-xs font-bold text-indigo-300 hover:text-white bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/30 px-3 py-1.5 rounded-xl transition-all cursor-pointer"
+                >
+                  Landing Page
+                </button>
+              </div>
             </header>
 
             {/* Panel Content wrapper */}

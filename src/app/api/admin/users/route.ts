@@ -47,6 +47,12 @@ export async function GET(req: Request) {
             autoApplyStatus: 'Idle',
             lastActive: p.updated_at ? new Date(p.updated_at).toLocaleDateString() : 'Today'
           }));
+
+          // Filter out synthetic test and demo accounts
+          users = users.filter((u: any) => {
+            const e = (u.email || '').toLowerCase();
+            return !e.includes('candidate.test.') && !e.includes('example.com') && !e.startsWith('test_');
+          });
         }
       } catch (err: any) {
         console.warn('[Admin Users API] Supabase query warning:', err.message);
