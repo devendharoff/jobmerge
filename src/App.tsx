@@ -1487,9 +1487,9 @@ export default function App() {
       {/* Screen Routing */}
       {activeScreen === 'Landing' && (
         <LandingPage 
-          onNavigate={(screen) => {
+          onNavigate={(screen, tab) => {
             if (screen === 'Dashboard') {
-              handleProtectedNavigate('Dashboard');
+              handleProtectedNavigate('Dashboard', tab);
             } else {
               setActiveScreen(screen);
             }
@@ -1523,10 +1523,14 @@ export default function App() {
             if (targetJob) {
               setSelectedJob(targetJob);
             }
+            const hasResumeIntent = typeof window !== 'undefined' && (
+              sessionStorage.getItem('jobmerge_selected_template_id') || 
+              sessionStorage.getItem('jobmerge_open_onboarding')
+            );
             setRedirectIntentScreen('Dashboard');
-            setRedirectIntentTab('FindJobs');
+            setRedirectIntentTab(targetJob ? 'FindJobs' : (hasResumeIntent ? 'JobStudio' : 'FindJobs'));
             triggerAuthModal(
-              targetJob ? "Sign in to Apply Instantly" : "Create Account to Access Dashboard",
+              targetJob ? "Sign in to Apply Instantly" : (hasResumeIntent ? "Sign in to Build Your Resume" : "Create Account to Access Dashboard"),
               subtitle || (targetJob ? `Create your free account to view full job details and apply to ${targetJob.company}.` : "Sign in or create your free account to unlock external application tracking, AI match scores, and automated applier tools."),
               targetJob || null
             );

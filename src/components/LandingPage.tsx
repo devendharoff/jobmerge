@@ -14,7 +14,7 @@ import { GORESUME_TEMPLATES_CATALOG, GoResumeTemplate } from '../data/goresumeTe
 import SupportChatWidget from './SupportChatWidget';
 
 interface LandingPageProps {
-  onNavigate: (screen: ActiveScreen) => void;
+  onNavigate: (screen: ActiveScreen, tab?: string) => void;
   onSearch: (query: string, location: string) => void;
   jobs: Job[];
   onSelectJob: (job: Job) => void;
@@ -400,8 +400,11 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <button 
                 type="button"
                 onClick={() => {
+                  try {
+                    sessionStorage.setItem('jobmerge_open_onboarding', 'true');
+                  } catch (_) {}
                   if (isSignedIn) {
-                    onNavigate('Dashboard');
+                    onNavigate('Dashboard', 'JobStudio');
                   } else if (onAuthRequired) {
                     onAuthRequired(null, "Sign in to build your ATS-friendly job-ready resume with AI.");
                   } else {
@@ -785,8 +788,11 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                       <button
                         type="button"
                         onClick={() => {
+                          try {
+                            sessionStorage.setItem('jobmerge_selected_template_id', template.id);
+                          } catch (_) {}
                           if (isSignedIn) {
-                            onNavigate('Dashboard');
+                            onNavigate('Dashboard', 'JobStudio');
                           } else if (onAuthRequired) {
                             onAuthRequired(null, `Sign in or create your free account to build your resume with the "${template.name}" template.`);
                           } else {
@@ -813,8 +819,11 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                     <button
                       type="button"
                       onClick={() => {
+                        try {
+                          sessionStorage.setItem('jobmerge_selected_template_id', template.id);
+                        } catch (_) {}
                         if (isSignedIn) {
-                          onNavigate('Dashboard');
+                          onNavigate('Dashboard', 'JobStudio');
                         } else if (onAuthRequired) {
                           onAuthRequired(null, `Sign in or create your free account to build your resume with the "${template.name}" template.`);
                         } else {

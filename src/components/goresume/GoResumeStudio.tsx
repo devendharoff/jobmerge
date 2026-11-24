@@ -13,7 +13,6 @@ import GoResumeAtsChecker, { computeAtsScore } from './GoResumeAtsChecker';
 import GoResumeTemplateGalleryModal from './GoResumeTemplateGalleryModal';
 import GoResumeMobileWizard from './GoResumeMobileWizard';
 import GoResumeDashboard, { SavedResume } from './GoResumeDashboard';
-import GoResumeAiBuilder from './GoResumeAiBuilder';
 import { generateResumeDocxBlob, downloadResumePdf, generatePureVectorPdf, printResumeDocument } from '../../utils/resumeExportEngine';
 import { extractDocumentTextInBrowser } from '../../utils/browserDocumentExtractor';
 import { classifyResumeText } from '../../utils/resumeClassifier';
@@ -188,8 +187,8 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
     };
   });
 
-  // 2. View Mode: 'dashboard' | 'editor' | 'ai-builder'
-  const [viewMode, setViewMode] = useState<'dashboard' | 'editor' | 'ai-builder'>('dashboard');
+  // 2. View Mode: 'dashboard' | 'editor'
+  const [viewMode, setViewMode] = useState<'dashboard' | 'editor'>('dashboard');
 
   // 3. Saved Resumes List (Strictly user-data driven, zero demo data)
   const [resumes, setResumes] = useState<SavedResume[]>(() => {
@@ -287,7 +286,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
   const [zoomScale, setZoomScale] = useState<number>(0.85);
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   const [isAtsDrawerOpen, setIsAtsDrawerOpen] = useState(false);
-  const [activeDesktopTab, setActiveDesktopTab] = useState<'editor' | 'design' | 'ats'>('editor');
+  const [activeDesktopTab, setActiveDesktopTab] = useState<'editor' | 'design' | 'tailor' | 'ats'>('editor');
   const [activeMobileTab, setActiveMobileTab] = useState<'edit' | 'preview'>('edit');
   const [tailoringTargetRole, setTailoringTargetRole] = useState(userProfile?.role || 'Software Engineer');
   const [tailoringTargetCompany, setTailoringTargetCompany] = useState('');
@@ -390,7 +389,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
     }));
   };
 
-  // Preload job from sessionStorage if redirected from job board or score checker
+  // Preload job from sessionStorage if redirected from job board, score checker, or showcase
   useEffect(() => {
     try {
       const stored = sessionStorage.getItem('jobmerge_target_job_for_tailoring');
@@ -400,8 +399,25 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
         if (parsed.company) setTailoringTargetCompany(parsed.company);
         if (parsed.description) setTailoringJobDescription(parsed.description);
         if (parsed.jobId) setTailoringJobId(parsed.jobId);
-        setActiveDesktopTab('editor');
+        setActiveDesktopTab('tailor');
         sessionStorage.removeItem('jobmerge_target_job_for_tailoring');
+      }
+
+      // Check if user clicked "Use This Template" from Landing Page showcase
+      const storedTemplateId = sessionStorage.getItem('jobmerge_selected_template_id');
+      if (storedTemplateId) {
+        const found = findTemplate(storedTemplateId);
+        if (found) {
+          updateActiveResume(r => ({
+            ...r,
+            templateId: found.id,
+            color: found.defaultColor || r.color || '#00416A',
+            updatedAt: 'Just now'
+          }));
+          setTailoringNotice(`Applied "${found.name}" template from showcase.`);
+          setTimeout(() => setTailoringNotice(null), 4000);
+        }
+        sessionStorage.removeItem('jobmerge_selected_template_id');
       }
     } catch (e) {}
   }, []);
@@ -1048,8 +1064,16 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           }}
           onDownloadResume={(res) => handleDownloadPdf(res)}
           onCreateNew={() => setIsGalleryOpen(true)}
-          onCreateAiResume={() => setViewMode('ai-builder')}
-          onTriggerUpload={() => fileInputRef.current?.click()}
+          onOpenTailor={(id) => {
+            setActiveResumeId(id);
+            setViewMode('editor');
+            setActiveDesktopTab('tailor');
+          }}
+          onTriggerUpload={(ctx) => {
+            if (ctx?.targetRole) setTailoringTargetRole(ctx.targetRole);
+            fileInputRef.current?.click();
+          }}
+          onProcessFile={(file) => processResumeFile(file)}
           onDuplicateResume={handleDuplicateResume}
           onDeleteResume={handleDeleteResume}
           onOpenTemplateGallery={() => setIsGalleryOpen(true)}
@@ -1103,39 +1127,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
   }
 
   // =========================================================================
-  // VIEW 2: AI RESUME BUILDER ("Let's build your resume together.")
-  // =========================================================================
-  if (viewMode === 'ai-builder') {
-    return (
-      <GoResumeAiBuilder
-        currentUser={currentUser}
-        onBackToDashboard={() => setViewMode('dashboard')}
-        onFinishAndOpenStudio={(aiResumeData, title) => {
-          const newResumeId = `res-ai-${Date.now()}`;
-          const newResume: SavedResume = {
-            id: newResumeId,
-            title: title || `${aiResumeData.personal?.name || 'Candidate'} (AI Draft)`,
-            templateId: 'auckland',
-            color: '#4f46e5',
-            fontFamily: 'dmsans',
-            updatedAt: 'Just now',
-            isMaster: false,
-            category: 'ai',
-            tailoredAt: new Date().toISOString(),
-            data: aiResumeData
-          };
-
-          setResumes(prev => [newResume, ...prev]);
-          setActiveResumeId(newResumeId);
-          setViewMode('editor');
-          setActiveDesktopTab('editor');
-        }}
-      />
-    );
-  }
-
-  // =========================================================================
-  // VIEW 3: RESUME EDITOR & LIVE STUDIO
+  // VIEW 2: RESUME EDITOR & LIVE STUDIO
   // =========================================================================
   return (
     <div className="flex flex-col h-screen w-full bg-[#f8fafc] text-slate-800 font-sans overflow-hidden select-none">
@@ -1625,6 +1617,21 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 <span className="sm:hidden">Design</span>
               </button>
               <button
+                onClick={() => setActiveDesktopTab('tailor')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
+                  activeDesktopTab === 'tailor' 
+                    ? 'bg-white text-indigo-700 shadow-xs border border-indigo-200/60' 
+                    : 'text-slate-600 hover:text-indigo-600 hover:bg-white/40'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                <span className="hidden sm:inline">Tailor to Job</span>
+                <span className="sm:hidden">Tailor</span>
+                <span className="text-[9px] font-black px-1.5 py-0.2 rounded-md bg-indigo-100 text-indigo-700">
+                  AI
+                </span>
+              </button>
+              <button
                 onClick={() => setActiveDesktopTab('ats')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
                   activeDesktopTab === 'ats' 
@@ -1793,6 +1800,121 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                   />
                 </div>
 
+              </div>
+            )}
+
+            {/* Enhancv Benchmark: Dedicated AI Job Tailoring Workspace */}
+            {activeDesktopTab === 'tailor' && (
+              <div className="space-y-5">
+                {!tailoringResponse ? (
+                  <div className="space-y-4 text-left">
+                    <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <Sparkles className="w-4 h-4 text-indigo-600" />
+                        <span className="text-xs font-black uppercase text-indigo-900 tracking-wider">
+                          Enhancv Benchmark • Job-Targeted Tailoring
+                        </span>
+                      </div>
+                      <p className="text-xs text-indigo-800 leading-relaxed font-medium">
+                        Paste any Job Description. Our AI extracts required skills, analyzes qualification gaps, and tailors your resume bullets using Google’s X-Y-Z formula. Your Master Resume remains 100% untouched.
+                      </p>
+                    </div>
+
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block mb-1">
+                          Target Job Role
+                        </label>
+                        <input
+                          type="text"
+                          value={tailoringTargetRole}
+                          onChange={(e) => setTailoringTargetRole(e.target.value)}
+                          placeholder="e.g. Senior Frontend Engineer"
+                          className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all shadow-2xs"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block mb-1">
+                          Target Employer / Company
+                        </label>
+                        <input
+                          type="text"
+                          value={tailoringTargetCompany}
+                          onChange={(e) => setTailoringTargetCompany(e.target.value)}
+                          placeholder="e.g. Google, Stripe, Microsoft"
+                          className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all shadow-2xs"
+                        />
+                      </div>
+
+                      <div>
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
+                            Job Description (JD)
+                          </label>
+                          <span className="text-[10px] text-slate-400 font-medium">
+                            {tailoringJobDescription.length} characters
+                          </span>
+                        </div>
+                        <textarea
+                          rows={8}
+                          value={tailoringJobDescription}
+                          onChange={(e) => setTailoringJobDescription(e.target.value)}
+                          placeholder="Paste the target job description requirements, responsibilities, and qualifications here..."
+                          className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white leading-relaxed resize-y transition-all shadow-2xs"
+                        />
+                      </div>
+
+                      {tailoringError && (
+                        <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                          <span>{tailoringError}</span>
+                        </div>
+                      )}
+
+                      <button
+                        onClick={handleGenerateTailoring}
+                        disabled={isTailoringLoading}
+                        className="w-full py-3 bg-[#4f46e5] hover:bg-[#4338ca] disabled:opacity-50 text-white rounded-xl text-xs font-black shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
+                      >
+                        <Sparkles className={`w-4 h-4 ${isTailoringLoading ? 'animate-spin' : ''}`} />
+                        <span>{isTailoringLoading ? 'Analyzing Qualifications & Extracting Gaps...' : 'Analyze JD & Generate Tailoring Plan'}</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Sparkles className="w-4 h-4 text-indigo-600 shrink-0" />
+                        <span className="text-xs font-bold text-slate-800 truncate">
+                          Tailoring for: <strong>{tailoringTargetRole}</strong> at <strong>{tailoringTargetCompany || 'Employer'}</strong>
+                        </span>
+                      </div>
+                      <button
+                        onClick={() => setTailoringResponse(null)}
+                        className="text-[11px] font-bold text-indigo-600 hover:underline shrink-0"
+                      >
+                        Change JD
+                      </button>
+                    </div>
+
+                    <SmartTailorEngine
+                      tailoringData={tailoringResponse}
+                      isLoading={isTailoringLoading}
+                      onGenerate={handleGenerateTailoring}
+                      onAcceptSuggestion={handleAcceptTailoringSuggestion}
+                      onRejectSuggestion={handleRejectTailoringSuggestion}
+                      onRestoreOriginal={handleRestoreTailoringOriginal}
+                      onAcceptAllVerified={handleAcceptAllVerifiedSuggestions}
+                      onApplyChangesAndProceed={handleSaveTailoredResume}
+                      onProvideClarification={handleProvideClarification}
+                      onReviewManually={() => setActiveDesktopTab('editor')}
+                      targetRole={tailoringTargetRole}
+                      targetCompany={tailoringTargetCompany}
+                    />
+                  </div>
+                )}
               </div>
             )}
 

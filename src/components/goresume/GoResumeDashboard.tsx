@@ -9,6 +9,8 @@ import {
 import { GORESUME_TEMPLATES_CATALOG, GoResumeTemplate, findTemplate } from '../../data/goresumeTemplates';
 import GoResumeTemplateRenderer, { ResumeData } from './GoResumeTemplateRenderer';
 import { computeAtsScore } from './GoResumeAtsChecker';
+import EnhancvOnboardingModal, { OnboardingContext } from './EnhancvOnboardingModal';
+import LinkedInImportModal from './LinkedInImportModal';
 
 export interface SavedResume {
   id: string;
@@ -39,34 +41,38 @@ interface GoResumeDashboardProps {
   resumes: SavedResume[];
   onOpenResume: (resumeId: string) => void;
   onCreateNew: (template?: GoResumeTemplate) => void;
-  onCreateAiResume?: () => void;
   onDuplicateResume: (resumeId: string) => void;
   onDeleteResume: (resumeId: string) => void;
   onOpenTemplateGallery: () => void;
   onOpenAtsChecker: (resumeId: string) => void;
-  onTriggerUpload?: () => void;
+  onOpenTailor?: (resumeId: string) => void;
+  onTriggerUpload?: (context?: OnboardingContext) => void;
   onDownloadResume?: (resume: SavedResume) => void;
   currentUser?: { name: string; email: string };
+  onProcessFile?: (file: File) => void;
 }
 
 export default function GoResumeDashboard({
   resumes,
   onOpenResume,
   onCreateNew,
-  onCreateAiResume,
   onDuplicateResume,
   onDeleteResume,
   onOpenTemplateGallery,
   onOpenAtsChecker,
+  onOpenTailor,
   onTriggerUpload,
   onDownloadResume,
-  currentUser
+  currentUser,
+  onProcessFile
 }: GoResumeDashboardProps) {
   const [activeTab, setActiveTab] = useState<'resumes' | 'templates' | 'cover-letters' | 'ats'>('resumes');
   const [dashboardSubTab, setDashboardSubTab] = useState<'resumes' | 'aistudio'>('resumes');
   const [selectedCategory, setSelectedCategory] = useState<'all' | 'manual' | 'ai'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isBuildChoiceModalOpen, setIsBuildChoiceModalOpen] = useState(false);
+  const [isOnboardingModalOpen, setIsOnboardingModalOpen] = useState(false);
+  const [isLinkedInImportModalOpen, setIsLinkedInImportModalOpen] = useState(false);
   const [activeMoreMenuResumeId, setActiveMoreMenuResumeId] = useState<string | null>(null);
 
   const manualCount = resumes.filter(r => getResumeCategory(r) === 'manual').length;
@@ -257,7 +263,7 @@ export default function GoResumeDashboard({
                         : 'bg-indigo-100 text-indigo-700'
                     }`}>
                       <Sparkles className="w-3 h-3" />
-                      <span>Category 2 • AI Resume Builder</span>
+                      <span>Category 2 • Job-Tailored AI Resume</span>
                     </span>
 
                     {selectedCategory === 'ai' && (
@@ -269,10 +275,10 @@ export default function GoResumeDashboard({
 
                   <div>
                     <h3 className="text-sm sm:text-base font-black text-slate-900 font-display">
-                      AI Resume Builder
+                      Tailor to Target Job
                     </h3>
                     <p className="text-xs text-slate-500 font-medium leading-relaxed mt-1">
-                      Dedicated AI Resume Builder workflow tailored for intelligent career targets and job-specific optimization.
+                      Paste any Job Description to analyze qualification gaps, extract keywords, and generate Google X-Y-Z bullet points while preserving your master resume.
                     </p>
                   </div>
                 </div>
@@ -281,18 +287,18 @@ export default function GoResumeDashboard({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (onCreateAiResume) {
-                        onCreateAiResume();
+                      if (resumes.length > 0 && onOpenTailor) {
+                        onOpenTailor(resumes[0].id);
                       } else if (resumes.length > 0) {
                         onOpenResume(resumes[0].id);
                       } else {
-                        onOpenTemplateGallery();
+                        setIsOnboardingModalOpen(true);
                       }
                     }}
                     className="text-indigo-600 hover:text-indigo-800 font-black flex items-center gap-1.5 cursor-pointer"
                   >
-                    <span>Go Live</span>
-                    <Radio className="w-3.5 h-3.5 text-rose-500 animate-pulse" />
+                    <span>Tailor to Job</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                   <span className="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">
                     {aiCount} {aiCount === 1 ? 'Resume' : 'Resumes'}
@@ -557,25 +563,45 @@ export default function GoResumeDashboard({
 
         {/* AI STUDIO TAB */}
         {dashboardSubTab === 'aistudio' && (
-          <div className="p-10 text-center space-y-4 bg-white rounded-2xl border border-slate-200 max-w-lg mx-auto shadow-xs">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-[#4f46e5] flex items-center justify-center mx-auto shadow-xs">
-              <Sparkles className="w-6 h-6 animate-pulse" />
+          <div className="p-8 sm:p-10 text-center space-y-5 bg-white rounded-3xl border border-slate-200 max-w-xl mx-auto shadow-sm">
+            <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-[#4f46e5] flex items-center justify-center mx-auto shadow-xs border border-indigo-100">
+              <Sparkles className="w-7 h-7 animate-pulse text-[#4f46e5]" />
             </div>
-            <div className="space-y-1">
-              <h3 className="text-base font-bold text-slate-900">JobMerge AI Studio</h3>
-              <p className="text-xs text-slate-500 font-medium leading-relaxed">
-                Autonomous agent tailored to write high-impact Google X-Y-Z bullet points, extract ATS keywords, and optimize recruiter score metrics.
+            <div className="space-y-1.5">
+              <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+                Enhancv Benchmark Intelligence
+              </span>
+              <h3 className="text-lg font-black text-slate-900 font-display">Job-Targeted AI Tailoring Studio</h3>
+              <p className="text-xs text-slate-500 font-medium leading-relaxed max-w-md mx-auto">
+                Tailor your resume to target job descriptions, extract keyword requirements, write Google X-Y-Z bullet points, and maximize recruiter ATS scores.
               </p>
             </div>
-            <button
-              onClick={() => {
-                if (resumes.length > 0) onOpenResume(resumes[0].id);
-                else setIsBuildChoiceModalOpen(true);
-              }}
-              className="px-5 py-2.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-xl shadow-xs hover:shadow-md transition-all cursor-pointer"
-            >
-              Open in Studio
-            </button>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <button
+                onClick={() => setIsOnboardingModalOpen(true)}
+                className="px-4 py-3 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-black rounded-xl shadow-xs hover:shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Guided Setup Wizard</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  if (resumes.length > 0 && onOpenTailor) {
+                    onOpenTailor(resumes[0].id);
+                  } else if (resumes.length > 0) {
+                    onOpenResume(resumes[0].id);
+                  } else {
+                    setIsOnboardingModalOpen(true);
+                  }
+                }}
+                className="px-4 py-3 bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2"
+              >
+                <Briefcase className="w-3.5 h-3.5 text-indigo-600" />
+                <span>Open Tailoring Workspace</span>
+              </button>
+            </div>
           </div>
         )}
 
@@ -596,7 +622,7 @@ export default function GoResumeDashboard({
                   How would you like to build your resume?
                 </h3>
                 <p className="text-xs text-slate-500 font-medium">
-                  Upload an existing resume or start fresh with a verified ATS template.
+                  Choose your preferred workflow to create an ATS-certified resume.
                 </p>
               </div>
               <button
@@ -610,11 +636,11 @@ export default function GoResumeDashboard({
             {/* 4 Clickable Option Cards */}
             <div className="space-y-3 pt-1">
               
-              {/* Option 1: Create with AI Assistance */}
+              {/* Option 1: Create with Guided Setup */}
               <div
                 onClick={() => {
                   setIsBuildChoiceModalOpen(false);
-                  onOpenTemplateGallery();
+                  setIsOnboardingModalOpen(true);
                 }}
                 className="p-4 rounded-2xl border border-indigo-200 bg-indigo-50/40 hover:bg-indigo-50/80 flex items-center justify-between cursor-pointer transition-all shadow-2xs group"
               >
@@ -624,10 +650,10 @@ export default function GoResumeDashboard({
                   </div>
                   <div className="text-left">
                     <span className="text-sm font-bold text-slate-900 group-hover:text-[#4f46e5] block">
-                      Create with AI Assistance
+                      Create with Guided Setup
                     </span>
                     <span className="text-[11px] text-slate-500">
-                      Step-by-step guidance tailored to target roles
+                      Step-by-step role, career stage, and goal customization
                     </span>
                   </div>
                 </div>
@@ -638,10 +664,7 @@ export default function GoResumeDashboard({
               <div
                 onClick={() => {
                   setIsBuildChoiceModalOpen(false);
-                  const profileUrl = prompt('Enter your LinkedIn profile URL (e.g. linkedin.com/in/username):');
-                  if (profileUrl) {
-                    onOpenTemplateGallery();
-                  }
+                  setIsLinkedInImportModalOpen(true);
                 }}
                 className="p-4 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-between cursor-pointer transition-all shadow-2xs group"
               >
@@ -654,7 +677,7 @@ export default function GoResumeDashboard({
                       Import from LinkedIn
                     </span>
                     <span className="text-[11px] text-slate-500">
-                      Import experience and skills from your public profile
+                      1-click import from your LinkedIn Profile PDF export
                     </span>
                   </div>
                 </div>
@@ -715,6 +738,35 @@ export default function GoResumeDashboard({
 
         </div>
       )}
+
+      {/* Enhancv Benchmark Onboarding Setup Modal */}
+      <EnhancvOnboardingModal
+        isOpen={isOnboardingModalOpen}
+        onClose={() => setIsOnboardingModalOpen(false)}
+        initialName={currentUser?.name}
+        onStartManualBuilder={() => {
+          setIsOnboardingModalOpen(false);
+          onOpenTemplateGallery();
+        }}
+        onTriggerUpload={(ctx) => {
+          setIsOnboardingModalOpen(false);
+          onTriggerUpload?.(ctx);
+        }}
+        onStartLinkedInImport={() => {
+          setIsOnboardingModalOpen(false);
+          setIsLinkedInImportModalOpen(true);
+        }}
+      />
+
+      {/* LinkedIn PDF 1-Click Import Modal */}
+      <LinkedInImportModal
+        isOpen={isLinkedInImportModalOpen}
+        onClose={() => setIsLinkedInImportModalOpen(false)}
+        onProcessFile={(file) => {
+          setIsLinkedInImportModalOpen(false);
+          if (onProcessFile) onProcessFile(file);
+        }}
+      />
 
     </div>
   );
