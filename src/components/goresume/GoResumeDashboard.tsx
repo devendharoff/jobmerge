@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { 
   Plus, Search, FileText, Download, Trash2, Copy, Sparkles, 
   ShieldCheck, CheckCircle2, Clock, ArrowRight, LayoutGrid, 
   ExternalLink, LogOut, User, UploadCloud, Eye, Edit3, Award, Flame,
   Home, Briefcase, Settings, X, ChevronRight, Lock, MoreHorizontal,
-  Calendar, Check, ChevronDown, Linkedin, Radio
+  Calendar, Check, ChevronDown, Linkedin, Radio, Sliders, Printer
 } from 'lucide-react';
 import { GORESUME_TEMPLATES_CATALOG, GoResumeTemplate, findTemplate } from '../../data/goresumeTemplates';
 import GoResumeTemplateRenderer, { ResumeData } from './GoResumeTemplateRenderer';
@@ -46,6 +46,8 @@ interface GoResumeDashboardProps {
   onOpenTemplateGallery: () => void;
   onOpenAtsChecker: (resumeId: string) => void;
   onOpenTailor?: (resumeId: string) => void;
+  onOpenDesign?: (resumeId: string) => void;
+  onOpenCoverLetter?: (resumeId?: string) => void;
   onTriggerUpload?: (context?: OnboardingContext) => void;
   onDownloadResume?: (resume: SavedResume) => void;
   currentUser?: { name: string; email: string };
@@ -61,6 +63,8 @@ export default function GoResumeDashboard({
   onOpenTemplateGallery,
   onOpenAtsChecker,
   onOpenTailor,
+  onOpenDesign,
+  onOpenCoverLetter,
   onTriggerUpload,
   onDownloadResume,
   currentUser,
@@ -77,6 +81,15 @@ export default function GoResumeDashboard({
 
   const manualCount = resumes.filter(r => getResumeCategory(r) === 'manual').length;
   const aiCount = resumes.filter(r => getResumeCategory(r) === 'ai').length;
+
+  const averageAtsScore = useMemo(() => {
+    if (resumes.length === 0) return 85;
+    const total = resumes.reduce((acc, r) => {
+      const tpl = findTemplate(r.templateId);
+      return acc + computeAtsScore(r.data, tpl).overallScore;
+    }, 0);
+    return Math.round(total / resumes.length);
+  }, [resumes]);
 
   // Filtered resumes list
   const filteredResumes = resumes.filter(r => {
@@ -117,11 +130,13 @@ export default function GoResumeDashboard({
             </button>
 
             <button
-              onClick={() => onOpenTemplateGallery()}
+              onClick={() => {
+                if (onOpenCoverLetter) onOpenCoverLetter(resumes[0]?.id);
+              }}
               className="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
-              <LayoutGrid className="w-3.5 h-3.5 text-[#4f46e5]" />
-              <span>Templates (99)</span>
+              <FileText className="w-3.5 h-3.5 text-indigo-600" />
+              <span>Cover Letters</span>
             </button>
 
             <button
@@ -133,6 +148,14 @@ export default function GoResumeDashboard({
             >
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
               <span>ATS Checker</span>
+            </button>
+
+            <button
+              onClick={() => onOpenTemplateGallery()}
+              className="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+            >
+              <LayoutGrid className="w-3.5 h-3.5 text-[#4f46e5]" />
+              <span>Templates (99)</span>
             </button>
 
             <button
@@ -182,6 +205,71 @@ export default function GoResumeDashboard({
         
         {dashboardSubTab === 'resumes' && (
           <div className="space-y-6">
+
+            {/* Enhancv Career Readiness & Health Status Banner */}
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
+                  <Sparkles className="w-6 h-6 text-indigo-600" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-base sm:text-lg font-black text-slate-900 font-display">
+                      Career Hub & Resume Quality
+                    </h2>
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                      <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                      ATS Quality: {averageAtsScore}%
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
+                      {resumes.length} {resumes.length === 1 ? 'Resume' : 'Resumes'} Active
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 font-medium mt-1">
+                    Enhancv Architecture: Maintain one verified Master Resume and build job-tailored variants.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 flex-wrap shrink-0">
+                <button
+                  onClick={() => setIsBuildChoiceModalOpen(true)}
+                  className="px-3.5 py-2 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer active:scale-95"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>New Resume</span>
+                </button>
+                <button
+                  onClick={() => {
+                    if (resumes.length > 0 && onOpenTailor) onOpenTailor(resumes[0].id);
+                    else setIsOnboardingModalOpen(true);
+                  }}
+                  className="px-3 py-2 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/60 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                  <span>Tailor to Job</span>
+                </button>
+                <button
+                  onClick={() => {
+                    if (resumes.length > 0) onOpenAtsChecker(resumes[0].id);
+                    else onOpenTemplateGallery();
+                  }}
+                  className="px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>ATS Audit</span>
+                </button>
+                <button
+                  onClick={() => {
+                    if (onOpenCoverLetter) onOpenCoverLetter(resumes[0]?.id);
+                  }}
+                  className="px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                >
+                  <FileText className="w-3.5 h-3.5 text-slate-600" />
+                  <span>Cover Letter</span>
+                </button>
+              </div>
+            </div>
 
             {/* TWO PRIMARY RESUME CATEGORY CARDS (Manual vs AI) */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -469,18 +557,55 @@ export default function GoResumeDashboard({
                         </div>
                       </div>
 
-                      {/* Bottom Actions Row */}
-                      <div className="flex items-center gap-2 pt-4 mt-4 border-t border-slate-100">
-                        {/* Edit Button */}
+                      {/* Bottom Category Action Bar - Direct Redirection to Specific Feature Categories */}
+                      <div className="flex items-center gap-1.5 pt-3.5 mt-3.5 border-t border-slate-100 flex-wrap sm:flex-nowrap">
+                        {/* 1. Edit (Content Tab) */}
                         <button
                           onClick={() => onOpenResume(resume.id)}
-                          className="flex-1 px-3 py-2 bg-indigo-50 hover:bg-indigo-100 text-[#4f46e5] text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="flex-1 min-w-[65px] px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-[#4f46e5] text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1 cursor-pointer"
+                          title="Edit Content & Details"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                           <span>Edit</span>
                         </button>
 
-                        {/* Download Button */}
+                        {/* 2. Tailor to Job (AI Tab) */}
+                        <button
+                          onClick={() => {
+                            if (onOpenTailor) onOpenTailor(resume.id);
+                            else onOpenResume(resume.id);
+                          }}
+                          className="px-2.5 py-1.5 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-xl border border-indigo-200/70 transition-all flex items-center justify-center gap-1 cursor-pointer"
+                          title="Tailor to Job Description with AI"
+                        >
+                          <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                          <span className="hidden sm:inline">Tailor</span>
+                        </button>
+
+                        {/* 3. Design & Styling Tab */}
+                        <button
+                          onClick={() => {
+                            if (onOpenDesign) onOpenDesign(resume.id);
+                            else onOpenResume(resume.id);
+                          }}
+                          className="px-2.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl border border-slate-200 transition-all flex items-center justify-center gap-1 shadow-2xs cursor-pointer"
+                          title="Customize Fonts, Colors & Spacing"
+                        >
+                          <Sliders className="w-3.5 h-3.5 text-slate-500" />
+                          <span className="hidden md:inline">Design</span>
+                        </button>
+
+                        {/* 4. ATS Review Tab */}
+                        <button
+                          onClick={() => onOpenAtsChecker(resume.id)}
+                          className="px-2.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl border border-slate-200 transition-all flex items-center justify-center gap-1 shadow-2xs cursor-pointer"
+                          title="Run ATS Audit"
+                        >
+                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                          <span className="hidden lg:inline">ATS</span>
+                        </button>
+
+                        {/* 5. Download Button */}
                         <button
                           onClick={() => {
                             if (onDownloadResume) {
@@ -489,26 +614,25 @@ export default function GoResumeDashboard({
                               onOpenResume(resume.id);
                             }
                           }}
-                          className="px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl border border-slate-200 transition-all flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
-                          title="Download Resume"
+                          className="p-1.5 bg-white hover:bg-slate-50 text-slate-700 rounded-xl border border-slate-200 transition-all flex items-center justify-center shadow-2xs cursor-pointer"
+                          title="Download Resume PDF"
                         >
-                          <Download className="w-3.5 h-3.5 text-slate-500" />
-                          <span className="hidden sm:inline">Download</span>
+                          <Download className="w-3.5 h-3.5 text-slate-600" />
                         </button>
 
-                        {/* More Options Dropdown */}
+                        {/* 6. More Options Dropdown */}
                         <div className="relative">
                           <button
                             onClick={() => setActiveMoreMenuResumeId(isMoreOpen ? null : resume.id)}
-                            className="p-2 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold rounded-xl border border-slate-200 transition-all flex items-center justify-center shadow-2xs cursor-pointer"
+                            className="p-1.5 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold rounded-xl border border-slate-200 transition-all flex items-center justify-center shadow-2xs cursor-pointer"
                             title="More options"
                           >
-                            <MoreHorizontal className="w-4 h-4 text-slate-500" />
+                            <MoreHorizontal className="w-3.5 h-3.5 text-slate-500" />
                           </button>
 
                           {/* Dropdown Menu */}
                           {isMoreOpen && (
-                            <div className="absolute right-0 bottom-full mb-1.5 w-44 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 animate-in fade-in zoom-in-95 duration-100">
+                            <div className="absolute right-0 bottom-full mb-1.5 w-48 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 animate-in fade-in zoom-in-95 duration-100">
                               <button
                                 onClick={() => {
                                   setActiveMoreMenuResumeId(null);
@@ -517,6 +641,35 @@ export default function GoResumeDashboard({
                                 className="w-full px-3 py-1.5 text-left text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#4f46e5] flex items-center gap-2"
                               >
                                 <Edit3 className="w-3.5 h-3.5" /> Edit Resume
+                              </button>
+                              <button
+                                onClick={() => {
+                                  setActiveMoreMenuResumeId(null);
+                                  if (onOpenTailor) onOpenTailor(resume.id);
+                                  else onOpenResume(resume.id);
+                                }}
+                                className="w-full px-3 py-1.5 text-left text-xs font-bold text-indigo-700 hover:bg-indigo-50 flex items-center gap-2"
+                              >
+                                <Sparkles className="w-3.5 h-3.5 text-indigo-600" /> Tailor for Job
+                              </button>
+                              <button
+                                onClick={() => {
+                                  setActiveMoreMenuResumeId(null);
+                                  if (onOpenDesign) onOpenDesign(resume.id);
+                                  else onOpenResume(resume.id);
+                                }}
+                                className="w-full px-3 py-1.5 text-left text-xs font-bold text-slate-700 hover:bg-indigo-50 flex items-center gap-2"
+                              >
+                                <Sliders className="w-3.5 h-3.5 text-slate-500" /> Design & Typography
+                              </button>
+                              <button
+                                onClick={() => {
+                                  setActiveMoreMenuResumeId(null);
+                                  if (onOpenCoverLetter) onOpenCoverLetter(resume.id);
+                                }}
+                                className="w-full px-3 py-1.5 text-left text-xs font-bold text-slate-700 hover:bg-indigo-50 flex items-center gap-2"
+                              >
+                                <FileText className="w-3.5 h-3.5 text-slate-500" /> Generate Cover Letter
                               </button>
                               <button
                                 onClick={() => {

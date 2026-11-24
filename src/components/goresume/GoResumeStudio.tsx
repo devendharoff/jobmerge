@@ -13,6 +13,7 @@ import GoResumeAtsChecker, { computeAtsScore } from './GoResumeAtsChecker';
 import GoResumeTemplateGalleryModal from './GoResumeTemplateGalleryModal';
 import GoResumeMobileWizard from './GoResumeMobileWizard';
 import GoResumeDashboard, { SavedResume } from './GoResumeDashboard';
+import CoverLetterGenerator from '../CoverLetterGenerator';
 import { generateResumeDocxBlob, downloadResumePdf, generatePureVectorPdf, printResumeDocument } from '../../utils/resumeExportEngine';
 import { extractDocumentTextInBrowser } from '../../utils/browserDocumentExtractor';
 import { classifyResumeText } from '../../utils/resumeClassifier';
@@ -286,6 +287,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
   const [zoomScale, setZoomScale] = useState<number>(0.85);
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   const [isAtsDrawerOpen, setIsAtsDrawerOpen] = useState(false);
+  const [isCoverLetterOpen, setIsCoverLetterOpen] = useState(false);
   const [activeDesktopTab, setActiveDesktopTab] = useState<'editor' | 'design' | 'tailor' | 'ats'>('editor');
   const [activeMobileTab, setActiveMobileTab] = useState<'edit' | 'preview'>('edit');
   const [tailoringTargetRole, setTailoringTargetRole] = useState(userProfile?.role || 'Software Engineer');
@@ -1061,14 +1063,29 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           onOpenResume={(id) => {
             setActiveResumeId(id);
             setViewMode('editor');
+            setActiveDesktopTab('editor');
           }}
-          onDownloadResume={(res) => handleDownloadPdf(res)}
-          onCreateNew={() => setIsGalleryOpen(true)}
+          onOpenDesign={(id) => {
+            setActiveResumeId(id);
+            setViewMode('editor');
+            setActiveDesktopTab('design');
+          }}
           onOpenTailor={(id) => {
             setActiveResumeId(id);
             setViewMode('editor');
             setActiveDesktopTab('tailor');
           }}
+          onOpenAtsChecker={(id) => {
+            setActiveResumeId(id);
+            setViewMode('editor');
+            setActiveDesktopTab('ats');
+          }}
+          onOpenCoverLetter={(id) => {
+            if (id) setActiveResumeId(id);
+            setIsCoverLetterOpen(true);
+          }}
+          onDownloadResume={(res) => handleDownloadPdf(res)}
+          onCreateNew={() => setIsGalleryOpen(true)}
           onTriggerUpload={(ctx) => {
             if (ctx?.targetRole) setTailoringTargetRole(ctx.targetRole);
             fileInputRef.current?.click();
@@ -1077,11 +1094,6 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           onDuplicateResume={handleDuplicateResume}
           onDeleteResume={handleDeleteResume}
           onOpenTemplateGallery={() => setIsGalleryOpen(true)}
-          onOpenAtsChecker={(id) => {
-            setActiveResumeId(id);
-            setViewMode('editor');
-            setActiveDesktopTab('ats');
-          }}
         />
 
         {/* Global Template Gallery Modal */}
@@ -2034,6 +2046,40 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
         selectedTemplateId={selectedTemplate.id}
         onSelectTemplate={(tpl, color) => handleSelectTemplate(tpl, color)}
       />
+
+      {/* ===================================================================== */}
+      {/* COVER LETTER GENERATOR MODAL */}
+      {/* ===================================================================== */}
+      {isCoverLetterOpen && (
+        <CoverLetterGenerator
+          isOpen={isCoverLetterOpen}
+          onClose={() => setIsCoverLetterOpen(false)}
+          targetJob={{
+            id: activeResume.targetJobId || 'job-target',
+            title: activeResume.targetJobTitle || activeResume.data.personal.title || 'Senior Software Engineer',
+            company: activeResume.targetCompany || 'Target Employer',
+            logoUrl: '',
+            location: activeResume.data.personal.location || 'Remote',
+            workType: 'Remote',
+            jobType: 'Full-time',
+            salaryRange: '$120,000 - $160,000',
+            experienceRequired: '3+ years',
+            postedTime: 'Recent',
+            description: tailoringJobDescription || `Seeking an experienced ${activeResume.targetJobTitle || activeResume.data.personal.title || 'professional'} for our team.`
+          } as any}
+          userProfile={{
+            id: 'cand-1',
+            name: activeResume.data.personal.name || currentUser.name || 'Candidate',
+            email: activeResume.data.personal.email || currentUser.email || '',
+            role: activeResume.data.personal.title || 'Professional',
+            experienceLevel: 'Mid-Senior',
+            skills: activeResume.data.skills || [],
+            preferredLocations: [activeResume.data.personal.location || 'Remote'],
+            openToRelocation: false,
+            resumeText: JSON.stringify(activeResume.data)
+          } as any}
+        />
+      )}
 
       {/* ===================================================================== */}
       {/* ATS CHECKER DRAWER / MODAL */}
