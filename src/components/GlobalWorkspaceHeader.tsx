@@ -1,7 +1,7 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { 
-  ChevronDown, User, Sparkles, LogOut, CheckCircle2, ShieldCheck, 
-  Layers, Bot, Compass, FileText, Bell
+  Search, Bell, ChevronDown, User, Sparkles, LogOut, CheckCircle2,
+  FileText, Zap, Compass, Star, Code2, Check, X
 } from 'lucide-react';
 
 export type WorkspaceIdentifier = 
@@ -13,55 +13,6 @@ export type WorkspaceIdentifier =
   | 'profile'
   | 'saved'
   | 'score-checker';
-
-export interface WorkspaceHeaderConfig {
-  workspaceName: string;
-  headline: string;
-  description: string;
-}
-
-export const WORKSPACE_HEADER_CONFIGS: Record<WorkspaceIdentifier, WorkspaceHeaderConfig> = {
-  home: {
-    workspaceName: 'Home',
-    headline: 'Your next move starts here.',
-    description: 'Build your resume, automate applications, and grow your career.',
-  },
-  'resume-studio': {
-    workspaceName: 'Resume Studio',
-    headline: 'Make your experience stand out.',
-    description: 'Build, refine, and tailor your resume for the opportunities you want.',
-  },
-  'auto-apply': {
-    workspaceName: 'Auto Apply',
-    headline: 'Make your application process smarter.',
-    description: 'Manage your application workflow and monitor your progress.',
-  },
-  'job-roadmaps': {
-    workspaceName: 'Job Roadmaps',
-    headline: "Build the career you're working towards.",
-    description: 'Explore career paths, develop skills, and follow your learning journey.',
-  },
-  portfolios: {
-    workspaceName: 'Portfolio Prompts',
-    headline: 'Build & vibe-code your portfolio in minutes.',
-    description: 'Curated portfolio templates with production-ready prompts for your AI agent.',
-  },
-  profile: {
-    workspaceName: 'Profile & Settings',
-    headline: 'Manage your career profile.',
-    description: 'Keep your information, credentials, and preferences up to date.',
-  },
-  saved: {
-    workspaceName: 'Saved Opportunities',
-    headline: 'Track your bookmarked roles.',
-    description: 'Organize and revisit opportunities you want to pursue.',
-  },
-  'score-checker': {
-    workspaceName: 'Resume Score Checker',
-    headline: 'Evaluate your resume impact.',
-    description: 'Review ATS compatibility and scan against target job benchmarks.',
-  },
-};
 
 export interface GlobalWorkspaceHeaderProps {
   workspaceKey: WorkspaceIdentifier | string;
@@ -79,6 +30,7 @@ export interface GlobalWorkspaceHeaderProps {
   onNavigateToProfile?: () => void;
   onOpenPricing?: () => void;
   onLogout?: () => void;
+  onNavigateTab?: (tab: string) => void;
   hasActiveNotifications?: boolean;
   onOpenNotifications?: () => void;
   className?: string;
@@ -87,147 +39,240 @@ export interface GlobalWorkspaceHeaderProps {
 export default function GlobalWorkspaceHeader({
   workspaceKey,
   userProfile,
-  headlineOverride,
-  descriptionOverride,
-  workspaceNameOverride,
-  contextualAction,
   onNavigateToProfile,
   onOpenPricing,
   onLogout,
-  hasActiveNotifications = false,
-  onOpenNotifications,
+  onNavigateTab,
+  hasActiveNotifications = true,
   className = ''
 }: GlobalWorkspaceHeaderProps) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [avatarError, setAvatarError] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [isMac, setIsMac] = useState(false);
+
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const notificationsRef = useRef<HTMLDivElement>(null);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Derive candidate initials for fallback
-  const userInitials = (userProfile.name || 'Candidate')
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(part => part[0]?.toUpperCase())
-    .join('') || 'C';
+  // Detect platform for Cmd+K vs Ctrl+K
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setIsMac(/(Mac|iPhone|iPod|iPad)/i.test(navigator.platform || ''));
+    }
+  }, []);
 
-  // Retrieve matching workspace copy with safe fallback
-  const config = (WORKSPACE_HEADER_CONFIGS[workspaceKey as WorkspaceIdentifier] || {
-    workspaceName: 'Workspace',
-    headline: 'Your next move starts here.',
-    description: 'Build your resume, automate applications, and grow your career.',
-  });
+  // Keyboard shortcut listener: Cmd + K / Ctrl + K
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        setIsSearchFocused(true);
+      } else if (e.key === 'Escape') {
+        setIsSearchFocused(false);
+        setIsDropdownOpen(false);
+        setIsNotificationsOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
-  const displayWorkspace = workspaceNameOverride || config.workspaceName;
-  const displayHeadline = headlineOverride || config.headline;
-  const displayDescription = descriptionOverride || config.description;
-
-  // Close dropdown on outside click
+  // Close menus on outside click
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setIsDropdownOpen(false);
+      }
+      if (notificationsRef.current && !notificationsRef.current.contains(e.target as Node)) {
+        setIsNotificationsOpen(false);
+      }
+      if (searchContainerRef.current && !searchContainerRef.current.contains(e.target as Node)) {
+        setIsSearchFocused(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Derive user initials
+  const userInitial = useMemo(() => {
+    const name = (userProfile?.name || 'Devender').trim();
+    return name.charAt(0).toUpperCase() || 'D';
+  }, [userProfile?.name]);
+
+  // Search items list
+  const searchItems = useMemo(() => {
+    const items = [
+      { id: 'JobStudio', label: 'Resume Studio', desc: 'Build & tailor ATS resumes', icon: FileText },
+      { id: 'AutoApply', label: 'Auto Apply', desc: 'Apply with one click', icon: Zap },
+      { id: 'CareerPaths', label: 'Career Roadmaps', desc: 'Plan your growth', icon: Compass },
+      { id: 'Portfolios', label: 'Portfolio Studio', desc: 'Showcase your work', icon: Star },
+      { id: 'ReadmeStudio', label: 'README Studio', desc: 'GitHub profile skins', icon: Code2 },
+      { id: 'Profile', label: 'Profile & Settings', desc: 'Manage your credentials', icon: User },
+    ];
+    if (!searchQuery.trim()) return items;
+    return items.filter(i => 
+      i.label.toLowerCase().includes(searchQuery.toLowerCase()) || 
+      i.desc.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [searchQuery]);
+
   return (
-    <header className={`w-full max-w-full overflow-x-hidden bg-white border-b border-slate-200/80 px-4 py-3.5 sm:px-6 sm:py-5 lg:px-8 lg:py-6 shrink-0 transition-colors ${className}`}>
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-6">
+    <header className={`w-full bg-white border-b border-[#E8E8F3] px-4 sm:px-6 lg:px-8 py-3.5 shrink-0 transition-colors z-30 select-none ${className}`}>
+      <div className="flex items-center justify-between gap-4">
         
-        {/* Left Column: Contextual Workspace Indicator + Editorial Headline + Description */}
-        <div className="min-w-0 flex-1">
-          {/* Subtle Workspace Indicator (12–13px, medium) */}
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200/60 text-[#4f46e5] text-[11px] sm:text-xs font-semibold tracking-wide mb-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#4f46e5]" />
-            <span>Workspace • {displayWorkspace}</span>
+        {/* ================================================================= */}
+        {/* LEFT: SEARCH INPUT WITH ⌘K / Ctrl + K SHORTCUT */}
+        {/* ================================================================= */}
+        <div className="relative flex-1 max-w-xs sm:max-w-md lg:max-w-lg" ref={searchContainerRef}>
+          <div className="relative flex items-center">
+            <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 pointer-events-none" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onFocus={() => setIsSearchFocused(true)}
+              placeholder="Search jobs, skills, or tools..."
+              className="w-full bg-white border border-[#E8E8F3] focus:border-[#5538F5] focus:ring-2 focus:ring-[#5538F5]/10 rounded-full pl-9 pr-14 py-2 text-xs sm:text-sm text-[#111827] placeholder:text-[#94A3B8] outline-none transition-all shadow-2xs"
+            />
+            <div className="absolute right-3 flex items-center pointer-events-none">
+              <kbd className="px-1.5 py-0.5 rounded text-[10px] font-semibold text-[#64748B] bg-slate-100 border border-slate-200/80">
+                {isMac ? '⌘K' : 'Ctrl K'}
+              </kbd>
+            </div>
           </div>
 
-          {/* Main Headline */}
-          <h1 className="text-xl sm:text-2xl lg:text-[28px] font-semibold text-slate-900 tracking-tight leading-tight">
-            {displayHeadline}
-          </h1>
-
-          {/* Supporting Description */}
-          <p className="text-xs sm:text-[14px] font-normal text-slate-500 leading-relaxed mt-1 max-w-2xl line-clamp-2 sm:line-clamp-none">
-            {displayDescription}
-          </p>
-        </div>
-
-        {/* Right Column: Contextual Action + Active Notifications + User Profile Controls */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 self-start md:self-center">
-          
-          {/* Contextual Action (if provided) */}
-          {contextualAction && (
-            <div className="flex items-center">
-              {contextualAction}
+          {/* Quick Search / Command Palette Popover */}
+          {isSearchFocused && (
+            <div className="absolute top-full left-0 mt-2 w-full bg-white border border-[#E8E8F3] rounded-2xl shadow-xl p-2 z-50 animate-in fade-in zoom-in-95 duration-100">
+              <div className="px-3 py-1.5 text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider">
+                Quick Navigation
+              </div>
+              <div className="space-y-0.5 max-h-64 overflow-y-auto">
+                {searchItems.map(item => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => {
+                        setIsSearchFocused(false);
+                        setSearchQuery('');
+                        if (onNavigateTab) onNavigateTab(item.id);
+                      }}
+                      className="w-full px-3 py-2 text-left rounded-xl hover:bg-[#F4F0FF] hover:text-[#5538F5] flex items-center gap-3 transition-colors cursor-pointer group"
+                    >
+                      <div className="p-1.5 rounded-lg bg-[#F3F0FF] text-[#5538F5] group-hover:bg-[#5538F5] group-hover:text-white transition-colors">
+                        <Icon className="w-3.5 h-3.5" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-[#111827] group-hover:text-[#5538F5] truncate">
+                          {item.label}
+                        </p>
+                        <p className="text-[11px] text-[#64748B] truncate">
+                          {item.desc}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
+        </div>
 
-          {/* Notifications Icon (ONLY if active notifications functionality is enabled) */}
-          {hasActiveNotifications && onOpenNotifications && (
+        {/* ================================================================= */}
+        {/* RIGHT: STATUS INDICATOR + NOTIFICATION BELL + USER AVATAR */}
+        {/* ================================================================= */}
+        <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+          
+          {/* Career Workspace Status Indicator */}
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F0FDF4] border border-[#DCFCE7] shadow-2xs">
+            <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
+            <span className="text-xs font-semibold text-[#1E293B] hidden sm:inline">
+              Career Workspace
+            </span>
+          </div>
+
+          {/* Notification Icon */}
+          <div className="relative" ref={notificationsRef}>
             <button
-              onClick={onOpenNotifications}
-              className="p-2 sm:p-2.5 rounded-xl border border-slate-200 hover:border-slate-300 text-slate-600 hover:text-slate-900 bg-white transition-colors cursor-pointer"
+              onClick={() => setIsNotificationsOpen(prev => !prev)}
+              className="p-2 text-[#64748B] hover:text-[#111827] hover:bg-[#F8F8FC] rounded-full transition-colors relative cursor-pointer"
               title="Notifications"
+              aria-label="View notifications"
             >
-              <Bell className="w-4 h-4" />
+              <Bell className="w-4 h-4 stroke-[2.2]" />
+              {hasActiveNotifications && (
+                <span className="w-2 h-2 rounded-full bg-rose-500 absolute top-1.5 right-1.5 ring-2 ring-white" />
+              )}
             </button>
-          )}
 
-          {/* User Profile Pill & Dropdown (Desktop only - mobile uses top bar profile) */}
-          <div className="relative hidden lg:block" ref={dropdownRef}>
+            {/* Notifications Dropdown Drawer */}
+            {isNotificationsOpen && (
+              <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white border border-[#E8E8F3] rounded-2xl shadow-xl p-4 z-50 animate-in fade-in zoom-in-95 duration-100 space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-gray-100">
+                  <span className="text-xs font-bold text-[#111827]">Notifications</span>
+                  <span className="text-[10px] font-bold text-[#5538F5] bg-[#F4F0FF] px-2 py-0.5 rounded-full">New</span>
+                </div>
+                <div className="space-y-2.5">
+                  <div className="p-2.5 rounded-xl bg-[#F8F7FF] border border-[#EBE6FD] flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                    <div className="text-xs">
+                      <p className="font-bold text-[#111827]">Auto Apply Active</p>
+                      <p className="text-[#64748B] text-[11px] mt-0.5">Resume ATS signatures configured and ready.</p>
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
+                    <Sparkles className="w-4 h-4 text-[#5538F5] shrink-0 mt-0.5" />
+                    <div className="text-xs">
+                      <p className="font-bold text-[#111827]">99 ATS Templates Ready</p>
+                      <p className="text-[#64748B] text-[11px] mt-0.5">Explore high-converting templates in Resume Studio.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* User Avatar & Dropdown */}
+          <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setIsDropdownOpen(prev => !prev)}
-              className="group flex items-center gap-2.5 p-1.5 pr-3 bg-white border border-slate-200 hover:border-indigo-300 rounded-xl transition-all shadow-2xs hover:shadow-xs cursor-pointer text-left"
-              title="Account Settings & Profile"
+              className="flex items-center gap-1.5 p-0.5 rounded-full hover:ring-2 hover:ring-[#5538F5]/20 transition-all cursor-pointer"
+              title="Account Menu"
             >
-              {userProfile.avatarUrl && !avatarError ? (
+              {userProfile.avatarUrl ? (
                 <img
                   src={userProfile.avatarUrl}
                   alt={userProfile.name}
-                  onError={() => setAvatarError(true)}
-                  className="w-8 h-8 rounded-lg object-cover border border-slate-200/80 shrink-0"
+                  className="w-8 h-8 rounded-full object-cover border border-[#E8E8F3] shrink-0"
                 />
               ) : (
-                <div className="w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs">
-                  {userInitials}
+                <div className="w-8 h-8 rounded-full bg-[#5538F5] text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs">
+                  {userInitial}
                 </div>
               )}
-
-              <div className="hidden sm:block min-w-0">
-                <p className="text-sm font-medium text-slate-900 truncate max-w-[130px] lg:max-w-[180px] leading-tight">
-                  {userProfile.name}
-                </p>
-                {userProfile.role && (
-                  <p className="text-xs text-slate-400 truncate max-w-[130px] lg:max-w-[180px] leading-tight mt-0.5">
-                    {userProfile.role}
-                  </p>
-                )}
-              </div>
-
-              <ChevronDown className={`w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`w-3.5 h-3.5 text-[#64748B] transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {/* Profile Dropdown Menu */}
             {isDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-2xl shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
-                {/* Header Profile Info */}
-                <div className="px-4 py-3 border-b border-slate-100">
-                  <p className="text-sm font-semibold text-slate-900 truncate">{userProfile.name}</p>
+              <div className="absolute right-0 mt-2 w-60 bg-white border border-[#E8E8F3] rounded-2xl shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
+                <div className="px-4 py-2.5 border-b border-gray-100">
+                  <p className="text-xs font-bold text-[#111827] truncate">{userProfile.name || 'Devender'}</p>
                   {userProfile.email && (
-                    <p className="text-xs text-slate-400 truncate mt-0.5">{userProfile.email}</p>
+                    <p className="text-[11px] text-[#64748B] truncate mt-0.5">{userProfile.email}</p>
                   )}
-                  <div className="mt-2 flex items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/60">
-                      <Sparkles className="w-3 h-3 text-indigo-500" />
-                      <span>{userProfile.plan || 'Free'} Plan</span>
-                    </span>
-                  </div>
+                  {userProfile.role && (
+                    <p className="text-[10px] font-semibold text-[#5538F5] mt-1">{userProfile.role}</p>
+                  )}
                 </div>
 
-                {/* Dropdown Navigation Actions */}
                 <div className="py-1">
                   {onNavigateToProfile && (
                     <button
@@ -235,9 +280,9 @@ export default function GlobalWorkspaceHeader({
                         setIsDropdownOpen(false);
                         onNavigateToProfile();
                       }}
-                      className="w-full px-4 py-2 text-left text-sm text-slate-700 hover:text-slate-900 hover:bg-slate-50 flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-4 py-2 text-left text-xs font-semibold text-[#111827] hover:bg-[#F8F7FF] hover:text-[#5538F5] flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
-                      <User className="w-4 h-4 text-slate-400" />
+                      <User className="w-3.5 h-3.5 text-[#64748B]" />
                       <span>Profile & Settings</span>
                     </button>
                   )}
@@ -248,9 +293,9 @@ export default function GlobalWorkspaceHeader({
                         setIsDropdownOpen(false);
                         onOpenPricing();
                       }}
-                      className="w-full px-4 py-2 text-left text-sm text-slate-700 hover:text-slate-900 hover:bg-slate-50 flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-4 py-2 text-left text-xs font-semibold text-[#111827] hover:bg-[#F8F7FF] hover:text-[#5538F5] flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
-                      <Sparkles className="w-4 h-4 text-indigo-500" />
+                      <Sparkles className="w-3.5 h-3.5 text-[#5538F5]" />
                       <span>Plan & Billing</span>
                     </button>
                   )}
@@ -261,9 +306,9 @@ export default function GlobalWorkspaceHeader({
                         setIsDropdownOpen(false);
                         onLogout();
                       }}
-                      className="w-full px-4 py-2 text-left text-sm text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 transition-colors border-t border-slate-100 mt-1 cursor-pointer"
+                      className="w-full px-4 py-2 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 transition-colors border-t border-gray-100 mt-1 cursor-pointer"
                     >
-                      <LogOut className="w-4 h-4 text-rose-500" />
+                      <LogOut className="w-3.5 h-3.5 text-rose-500" />
                       <span>Sign Out</span>
                     </button>
                   )}

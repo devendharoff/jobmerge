@@ -1,16 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { 
-  Sparkles, Zap, Compass, Briefcase, ArrowRight, CheckCircle2, 
-  Lock, Bell, ShieldCheck, Users, Layers, TrendingUp, Check, 
-  ExternalLink, Bot, ChevronRight, FileText, Sliders, Palette, Eye
+  Zap, ArrowRight, FileText, Compass, Star, BarChart3, 
+  X, ExternalLink, Bot, Code2, Sparkles, CheckCircle2, ChevronRight
 } from 'lucide-react';
 import { UserProfile } from '../../types';
-import AutoApplyTemplateSelectorModal from './AutoApplyTemplateSelectorModal';
-import { 
-  ATS_CORE_SIX_TEMPLATES, 
-  getStoredAutoApplyPreference, 
-  AutoApplyStylePreference 
-} from '../../data/atsCoreTemplates';
 
 interface UnifiedDashboardHubProps {
   userProfile: UserProfile;
@@ -21,6 +14,20 @@ interface UnifiedDashboardHubProps {
   onNavigateToProfile?: () => void;
   onNavigateToSaved?: () => void;
   onNavigateToScoreChecker?: () => void;
+  onNavigateToReadmeStudio?: () => void;
+}
+
+function computeProfileCompleteness(profile: UserProfile): number {
+  if (typeof profile.profileCompleteness === 'number' && profile.profileCompleteness > 0) {
+    return profile.profileCompleteness;
+  }
+  let score = 30;
+  if (profile.name && profile.name.trim() !== '' && profile.name !== 'Candidate') score += 15;
+  if (profile.role && profile.role.trim() !== '') score += 15;
+  if (profile.skills && profile.skills.length >= 3) score += 15;
+  if (profile.skills && profile.skills.length >= 6) score += 10;
+  if (profile.resumeText && profile.resumeText.length > 50) score += 15;
+  return Math.min(100, Math.max(30, score));
 }
 
 export default function UnifiedDashboardHub({
@@ -31,506 +38,460 @@ export default function UnifiedDashboardHub({
   onNavigateToPortfolios,
   onNavigateToProfile,
   onNavigateToSaved,
-  onNavigateToScoreChecker
+  onNavigateToScoreChecker,
+  onNavigateToReadmeStudio
 }: UnifiedDashboardHubProps) {
-  const [isNotified, setIsNotified] = useState(false);
-  const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
-  const [autoApplyPref, setAutoApplyPref] = useState<AutoApplyStylePreference>(getStoredAutoApplyPreference);
+  const [isViewAllModalOpen, setIsViewAllModalOpen] = useState(false);
 
-  // Retrieve candidate's active master resume if available in local storage
-  const candidateMasterData = useMemo(() => {
+  // Extract authenticated user first name dynamically
+  const firstName = useMemo(() => {
+    if (!userProfile?.name) return 'Devender';
+    const trimmed = userProfile.name.trim();
+    if (!trimmed || trimmed === 'Candidate') return 'Devender';
+    return trimmed.split(' ')[0];
+  }, [userProfile?.name]);
+
+  // Actual profile completion percentage (not hardcoded)
+  const completionPercentage = useMemo(() => {
+    return computeProfileCompleteness(userProfile);
+  }, [userProfile]);
+
+  // Determine if a resume has already been completed by the user
+  const hasResume = useMemo(() => {
     try {
-      const raw = localStorage.getItem('jobmerge_goresume_resumes_v3');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const master = parsed.find((r: any) => r.isMaster) || parsed[0];
-          return master.data;
+      if (typeof window !== 'undefined') {
+        const raw = localStorage.getItem('jobmerge_goresume_resumes_v3');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return true;
         }
+        if (userProfile.resumeText && userProfile.resumeText.trim().length > 30) return true;
       }
-    } catch (e) {}
-    return undefined;
-  }, []);
+    } catch (_) {}
+    return false;
+  }, [userProfile.resumeText]);
 
-  const activeAtsTemplate = ATS_CORE_SIX_TEMPLATES.find(t => 
-    t.id.toLowerCase() === autoApplyPref.templateId?.toLowerCase() || 
-    t.name.toLowerCase() === autoApplyPref.templateId?.toLowerCase()
-  ) || ATS_CORE_SIX_TEMPLATES[0];
-
-  const handleNotifyMe = () => {
-    setIsNotified(true);
-    setTimeout(() => {
-      // Keep state active
-    }, 4000);
-  };
+  // Dynamic hero configuration based on user progression
+  const heroConfig = useMemo(() => {
+    if (!hasResume) {
+      return {
+        heading: 'Create Your Resume',
+        subtitle: 'Build a professional resume in minutes with AI.',
+        buttonText: 'Start Now →',
+        onAction: onNavigateToResumeStudio
+      };
+    }
+    if (completionPercentage < 80) {
+      return {
+        heading: 'Tailor Your Resume',
+        subtitle: 'Customize your resume for your target roles with AI.',
+        buttonText: 'Start Now →',
+        onAction: onNavigateToResumeStudio
+      };
+    }
+    return {
+      heading: 'Start Applying',
+      subtitle: 'Apply with one click across top job portals with AI.',
+      buttonText: 'Start Now →',
+      onAction: onNavigateToAutoApply
+    };
+  }, [hasResume, completionPercentage, onNavigateToResumeStudio, onNavigateToAutoApply]);
 
   return (
-    <div className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 animate-fade-in text-slate-800">
+    <div className="w-full max-w-7xl mx-auto space-y-7 animate-fade-in text-[#111827]">
       
       {/* ===================================================================== */}
-      {/* WELCOME HERO BANNER */}
+      {/* 4. WELCOME SECTION */}
       {/* ===================================================================== */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-[#1e1b4b] to-[#312e81] p-6 sm:p-8 md:p-10 text-white shadow-xl border border-slate-800">
-        
-        {/* Subtle Ambient Background Glows */}
-        <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-indigo-500/15 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-indigo-500/15 blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 max-w-3xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-indigo-200 text-xs font-bold uppercase tracking-wider border border-white/10">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-300" />
-            <span>Unified Career Command Center</span>
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-white leading-tight">
-            Welcome back, {userProfile.name ? userProfile.name.split(' ')[0] : 'Candidate'} 👋
-          </h1>
-
-          <p className="text-xs sm:text-sm md:text-base text-slate-300 font-medium leading-relaxed max-w-2xl">
-            Choose what you would like to achieve today: craft an ATS-guaranteed resume, launch autonomous multi-portal job applications, or chart your career roadmap.
-          </p>
-
-          {/* Quick Metrics Badges */}
-          <div className="pt-2 flex flex-wrap items-center gap-2.5 text-xs font-semibold text-slate-300">
-            <span className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/5 border border-white/10">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              99 ATS Templates
-            </span>
-            <span className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/5 border border-white/10">
-              <span className="w-2 h-2 rounded-full bg-indigo-400" />
-              Multi-Portal Auto Apply
-            </span>
-            <span className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/5 border border-white/10">
-              <span className="w-2 h-2 rounded-full bg-indigo-400" />
-              20+ Tech Roadmaps
-            </span>
-          </div>
-        </div>
-
+      <div className="space-y-1">
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827]">
+          Good morning, {firstName} 👋
+        </h1>
+        <p className="text-sm sm:text-base text-[#64748B] font-normal">
+          Let's take the next step in your career journey.
+        </p>
       </div>
 
       {/* ===================================================================== */}
-      {/* AUTO-APPLY RESUME SIGNATURE (CORE 6 ATS PACK) */}
+      {/* 5. MAIN HERO — YOUR NEXT STEP */}
       {/* ===================================================================== */}
-      <div className="bg-white rounded-3xl border-2 border-indigo-200/90 shadow-md p-6 sm:p-7 relative overflow-hidden">
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-800" />
-
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-          <div className="flex items-start sm:items-center gap-4">
-            {/* Template Thumbnail with Badge */}
-            <div className="relative w-16 h-20 sm:w-20 sm:h-24 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 shadow-xs">
-              <img 
-                src={activeAtsTemplate.thumbnail} 
-                alt={activeAtsTemplate.name}
-                className="w-full h-full object-cover object-top"
-              />
-              <span className="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full border border-white shadow-xs" style={{ backgroundColor: autoApplyPref.color }} />
+      <section 
+        aria-label="Your Next Step"
+        className="relative overflow-hidden rounded-[24px] bg-gradient-to-r from-[#F4F0FF] via-[#EDE7FE] to-[#E5DCFE] border border-[#E4DCFC] p-6 sm:p-8 md:p-10 shadow-xs"
+      >
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 relative z-10">
+          
+          {/* Left Column Content */}
+          <div className="max-w-xl space-y-4">
+            {/* Small Label Badge */}
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5DEFF] text-[#5538F5] text-xs font-semibold shadow-2xs">
+              <Zap className="w-3.5 h-3.5 fill-[#5538F5] text-[#5538F5]" />
+              <span>Your next step</span>
             </div>
 
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>100% ATS Guaranteed</span>
-                </span>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700">
-                  Auto-Apply Signature Style
-                </span>
-              </div>
-
-              <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-                <span>Active Template: {activeAtsTemplate.name}</span>
-                <span className="text-xs font-bold text-slate-400 font-normal">({activeAtsTemplate.tagline})</span>
-              </h3>
-
-              <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
-                Every application submitted by JobMerge will automatically adopt this single-column ATS layout. The auto-apply engine dynamically tailors keywords, reorders verified skills, and sharpens bullet points for each specific job description without touching your master resume.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full lg:w-auto shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
-            <button
-              onClick={() => setIsTemplateModalOpen(true)}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 hover:border-indigo-600 bg-slate-50 hover:bg-indigo-50/50 text-slate-800 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-2xs"
-            >
-              <Palette className="w-4 h-4 text-indigo-600" />
-              <span>Change ATS Style (6 Core)</span>
-            </button>
-            <button
-              onClick={() => setIsTemplateModalOpen(true)}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md active:scale-98"
-            >
-              <Eye className="w-4 h-4" />
-              <span>Preview Live</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* ===================================================================== */}
-      {/* 3 PRIMARY ACTION CARDS (Resume, Auto-Apply, Roadmap) */}
-      {/* ===================================================================== */}
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <Layers className="w-5 h-5 text-indigo-600" />
-            <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
-              Core Capabilities
+            {/* Dynamic Main Heading */}
+            <h2 className="text-2xl sm:text-3xl lg:text-[34px] font-black text-[#111827] tracking-tight leading-tight">
+              {heroConfig.heading}
             </h2>
-          </div>
-          <span className="text-xs text-slate-500 font-medium">Select a feature to get started</span>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-          
-          {/* CARD 1: CREATE YOUR RESUME */}
-          <div 
-            onClick={onNavigateToResumeStudio}
-            className="group bg-white rounded-3xl border-2 border-slate-200/90 hover:border-indigo-600 p-6 sm:p-7 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between cursor-pointer relative overflow-hidden transform hover:-translate-y-1"
-          >
-            {/* Top Accent Gradient Bar */}
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-800" />
+            {/* Supporting Text */}
+            <p className="text-sm sm:text-base text-[#64748B] font-normal leading-relaxed">
+              {heroConfig.subtitle}
+            </p>
 
-            <div>
-              <div className="flex items-center justify-between mb-5">
-                <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300 shadow-xs">
-                  <Sparkles className="w-7 h-7" />
-                </div>
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-100 text-indigo-800">
-                  99 Templates
-                </span>
-              </div>
-
-              <h3 className="text-xl font-black text-slate-900 tracking-tight group-hover:text-indigo-600 transition-colors">
-                Create Your Resume
-              </h3>
-              <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Build an interview-ready resume from 99 ATS-safe layouts or upload your existing file for instant, accurate extraction.
-              </p>
-
-              {/* Feature Highlights */}
-              <div className="mt-5 space-y-2 text-xs text-slate-600 font-medium">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>99 verified ATS & executive layouts</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>Instant ATS readability & scoring breakdown</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>Vector PDF & Microsoft Word (.docx) export</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-6 mt-6 border-t border-slate-100">
+            {/* Primary Action Button */}
+            <div className="pt-2">
               <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onNavigateToResumeStudio();
-                }}
-                className="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md group-hover:shadow-lg transition-all active:scale-98"
+                onClick={heroConfig.onAction}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-[#5538F5] hover:bg-[#472ce3] active:scale-98 text-white text-sm font-semibold rounded-full shadow-md shadow-[#5538F5]/25 hover:shadow-lg hover:shadow-[#5538F5]/30 transition-all cursor-pointer group"
               >
-                <span>Open Resume Studio</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <span>{heroConfig.buttonText}</span>
               </button>
             </div>
           </div>
 
-          {/* CARD 2: AUTO JOB APPLICATIONS */}
-          <div 
-            onClick={onNavigateToAutoApply}
-            className="group bg-white rounded-3xl border-2 border-slate-200/90 hover:border-indigo-600 p-6 sm:p-7 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between cursor-pointer relative overflow-hidden transform hover:-translate-y-1"
-          >
-            {/* Top Accent Gradient Bar */}
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigo-500 via-blue-600 to-sky-500" />
-
-            <div>
-              <div className="flex items-center justify-between mb-5">
-                <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300 shadow-xs">
-                  <Bot className="w-7 h-7" />
-                </div>
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200">
-                  Coming Soon • Milestone Locked
-                </span>
-              </div>
-
-              <h3 className="text-xl font-black text-slate-900 tracking-tight group-hover:text-indigo-600 transition-colors">
-                Auto Job Applications
-              </h3>
-              <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Automate your entire job hunt. Let our intelligent application bot submit tailored applications across top platforms.
-              </p>
-
-              {/* Feature Highlights */}
-              <div className="mt-5 space-y-2 text-xs text-slate-600 font-medium">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>LinkedIn Easy Apply & 1-click automation</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>Indeed & Naukri application synchronizer</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>Deterministic screening questions answering</span>
-                </div>
-              </div>
+          {/* Right Column Minimal Resume Illustration */}
+          <div className="relative shrink-0 flex items-center justify-center select-none pt-2 md:pt-0">
+            {/* Floating Burst / Accent curves around document */}
+            <div className="absolute -top-4 -left-6 pointer-events-none text-[#5538F5]/40 hidden sm:block">
+              <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+                <path d="M6 24C10 16 16 10 24 6" stroke="#8B5CF6" strokeWidth="2.5" strokeLinecap="round" opacity="0.65" />
+                <path d="M12 32C18 28 26 24 34 22" stroke="#8B5CF6" strokeWidth="2.5" strokeLinecap="round" opacity="0.45" />
+              </svg>
             </div>
 
-            <div className="pt-6 mt-6 border-t border-slate-100">
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onNavigateToAutoApply();
-                }}
-                className="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md group-hover:shadow-lg transition-all active:scale-98"
-              >
-                <span>Preview Bot & Join Waitlist</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </button>
-            </div>
-          </div>
+            <div className="relative">
+              {/* Secondary Layer Behind */}
+              <div className="absolute -right-3 -bottom-2 w-44 sm:w-52 h-56 sm:h-64 rounded-2xl bg-white/50 border border-white/60 shadow-xs -rotate-2 transform transition-transform" />
 
-          {/* CARD 3: CAREER ROADMAP */}
-          <div 
-            onClick={onNavigateToRoadmap}
-            className="group bg-white rounded-3xl border-2 border-slate-200/90 hover:border-emerald-600 p-6 sm:p-7 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between cursor-pointer relative overflow-hidden transform hover:-translate-y-1"
-          >
-            {/* Top Accent Gradient Bar */}
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
+              {/* Primary Floating Resume Card */}
+              <div className="relative w-44 sm:w-52 h-56 sm:h-64 bg-white rounded-2xl border border-white/90 p-4 sm:p-5 shadow-xl shadow-purple-900/10 flex flex-col justify-between rotate-1 hover:rotate-0 transition-transform duration-300">
+                <div className="space-y-3">
+                  {/* Document Header Icon & Title */}
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-[#F3F0FF] border border-[#E9E4F8] flex items-center justify-center text-[#5538F5] shrink-0">
+                      <FileText className="w-4 h-4 stroke-[2.2]" />
+                    </div>
+                    <div className="space-y-1 flex-1">
+                      <div className="w-16 h-2 rounded-full bg-[#E5DEFF]" />
+                      <div className="w-24 h-1.5 rounded-full bg-[#F1EDFD]" />
+                    </div>
+                  </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-5">
-                <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300 shadow-xs">
-                  <Compass className="w-7 h-7" />
-                </div>
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800">
-                  Interactive Maps
-                </span>
-              </div>
+                  {/* Resume Section Divider */}
+                  <div className="w-full h-px bg-[#F1EDFD] my-1" />
 
-              <h3 className="text-xl font-black text-slate-900 tracking-tight group-hover:text-emerald-600 transition-colors">
-                Career Roadmap
-              </h3>
-              <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Explore interactive node-based skill roadmaps for 20+ engineering and product careers with step-by-step milestones.
-              </p>
+                  {/* Resume Skeleton Lines */}
+                  <div className="space-y-1.5">
+                    <div className="w-12 h-1.5 rounded-full bg-[#E5DEFF]" />
+                    <div className="w-full h-1.5 rounded-full bg-[#F4F1FD]" />
+                    <div className="w-11/12 h-1.5 rounded-full bg-[#F4F1FD]" />
+                    <div className="w-4/5 h-1.5 rounded-full bg-[#F4F1FD]" />
+                  </div>
 
-              {/* Feature Highlights */}
-              <div className="mt-5 space-y-2 text-xs text-slate-600 font-medium">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>20+ Tech roles (Frontend, Backend, AI, DevOps)</span>
+                  {/* Second Section Skeleton */}
+                  <div className="space-y-1.5 pt-1">
+                    <div className="w-14 h-1.5 rounded-full bg-[#E5DEFF]" />
+                    <div className="w-full h-1.5 rounded-full bg-[#F4F1FD]" />
+                    <div className="w-3/4 h-1.5 rounded-full bg-[#F4F1FD]" />
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>Interactive zoom, drag & node navigation</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>Role salaries, milestones, and learning resources</span>
-                </div>
+
+                {/* Subtle Bottom Accent Pill */}
+                <div className="w-10 h-1.5 rounded-full bg-[#DDD6FE]" />
               </div>
             </div>
 
-            <div className="pt-6 mt-6 border-t border-slate-100">
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onNavigateToRoadmap();
-                }}
-                className="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md group-hover:shadow-lg transition-all active:scale-98"
-              >
-                <span>Explore Roadmap Mind Map</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </button>
-            </div>
-          </div>
-
-          {/* CARD 4: PORTFOLIO PROMPTS */}
-          <div 
-            onClick={onNavigateToPortfolios}
-            className="group bg-white rounded-3xl border-2 border-slate-200/90 hover:border-violet-600 p-6 sm:p-7 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between cursor-pointer relative overflow-hidden transform hover:-translate-y-1"
-          >
-            {/* Top Accent Gradient Bar */}
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600" />
-
-            <div>
-              <div className="flex items-center justify-between mb-5">
-                <div className="w-14 h-14 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-violet-600 group-hover:text-white transition-all duration-300 shadow-xs">
-                  <Sparkles className="w-7 h-7" />
-                </div>
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-violet-100 text-violet-800">
-                  22 Templates
-                </span>
-              </div>
-
-              <h3 className="text-xl font-black text-slate-900 tracking-tight group-hover:text-violet-600 transition-colors">
-                Portfolio Prompts
-              </h3>
-              <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Browse 22 interactive portfolio websites. Copy production prompts ready for Cursor, Bolt.new, v0 & Claude.
-              </p>
-
-              {/* Feature Highlights */}
-              <div className="mt-5 space-y-2 text-xs text-slate-600 font-medium">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>22 Handcrafted creator & engineer designs</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>Interactive desktop, tablet & mobile previews</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>1-Click production prompts for AI coding</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-6 mt-6 border-t border-slate-100">
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onNavigateToPortfolios?.();
-                }}
-                className="w-full py-3 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md group-hover:shadow-lg transition-all active:scale-98"
-              >
-                <span>Browse Portfolios</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </button>
-            </div>
+            {/* Ambient Background Glow */}
+            <div className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-purple-300/30 blur-2xl pointer-events-none -z-10" />
           </div>
 
         </div>
-      </div>
+      </section>
 
       {/* ===================================================================== */}
-      {/* 4TH CARD: POSTING JOBS (COMING SOON / MILESTONE LOCKED) */}
+      {/* 6. QUICK ACCESS SECTION */}
       {/* ===================================================================== */}
-      <div className="bg-gradient-to-br from-white via-slate-50 to-indigo-50/40 rounded-3xl border-2 border-slate-200 p-6 sm:p-8 shadow-xs relative overflow-hidden">
+      <section aria-label="Quick Access" className="space-y-3.5">
         
-        {/* Subtle Watermark Icon */}
-        <Briefcase className="absolute right-4 bottom-4 w-44 h-44 text-slate-100/70 pointer-events-none" />
+        {/* Section Heading & View All Link */}
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg sm:text-xl font-bold text-[#111827]">
+            Quick Access
+          </h2>
+          <button
+            onClick={() => setIsViewAllModalOpen(true)}
+            className="text-xs sm:text-sm font-semibold text-[#5538F5] hover:text-[#472ce3] transition-colors cursor-pointer flex items-center gap-1 group"
+          >
+            <span>View all</span>
+            <span className="transition-transform group-hover:translate-x-0.5">→</span>
+          </button>
+        </div>
 
-        <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        {/* Four Compact Horizontal Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           
-          <div className="max-w-2xl space-y-3">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200 flex items-center gap-1">
-                <Lock className="w-3 h-3 text-amber-600" />
-                <span>Coming Soon • Milestone Locked</span>
-              </span>
-              <span className="text-xs font-bold text-slate-400">Employer Suite</span>
+          {/* Card 1: Resume Studio */}
+          <div
+            onClick={onNavigateToResumeStudio}
+            className="bg-white rounded-2xl border border-[#E8E8F3] p-5 flex flex-col justify-between h-36 hover:border-[#5538F5]/40 hover:shadow-sm transition-all cursor-pointer group"
+          >
+            <div className="space-y-3">
+              <div className="w-9 h-9 rounded-xl bg-[#F3F0FF] text-[#5538F5] flex items-center justify-center">
+                <FileText className="w-4 h-4 stroke-[2.2]" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-[#111827] group-hover:text-[#5538F5] transition-colors">
+                  Resume Studio
+                </h3>
+                <p className="text-xs text-[#64748B] mt-0.5">
+                  Build & tailor resumes
+                </p>
+              </div>
             </div>
+            <div className="flex justify-end">
+              <div className="w-7 h-7 rounded-full bg-[#F3F0FF] text-[#5538F5] group-hover:bg-[#5538F5] group-hover:text-white flex items-center justify-center transition-all shadow-2xs">
+                <ArrowRight className="w-3.5 h-3.5" />
+              </div>
+            </div>
+          </div>
 
-            <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              Post Jobs & Hire Top Candidates
+          {/* Card 2: Auto Apply */}
+          <div
+            onClick={onNavigateToAutoApply}
+            className="bg-white rounded-2xl border border-[#E8E8F3] p-5 flex flex-col justify-between h-36 hover:border-[#5538F5]/40 hover:shadow-sm transition-all cursor-pointer group"
+          >
+            <div className="space-y-3">
+              <div className="w-9 h-9 rounded-xl bg-[#F3F0FF] text-[#5538F5] flex items-center justify-center">
+                <Zap className="w-4 h-4 fill-[#5538F5] text-[#5538F5]" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-[#111827] group-hover:text-[#5538F5] transition-colors">
+                  Auto Apply
+                </h3>
+                <p className="text-xs text-[#64748B] mt-0.5">
+                  Apply with one click
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <div className="w-7 h-7 rounded-full bg-[#F3F0FF] text-[#5538F5] group-hover:bg-[#5538F5] group-hover:text-white flex items-center justify-center transition-all shadow-2xs">
+                <ArrowRight className="w-3.5 h-3.5" />
+              </div>
+            </div>
+          </div>
+
+          {/* Card 3: Career Roadmaps */}
+          <div
+            onClick={onNavigateToRoadmap}
+            className="bg-white rounded-2xl border border-[#E8E8F3] p-5 flex flex-col justify-between h-36 hover:border-[#5538F5]/40 hover:shadow-sm transition-all cursor-pointer group"
+          >
+            <div className="space-y-3">
+              <div className="w-9 h-9 rounded-xl bg-[#F3F0FF] text-[#5538F5] flex items-center justify-center">
+                <Compass className="w-4 h-4 stroke-[2.2]" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-[#111827] group-hover:text-[#5538F5] transition-colors">
+                  Career Roadmaps
+                </h3>
+                <p className="text-xs text-[#64748B] mt-0.5">
+                  Plan your growth
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <div className="w-7 h-7 rounded-full bg-[#F3F0FF] text-[#5538F5] group-hover:bg-[#5538F5] group-hover:text-white flex items-center justify-center transition-all shadow-2xs">
+                <ArrowRight className="w-3.5 h-3.5" />
+              </div>
+            </div>
+          </div>
+
+          {/* Card 4: Portfolio Studio */}
+          <div
+            onClick={onNavigateToPortfolios}
+            className="bg-white rounded-2xl border border-[#E8E8F3] p-5 flex flex-col justify-between h-36 hover:border-[#5538F5]/40 hover:shadow-sm transition-all cursor-pointer group"
+          >
+            <div className="space-y-3">
+              <div className="w-9 h-9 rounded-xl bg-[#F3F0FF] text-[#5538F5] flex items-center justify-center">
+                <Star className="w-4 h-4 stroke-[2.2]" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-[#111827] group-hover:text-[#5538F5] transition-colors">
+                  Portfolio Studio
+                </h3>
+                <p className="text-xs text-[#64748B] mt-0.5">
+                  Showcase your work
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <div className="w-7 h-7 rounded-full bg-[#F3F0FF] text-[#5538F5] group-hover:bg-[#5538F5] group-hover:text-white flex items-center justify-center transition-all shadow-2xs">
+                <ArrowRight className="w-3.5 h-3.5" />
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
+      {/* 7. PROFILE COMPLETION SECTION */}
+      {/* ===================================================================== */}
+      <section 
+        aria-label="Profile Completion"
+        className="bg-[#F6F4FE] rounded-2xl border border-[#E9E4F8] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
+      >
+        {/* Left Side: Progress Icon + Headings */}
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-[#EDE8FD] text-[#5538F5] flex items-center justify-center shrink-0">
+            <BarChart3 className="w-5 h-5 stroke-[2.2]" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-base font-bold text-[#111827] truncate">
+              Complete your profile
             </h3>
-
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              We are building a direct hiring portal for employers to post openings and source verified candidates with zero recruiter spam. Join the priority waitlist to get notified when public hiring opens.
+            <p className="text-xs text-[#64748B] truncate">
+              Get better job recommendations.
             </p>
           </div>
+        </div>
 
-          {/* Action / Notification Opt-in */}
-          <div className="shrink-0 w-full lg:w-auto">
-            {isNotified ? (
-              <div className="px-5 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2 shadow-xs">
-                <Check className="w-4 h-4 text-emerald-600 stroke-3" />
-                <span>You're on the priority employer list!</span>
+        {/* Middle: Dynamic Progress Bar & Percentage */}
+        <div className="flex items-center gap-3 flex-1 max-w-sm md:max-w-md w-full px-1 sm:px-4">
+          <div className="flex-1 h-2 bg-[#E3DCFA] rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-[#5538F5] rounded-full transition-all duration-700 ease-out"
+              style={{ width: `${completionPercentage}%` }}
+            />
+          </div>
+          <span className="text-xs sm:text-sm font-bold text-[#111827] whitespace-nowrap min-w-[36px] text-right">
+            {completionPercentage}%
+          </span>
+        </div>
+
+        {/* Right Side: Update Profile Button */}
+        <div className="shrink-0 flex justify-end">
+          <button
+            onClick={onNavigateToProfile}
+            className="px-5 py-2 rounded-full border border-[#5538F5] bg-white text-[#5538F5] hover:bg-[#5538F5] hover:text-white text-xs sm:text-sm font-semibold transition-all shadow-2xs cursor-pointer inline-flex items-center gap-1.5 group"
+          >
+            <span>Update Profile</span>
+            <span className="transition-transform group-hover:translate-x-0.5">→</span>
+          </button>
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
+      {/* VIEW ALL TOOLS MODAL (Preserves README Studio & All Modules Access) */}
+      {/* ===================================================================== */}
+      {isViewAllModalOpen && (
+        <div 
+          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setIsViewAllModalOpen(false)}
+        >
+          <div 
+            className="bg-white rounded-3xl border border-[#E8E8F3] max-w-2xl w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+              <div>
+                <h3 className="text-lg font-bold text-[#111827]">All Career Studios & Tools</h3>
+                <p className="text-xs text-[#64748B]">Explore every tool available in your JobMerge suite.</p>
               </div>
-            ) : (
-              <button
-                onClick={handleNotifyMe}
-                className="w-full lg:w-auto px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all active:scale-98"
+              <button 
+                onClick={() => setIsViewAllModalOpen(false)}
+                className="p-1.5 text-gray-400 hover:text-gray-700 rounded-full hover:bg-gray-100 transition-colors"
               >
-                <Bell className="w-4 h-4 text-amber-400" />
-                <span>Notify Me When Live</span>
+                <X className="w-5 h-5" />
               </button>
-            )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-h-[60vh] overflow-y-auto pr-1">
+              
+              <div 
+                onClick={() => { setIsViewAllModalOpen(false); onNavigateToResumeStudio(); }}
+                className="p-4 rounded-2xl border border-gray-100 hover:border-[#5538F5]/40 hover:bg-[#F9F8FE] transition-all cursor-pointer flex items-start gap-3"
+              >
+                <div className="p-2.5 rounded-xl bg-[#F3F0FF] text-[#5538F5] shrink-0">
+                  <FileText className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-[#111827]">Resume Studio</h4>
+                  <p className="text-xs text-[#64748B] mt-0.5">99 ATS-compliant resume templates with AI enhancement.</p>
+                </div>
+              </div>
+
+              <div 
+                onClick={() => { setIsViewAllModalOpen(false); onNavigateToAutoApply(); }}
+                className="p-4 rounded-2xl border border-gray-100 hover:border-[#5538F5]/40 hover:bg-[#F9F8FE] transition-all cursor-pointer flex items-start gap-3"
+              >
+                <div className="p-2.5 rounded-xl bg-[#F3F0FF] text-[#5538F5] shrink-0">
+                  <Bot className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-[#111827]">Auto Apply Engine</h4>
+                  <p className="text-xs text-[#64748B] mt-0.5">Automated multi-portal job application dispatcher.</p>
+                </div>
+              </div>
+
+              <div 
+                onClick={() => { setIsViewAllModalOpen(false); onNavigateToRoadmap(); }}
+                className="p-4 rounded-2xl border border-gray-100 hover:border-[#5538F5]/40 hover:bg-[#F9F8FE] transition-all cursor-pointer flex items-start gap-3"
+              >
+                <div className="p-2.5 rounded-xl bg-[#F3F0FF] text-[#5538F5] shrink-0">
+                  <Compass className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-[#111827]">Career Roadmaps</h4>
+                  <p className="text-xs text-[#64748B] mt-0.5">20+ skill trees and milestone roadmaps for tech roles.</p>
+                </div>
+              </div>
+
+              <div 
+                onClick={() => { setIsViewAllModalOpen(false); onNavigateToPortfolios?.(); }}
+                className="p-4 rounded-2xl border border-gray-100 hover:border-[#5538F5]/40 hover:bg-[#F9F8FE] transition-all cursor-pointer flex items-start gap-3"
+              >
+                <div className="p-2.5 rounded-xl bg-[#F3F0FF] text-[#5538F5] shrink-0">
+                  <Star className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-[#111827]">Portfolio Studio</h4>
+                  <p className="text-xs text-[#64748B] mt-0.5">22 developer & creative portfolio prompts and templates.</p>
+                </div>
+              </div>
+
+              <div 
+                onClick={() => { setIsViewAllModalOpen(false); onNavigateToReadmeStudio?.(); }}
+                className="p-4 rounded-2xl border border-gray-100 hover:border-[#5538F5]/40 hover:bg-[#F9F8FE] transition-all cursor-pointer flex items-start gap-3"
+              >
+                <div className="p-2.5 rounded-xl bg-[#F3F0FF] text-[#5538F5] shrink-0">
+                  <Code2 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-[#111827]">README Studio</h4>
+                  <p className="text-xs text-[#64748B] mt-0.5">69 GitHub profile skins and markdown documentation builders.</p>
+                </div>
+              </div>
+
+              {onNavigateToScoreChecker && (
+                <div 
+                  onClick={() => { setIsViewAllModalOpen(false); onNavigateToScoreChecker(); }}
+                  className="p-4 rounded-2xl border border-gray-100 hover:border-[#5538F5]/40 hover:bg-[#F9F8FE] transition-all cursor-pointer flex items-start gap-3"
+                >
+                  <div className="p-2.5 rounded-xl bg-[#F3F0FF] text-[#5538F5] shrink-0">
+                    <CheckCircle2 className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-[#111827]">Resume Score Checker</h4>
+                    <p className="text-xs text-[#64748B] mt-0.5">ATS scan against target job requirements.</p>
+                  </div>
+                </div>
+              )}
+
+            </div>
           </div>
-
         </div>
-      </div>
-
-      {/* ===================================================================== */}
-      {/* QUICK STATUS BAR / ACCELERATOR LINKS */}
-      {/* ===================================================================== */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-        
-        {/* Score Checker Link */}
-        <div 
-          onClick={onNavigateToScoreChecker}
-          className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-indigo-600 transition-all cursor-pointer flex items-center justify-between shadow-2xs group"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
-                Resume ATS Checker
-              </p>
-              <p className="text-[10px] text-slate-500">Test against 100-pt ATS filter</p>
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
-        </div>
-
-        {/* Profile Manager Link */}
-        <div 
-          onClick={onNavigateToProfile}
-          className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-indigo-600 transition-all cursor-pointer flex items-center justify-between shadow-2xs group"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <Users className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
-                Candidate Profile
-              </p>
-              <p className="text-[10px] text-slate-500">Update skills, experience & role</p>
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
-        </div>
-
-        {/* Dev Portfolios Link */}
-        <div 
-          onClick={onNavigateToPortfolios}
-          className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-emerald-600 transition-all cursor-pointer flex items-center justify-between shadow-2xs group"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <Palette className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-slate-900 group-hover:text-emerald-600 transition-colors">
-                Dev Portfolios
-              </p>
-              <p className="text-[10px] text-slate-500">28+ interactive templates & prompts</p>
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
-        </div>
-
-      </div>
-
-      {/* Auto-Apply 6 Core ATS Style Selector Modal */}
-      <AutoApplyTemplateSelectorModal
-        isOpen={isTemplateModalOpen}
-        onClose={() => setIsTemplateModalOpen(false)}
-        candidateResumeData={candidateMasterData}
-        onSavedPreference={(newPref) => setAutoApplyPref(newPref)}
-      />
+      )}
 
     </div>
   );

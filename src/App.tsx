@@ -6,7 +6,8 @@ import {
   X, AlertCircle, BookmarkCheck, Heart, UserCheck, ShieldCheck, Clock, Lock,
   ChevronDown, ExternalLink, PanelLeftClose, PanelLeftOpen, Sidebar,
   Bell, Mic, TrendingUp, Zap, Target, LayoutDashboard, ChevronLeft,
-  MoreHorizontal, MessageSquare, Video, Filter, Grid, List, Menu, Users, Layers, Bot, Sun, Moon, Code2
+  MoreHorizontal, MessageSquare, Video, Filter, Grid, List, Menu, Users, Layers, Bot, Sun, Moon, Code2,
+  Home, Star, ChevronsLeft, ChevronsRight, Settings
 } from 'lucide-react';
 import { 
   ActiveScreen, Job, UserProfile, SalaryInsight, UserPlanTier 
@@ -194,6 +195,7 @@ export default function App() {
   // Conversion Auth Modal & Plan Selection Modal State
   const [showAuthModal, setShowAuthModal] = useState<boolean>(false);
   const [showPricingModal, setShowPricingModal] = useState<boolean>(false);
+  const [showHelpModal, setShowHelpModal] = useState<boolean>(false);
   const [isOnboardingPlanSelection, setIsOnboardingPlanSelection] = useState<boolean>(false);
   const [showCoverLetterModal, setShowCoverLetterModal] = useState<boolean>(false);
   const [selectedJobForCoverLetter, setSelectedJobForCoverLetter] = useState<Job | null>(null);
@@ -1978,165 +1980,174 @@ export default function App() {
             </div>
           </header>
 
-          {/* Mobile App-Style Bottom Navigation Bar (Resume.io Native Architecture) */}
-          <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-slate-200/90 z-40 px-2 h-16 pb-[env(safe-area-inset-bottom,0px)] flex justify-around items-center shadow-lg select-none">
+          {/* Mobile App-Style Bottom Navigation Bar */}
+          <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-[#E8E8F3] z-40 px-2 h-16 pb-[env(safe-area-inset-bottom,0px)] flex justify-around items-center shadow-lg select-none">
             <button
               onClick={() => { setActiveDashboardTab('Dashboard'); setIsMobileMenuOpen(false); }}
               className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
-                activeDashboardTab === 'Dashboard' ? 'text-[#4f46e5] font-black' : 'text-slate-400 hover:text-slate-700 font-medium'
+                activeDashboardTab === 'Dashboard' ? 'text-[#5538F5] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
               }`}
             >
-              <LayoutDashboard className="w-5 h-5 shrink-0" />
+              <Home className="w-5 h-5 shrink-0" />
               <span className="text-[10px] tracking-tight mt-0.5">Dashboard</span>
-              {activeDashboardTab === 'Dashboard' && <span className="w-1 h-1 rounded-full bg-[#4f46e5] mt-0.5" />}
+              {activeDashboardTab === 'Dashboard' && <span className="w-1 h-1 rounded-full bg-[#5538F5] mt-0.5" />}
             </button>
 
             <button
               onClick={() => { setActiveDashboardTab('JobStudio'); setIsMobileMenuOpen(false); }}
               className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
-                activeDashboardTab === 'JobStudio' ? 'text-[#4f46e5] font-black' : 'text-slate-400 hover:text-slate-700 font-medium'
+                activeDashboardTab === 'JobStudio' ? 'text-[#5538F5] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
               }`}
             >
-              <Sparkles className="w-5 h-5 shrink-0" />
+              <FileText className="w-5 h-5 shrink-0" />
               <span className="text-[10px] tracking-tight mt-0.5">Resume</span>
-              {activeDashboardTab === 'JobStudio' && <span className="w-1 h-1 rounded-full bg-[#4f46e5] mt-0.5" />}
+              {activeDashboardTab === 'JobStudio' && <span className="w-1 h-1 rounded-full bg-[#5538F5] mt-0.5" />}
             </button>
 
             <button
               onClick={() => { setActiveDashboardTab('AutoApply'); setIsMobileMenuOpen(false); }}
               className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
-                activeDashboardTab === 'AutoApply' ? 'text-[#4f46e5] font-black' : 'text-slate-400 hover:text-slate-700 font-medium'
+                activeDashboardTab === 'AutoApply' ? 'text-[#5538F5] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
               }`}
             >
-              <div className="relative">
-                <Bot className={`w-5 h-5 shrink-0 ${activeDashboardTab === 'AutoApply' ? 'text-[#4f46e5]' : ''}`} />
-                <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-500" title="Coming Soon" />
-              </div>
-              <span className="text-[10px] tracking-tight mt-0.5">Auto-Apply</span>
-              {activeDashboardTab === 'AutoApply' && <span className="w-1 h-1 rounded-full bg-[#4f46e5] mt-0.5" />}
-            </button>
-
-            <button
-              onClick={() => { setActiveDashboardTab('Portfolios'); setIsMobileMenuOpen(false); }}
-              className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
-                activeDashboardTab === 'Portfolios' ? 'text-[#4f46e5] font-black' : 'text-slate-400 hover:text-slate-700 font-medium'
-              }`}
-            >
-              <Sparkles className="w-5 h-5 shrink-0" />
-              <span className="text-[10px] tracking-tight mt-0.5">Portfolios</span>
-              {activeDashboardTab === 'Portfolios' && <span className="w-1 h-1 rounded-full bg-[#4f46e5] mt-0.5" />}
-            </button>
-
-            <button
-              onClick={() => { setActiveDashboardTab('ReadmeStudio'); setIsMobileMenuOpen(false); }}
-              className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
-                activeDashboardTab === 'ReadmeStudio' ? 'text-[#4f46e5] font-black' : 'text-slate-400 hover:text-slate-700 font-medium'
-              }`}
-            >
-              <Code2 className="w-5 h-5 shrink-0" />
-              <span className="text-[10px] tracking-tight mt-0.5">README</span>
-              {activeDashboardTab === 'ReadmeStudio' && <span className="w-1 h-1 rounded-full bg-[#4f46e5] mt-0.5" />}
+              <Zap className="w-5 h-5 shrink-0" />
+              <span className="text-[10px] tracking-tight mt-0.5">Auto Apply</span>
+              {activeDashboardTab === 'AutoApply' && <span className="w-1 h-1 rounded-full bg-[#5538F5] mt-0.5" />}
             </button>
 
             <button
               onClick={() => { setActiveDashboardTab('CareerPaths'); setIsMobileMenuOpen(false); }}
               className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
-                activeDashboardTab === 'CareerPaths' ? 'text-[#4f46e5] font-black' : 'text-slate-400 hover:text-slate-700 font-medium'
+                activeDashboardTab === 'CareerPaths' ? 'text-[#5538F5] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
               }`}
             >
               <Compass className="w-5 h-5 shrink-0" />
               <span className="text-[10px] tracking-tight mt-0.5">Roadmaps</span>
-              {activeDashboardTab === 'CareerPaths' && <span className="w-1 h-1 rounded-full bg-[#4f46e5] mt-0.5" />}
+              {activeDashboardTab === 'CareerPaths' && <span className="w-1 h-1 rounded-full bg-[#5538F5] mt-0.5" />}
+            </button>
+
+            <button
+              onClick={() => { setActiveDashboardTab('Portfolios'); setIsMobileMenuOpen(false); }}
+              className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
+                activeDashboardTab === 'Portfolios' ? 'text-[#5538F5] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
+              }`}
+            >
+              <Star className="w-5 h-5 shrink-0" />
+              <span className="text-[10px] tracking-tight mt-0.5">Portfolios</span>
+              {activeDashboardTab === 'Portfolios' && <span className="w-1 h-1 rounded-full bg-[#5538F5] mt-0.5" />}
+            </button>
+
+            <button
+              onClick={() => { setActiveDashboardTab('ReadmeStudio'); setIsMobileMenuOpen(false); }}
+              className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
+                activeDashboardTab === 'ReadmeStudio' ? 'text-[#5538F5] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
+              }`}
+            >
+              <Code2 className="w-5 h-5 shrink-0" />
+              <span className="text-[10px] tracking-tight mt-0.5">README</span>
+              {activeDashboardTab === 'ReadmeStudio' && <span className="w-1 h-1 rounded-full bg-[#5538F5] mt-0.5" />}
             </button>
           </nav>
 
           {/* Mobile Drawer Backdrop */}
           {isMobileMenuOpen && (
             <div 
-              className="lg:hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 transition-opacity"
+              className="lg:hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 transition-opacity"
               onClick={() => setIsMobileMenuOpen(false)}
             />
           )}
 
           {/* Main Navigation Sidebar (Left Column - Mobile Drawer / Desktop Dock) */}
-          <aside className={`bg-white border-r border-gray-200/80 flex flex-col justify-between shrink-0 select-none shadow-xs transition-all duration-300 ${
+          <aside className={`bg-white border-r border-[#E8E8F3] flex flex-col justify-between shrink-0 select-none shadow-xs transition-all duration-300 ease-in-out ${
             isMobileMenuOpen 
               ? 'fixed inset-y-0 left-0 z-50 w-72 p-5 animate-slide-in'
-              : 'hidden lg:flex lg:h-screen lg:fixed lg:top-0 lg:bottom-0 lg:left-0 z-30 ' + (isSidebarCollapsed ? 'lg:w-16 items-center py-5' : 'lg:w-64 p-5')
+              : 'hidden lg:flex lg:h-screen lg:fixed lg:top-0 lg:bottom-0 lg:left-0 z-30 ' + (isSidebarCollapsed ? 'lg:w-20 items-center py-5 px-2.5' : 'lg:w-64 p-5')
           }`}>
             {!isMobileMenuOpen && isSidebarCollapsed ? (
               /* COLLAPSED DOCK SIDEBAR MODE (Desktop only, never inside mobile drawer) */
               <div className="flex flex-col items-center justify-between h-full w-full">
-                <div className="space-y-6 flex flex-col items-center">
+                <div className="space-y-6 flex flex-col items-center w-full">
                   {/* Top Logo Icon (Click expands full sidebar) */}
                   <button 
-                    onClick={() => setIsSidebarCollapsed(prev => !prev)}
-                    className="w-10 h-10 rounded-2xl flex items-center justify-center hover:scale-105 transition-transform cursor-pointer hover:bg-gray-100"
+                    onClick={() => setIsSidebarCollapsed(false)}
+                    className="w-10 h-10 rounded-2xl flex items-center justify-center hover:scale-105 transition-transform cursor-pointer hover:bg-[#F3F0FF]"
                     title="Expand Full Sidebar"
                   >
-                    <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-8 w-auto object-contain" />
+                    <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-8 w-8 object-contain" />
                   </button>
 
                   {/* Vertical Dock Nav Stack */}
-                  <nav className="space-y-3.5 flex flex-col items-center">
+                  <nav className="space-y-2 flex flex-col items-center w-full">
                     <button
                       onClick={() => setActiveDashboardTab('Dashboard')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
                         activeDashboardTab === 'Dashboard'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] shadow-xs'
-                          : 'text-gray-400 hover:text-gray-800 hover:bg-gray-50'
+                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs'
+                          : 'text-[#64748B] hover:text-[#111827] hover:bg-slate-50'
                       }`}
                       title="Dashboard"
                     >
-                      <LayoutDashboard className="w-5 h-5" />
+                      <Home className="w-5 h-5" />
                     </button>
 
                     <button
                       onClick={() => setActiveDashboardTab('JobStudio')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
                         activeDashboardTab === 'JobStudio'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] shadow-xs'
-                          : 'text-gray-400 hover:text-gray-800 hover:bg-gray-50'
+                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs'
+                          : 'text-[#64748B] hover:text-[#111827] hover:bg-slate-50'
                       }`}
-                      title="Resume Studio (99 Templates)"
+                      title="Resume Studio"
                     >
-                      <Zap className="w-5 h-5 text-[#4f46e5]" />
+                      <FileText className="w-5 h-5" />
                     </button>
 
                     <button
                       onClick={() => setActiveDashboardTab('AutoApply')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
                         activeDashboardTab === 'AutoApply'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] shadow-xs'
-                          : 'text-gray-400 hover:text-gray-800 hover:bg-gray-50'
+                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs'
+                          : 'text-[#64748B] hover:text-[#111827] hover:bg-slate-50'
                       }`}
-                      title="Auto Apply Engine"
+                      title="Auto Apply"
                     >
-                      <Bot className="w-5 h-5 text-[#4f46e5]" />
+                      <Zap className="w-5 h-5" />
+                    </button>
+
+                    <button
+                      onClick={() => setActiveDashboardTab('CareerPaths')}
+                      className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
+                        activeDashboardTab === 'CareerPaths'
+                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs'
+                          : 'text-[#64748B] hover:text-[#111827] hover:bg-slate-50'
+                      }`}
+                      title="Career Roadmaps"
+                    >
+                      <Compass className="w-5 h-5" />
                     </button>
 
                     <button
                       onClick={() => setActiveDashboardTab('Portfolios')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
                         activeDashboardTab === 'Portfolios'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] shadow-xs'
-                          : 'text-gray-400 hover:text-gray-800 hover:bg-gray-50'
+                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs'
+                          : 'text-[#64748B] hover:text-[#111827] hover:bg-slate-50'
                       }`}
-                      title="Portfolio Prompt Library (22 Templates)"
+                      title="Portfolio Studio"
                     >
-                      <Sparkles className="w-5 h-5 text-[#4f46e5]" />
+                      <Star className="w-5 h-5" />
                     </button>
 
                     <button
                       onClick={() => setActiveDashboardTab('ReadmeStudio')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
                         activeDashboardTab === 'ReadmeStudio'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] shadow-xs'
-                          : 'text-gray-400 hover:text-gray-800 hover:bg-gray-50'
+                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs'
+                          : 'text-[#64748B] hover:text-[#111827] hover:bg-slate-50'
                       }`}
-                      title="GitHub README Studio (69 Skins)"
+                      title="README Studio"
                     >
-                      <Code2 className="w-5 h-5 text-[#4f46e5]" />
+                      <Code2 className="w-5 h-5" />
                     </button>
 
                     {isAdminUser && (
@@ -2152,19 +2163,41 @@ export default function App() {
                 </div>
 
                 {/* Bottom Dock Controls */}
-                <div className="flex flex-col items-center space-y-4">
-                  <img 
-                    alt={userProfile.name} 
-                    className="w-8 h-8 rounded-full object-cover border border-gray-200 shadow-sm"
-                    src={userProfile.avatarUrl} 
-                  />
-                  {/* Expand Sidebar Button (Chevron Right / >) */}
+                <div className="flex flex-col items-center space-y-3 w-full pt-4 border-t border-[#E8E8F3]">
                   <button
-                    onClick={() => setIsSidebarCollapsed(prev => !prev)}
-                    className="w-8 h-8 bg-gray-100 hover:bg-[#4f46e5] text-gray-500 hover:text-white rounded-full flex items-center justify-center transition-colors cursor-pointer shadow-xs"
+                    onClick={() => setActiveDashboardTab('Profile')}
+                    className="p-2 text-[#64748B] hover:text-[#111827] hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
+                    title="Settings"
+                  >
+                    <Settings className="w-4.5 h-4.5" />
+                  </button>
+
+                  <button
+                    onClick={() => setShowHelpModal(true)}
+                    className="p-2 text-[#64748B] hover:text-[#111827] hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
+                    title="Help & Support"
+                  >
+                    <HelpCircle className="w-4.5 h-4.5" />
+                  </button>
+
+                  <div 
+                    onClick={() => setActiveDashboardTab('Profile')}
+                    className="cursor-pointer relative mt-1"
+                    title={`${userProfile.name || 'Devender'} - ${userProfile.role || 'Software Engineer'}`}
+                  >
+                    <div className="w-8 h-8 rounded-full bg-[#5538F5] text-white font-bold text-xs flex items-center justify-center">
+                      {(userProfile.name || 'D').charAt(0).toUpperCase()}
+                    </div>
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#22C55E] border-2 border-white absolute bottom-0 right-0" />
+                  </div>
+
+                  {/* Expand Sidebar Button (>>) */}
+                  <button
+                    onClick={() => setIsSidebarCollapsed(false)}
+                    className="w-8 h-8 mt-2 bg-slate-100 hover:bg-[#5538F5] text-[#64748B] hover:text-white rounded-full flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
                     title="Expand Full Sidebar"
                   >
-                    <ChevronRight className="w-4.5 h-4.5" />
+                    <ChevronsRight className="w-4 h-4" />
                   </button>
                 </div>
               </div>
@@ -2172,28 +2205,28 @@ export default function App() {
               /* EXPANDED SIDEBAR MODE */
               <div className="flex flex-col justify-between h-full space-y-6">
                 <div className="space-y-6 overflow-y-auto pr-1 scrollbar-none">
-                  {/* Logo Header */}
+                  {/* Top Logo & Brand Header */}
                   <div className="flex items-center justify-between">
                     <button 
                       onClick={() => {
                         if (isMobileMenuOpen) {
                           setIsMobileMenuOpen(false);
                         } else {
-                          setIsSidebarCollapsed(prev => !prev);
+                          setActiveDashboardTab('Dashboard');
                         }
                       }}
-                      className="flex items-center gap-2 focus:outline-none cursor-pointer group"
-                      title={isMobileMenuOpen ? "JobMerge" : "Collapse Sidebar"}
+                      className="flex items-center gap-2.5 focus:outline-none cursor-pointer group"
+                      title="JobMerge Home"
                     >
-                      <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-8 w-auto object-contain group-hover:scale-105 transition-transform" />
-                      <span className="font-extrabold text-xl text-gray-900 tracking-tight font-display font-black">JobMerge</span>
+                      <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-8 w-8 object-contain rounded-xl shadow-2xs group-hover:scale-105 transition-transform" />
+                      <span className="font-extrabold text-xl text-[#111827] tracking-tight">JobMerge</span>
                     </button>
 
-                    {/* Mobile close button (X) vs Desktop collapse button (<) */}
+                    {/* Mobile close button (X) vs Desktop collapse button (<<) */}
                     {isMobileMenuOpen ? (
                       <button 
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
+                        className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
                         title="Close Menu"
                         aria-label="Close Navigation Menu"
                       >
@@ -2201,185 +2234,194 @@ export default function App() {
                       </button>
                     ) : (
                       <button 
-                        onClick={() => setIsSidebarCollapsed(prev => !prev)}
-                        className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer"
-                        title="Collapse Dock Sidebar"
+                        onClick={() => setIsSidebarCollapsed(true)}
+                        className="p-1.5 text-slate-400 hover:text-[#111827] hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+                        title="Collapse Sidebar"
                       >
-                        <ChevronLeft className="w-5 h-5" />
+                        <ChevronsLeft className="w-4.5 h-4.5" />
                       </button>
                     )}
                   </div>
 
-                  {/* Navigation Section */}
-                  <div className="space-y-1">
-                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-3 mb-2">Navigation</p>
+                  {/* Navigation List */}
+                  <nav className="space-y-1">
                     
+                    {/* 1. Dashboard */}
                     <button
                       onClick={() => { setActiveDashboardTab('Dashboard'); setIsMobileMenuOpen(false); }}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                         activeDashboardTab === 'Dashboard'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
-                          : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
+                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs font-bold'
+                          : 'text-[#475569] hover:text-[#111827] hover:bg-[#F8F8FC]'
                       }`}
                     >
-                      <div className="flex items-center gap-3">
-                        <LayoutDashboard className="w-4 h-4" />
-                        <span>Dashboard</span>
-                      </div>
+                      <Home className="w-4.5 h-4.5 shrink-0" />
+                      <span>Dashboard</span>
                     </button>
 
+                    {/* 2. Resume Studio */}
                     <button
                       onClick={() => { setActiveDashboardTab('JobStudio'); setIsMobileMenuOpen(false); }}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                         activeDashboardTab === 'JobStudio'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
-                          : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
+                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs font-bold'
+                          : 'text-[#475569] hover:text-[#111827] hover:bg-[#F8F8FC]'
                       }`}
                     >
-                      <div className="flex items-center gap-3">
-                        <Zap className="w-4 h-4 text-[#4f46e5]" />
-                        <span>Resume Studio</span>
-                      </div>
-                      <span className="px-2 py-0.5 bg-indigo-50 text-[#4f46e5] border border-indigo-100 rounded-full text-[10px] font-black">99 Tpls</span>
+                      <FileText className="w-4.5 h-4.5 shrink-0" />
+                      <span>Resume Studio</span>
                     </button>
 
+                    {/* 3. Auto Apply */}
                     <button
                       onClick={() => { setActiveDashboardTab('AutoApply'); setIsMobileMenuOpen(false); }}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                         activeDashboardTab === 'AutoApply'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
-                          : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs font-bold'
+                          : 'text-[#475569] hover:text-[#111827] hover:bg-[#F8F8FC]'
                       }`}
                     >
-                      <div className="flex items-center gap-3">
-                        <Bot className="w-4 h-4 text-[#4f46e5]" />
-                        <span>Auto Apply</span>
-                      </div>
-                      <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[10px] font-black">Beta</span>
+                      <Zap className="w-4.5 h-4.5 shrink-0" />
+                      <span>Auto Apply</span>
                     </button>
 
+                    {/* 4. Career Roadmaps */}
+                    <button
+                      onClick={() => { setActiveDashboardTab('CareerPaths'); setIsMobileMenuOpen(false); }}
+                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
+                        activeDashboardTab === 'CareerPaths'
+                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs font-bold'
+                          : 'text-[#475569] hover:text-[#111827] hover:bg-[#F8F8FC]'
+                      }`}
+                    >
+                      <Compass className="w-4.5 h-4.5 shrink-0" />
+                      <span>Career Roadmaps</span>
+                    </button>
+
+                    {/* 5. Portfolio Studio */}
                     <button
                       onClick={() => { setActiveDashboardTab('Portfolios'); setIsMobileMenuOpen(false); }}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                         activeDashboardTab === 'Portfolios'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
-                          : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs font-bold'
+                          : 'text-[#475569] hover:text-[#111827] hover:bg-[#F8F8FC]'
                       }`}
                     >
-                      <div className="flex items-center gap-3">
-                        <Sparkles className="w-4 h-4 text-[#4f46e5]" />
-                        <span>Portfolios</span>
-                      </div>
-                      <span className="px-2 py-0.5 bg-indigo-50 text-[#4f46e5] border border-indigo-100 rounded-full text-[10px] font-black">22 Tpls</span>
+                      <Star className="w-4.5 h-4.5 shrink-0" />
+                      <span>Portfolio Studio</span>
                     </button>
 
+                    {/* 6. README Studio */}
                     <button
                       onClick={() => { setActiveDashboardTab('ReadmeStudio'); setIsMobileMenuOpen(false); }}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                         activeDashboardTab === 'ReadmeStudio'
-                          ? 'bg-[#4f46e5]/10 text-[#4f46e5] font-extrabold shadow-xs'
-                          : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs font-bold'
+                          : 'text-[#475569] hover:text-[#111827] hover:bg-[#F8F8FC]'
                       }`}
                     >
-                      <div className="flex items-center gap-3">
-                        <Code2 className="w-4 h-4 text-[#4f46e5]" />
-                        <span>README Studio</span>
-                      </div>
-                      <span className="px-2 py-0.5 bg-indigo-50 text-[#4f46e5] border border-indigo-100 rounded-full text-[10px] font-black">69 Skins</span>
+                      <Code2 className="w-4.5 h-4.5 shrink-0" />
+                      <span>README Studio</span>
                     </button>
 
                     {/* Admin Console Switcher (Only visible when authenticated as Super Admin) */}
                     {isAdminUser && (
                       <button
                         onClick={() => { setActiveScreen('AdminDashboard'); setIsMobileMenuOpen(false); }}
-                        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold text-slate-700 hover:text-indigo-600 hover:bg-amber-50/60 transition-all cursor-pointer border border-transparent hover:border-amber-200"
+                        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-slate-700 hover:text-indigo-600 hover:bg-amber-50/60 transition-all cursor-pointer"
                       >
                         <div className="flex items-center gap-3">
-                          <ShieldCheck className="w-4 h-4 text-amber-500" />
+                          <ShieldCheck className="w-4.5 h-4.5 text-amber-500" />
                           <span>Admin Console</span>
                         </div>
                         <span className="px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-[9px] font-black">Super Admin</span>
                       </button>
                     )}
-
-                    {/* VIP Unlimited Plan Widget Card */}
-                    <div className="my-3 p-3.5 bg-gradient-to-br from-indigo-50/90 via-indigo-50/50 to-indigo-100/60 border border-indigo-100 rounded-2xl space-y-2.5 shadow-xs">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[9px] font-black uppercase text-indigo-700 tracking-wider">VIP Accelerator Plan</span>
-                        <span className="px-2 py-0.5 bg-emerald-100 border border-emerald-300 text-emerald-800 text-[9px] font-black rounded-full">100% Free</span>
-                      </div>
-                      <div className="space-y-1 text-[11px] font-bold text-gray-700">
-                        <div className="flex justify-between">
-                          <span>📄 Resume Limit:</span>
-                          <strong className="text-emerald-700">Unlimited</strong>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>🚀 Auto Applications:</span>
-                          <strong className="text-indigo-700">Unlimited</strong>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => setShowPricingModal(true)}
-                        className="w-full py-2 bg-[#4f46e5] hover:bg-[#3f37c9] text-white rounded-xl text-xs font-black shadow-xs cursor-pointer flex items-center justify-center gap-1.5 transition-all active:scale-98"
-                      >
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span>Plan Details & Status</span>
-                      </button>
-                    </div>
-                  </div>
+                  </nav>
                 </div>
 
-                {/* Footer User Profile Block */}
-                <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
+                {/* Bottom Section: Settings + Help & Support + User Profile Card */}
+                <div className="pt-4 border-t border-[#E8E8F3] space-y-1">
+                  
+                  {/* Settings */}
+                  <button
+                    onClick={() => { setActiveDashboardTab('Profile'); setIsMobileMenuOpen(false); }}
+                    className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
+                      activeDashboardTab === 'Profile'
+                        ? 'bg-[#F0EEFF] text-[#5538F5] font-bold'
+                        : 'text-[#475569] hover:text-[#111827] hover:bg-[#F8F8FC]'
+                    }`}
+                  >
+                    <Settings className="w-4.5 h-4.5 text-[#64748B]" />
+                    <span>Settings</span>
+                  </button>
+
+                  {/* Help & Support */}
+                  <button
+                    onClick={() => { setShowHelpModal(true); setIsMobileMenuOpen(false); }}
+                    className="w-full flex items-center gap-3 px-3.5 py-2 rounded-2xl text-xs font-semibold text-[#475569] hover:text-[#111827] hover:bg-[#F8F8FC] transition-all cursor-pointer"
+                  >
+                    <HelpCircle className="w-4.5 h-4.5 text-[#64748B]" />
+                    <span>Help & Support</span>
+                  </button>
+
+                  {/* User Profile Card */}
                   <div 
                     onClick={() => { setActiveDashboardTab('Profile'); setIsMobileMenuOpen(false); }}
-                    className="flex items-center gap-3 min-w-0 cursor-pointer hover:opacity-80 transition-opacity"
+                    className="mt-2 p-2.5 rounded-2xl border border-[#E8E8F3] bg-white hover:bg-slate-50 transition-colors flex items-center justify-between cursor-pointer group"
                   >
-                    <div className="relative shrink-0">
-                      <img 
-                        alt={userProfile.name} 
-                        className="w-9 h-9 rounded-full object-cover border border-gray-200 shadow-inner"
-                        src={userProfile.avatarUrl} 
-                      />
-                      <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1">
-                        <p className="text-xs font-black text-gray-900 truncate">{userProfile.name}</p>
-                        <CheckCircle2 className="w-3 h-3 text-[#4f46e5] shrink-0" />
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="relative shrink-0">
+                        {userProfile.avatarUrl ? (
+                          <img 
+                            alt={userProfile.name} 
+                            className="w-8 h-8 rounded-full object-cover border border-[#E8E8F3]"
+                            src={userProfile.avatarUrl} 
+                          />
+                        ) : (
+                          <div className="w-8 h-8 rounded-full bg-[#5538F5] text-white font-bold text-xs flex items-center justify-center">
+                            {(userProfile.name || 'D').charAt(0).toUpperCase()}
+                          </div>
+                        )}
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#22C55E] border-2 border-white absolute bottom-0 right-0" />
                       </div>
-                      <p className="text-[10px] text-gray-400 font-bold truncate">{userProfile.role}</p>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-[#111827] truncate leading-tight">
+                          {userProfile.name || 'Devender'}
+                        </p>
+                        <p className="text-[11px] text-[#64748B] truncate leading-tight mt-0.5">
+                          {userProfile.role || 'Software Engineer'}
+                        </p>
+                      </div>
                     </div>
+                    <ChevronRight className="w-4 h-4 text-[#94A3B8] group-hover:text-[#111827] transition-colors shrink-0" />
                   </div>
 
-                  <button 
-                    onClick={handleLogout}
-                    className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors cursor-pointer"
-                    title="Sign Out"
-                  >
-                    <LogOut className="w-4 h-4" />
-                  </button>
                 </div>
               </div>
             )}
           </aside>
 
-          {/* Main Workspace Column with Engaging Editorial Header */}
-          <div className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ${
-            isSidebarCollapsed ? 'lg:ml-16' : 'lg:ml-64'
+          {/* Main Workspace Column */}
+          <div className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out ${
+            isSidebarCollapsed ? 'lg:ml-20' : 'lg:ml-64'
           }`}>
-            {/* Unified Engaging Global Workspace Header */}
+            {/* Unified Compact Workspace Header */}
             <GlobalWorkspaceHeader
               workspaceKey={getWorkspaceKey(activeDashboardTab)}
               userProfile={userProfile}
               onNavigateToProfile={() => setActiveDashboardTab('Profile')}
               onOpenPricing={() => { setIsOnboardingPlanSelection(false); setShowPricingModal(true); }}
               onLogout={handleLogout}
+              onNavigateTab={(tab) => {
+                setActiveDashboardTab(tab as any);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               contextualAction={getWorkspaceContextualAction(activeDashboardTab)}
             />
 
             {/* Main Workspace Content Area */}
-            <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full max-w-full flex flex-col space-y-6 lg:overflow-y-auto pb-32 sm:pb-36 md:pb-10 lg:pb-8">
+            <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full max-w-full flex flex-col space-y-6 lg:overflow-y-auto pb-32 sm:pb-36 md:pb-10 lg:pb-8 bg-[#FAFAFE]">
 
             {/* Full Dashboard View */}
             {activeDashboardTab === 'Dashboard' && (
@@ -2393,6 +2435,7 @@ export default function App() {
                   onNavigateToProfile={() => setActiveDashboardTab('Profile')}
                   onNavigateToSaved={() => setActiveDashboardTab('Saved')}
                   onNavigateToScoreChecker={() => setActiveDashboardTab('ResumeScoreChecker')}
+                  onNavigateToReadmeStudio={() => setActiveDashboardTab('ReadmeStudio')}
                 />
               </ErrorBoundary>
             )}
@@ -3563,6 +3606,63 @@ export default function App() {
         currentPlan={userProfile.plan || 'Free'}
         isOnboarding={isOnboardingPlanSelection}
       />
+
+      {/* Help & Support Modal */}
+      {showHelpModal && (
+        <div 
+          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setShowHelpModal(false)}
+        >
+          <div 
+            className="bg-white rounded-3xl border border-[#E8E8F3] max-w-md w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-[#F3F0FF] text-[#5538F5] flex items-center justify-center">
+                  <HelpCircle className="w-4.5 h-4.5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-[#111827]">Help & Support</h3>
+                  <p className="text-xs text-[#64748B]">We're here to accelerate your career.</p>
+                </div>
+              </div>
+              <button 
+                onClick={() => setShowHelpModal(false)}
+                className="p-1.5 text-gray-400 hover:text-gray-700 rounded-full hover:bg-gray-100 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs text-[#475569]">
+              <div className="p-3.5 rounded-2xl bg-[#F8F7FF] border border-[#EBE6FD] space-y-1">
+                <p className="font-bold text-[#111827]">Direct Email Assistance</p>
+                <p className="text-[11px] text-[#64748B]">Questions about resumes, auto-apply, or portfolios?</p>
+                <a href="mailto:support@jobmerge.com" className="text-[#5538F5] font-semibold hover:underline block pt-1">
+                  support@jobmerge.com
+                </a>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
+                <p className="font-bold text-[#111827]">Quick Guides</p>
+                <ul className="space-y-1 text-[11px] text-[#64748B]">
+                  <li>• ATS Resume standards: Single-column formats have a 99% ATS parse rate.</li>
+                  <li>• Auto Apply: Requires connecting the JobMerge Chrome Extension.</li>
+                  <li>• Roadmaps: Track milestone progress and save custom goals.</li>
+                </ul>
+              </div>
+            </div>
+
+            <button
+              onClick={() => setShowHelpModal(false)}
+              className="w-full py-2.5 bg-[#5538F5] hover:bg-[#472ce3] text-white rounded-xl text-xs font-semibold transition-all cursor-pointer shadow-xs"
+            >
+              Got it, thanks!
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* AI Cover Letter Studio Modal */}
       <CoverLetterGenerator
