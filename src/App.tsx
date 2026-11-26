@@ -2365,6 +2365,25 @@ export default function App() {
                     <span>Help & Support</span>
                   </button>
 
+                  {/* Go Premium Sidebar Card */}
+                  <div
+                    onClick={() => { setIsOnboardingPlanSelection(false); setShowPricingModal(true); setIsMobileMenuOpen(false); }}
+                    className="mt-3 p-4 rounded-2xl bg-gradient-to-br from-[#F6F3FF] to-[#EDE8FE] border border-[#E4DCFC] text-center relative cursor-pointer group hover:border-[#5538F5]/35 transition-all"
+                  >
+                    <div className="w-8 h-8 mx-auto mb-2 rounded-xl bg-white/80 border border-[#E4DCFC] flex items-center justify-center shadow-2xs">
+                      <Sparkles className="w-4 h-4 text-[#5538F5]" />
+                    </div>
+                    <p className="text-xs font-bold text-[#111827]">Go Premium</p>
+                    <p className="text-[11px] text-[#64748B] mt-0.5 leading-snug">
+                      Unlock more powerful features
+                    </p>
+                    <div className="mt-2.5 flex justify-end">
+                      <span className="w-6 h-6 rounded-full bg-[#E5DEFF] text-[#5538F5] group-hover:bg-[#5538F5] group-hover:text-white flex items-center justify-center transition-colors">
+                        <ArrowRight className="w-3 h-3" />
+                      </span>
+                    </div>
+                  </div>
+
                   {/* User Profile Card */}
                   <div 
                     onClick={() => { setActiveDashboardTab('Profile'); setIsMobileMenuOpen(false); }}
@@ -2436,6 +2455,7 @@ export default function App() {
                   onNavigateToSaved={() => setActiveDashboardTab('Saved')}
                   onNavigateToScoreChecker={() => setActiveDashboardTab('ResumeScoreChecker')}
                   onNavigateToReadmeStudio={() => setActiveDashboardTab('ReadmeStudio')}
+                  onOpenPricing={() => { setIsOnboardingPlanSelection(false); setShowPricingModal(true); }}
                 />
               </ErrorBoundary>
             )}

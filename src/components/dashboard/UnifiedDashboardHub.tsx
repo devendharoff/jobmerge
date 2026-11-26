@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { 
   Zap, ArrowRight, FileText, Compass, Star, BarChart3, 
-  X, ExternalLink, Bot, Code2, Sparkles, CheckCircle2, ChevronRight
+  X, Bot, Code2, Sparkles, CheckCircle2, Map, Briefcase, Bookmark
 } from 'lucide-react';
 import { UserProfile } from '../../types';
 
@@ -15,6 +15,7 @@ interface UnifiedDashboardHubProps {
   onNavigateToSaved?: () => void;
   onNavigateToScoreChecker?: () => void;
   onNavigateToReadmeStudio?: () => void;
+  onOpenPricing?: () => void;
 }
 
 function computeProfileCompleteness(profile: UserProfile): number {
@@ -39,7 +40,8 @@ export default function UnifiedDashboardHub({
   onNavigateToProfile,
   onNavigateToSaved,
   onNavigateToScoreChecker,
-  onNavigateToReadmeStudio
+  onNavigateToReadmeStudio,
+  onOpenPricing
 }: UnifiedDashboardHubProps) {
   const [isViewAllModalOpen, setIsViewAllModalOpen] = useState(false);
 
@@ -51,307 +53,173 @@ export default function UnifiedDashboardHub({
     return trimmed.split(' ')[0];
   }, [userProfile?.name]);
 
-  // Actual profile completion percentage (not hardcoded)
+  // Actual profile completion percentage
   const completionPercentage = useMemo(() => {
     return computeProfileCompleteness(userProfile);
   }, [userProfile]);
 
-  // Determine if a resume has already been completed by the user
-  const hasResume = useMemo(() => {
+  // Read real saved/explored counts from localStorage when available
+  const progressMetrics = useMemo(() => {
+    let savedJobs = 0;
+    let roadmapsViewed = 0;
+    let jobsExplored = 0;
     try {
       if (typeof window !== 'undefined') {
-        const raw = localStorage.getItem('jobmerge_goresume_resumes_v3');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return true;
+        const savedRaw = localStorage.getItem('jobmerge_saved_jobs');
+        if (savedRaw) {
+          const parsed = JSON.parse(savedRaw);
+          if (Array.isArray(parsed)) savedJobs = parsed.length;
         }
-        if (userProfile.resumeText && userProfile.resumeText.trim().length > 30) return true;
+        const roadmapRaw = localStorage.getItem('jobmerge_viewed_roadmaps');
+        if (roadmapRaw) {
+          const parsed = JSON.parse(roadmapRaw);
+          if (Array.isArray(parsed)) roadmapsViewed = parsed.length;
+        }
+        const appliedRaw = localStorage.getItem('jobmerge_applied_jobs');
+        if (appliedRaw) {
+          const parsed = JSON.parse(appliedRaw);
+          if (Array.isArray(parsed)) jobsExplored = parsed.length;
+        }
       }
     } catch (_) {}
-    return false;
-  }, [userProfile.resumeText]);
-
-  // Dynamic hero configuration based on user progression
-  const heroConfig = useMemo(() => {
-    if (!hasResume) {
-      return {
-        heading: 'Create Your Resume',
-        subtitle: 'Build a professional, ATS-ready resume in minutes with AI.',
-        buttonText: 'Start Now',
-        previewBadge: 'AI Builder',
-        onAction: onNavigateToResumeStudio
-      };
-    }
-    if (completionPercentage < 80) {
-      return {
-        heading: 'Tailor Your Resume',
-        subtitle: 'Customize your resume for your target roles with AI.',
-        buttonText: 'Start Now',
-        previewBadge: '98% ATS Match',
-        onAction: onNavigateToResumeStudio
-      };
-    }
     return {
-      heading: 'Start Applying',
-      subtitle: 'Apply with one click across top job portals with AI.',
-      buttonText: 'Start Now',
-      previewBadge: 'Auto-Apply Ready',
-      onAction: onNavigateToAutoApply
+      jobsExplored: jobsExplored > 0 ? `${jobsExplored}+` : '0',
+      savedJobs,
+      roadmapsViewed
     };
-  }, [hasResume, completionPercentage, onNavigateToResumeStudio, onNavigateToAutoApply]);
+  }, []);
+
+  // SVG Circular Progress Ring geometry
+  const ringSize = 84;
+  const strokeWidth = 8;
+  const radius = (ringSize - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (completionPercentage / 100) * circumference;
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-7 animate-fade-in text-[#111827]">
+    <div className="relative w-full max-w-7xl mx-auto space-y-7 animate-fade-in text-[#111827]">
       
-      {/* ===================================================================== */}
-      {/* 4. WELCOME SECTION */}
-      {/* ===================================================================== */}
-      <div className="space-y-1">
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827]">
-          Good morning, {firstName} 👋
-        </h1>
-        <p className="text-sm sm:text-base text-[#64748B] font-normal">
-          Let's take the next step in your career journey.
-        </p>
+      {/* Subtle Top-Right Atmospheric Lavender Swooshes */}
+      <div className="pointer-events-none fixed top-14 right-0 w-[520px] h-[340px] overflow-hidden -z-0 opacity-70 hidden md:block">
+        <svg viewBox="0 0 520 340" fill="none" className="w-full h-full">
+          <defs>
+            <linearGradient id="swoosh1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#DDD6FE" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#EDE9FE" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="swoosh2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#C4B5FD" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#F5F3FF" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d="M120 -40 C 260 60, 320 220, 560 180 L 560 -40 Z" fill="url(#swoosh1)" />
+          <path d="M220 340 C 280 180, 410 110, 560 130 L 560 340 Z" fill="url(#swoosh2)" />
+        </svg>
       </div>
 
       {/* ===================================================================== */}
-      {/* 5. MAIN HERO — YOUR NEXT STEP (SPLIT BENTO) */}
+      {/* 1. OPEN WELCOME HEADER (NO BOX) */}
       {/* ===================================================================== */}
-      <section 
-        aria-label="Your Next Step"
-        className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch"
-      >
-        {/* Left: High-Contrast Primary Action Card */}
-        <div className="lg:col-span-7 relative overflow-hidden rounded-[20px] bg-gradient-to-br from-[#4B2EEB] via-[#5538F5] to-[#6E52FF] p-6 sm:p-8 text-white shadow-[0_14px_34px_-10px_rgba(85,56,245,0.4)] flex flex-col justify-between">
-          {/* Subtle Ambient Highlight */}
-          <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-white/10 blur-3xl pointer-events-none" />
-          <div className="absolute -left-10 -bottom-16 w-48 h-48 rounded-full bg-indigo-950/20 blur-2xl pointer-events-none" />
-
-          <div className="relative z-10 space-y-3">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold backdrop-blur-xs">
-              <Zap className="w-3.5 h-3.5 fill-white text-white" />
-              <span>Your next step</span>
-            </div>
-
-            <h2 className="text-2xl sm:text-3xl lg:text-[32px] font-extrabold text-white tracking-tight leading-tight">
-              {heroConfig.heading}
-            </h2>
-
-            <p className="text-sm sm:text-[15px] text-white/85 font-normal leading-relaxed max-w-md">
-              {heroConfig.subtitle}
-            </p>
-          </div>
-
-          <div className="relative z-10 pt-6 flex flex-wrap items-center gap-4">
-            <button
-              onClick={heroConfig.onAction}
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-white hover:bg-[#F5F3FF] active:scale-[0.98] text-[#5538F5] text-sm font-bold rounded-full shadow-sm hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group"
-            >
-              <span>{heroConfig.buttonText}</span>
-              <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-            </button>
-
-            <span className="text-xs font-medium text-white/80 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-white/90" />
-              <span>ATS-ready &amp; AI-tailored</span>
-            </span>
-          </div>
+      <section aria-label="Welcome" className="relative z-10 pt-2 pb-1 space-y-3">
+        <div className="space-y-1.5">
+          <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-extrabold tracking-tight text-[#111827] leading-tight">
+            Good morning, {firstName} 👋
+          </h1>
+          <p className="text-sm sm:text-base text-[#64748B] font-normal">
+            Let's take the next step in your career journey.
+          </p>
         </div>
 
-        {/* Right: Clean Readiness Checklist Card */}
-        <div className="lg:col-span-5 bg-white rounded-[20px] border border-[#E8E8F3] p-5 sm:p-6 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#F1EFFA]">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
-              Career Readiness
-            </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#F3F0FF] text-[#5538F5] text-[11px] font-bold">
-              {heroConfig.previewBadge}
-            </span>
-          </div>
-
-          <div className="space-y-2.5 my-3.5">
-            {/* Step 1: Profile */}
-            <button
-              type="button"
-              onClick={onNavigateToProfile}
-              className="w-full flex items-center justify-between p-2.5 rounded-xl bg-[#FAFAFE] hover:bg-[#F4F0FF]/70 border border-[#EEEDF6] transition-colors cursor-pointer text-left group"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
-                  completionPercentage >= 80 ? 'bg-emerald-100 text-emerald-600' : 'bg-[#EDE8FE] text-[#5538F5]'
-                }`}>
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                </div>
-                <span className="text-xs font-semibold text-[#111827] truncate">Profile &amp; Skills</span>
-              </div>
-              <span className="text-[11px] font-bold text-[#64748B] group-hover:text-[#5538F5] shrink-0">
-                {completionPercentage}%
-              </span>
-            </button>
-
-            {/* Step 2: Master Resume */}
-            <button
-              type="button"
-              onClick={onNavigateToResumeStudio}
-              className="w-full flex items-center justify-between p-2.5 rounded-xl bg-[#FAFAFE] hover:bg-[#F4F0FF]/70 border border-[#EEEDF6] transition-colors cursor-pointer text-left group"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
-                  hasResume ? 'bg-emerald-100 text-emerald-600' : 'bg-[#EDE8FE] text-[#5538F5]'
-                }`}>
-                  <FileText className="w-3.5 h-3.5" />
-                </div>
-                <span className="text-xs font-semibold text-[#111827] truncate">
-                  {hasResume ? 'Master Resume Ready' : 'Create Master Resume'}
-                </span>
-              </div>
-              <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#5538F5] shrink-0" />
-            </button>
-
-            {/* Step 3: Tailor & Apply */}
-            <button
-              type="button"
-              onClick={heroConfig.onAction}
-              className="w-full flex items-center justify-between p-2.5 rounded-xl bg-[#F6F4FE] hover:bg-[#EDE8FE] border border-[#DFD8FC] transition-colors cursor-pointer text-left group"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-6 h-6 rounded-full bg-[#5538F5] text-white flex items-center justify-center shrink-0">
-                  <Zap className="w-3.5 h-3.5" />
-                </div>
-                <span className="text-xs font-bold text-[#5538F5] truncate">
-                  {heroConfig.heading}
-                </span>
-              </div>
-              <ArrowRight className="w-3.5 h-3.5 text-[#5538F5] transition-transform group-hover:translate-x-0.5 shrink-0" />
-            </button>
-          </div>
-
-          <p className="text-[11px] text-[#64748B] truncate pt-1">
-            Tailor keywords for each role before launching Auto Apply.
-          </p>
+        <div className="pt-1">
+          <button
+            onClick={() => setIsViewAllModalOpen(true)}
+            className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#5538F5] hover:bg-[#472ce3] active:scale-[0.98] text-white text-sm font-semibold rounded-full shadow-[0_8px_22px_-4px_rgba(85,56,245,0.45)] hover:shadow-[0_10px_26px_-4px_rgba(85,56,245,0.55)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group"
+          >
+            <span>Explore Tools</span>
+            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+          </button>
         </div>
       </section>
 
       {/* ===================================================================== */}
-      {/* 6. QUICK ACCESS SECTION */}
+      {/* 2. YOUR CAREER TOOLS (3-COLUMN BENTO ROW) */}
       {/* ===================================================================== */}
-      <section aria-label="Quick Access" className="space-y-3.5">
-        
-        {/* Section Heading & View All Link */}
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg sm:text-xl font-bold text-[#111827]">
-            Quick Access
+      <section aria-label="Your Career Tools" className="relative z-10 space-y-3.5">
+        <div className="flex items-center gap-2">
+          <Sparkles className="w-4 h-4 text-[#5538F5] fill-[#5538F5]" />
+          <h2 className="text-base sm:text-lg font-bold text-[#111827]">
+            Your Career Tools
           </h2>
-          <button
-            onClick={() => setIsViewAllModalOpen(true)}
-            className="text-xs sm:text-sm font-semibold text-[#5538F5] hover:text-[#472ce3] transition-colors cursor-pointer flex items-center gap-1 group"
-          >
-            <span>View all</span>
-            <span className="transition-transform group-hover:translate-x-0.5">→</span>
-          </button>
         </div>
 
-        {/* Four Compact Horizontal Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
           
           {/* Card 1: Resume Studio */}
           <div
             onClick={onNavigateToResumeStudio}
-            className="bg-white rounded-2xl border border-[#E8E8F3] p-5 flex flex-col justify-between h-36 hover:border-[#5538F5]/40 hover:shadow-sm transition-all cursor-pointer group"
+            className="bg-white rounded-2xl border border-[#E8E8F3] p-5 flex items-center justify-between gap-4 hover:border-[#5538F5]/40 hover:shadow-sm transition-all cursor-pointer group"
           >
-            <div className="space-y-3">
-              <div className="w-9 h-9 rounded-xl bg-[#F3F0FF] text-[#5538F5] flex items-center justify-center">
-                <FileText className="w-4 h-4 stroke-[2.2]" />
+            <div className="space-y-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-[#F3F0FF] text-[#5538F5] flex items-center justify-center">
+                <FileText className="w-4.5 h-4.5 stroke-[2.2]" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#111827] group-hover:text-[#5538F5] transition-colors">
+                <h3 className="text-sm sm:text-[15px] font-bold text-[#111827] group-hover:text-[#5538F5] transition-colors">
                   Resume Studio
                 </h3>
-                <p className="text-xs text-[#64748B] mt-0.5">
-                  Build & tailor resumes
+                <p className="text-xs text-[#64748B] mt-0.5 truncate">
+                  Build &amp; tailor your resume with AI
                 </p>
               </div>
             </div>
-            <div className="flex justify-end">
-              <div className="w-7 h-7 rounded-full bg-[#F3F0FF] text-[#5538F5] group-hover:bg-[#5538F5] group-hover:text-white flex items-center justify-center transition-all shadow-2xs">
-                <ArrowRight className="w-3.5 h-3.5" />
-              </div>
+            <div className="w-8 h-8 rounded-full bg-[#F5F3FF] text-[#5538F5] group-hover:bg-[#5538F5] group-hover:text-white flex items-center justify-center transition-all shrink-0 self-end sm:self-center">
+              <ArrowRight className="w-3.5 h-3.5" />
             </div>
           </div>
 
           {/* Card 2: Auto Apply */}
           <div
             onClick={onNavigateToAutoApply}
-            className="bg-white rounded-2xl border border-[#E8E8F3] p-5 flex flex-col justify-between h-36 hover:border-[#5538F5]/40 hover:shadow-sm transition-all cursor-pointer group"
+            className="bg-white rounded-2xl border border-[#E8E8F3] p-5 flex items-center justify-between gap-4 hover:border-[#5538F5]/40 hover:shadow-sm transition-all cursor-pointer group"
           >
-            <div className="space-y-3">
-              <div className="w-9 h-9 rounded-xl bg-[#F3F0FF] text-[#5538F5] flex items-center justify-center">
-                <Zap className="w-4 h-4 fill-[#5538F5] text-[#5538F5]" />
+            <div className="space-y-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-[#F3F0FF] text-[#5538F5] flex items-center justify-center">
+                <Zap className="w-4.5 h-4.5 fill-[#5538F5] text-[#5538F5]" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#111827] group-hover:text-[#5538F5] transition-colors">
+                <h3 className="text-sm sm:text-[15px] font-bold text-[#111827] group-hover:text-[#5538F5] transition-colors">
                   Auto Apply
                 </h3>
-                <p className="text-xs text-[#64748B] mt-0.5">
-                  Apply with one click
+                <p className="text-xs text-[#64748B] mt-0.5 truncate">
+                  Apply to jobs with one click
                 </p>
               </div>
             </div>
-            <div className="flex justify-end">
-              <div className="w-7 h-7 rounded-full bg-[#F3F0FF] text-[#5538F5] group-hover:bg-[#5538F5] group-hover:text-white flex items-center justify-center transition-all shadow-2xs">
-                <ArrowRight className="w-3.5 h-3.5" />
-              </div>
+            <div className="w-8 h-8 rounded-full bg-[#F5F3FF] text-[#5538F5] group-hover:bg-[#5538F5] group-hover:text-white flex items-center justify-center transition-all shrink-0 self-end sm:self-center">
+              <ArrowRight className="w-3.5 h-3.5" />
             </div>
           </div>
 
           {/* Card 3: Career Roadmaps */}
           <div
             onClick={onNavigateToRoadmap}
-            className="bg-white rounded-2xl border border-[#E8E8F3] p-5 flex flex-col justify-between h-36 hover:border-[#5538F5]/40 hover:shadow-sm transition-all cursor-pointer group"
+            className="bg-white rounded-2xl border border-[#E8E8F3] p-5 flex items-center justify-between gap-4 hover:border-[#5538F5]/40 hover:shadow-sm transition-all cursor-pointer group"
           >
-            <div className="space-y-3">
-              <div className="w-9 h-9 rounded-xl bg-[#F3F0FF] text-[#5538F5] flex items-center justify-center">
-                <Compass className="w-4 h-4 stroke-[2.2]" />
+            <div className="space-y-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-[#F3F0FF] text-[#5538F5] flex items-center justify-center">
+                <Map className="w-4.5 h-4.5 stroke-[2.2]" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#111827] group-hover:text-[#5538F5] transition-colors">
+                <h3 className="text-sm sm:text-[15px] font-bold text-[#111827] group-hover:text-[#5538F5] transition-colors">
                   Career Roadmaps
                 </h3>
-                <p className="text-xs text-[#64748B] mt-0.5">
-                  Plan your growth
+                <p className="text-xs text-[#64748B] mt-0.5 truncate">
+                  Plan your career step by step
                 </p>
               </div>
             </div>
-            <div className="flex justify-end">
-              <div className="w-7 h-7 rounded-full bg-[#F3F0FF] text-[#5538F5] group-hover:bg-[#5538F5] group-hover:text-white flex items-center justify-center transition-all shadow-2xs">
-                <ArrowRight className="w-3.5 h-3.5" />
-              </div>
-            </div>
-          </div>
-
-          {/* Card 4: Portfolio Studio */}
-          <div
-            onClick={onNavigateToPortfolios}
-            className="bg-white rounded-2xl border border-[#E8E8F3] p-5 flex flex-col justify-between h-36 hover:border-[#5538F5]/40 hover:shadow-sm transition-all cursor-pointer group"
-          >
-            <div className="space-y-3">
-              <div className="w-9 h-9 rounded-xl bg-[#F3F0FF] text-[#5538F5] flex items-center justify-center">
-                <Star className="w-4 h-4 stroke-[2.2]" />
-              </div>
-              <div>
-                <h3 className="text-sm font-bold text-[#111827] group-hover:text-[#5538F5] transition-colors">
-                  Portfolio Studio
-                </h3>
-                <p className="text-xs text-[#64748B] mt-0.5">
-                  Showcase your work
-                </p>
-              </div>
-            </div>
-            <div className="flex justify-end">
-              <div className="w-7 h-7 rounded-full bg-[#F3F0FF] text-[#5538F5] group-hover:bg-[#5538F5] group-hover:text-white flex items-center justify-center transition-all shadow-2xs">
-                <ArrowRight className="w-3.5 h-3.5" />
-              </div>
+            <div className="w-8 h-8 rounded-full bg-[#F5F3FF] text-[#5538F5] group-hover:bg-[#5538F5] group-hover:text-white flex items-center justify-center transition-all shrink-0 self-end sm:self-center">
+              <ArrowRight className="w-3.5 h-3.5" />
             </div>
           </div>
 
@@ -359,54 +227,190 @@ export default function UnifiedDashboardHub({
       </section>
 
       {/* ===================================================================== */}
-      {/* 7. PROFILE COMPLETION SECTION */}
+      {/* 3. BOTTOM BENTO ROW: YOUR PROGRESS (8 COLS) + UPGRADE CARD (4 COLS) */}
       {/* ===================================================================== */}
-      <section 
-        aria-label="Profile Completion"
-        className="bg-[#F6F4FE] rounded-2xl border border-[#E9E4F8] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
-      >
-        {/* Left Side: Progress Icon + Headings */}
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-[#EDE8FD] text-[#5538F5] flex items-center justify-center shrink-0">
-            <BarChart3 className="w-5 h-5 stroke-[2.2]" />
+      <section aria-label="Progress and Upgrade" className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+        
+        {/* Left Card: Your Progress */}
+        <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E8E8F3] p-5 sm:p-6 shadow-2xs flex flex-col justify-between gap-5">
+          {/* Card Header */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <BarChart3 className="w-4 h-4 text-[#5538F5] stroke-[2.5]" />
+              <h3 className="text-sm sm:text-[15px] font-bold text-[#111827]">
+                Your Progress
+              </h3>
+            </div>
+            <button
+              onClick={onNavigateToProfile}
+              className="text-xs font-semibold text-[#5538F5] hover:text-[#472ce3] inline-flex items-center gap-1 cursor-pointer group"
+            >
+              <span>View Details</span>
+              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+            </button>
           </div>
-          <div className="min-w-0">
-            <h3 className="text-sm sm:text-base font-bold text-[#111827] truncate">
-              Complete your profile
+
+          {/* Card Body: Ring + Career Ready + 3 Metrics */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            
+            {/* Ring + Status */}
+            <div className="flex items-center gap-4">
+              <div className="relative flex items-center justify-center shrink-0" style={{ width: ringSize, height: ringSize }}>
+                <svg className="-rotate-90" width={ringSize} height={ringSize}>
+                  <defs>
+                    <linearGradient id="progressRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#5538F5" />
+                      <stop offset="100%" stopColor="#8B5CF6" />
+                    </linearGradient>
+                  </defs>
+                  <circle
+                    cx={ringSize / 2}
+                    cy={ringSize / 2}
+                    r={radius}
+                    stroke="#EDE9FE"
+                    strokeWidth={strokeWidth}
+                    fill="transparent"
+                  />
+                  <circle
+                    cx={ringSize / 2}
+                    cy={ringSize / 2}
+                    r={radius}
+                    stroke="url(#progressRingGrad)"
+                    strokeWidth={strokeWidth}
+                    strokeDasharray={circumference}
+                    strokeDashoffset={strokeDashoffset}
+                    strokeLinecap="round"
+                    fill="transparent"
+                    className="transition-all duration-700 ease-out"
+                  />
+                </svg>
+                <span className="absolute text-base font-extrabold text-[#111827]">
+                  {completionPercentage}%
+                </span>
+              </div>
+
+              <div className="space-y-1">
+                <h4 className="text-sm sm:text-base font-bold text-[#111827] leading-tight">
+                  Career Ready
+                </h4>
+                <p className="text-xs text-[#64748B]">
+                  You're on the right track!
+                </p>
+                <div className="w-32 h-1.5 bg-[#EDE9FE] rounded-full overflow-hidden mt-2">
+                  <div
+                    className="h-full bg-[#5538F5] rounded-full transition-all duration-700"
+                    style={{ width: `${completionPercentage}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Vertical Divider */}
+            <div className="hidden sm:block w-px h-14 bg-[#E8E8F3] shrink-0" />
+
+            {/* 3 Mini Metrics */}
+            <div className="grid grid-cols-3 gap-4 sm:gap-6 flex-1 max-w-sm">
+              <div
+                onClick={onNavigateToAutoApply}
+                className="space-y-1 cursor-pointer group"
+              >
+                <Briefcase className="w-4 h-4 text-[#5538F5]" />
+                <p className="text-lg font-extrabold text-[#111827] leading-none pt-1 group-hover:text-[#5538F5] transition-colors">
+                  {progressMetrics.jobsExplored}
+                </p>
+                <p className="text-[11px] text-[#64748B] leading-tight">
+                  Jobs Explored
+                </p>
+              </div>
+
+              <div
+                onClick={onNavigateToSaved || onNavigateToProfile}
+                className="space-y-1 cursor-pointer group"
+              >
+                <Bookmark className="w-4 h-4 text-[#5538F5]" />
+                <p className="text-lg font-extrabold text-[#111827] leading-none pt-1 group-hover:text-[#5538F5] transition-colors">
+                  {progressMetrics.savedJobs}
+                </p>
+                <p className="text-[11px] text-[#64748B] leading-tight">
+                  Saved Jobs
+                </p>
+              </div>
+
+              <div
+                onClick={onNavigateToRoadmap}
+                className="space-y-1 cursor-pointer group"
+              >
+                <Star className="w-4 h-4 text-[#5538F5]" />
+                <p className="text-lg font-extrabold text-[#111827] leading-none pt-1 group-hover:text-[#5538F5] transition-colors">
+                  {progressMetrics.roadmapsViewed}
+                </p>
+                <p className="text-[11px] text-[#64748B] leading-tight">
+                  Roadmaps Viewed
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        {/* Right Card: Upgrade to Premium */}
+        <div className="lg:col-span-4 relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#F4F0FF] via-[#EDE8FE] to-[#E3DAFD] border border-[#E2DAFC] p-5 sm:p-6 flex items-center justify-between gap-3">
+          <div className="relative z-10 space-y-2 max-w-[65%]">
+            <h3 className="text-sm sm:text-base font-bold text-[#111827]">
+              Upgrade to Premium
             </h3>
-            <p className="text-xs text-[#64748B] truncate">
-              Get better job recommendations.
+            <p className="text-xs text-[#475569] leading-relaxed">
+              Get more AI tools, advanced features and priority support.
             </p>
+            <div className="pt-2">
+              <button
+                onClick={onOpenPricing}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0F0A2C] hover:bg-[#1E164B] text-white text-xs font-semibold rounded-full shadow-sm hover:-translate-y-0.5 transition-all cursor-pointer group"
+              >
+                <span>Go Premium</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+              </button>
+            </div>
+          </div>
+
+          {/* 3D-Style Rocket SVG Illustration */}
+          <div className="relative z-10 shrink-0 select-none">
+            <svg width="76" height="76" viewBox="0 0 80 80" fill="none" className="drop-shadow-md">
+              <defs>
+                <linearGradient id="rocketBody" x1="20" y1="15" x2="60" y2="55" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#FFFFFF" />
+                  <stop offset="100%" stopColor="#DDD6FE" />
+                </linearGradient>
+                <linearGradient id="rocketFin" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#6366F1" />
+                  <stop offset="100%" stopColor="#4338CA" />
+                </linearGradient>
+                <linearGradient id="rocketFlame" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#FBBF24" />
+                  <stop offset="100%" stopColor="#F97316" />
+                </linearGradient>
+              </defs>
+              {/* Flame */}
+              <path d="M24 56 C18 60, 14 66, 16 68 C18 70, 24 66, 28 60 Z" fill="url(#rocketFlame)" />
+              <path d="M22 57 C19 60, 17 63, 18 64 C19 65, 22 63, 25 60 Z" fill="#FEF08A" />
+              {/* Left & Right Fins */}
+              <path d="M32 36 L20 40 L26 48 Z" fill="url(#rocketFin)" />
+              <path d="M44 48 L40 60 L32 54 Z" fill="url(#rocketFin)" />
+              {/* Main Rocket Body */}
+              <path d="M58 22 C48 22, 34 30, 26 44 L36 54 C50 46, 58 32, 58 22 Z" fill="url(#rocketBody)" stroke="#C4B5FD" strokeWidth="1.5" />
+              {/* Nose Cone Accent */}
+              <path d="M58 22 C53 22, 48 24, 44 27 L53 36 C56 32, 58 27, 58 22 Z" fill="#5538F5" />
+              {/* Window */}
+              <circle cx="42" cy="38" r="5" fill="#4338CA" stroke="#FFFFFF" strokeWidth="2" />
+              <circle cx="41" cy="37" r="1.5" fill="#A5B4FC" />
+            </svg>
           </div>
         </div>
 
-        {/* Middle: Dynamic Progress Bar & Percentage */}
-        <div className="flex items-center gap-3 flex-1 max-w-sm md:max-w-md w-full px-1 sm:px-4">
-          <div className="flex-1 h-2 bg-[#E3DCFA] rounded-full overflow-hidden">
-            <div 
-              className="h-full bg-[#5538F5] rounded-full transition-all duration-700 ease-out"
-              style={{ width: `${completionPercentage}%` }}
-            />
-          </div>
-          <span className="text-xs sm:text-sm font-bold text-[#111827] whitespace-nowrap min-w-[36px] text-right">
-            {completionPercentage}%
-          </span>
-        </div>
-
-        {/* Right Side: Update Profile Button */}
-        <div className="shrink-0 flex justify-end">
-          <button
-            onClick={onNavigateToProfile}
-            className="px-5 py-2 rounded-full border border-[#5538F5] bg-white text-[#5538F5] hover:bg-[#5538F5] hover:text-white text-xs sm:text-sm font-semibold transition-all shadow-2xs cursor-pointer inline-flex items-center gap-1.5 group"
-          >
-            <span>Update Profile</span>
-            <span className="transition-transform group-hover:translate-x-0.5">→</span>
-          </button>
-        </div>
       </section>
 
       {/* ===================================================================== */}
-      {/* VIEW ALL TOOLS MODAL (Preserves README Studio & All Modules Access) */}
+      {/* VIEW ALL TOOLS MODAL (Preserves Portfolio, README Studio & All Tools) */}
       {/* ===================================================================== */}
       {isViewAllModalOpen && (
         <div 
@@ -419,12 +423,12 @@ export default function UnifiedDashboardHub({
           >
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div>
-                <h3 className="text-lg font-bold text-[#111827]">All Career Studios & Tools</h3>
+                <h3 className="text-lg font-bold text-[#111827]">All Career Studios &amp; Tools</h3>
                 <p className="text-xs text-[#64748B]">Explore every tool available in your JobMerge suite.</p>
               </div>
               <button 
                 onClick={() => setIsViewAllModalOpen(false)}
-                className="p-1.5 text-gray-400 hover:text-gray-700 rounded-full hover:bg-gray-100 transition-colors"
+                className="p-1.5 text-gray-400 hover:text-gray-700 rounded-full hover:bg-gray-100 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -480,7 +484,7 @@ export default function UnifiedDashboardHub({
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-[#111827]">Portfolio Studio</h4>
-                  <p className="text-xs text-[#64748B] mt-0.5">22 developer & creative portfolio prompts and templates.</p>
+                  <p className="text-xs text-[#64748B] mt-0.5">22 developer &amp; creative portfolio prompts and templates.</p>
                 </div>
               </div>
 
