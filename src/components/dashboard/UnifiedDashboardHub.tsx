@@ -100,13 +100,6 @@ export default function UnifiedDashboardHub({
     };
   }, [hasResume, completionPercentage, onNavigateToResumeStudio, onNavigateToAutoApply]);
 
-  const previewSkills = useMemo(() => {
-    if (userProfile?.skills && userProfile.skills.length > 0) {
-      return userProfile.skills.slice(0, 3);
-    }
-    return ['React', 'TypeScript', 'Node.js'];
-  }, [userProfile?.skills]);
-
   return (
     <div className="w-full max-w-7xl mx-auto space-y-7 animate-fade-in text-[#111827]">
       
@@ -123,142 +116,120 @@ export default function UnifiedDashboardHub({
       </div>
 
       {/* ===================================================================== */}
-      {/* 5. MAIN HERO — YOUR NEXT STEP */}
+      {/* 5. MAIN HERO — YOUR NEXT STEP (SPLIT BENTO) */}
       {/* ===================================================================== */}
       <section 
         aria-label="Your Next Step"
-        className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-white via-[#F6F3FF] to-[#EAE3FF] border border-[#E2DAFC] p-6 sm:p-8 lg:px-10 lg:py-9 shadow-[0_1px_2px_rgba(85,56,245,0.04),0_16px_40px_-16px_rgba(85,56,245,0.14)]"
+        className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch"
       >
-        {/* Subtle Architectural Dot Grid & Ambient Glow */}
-        <div 
-          className="absolute inset-0 pointer-events-none opacity-45"
-          style={{
-            backgroundImage: 'radial-gradient(#C4B5FD 1px, transparent 1px)',
-            backgroundSize: '20px 20px',
-            maskImage: 'radial-gradient(ellipse 65% 85% at 85% 50%, black 20%, transparent 100%)',
-            WebkitMaskImage: 'radial-gradient(ellipse 65% 85% at 85% 50%, black 20%, transparent 100%)',
-          }}
-        />
-        <div className="absolute -right-12 -top-12 w-72 h-72 rounded-full bg-[#5538F5]/10 blur-3xl pointer-events-none" />
-        <div className="absolute right-24 -bottom-16 w-64 h-64 rounded-full bg-[#8B5CF6]/15 blur-3xl pointer-events-none" />
+        {/* Left: High-Contrast Primary Action Card */}
+        <div className="lg:col-span-7 relative overflow-hidden rounded-[20px] bg-gradient-to-br from-[#4B2EEB] via-[#5538F5] to-[#6E52FF] p-6 sm:p-8 text-white shadow-[0_14px_34px_-10px_rgba(85,56,245,0.4)] flex flex-col justify-between">
+          {/* Subtle Ambient Highlight */}
+          <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-white/10 blur-3xl pointer-events-none" />
+          <div className="absolute -left-10 -bottom-16 w-48 h-48 rounded-full bg-indigo-950/20 blur-2xl pointer-events-none" />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center relative z-10">
-          
-          {/* Left Column Content */}
-          <div className="lg:col-span-7 space-y-4">
-            {/* Small Label Badge */}
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 border border-[#DFD7FD] text-[#5538F5] text-xs font-semibold shadow-2xs">
-              <Zap className="w-3.5 h-3.5 fill-[#5538F5] text-[#5538F5]" />
+          <div className="relative z-10 space-y-3">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold backdrop-blur-xs">
+              <Zap className="w-3.5 h-3.5 fill-white text-white" />
               <span>Your next step</span>
             </div>
 
-            {/* Dynamic Main Heading */}
-            <h2 className="text-2xl sm:text-3xl lg:text-[36px] font-black text-[#111827] tracking-tight leading-[1.15]">
+            <h2 className="text-2xl sm:text-3xl lg:text-[32px] font-extrabold text-white tracking-tight leading-tight">
               {heroConfig.heading}
             </h2>
 
-            {/* Supporting Text */}
-            <p className="text-sm sm:text-[15px] text-[#475569] font-normal leading-relaxed max-w-md">
+            <p className="text-sm sm:text-[15px] text-white/85 font-normal leading-relaxed max-w-md">
               {heroConfig.subtitle}
             </p>
-
-            {/* Primary Action & Subtle Highlights */}
-            <div className="pt-2 flex flex-wrap items-center gap-4 sm:gap-5">
-              <button
-                onClick={heroConfig.onAction}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#5538F5] hover:bg-[#472ce3] active:scale-[0.98] text-white text-sm font-semibold rounded-full shadow-[0_8px_20px_-4px_rgba(85,56,245,0.4)] hover:shadow-[0_10px_24px_-4px_rgba(85,56,245,0.5)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group"
-              >
-                <span>{heroConfig.buttonText}</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-              </button>
-
-              <div className="flex items-center gap-4 text-xs font-medium text-[#475569]">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#5538F5] shrink-0" />
-                  <span>ATS-ready format</span>
-                </span>
-                <span className="hidden sm:inline-flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#5538F5] shrink-0" />
-                  <span>AI keyword match</span>
-                </span>
-              </div>
-            </div>
           </div>
 
-          {/* Right Column Product-Preview Illustration */}
-          <div className="lg:col-span-5 hidden sm:flex items-center justify-center lg:justify-end select-none">
-            <div className="relative w-full max-w-[295px] py-2">
-              {/* Secondary Depth Layer Behind */}
-              <div className="absolute inset-x-0 top-3 bottom-1 translate-x-2.5 rounded-2xl bg-white/60 border border-white/80 rotate-2 pointer-events-none" />
+          <div className="relative z-10 pt-6 flex flex-wrap items-center gap-4">
+            <button
+              onClick={heroConfig.onAction}
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-white hover:bg-[#F5F3FF] active:scale-[0.98] text-[#5538F5] text-sm font-bold rounded-full shadow-sm hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group"
+            >
+              <span>{heroConfig.buttonText}</span>
+              <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </button>
 
-              {/* Primary Interactive-Style Resume Preview Card */}
-              <div className="relative bg-white rounded-2xl border border-[#E6E0FB] p-4.5 shadow-[0_20px_40px_-14px_rgba(85,56,245,0.18)] -rotate-1 hover:rotate-0 transition-transform duration-300 space-y-3.5">
-                
-                {/* Mini Resume Header */}
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#5538F5] to-[#7C3AED] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs">
-                      {firstName.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-[#111827] truncate leading-tight">
-                        {firstName}
-                      </p>
-                      <p className="text-[10px] text-[#64748B] truncate leading-tight mt-0.5">
-                        {userProfile?.role || 'Software Engineer'}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[10px] font-semibold shrink-0">
-                    ATS Ready
-                  </span>
-                </div>
+            <span className="text-xs font-medium text-white/80 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-white/90" />
+              <span>ATS-ready &amp; AI-tailored</span>
+            </span>
+          </div>
+        </div>
 
-                <div className="w-full h-px bg-[#F1EDFD]" />
-
-                {/* Mini Experience Block */}
-                <div className="space-y-2">
-                  <span className="block text-[9px] font-bold tracking-wider text-[#5538F5] uppercase">
-                    Experience
-                  </span>
-                  <div className="pl-2.5 border-l-2 border-[#DDD6FE] space-y-1.5">
-                    <div className="w-28 h-2 rounded-full bg-[#E5DEFF]" />
-                    <div className="w-full h-1.5 rounded-full bg-[#F3F0FF]" />
-                    <div className="w-5/6 h-1.5 rounded-full bg-[#F3F0FF]" />
-                  </div>
-                </div>
-
-                {/* Mini Skills Pills */}
-                <div className="space-y-1.5">
-                  <span className="block text-[9px] font-bold tracking-wider text-[#64748B] uppercase">
-                    Key Skills
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {previewSkills.map((skill, idx) => (
-                      <span
-                        key={idx}
-                        className="px-2 py-0.5 rounded-md bg-[#F4F0FF] border border-[#E8E2FC] text-[#5538F5] text-[10px] font-semibold truncate max-w-[90px]"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Floating AI Match Pill */}
-              <div className="absolute -bottom-1 -left-4 bg-white/95 backdrop-blur-md border border-[#E2DCFB] rounded-xl px-3 py-2 shadow-[0_10px_25px_-5px_rgba(85,56,245,0.2)] flex items-center gap-2">
-                <div className="w-6 h-6 rounded-lg bg-[#F3F0FF] text-[#5538F5] flex items-center justify-center shrink-0">
-                  <Sparkles className="w-3.5 h-3.5" />
-                </div>
-                <div>
-                  <p className="text-[9px] font-medium text-[#64748B] leading-none">AI Optimization</p>
-                  <p className="text-[11px] font-bold text-[#111827] mt-0.5 leading-none">{heroConfig.previewBadge}</p>
-                </div>
-              </div>
-            </div>
+        {/* Right: Clean Readiness Checklist Card */}
+        <div className="lg:col-span-5 bg-white rounded-[20px] border border-[#E8E8F3] p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#F1EFFA]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
+              Career Readiness
+            </span>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#F3F0FF] text-[#5538F5] text-[11px] font-bold">
+              {heroConfig.previewBadge}
+            </span>
           </div>
 
+          <div className="space-y-2.5 my-3.5">
+            {/* Step 1: Profile */}
+            <button
+              type="button"
+              onClick={onNavigateToProfile}
+              className="w-full flex items-center justify-between p-2.5 rounded-xl bg-[#FAFAFE] hover:bg-[#F4F0FF]/70 border border-[#EEEDF6] transition-colors cursor-pointer text-left group"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
+                  completionPercentage >= 80 ? 'bg-emerald-100 text-emerald-600' : 'bg-[#EDE8FE] text-[#5538F5]'
+                }`}>
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                </div>
+                <span className="text-xs font-semibold text-[#111827] truncate">Profile &amp; Skills</span>
+              </div>
+              <span className="text-[11px] font-bold text-[#64748B] group-hover:text-[#5538F5] shrink-0">
+                {completionPercentage}%
+              </span>
+            </button>
+
+            {/* Step 2: Master Resume */}
+            <button
+              type="button"
+              onClick={onNavigateToResumeStudio}
+              className="w-full flex items-center justify-between p-2.5 rounded-xl bg-[#FAFAFE] hover:bg-[#F4F0FF]/70 border border-[#EEEDF6] transition-colors cursor-pointer text-left group"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
+                  hasResume ? 'bg-emerald-100 text-emerald-600' : 'bg-[#EDE8FE] text-[#5538F5]'
+                }`}>
+                  <FileText className="w-3.5 h-3.5" />
+                </div>
+                <span className="text-xs font-semibold text-[#111827] truncate">
+                  {hasResume ? 'Master Resume Ready' : 'Create Master Resume'}
+                </span>
+              </div>
+              <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#5538F5] shrink-0" />
+            </button>
+
+            {/* Step 3: Tailor & Apply */}
+            <button
+              type="button"
+              onClick={heroConfig.onAction}
+              className="w-full flex items-center justify-between p-2.5 rounded-xl bg-[#F6F4FE] hover:bg-[#EDE8FE] border border-[#DFD8FC] transition-colors cursor-pointer text-left group"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-6 h-6 rounded-full bg-[#5538F5] text-white flex items-center justify-center shrink-0">
+                  <Zap className="w-3.5 h-3.5" />
+                </div>
+                <span className="text-xs font-bold text-[#5538F5] truncate">
+                  {heroConfig.heading}
+                </span>
+              </div>
+              <ArrowRight className="w-3.5 h-3.5 text-[#5538F5] transition-transform group-hover:translate-x-0.5 shrink-0" />
+            </button>
+          </div>
+
+          <p className="text-[11px] text-[#64748B] truncate pt-1">
+            Tailor keywords for each role before launching Auto Apply.
+          </p>
         </div>
       </section>
 
