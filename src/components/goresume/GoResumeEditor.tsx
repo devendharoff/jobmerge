@@ -6,6 +6,7 @@ import {
   Upload, Camera, RefreshCw, Check, X
 } from 'lucide-react';
 import { ResumeData } from './GoResumeTemplateRenderer';
+import { WaterButton } from '../ui/WaterButton';
 
 interface GoResumeEditorProps {
   data: ResumeData;
@@ -296,7 +297,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
       
       {/* 1. PERSONAL INFORMATION ACCORDION */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
-        <button
+        <WaterButton
           type="button"
           onClick={() => toggleAccordion('personal')}
           className="w-full p-4.5 sm:p-5 flex items-center justify-between hover:bg-slate-50/80 transition-colors cursor-pointer"
@@ -311,7 +312,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
             </div>
           </div>
           {activeAccordion === 'personal' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
-        </button>
+        </WaterButton>
 
         {activeAccordion === 'personal' && (
           <div className="p-5 sm:p-6 border-t border-slate-100 space-y-4 sm:space-y-5 bg-slate-50/40">
@@ -358,14 +359,14 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                     />
                   </label>
                   {data.personal.photoUrl && (
-                    <button
+                    <WaterButton
                       type="button"
                       onClick={() => updatePersonal('photoUrl', '')}
                       className="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-lg transition-all cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Remove</span>
-                    </button>
+                    </WaterButton>
                   )}
                 </div>
               </div>
@@ -466,7 +467,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
 
       {/* 2. PROFESSIONAL SUMMARY ACCORDION */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
-        <button
+        <WaterButton
           type="button"
           onClick={() => toggleAccordion('summary')}
           className="w-full p-4.5 sm:p-5 flex items-center justify-between hover:bg-slate-50/80 transition-colors cursor-pointer"
@@ -481,13 +482,13 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
             </div>
           </div>
           {activeAccordion === 'summary' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
-        </button>
+        </WaterButton>
 
         {activeAccordion === 'summary' && (
           <div className="p-5 sm:p-6 border-t border-slate-100 space-y-3 bg-slate-50/40">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-600">Draft Summary</span>
-              <button
+              <WaterButton
                 type="button"
                 onClick={handleGenerateSummary}
                 disabled={isEnhancingSummary}
@@ -499,7 +500,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   <Sparkles className="w-3.5 h-3.5" />
                 )}
                 <span>AI Enhance Summary</span>
-              </button>
+              </WaterButton>
             </div>
 
             <textarea
@@ -524,13 +525,13 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                     <span className="text-xs font-bold text-slate-900">Grounded AI Summary Variants</span>
                     <span className="text-[10px] bg-indigo-50 text-[#4f46e5] font-bold px-2 py-0.5 rounded-full border border-indigo-200">Zero Hallucinations</span>
                   </div>
-                  <button
+                  <WaterButton
                     type="button"
                     onClick={() => setSummaryVariants(null)}
                     className="text-slate-400 hover:text-slate-600 p-1"
                   >
                     <X className="w-3.5 h-3.5" />
-                  </button>
+                  </WaterButton>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -543,7 +544,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                         <span className="text-xs font-bold text-indigo-900 block mb-1">{v.title}</span>
                         <p className="text-xs text-slate-700 leading-relaxed font-medium">{v.text}</p>
                       </div>
-                      <button
+                      <WaterButton
                         type="button"
                         onClick={() => {
                           updateSummary(v.text);
@@ -553,7 +554,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Apply This Option</span>
-                      </button>
+                      </WaterButton>
                     </div>
                   ))}
                 </div>
@@ -565,7 +566,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
 
       {/* 3. WORK EXPERIENCE ACCORDION */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
-        <button
+        <WaterButton
           type="button"
           onClick={() => toggleAccordion('experience')}
           className="w-full p-4.5 sm:p-5 flex items-center justify-between hover:bg-slate-50/80 transition-colors cursor-pointer"
@@ -580,32 +581,32 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
             </div>
           </div>
           {activeAccordion === 'experience' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
-        </button>
+        </WaterButton>
 
         {activeAccordion === 'experience' && (
           <div className="p-5 sm:p-6 border-t border-slate-100 space-y-4 sm:space-y-5 bg-slate-50/40">
-            <button
+            <WaterButton
               type="button"
               onClick={addExperience}
               className="w-full h-11 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-sm rounded-xl border border-indigo-200 flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add Work Experience</span>
-            </button>
+            </WaterButton>
 
             <div className="space-y-4">
               {data.experience.map((exp, idx) => (
                 <div key={idx} className="p-5 bg-white rounded-xl border border-slate-200 shadow-2xs space-y-4 relative group">
                   <div className="flex justify-between items-center pb-2 border-b border-slate-100">
                     <span className="text-xs font-bold text-slate-800">Position #{idx + 1}</span>
-                    <button
+                    <WaterButton
                       type="button"
                       onClick={() => removeExperience(idx)}
                       className="p-1 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
                       title="Remove role"
                     >
                       <Trash2 className="w-4 h-4" />
-                    </button>
+                    </WaterButton>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -657,7 +658,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   <div className="space-y-1.5 pt-1">
                     <div className="flex items-center justify-between">
                       <label className="text-[13px] font-semibold text-slate-700">Key Achievements & Bullet Points</label>
-                      <button
+                      <WaterButton
                         type="button"
                         onClick={() => handleEnhanceExp(idx)}
                         disabled={enhancingExpIdx === idx || !exp.description?.trim()}
@@ -670,7 +671,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                           <Sparkles className="w-3 h-3 text-[#4f46e5]" />
                         )}
                         <span>Enhance Bullets</span>
-                      </button>
+                      </WaterButton>
                     </div>
 
                     <textarea
@@ -695,14 +696,14 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                           {enhancedExpResult.appliedText}
                         </div>
                         <div className="flex items-center justify-end gap-2 pt-1">
-                          <button
+                          <WaterButton
                             type="button"
                             onClick={() => setEnhancedExpResult(null)}
                             className="px-3 py-1 text-xs font-semibold text-slate-600 hover:text-slate-800"
                           >
                             Dismiss
-                          </button>
-                          <button
+                          </WaterButton>
+                          <WaterButton
                             type="button"
                             onClick={() => {
                               updateExperience(idx, 'description', enhancedExpResult.appliedText);
@@ -711,7 +712,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                             className="px-3.5 py-1.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-lg shadow-xs active:scale-95 cursor-pointer"
                           >
                             Apply to Role
-                          </button>
+                          </WaterButton>
                         </div>
                       </div>
                     )}
@@ -725,7 +726,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
 
       {/* 4. CORE SKILLS ACCORDION */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
-        <button
+        <WaterButton
           type="button"
           onClick={() => toggleAccordion('skills')}
           className="w-full p-4.5 sm:p-5 flex items-center justify-between hover:bg-slate-50/80 transition-colors cursor-pointer"
@@ -740,7 +741,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
             </div>
           </div>
           {activeAccordion === 'skills' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
-        </button>
+        </WaterButton>
 
         {activeAccordion === 'skills' && (
           <div className="p-5 sm:p-6 border-t border-slate-100 space-y-4 sm:space-y-5 bg-slate-50/40">
@@ -758,13 +759,13 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                 placeholder="Type a skill and press Enter (e.g. React, Docker, CI/CD)..."
                 className="flex-1 h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/15 outline-none"
               />
-              <button
+              <WaterButton
                 type="button"
                 onClick={() => addSkill(newSkillInput)}
                 className="px-5 h-11 bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold text-sm rounded-xl shadow-xs transition-colors cursor-pointer shrink-0"
               >
                 Add
-              </button>
+              </WaterButton>
             </div>
 
             {/* Current Active Skills Chips */}
@@ -778,13 +779,13 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold"
                   >
                     <span>{skill}</span>
-                    <button
+                    <WaterButton
                       type="button"
                       onClick={() => removeSkill(skill)}
                       className="hover:text-indigo-900 text-indigo-500 cursor-pointer"
                     >
                       ×
-                    </button>
+                    </WaterButton>
                   </span>
                 ))
               )}
@@ -798,14 +799,14 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   const alreadyHas = currentSkillsList.includes(sug);
                   if (alreadyHas) return null;
                   return (
-                    <button
+                    <WaterButton
                       key={sug}
                       type="button"
                       onClick={() => addSkill(sug)}
                       className="px-3 py-1 rounded-lg bg-white hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 text-xs font-medium text-slate-700 transition-colors cursor-pointer"
                     >
                       + {sug}
-                    </button>
+                    </WaterButton>
                   );
                 })}
               </div>
@@ -816,7 +817,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
 
       {/* 5. EDUCATION ACCORDION */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
-        <button
+        <WaterButton
           type="button"
           onClick={() => toggleAccordion('education')}
           className="w-full p-4.5 sm:p-5 flex items-center justify-between hover:bg-slate-50/80 transition-colors cursor-pointer"
@@ -831,31 +832,31 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
             </div>
           </div>
           {activeAccordion === 'education' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
-        </button>
+        </WaterButton>
 
         {activeAccordion === 'education' && (
           <div className="p-5 sm:p-6 border-t border-slate-100 space-y-4 sm:space-y-5 bg-slate-50/40">
-            <button
+            <WaterButton
               type="button"
               onClick={addEducation}
               className="w-full h-11 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-sm rounded-xl border border-indigo-200 flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add Education Degree</span>
-            </button>
+            </WaterButton>
 
             <div className="space-y-4">
               {data.education.map((edu, idx) => (
                 <div key={idx} className="p-5 bg-white rounded-xl border border-slate-200 shadow-2xs space-y-4">
                   <div className="flex justify-between items-center pb-2 border-b border-slate-100">
                     <span className="text-xs font-bold text-slate-800">Education #{idx + 1}</span>
-                    <button
+                    <WaterButton
                       type="button"
                       onClick={() => removeEducation(idx)}
                       className="p-1 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
-                    </button>
+                    </WaterButton>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -912,7 +913,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
 
       {/* 6. PROJECTS ACCORDION */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
-        <button
+        <WaterButton
           type="button"
           onClick={() => toggleAccordion('projects')}
           className="w-full p-4.5 sm:p-5 flex items-center justify-between hover:bg-slate-50/80 transition-colors cursor-pointer"
@@ -927,31 +928,31 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
             </div>
           </div>
           {activeAccordion === 'projects' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
-        </button>
+        </WaterButton>
 
         {activeAccordion === 'projects' && (
           <div className="p-5 sm:p-6 border-t border-slate-100 space-y-4 sm:space-y-5 bg-slate-50/40">
-            <button
+            <WaterButton
               type="button"
               onClick={addProject}
               className="w-full h-11 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-sm rounded-xl border border-indigo-200 flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add Project</span>
-            </button>
+            </WaterButton>
 
             <div className="space-y-4">
               {data.projects.map((proj, idx) => (
                 <div key={idx} className="p-5 bg-white rounded-xl border border-slate-200 shadow-2xs space-y-4">
                   <div className="flex justify-between items-center pb-2 border-b border-slate-100">
                     <span className="text-xs font-bold text-slate-800">Project #{idx + 1}</span>
-                    <button
+                    <WaterButton
                       type="button"
                       onClick={() => removeProject(idx)}
                       className="p-1 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
-                    </button>
+                    </WaterButton>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -992,7 +993,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
                       <label className="text-[13px] font-semibold text-slate-700">Description & Deliverables</label>
-                      <button
+                      <WaterButton
                         type="button"
                         onClick={() => handleStructureProj(idx)}
                         disabled={structuringProjIdx === idx || !proj.description?.trim()}
@@ -1005,7 +1006,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                           <Sparkles className="w-3 h-3 text-[#4f46e5]" />
                         )}
                         <span>Structure with AI</span>
-                      </button>
+                      </WaterButton>
                     </div>
 
                     <textarea
@@ -1030,14 +1031,14 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                           {structuredProjResult.formattedDescription}
                         </div>
                         <div className="flex items-center justify-end gap-2 pt-1">
-                          <button
+                          <WaterButton
                             type="button"
                             onClick={() => setStructuredProjResult(null)}
                             className="px-3 py-1 text-xs font-semibold text-slate-600 hover:text-slate-800"
                           >
                             Dismiss
-                          </button>
-                          <button
+                          </WaterButton>
+                          <WaterButton
                             type="button"
                             onClick={() => {
                               updateProject(idx, 'description', structuredProjResult.formattedDescription);
@@ -1046,7 +1047,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                             className="px-3.5 py-1.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-lg shadow-xs active:scale-95 cursor-pointer"
                           >
                             Apply to Project
-                          </button>
+                          </WaterButton>
                         </div>
                       </div>
                     )}
@@ -1060,7 +1061,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
 
       {/* 7. CERTIFICATIONS ACCORDION */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
-        <button
+        <WaterButton
           type="button"
           onClick={() => toggleAccordion('certifications')}
           className="w-full p-4.5 sm:p-5 flex items-center justify-between hover:bg-slate-50/80 transition-colors cursor-pointer"
@@ -1075,18 +1076,18 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
             </div>
           </div>
           {activeAccordion === 'certifications' ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
-        </button>
+        </WaterButton>
 
         {activeAccordion === 'certifications' && (
           <div className="p-5 sm:p-6 border-t border-slate-100 space-y-4 bg-slate-50/40">
-            <button
+            <WaterButton
               type="button"
               onClick={addCertification}
               className="w-full h-11 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-sm rounded-xl border border-indigo-200 flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add Certification</span>
-            </button>
+            </WaterButton>
 
             <div className="space-y-2.5">
               {(data.certifications || []).map((cert, idx) => (
@@ -1098,13 +1099,13 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                     placeholder="e.g. AWS Certified Solutions Architect"
                     className="flex-1 h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] outline-none"
                   />
-                  <button
+                  <WaterButton
                     type="button"
                     onClick={() => removeCertification(idx)}
                     className="p-2.5 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-4.5 h-4.5" />
-                  </button>
+                  </WaterButton>
                 </div>
               ))}
             </div>

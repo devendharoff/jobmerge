@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { SalaryInsight, Job, UserProfile } from '../types';
 import { INITIAL_SALARY_INSIGHTS } from '../data';
+import { WaterButton } from './ui/WaterButton';
 
 interface SalaryInsightsProps {
   insights: SalaryInsight[];
@@ -99,7 +100,7 @@ export default function SalaryInsights({
             {insights.map((insight, idx) => {
               const isSelected = idx === selectedRoleIndex;
               return (
-                <button
+                <WaterButton
                   key={insight.role}
                   onClick={() => {
                     setSelectedRoleIndex(idx);
@@ -126,7 +127,7 @@ export default function SalaryInsights({
                     </span>
                     <ArrowRight className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-gray-400'}`} />
                   </div>
-                </button>
+                </WaterButton>
               );
             })}
           </div>
@@ -299,13 +300,13 @@ export default function SalaryInsights({
                           In Profile
                         </span>
                       ) : (
-                        <button
+                        <WaterButton
                           onClick={() => handleAddSkillToProfile(skill)}
                           className="flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-[#4f46e5] hover:text-white bg-[#4f46e5]/5 hover:bg-[#4f46e5] px-2.5 py-1 rounded-lg transition-colors cursor-pointer border border-[#4f46e5]/10"
                         >
                           <Plus className="w-3 h-3 stroke-[3]" />
                           Add to Profile
-                        </button>
+                        </WaterButton>
                       )}
                     </div>
                   );
@@ -345,12 +346,12 @@ export default function SalaryInsights({
                   <p className="text-xs font-semibold text-gray-400 truncate">{job.company} • {job.location}</p>
                   <p className="text-xs font-bold text-[#4f46e5] pt-0.5">{job.salaryRange}</p>
                 </div>
-                <button
+                <WaterButton
                   onClick={() => onViewJob(job)}
                   className="w-8 h-8 rounded-lg bg-gray-50 hover:bg-[#4f46e5]/10 text-gray-450 hover:text-[#4f46e5] flex items-center justify-center transition-all cursor-pointer group-hover:translate-x-0.5"
                 >
                   <ArrowUpRight className="w-4 h-4" />
-                </button>
+                </WaterButton>
               </div>
             ))}
           </div>

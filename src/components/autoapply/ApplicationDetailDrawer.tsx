@@ -4,6 +4,7 @@ import {
   FileText, CheckCircle2, AlertTriangle, ShieldCheck, Copy
 } from 'lucide-react';
 import { ApplicationRecord, PORTAL_CONFIGS, AutoApplyPersona } from './types';
+import { WaterButton } from '../ui/WaterButton';
 
 interface ApplicationDetailDrawerProps {
   application: ApplicationRecord | null;
@@ -51,12 +52,12 @@ export default function ApplicationDetailDrawer({
             </div>
           </div>
 
-          <button
+          <WaterButton
             onClick={onClose}
             className="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
-          </button>
+          </WaterButton>
         </div>
 
         {/* Body Content */}
@@ -182,20 +183,20 @@ export default function ApplicationDetailDrawer({
               <ExternalLink className="w-3.5 h-3.5 shrink-0" />
             </a>
           ) : (
-            <button
+            <WaterButton
               onClick={onClose}
               className="flex-1 h-11 sm:h-10 px-4 rounded-xl bg-slate-900 hover:bg-black text-white font-black text-xs transition-colors"
             >
               Done Inspecting
-            </button>
+            </WaterButton>
           )}
 
-          <button
+          <WaterButton
             onClick={onClose}
             className="h-11 sm:h-10 px-4 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-100 transition-colors shrink-0"
           >
             Close
-          </button>
+          </WaterButton>
         </div>
 
       </div>

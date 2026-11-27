@@ -3,6 +3,7 @@ import {
   FileText, Sparkles, Copy, Check, Download, RefreshCw, X, Sliders, Edit3, MessageSquare
 } from 'lucide-react';
 import { Job, UserProfile } from '../types';
+import { WaterButton } from './ui/WaterButton';
 
 interface CoverLetterGeneratorProps {
   isOpen: boolean;
@@ -176,12 +177,12 @@ ${candidateName}`;
               <p className="text-xs text-indigo-200 font-medium">Tailored application letter for <strong className="text-white">{jobTitle}</strong> at <strong className="text-white">{companyName}</strong></p>
             </div>
           </div>
-          <button
+          <WaterButton
             onClick={onClose}
             className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
-          </button>
+          </WaterButton>
         </div>
 
         {/* Toolbar & Tone Switcher */}
@@ -191,7 +192,7 @@ ${candidateName}`;
             <span className="text-xs font-black text-gray-700 uppercase tracking-wider">Tone & Style:</span>
             <div className="flex bg-white p-1 rounded-2xl border border-gray-200 shadow-xs">
               {(['Executive', 'Tech', 'Direct'] as const).map((t) => (
-                <button
+                <WaterButton
                   key={t}
                   onClick={() => handleToneChange(t)}
                   className={`px-3 py-1 text-xs font-extrabold rounded-xl transition-all cursor-pointer ${
@@ -201,13 +202,13 @@ ${candidateName}`;
                   }`}
                 >
                   {t === 'Executive' ? 'Formal Executive' : t === 'Tech' ? 'Tech & Startup' : 'Concise Direct'}
-                </button>
+                </WaterButton>
               ))}
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <button
+            <WaterButton
               onClick={() => setIsEditingInline(!isEditingInline)}
               className={`px-3 py-1.5 border font-bold text-xs rounded-xl flex items-center gap-1.5 transition-all cursor-pointer ${
                 isEditingInline ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-white border-gray-200 hover:bg-gray-100 text-gray-700'
@@ -215,16 +216,16 @@ ${candidateName}`;
             >
               <Edit3 className="w-3.5 h-3.5 text-amber-600" />
               <span>{isEditingInline ? 'Preview' : 'Direct Edit'}</span>
-            </button>
+            </WaterButton>
 
-            <button
+            <WaterButton
               onClick={() => generateLetter(tone)}
               disabled={isGenerating}
               className="px-3.5 py-1.5 bg-[#4f46e5] hover:bg-[#3f37c9] text-white font-bold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-xs cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isGenerating ? 'animate-spin' : ''}`} />
               <span>Generate AI</span>
-            </button>
+            </WaterButton>
           </div>
         </div>
 
@@ -242,7 +243,7 @@ ${candidateName}`;
             }}
           />
           {customPrompt && (
-            <button
+            <WaterButton
               onClick={() => {
                 setCustomPrompt('');
                 generateLetter(tone);
@@ -250,7 +251,7 @@ ${candidateName}`;
               className="text-[10px] font-bold text-gray-400 hover:text-gray-600"
             >
               Clear
-            </button>
+            </WaterButton>
           )}
         </div>
 
@@ -287,21 +288,21 @@ ${candidateName}`;
           </p>
 
           <div className="flex items-center gap-2">
-            <button
+            <WaterButton
               onClick={handleCopy}
               className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 font-extrabold text-xs rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
               <span>{copied ? 'Copied!' : 'Copy Letter'}</span>
-            </button>
+            </WaterButton>
 
-            <button
+            <WaterButton
               onClick={handleDownload}
               className="px-4 py-2 bg-[#4f46e5] hover:bg-[#3f37c9] text-white font-extrabold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-md active:scale-98 cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>Download (.txt)</span>
-            </button>
+            </WaterButton>
           </div>
         </div>
 

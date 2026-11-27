@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { ResumeData } from './GoResumeTemplateRenderer';
 import { GoResumeTemplate } from '../../data/goresumeTemplates';
+import { WaterButton } from '../ui/WaterButton';
 
 interface GoResumeAtsCheckerProps {
   data: ResumeData;
@@ -259,13 +260,13 @@ export default function GoResumeAtsChecker({
         </div>
 
         {onClose && (
-          <button
+          <WaterButton
             type="button"
             onClick={onClose}
             className="p-2 text-gray-400 hover:text-slate-800 hover:bg-gray-100 rounded-xl transition-all cursor-pointer"
           >
             <X className="w-5 h-5" />
-          </button>
+          </WaterButton>
         )}
       </div>
 

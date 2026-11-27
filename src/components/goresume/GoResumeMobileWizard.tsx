@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { ResumeData } from './GoResumeTemplateRenderer';
 import { GoResumeTemplate } from '../../data/goresumeTemplates';
+import { WaterButton } from '../ui/WaterButton';
 
 export interface GoResumeMobileWizardProps {
   data: ResumeData;
@@ -487,7 +488,7 @@ export default function GoResumeMobileWizard({
             const isCompleted = st.isCompleted;
 
             return (
-              <button
+              <WaterButton
                 key={st.id}
                 ref={el => { stepButtonRefs.current[idx] = el; }}
                 type="button"
@@ -512,7 +513,7 @@ export default function GoResumeMobileWizard({
                 {isActive && (
                   <span className="w-1.5 h-1.5 rounded-full bg-white ml-0.5 animate-pulse" />
                 )}
-              </button>
+              </WaterButton>
             );
           })}
         </div>
@@ -541,7 +542,7 @@ export default function GoResumeMobileWizard({
           </div>
 
           {/* Quick Preview Toggle Button */}
-          <button
+          <WaterButton
             type="button"
             onClick={onOpenPreview}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#4f46e5] border border-indigo-200 text-xs font-bold transition-all active:scale-95 cursor-pointer shrink-0 shadow-2xs"
@@ -549,7 +550,7 @@ export default function GoResumeMobileWizard({
           >
             <Eye className="w-3.5 h-3.5" />
             <span>Preview</span>
-          </button>
+          </WaterButton>
         </div>
 
         {/* Animated Progress Bar */}
@@ -619,13 +620,13 @@ export default function GoResumeMobileWizard({
                           />
                         </label>
                         {data.personal?.photoUrl && (
-                          <button
+                          <WaterButton
                             type="button"
                             onClick={() => updatePersonal('photoUrl', '')}
                             className="text-xs font-semibold text-rose-500 hover:text-rose-700"
                           >
                             Remove
-                          </button>
+                          </WaterButton>
                         )}
                       </div>
                     </div>
@@ -639,14 +640,14 @@ export default function GoResumeMobileWizard({
                     </div>
                   )}
 
-                  <button
+                  <WaterButton
                     type="button"
                     onClick={onOpenTemplateGallery}
                     className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#4f46e5] transition-colors pt-0.5"
                   >
                     <Edit3 className="w-3 h-3 text-slate-400" />
                     <span>Switch Template ({selectedTemplate.name})</span>
-                  </button>
+                  </WaterButton>
                 </div>
               </div>
             </div>
@@ -814,7 +815,7 @@ export default function GoResumeMobileWizard({
                   <p className="text-xs text-slate-500 mt-0.5">Brief 2-4 sentence career overview</p>
                 </div>
 
-                <button
+                <WaterButton
                   type="button"
                   onClick={generateAiSummary}
                   disabled={isGeneratingSummary}
@@ -826,7 +827,7 @@ export default function GoResumeMobileWizard({
                     <Sparkles className="w-3.5 h-3.5" />
                   )}
                   <span>AI Enhance</span>
-                </button>
+                </WaterButton>
               </div>
 
               {/* Textarea */}
@@ -855,7 +856,7 @@ export default function GoResumeMobileWizard({
                     "Frontend specialist passionate about crafting fluid, accessible user interfaces with modern web tech.",
                     "Technical leader with track record of mentoring engineering squads and accelerating delivery cycles."
                   ].map((starter, sIdx) => (
-                    <button
+                    <WaterButton
                       key={sIdx}
                       type="button"
                       onClick={() => onChange({ ...data, summary: starter })}
@@ -863,7 +864,7 @@ export default function GoResumeMobileWizard({
                     >
                       <Plus className="w-3.5 h-3.5 text-[#4f46e5] shrink-0 mt-0.5" />
                       <span className="leading-relaxed">{starter}</span>
-                    </button>
+                    </WaterButton>
                   ))}
                 </div>
               </div>
@@ -909,7 +910,7 @@ export default function GoResumeMobileWizard({
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
-                        <button
+                        <WaterButton
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
@@ -919,7 +920,7 @@ export default function GoResumeMobileWizard({
                           title="Delete role"
                         >
                           <Trash2 className="w-4 h-4" />
-                        </button>
+                        </WaterButton>
                         <div className="text-slate-400">
                           {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                         </div>
@@ -998,7 +999,7 @@ export default function GoResumeMobileWizard({
                         <div>
                           <div className="flex items-center justify-between mb-1.5">
                             <label className="block text-xs font-normal text-[#4B4E5A]">Description</label>
-                            <button
+                            <WaterButton
                               type="button"
                               onClick={() => handleEnhanceExperience(expId)}
                               disabled={enhancingExpId === expId || !exp.description?.trim()}
@@ -1011,7 +1012,7 @@ export default function GoResumeMobileWizard({
                                 <Sparkles className="w-3 h-3 text-[#4f46e5]" />
                               )}
                               <span>Enhance Bullets</span>
-                            </button>
+                            </WaterButton>
                           </div>
                           <textarea
                             rows={4}
@@ -1035,14 +1036,14 @@ export default function GoResumeMobileWizard({
                                 {enhancedExpBullets.appliedText}
                               </div>
                               <div className="flex items-center justify-end gap-2 pt-1">
-                                <button
+                                <WaterButton
                                   type="button"
                                   onClick={() => setEnhancedExpBullets(null)}
                                   className="px-3 py-1 text-xs font-semibold text-slate-600 hover:text-slate-800 cursor-pointer"
                                 >
                                   Dismiss
-                                </button>
-                                <button
+                                </WaterButton>
+                                <WaterButton
                                   type="button"
                                   onClick={() => {
                                     updateExperienceItem(expId, 'description', enhancedExpBullets.appliedText);
@@ -1051,7 +1052,7 @@ export default function GoResumeMobileWizard({
                                   className="px-3.5 py-1.5 bg-[#4f46e5] text-white text-xs font-bold rounded-lg shadow-xs hover:bg-[#4338ca] active:scale-95 cursor-pointer"
                                 >
                                   Apply to Experience
-                                </button>
+                                </WaterButton>
                               </div>
                             </div>
                           )}
@@ -1065,14 +1066,14 @@ export default function GoResumeMobileWizard({
             </div>
 
             {/* Add Experience Button */}
-            <button
+            <WaterButton
               type="button"
               onClick={addExperienceItem}
               className="w-full h-12 border-2 border-dashed border-indigo-200 text-[#4f46e5] rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-indigo-50 transition-all cursor-pointer shadow-2xs active:scale-98"
             >
               <Plus className="w-4 h-4" />
               <span>Add Work Experience</span>
-            </button>
+            </WaterButton>
 
           </div>
         )}
@@ -1112,7 +1113,7 @@ export default function GoResumeMobileWizard({
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
-                        <button
+                        <WaterButton
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
@@ -1122,7 +1123,7 @@ export default function GoResumeMobileWizard({
                           title="Delete degree"
                         >
                           <Trash2 className="w-4 h-4" />
-                        </button>
+                        </WaterButton>
                         <div className="text-slate-400">
                           {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                         </div>
@@ -1187,14 +1188,14 @@ export default function GoResumeMobileWizard({
               })}
             </div>
 
-            <button
+            <WaterButton
               type="button"
               onClick={addEducationItem}
               className="w-full h-12 border-2 border-dashed border-indigo-200 text-[#4f46e5] rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-indigo-50 transition-all cursor-pointer shadow-2xs active:scale-98"
             >
               <Plus className="w-4 h-4" />
               <span>Add Education</span>
-            </button>
+            </WaterButton>
 
           </div>
         )}
@@ -1226,13 +1227,13 @@ export default function GoResumeMobileWizard({
                   placeholder="e.g. React, Next.js, Python"
                   className="flex-1 h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-1 focus:ring-[#4f46e5]"
                 />
-                <button
+                <WaterButton
                   type="button"
                   onClick={() => addSkill(newSkillInput)}
                   className="h-12 px-5 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl font-bold text-xs shadow-xs transition-all active:scale-95 cursor-pointer"
                 >
                   Add
-                </button>
+                </WaterButton>
               </div>
 
               {/* GoResume 5-Level Proficiency Pills (Exact chunk 3114) */}
@@ -1246,7 +1247,7 @@ export default function GoResumeMobileWizard({
                   {SKILL_PROFICIENCY_LEVELS.map((level) => {
                     const isSelected = newSkillLevel === level.label;
                     return (
-                      <button
+                      <WaterButton
                         key={level.label}
                         type="button"
                         onClick={() => setNewSkillLevel(level.label)}
@@ -1257,7 +1258,7 @@ export default function GoResumeMobileWizard({
                         }`}
                       >
                         {level.label}
-                      </button>
+                      </WaterButton>
                     );
                   })}
                 </div>
@@ -1281,13 +1282,13 @@ export default function GoResumeMobileWizard({
                       className="px-3 py-1.5 rounded-xl bg-indigo-50 text-[#4f46e5] text-xs font-bold flex items-center gap-2 border border-indigo-200 shadow-2xs"
                     >
                       <span>{skill}</span>
-                      <button 
+                      <WaterButton 
                         type="button" 
                         onClick={() => removeSkill(skill)}
                         className="text-indigo-400 hover:text-rose-600 font-bold transition-colors cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
-                      </button>
+                      </WaterButton>
                     </span>
                   ))}
                   {currentSkillsList.length === 0 && (
@@ -1306,7 +1307,7 @@ export default function GoResumeMobileWizard({
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {suggestedSkills.slice(0, 10).map((skill, idx) => (
-                      <button
+                      <WaterButton
                         key={idx}
                         type="button"
                         onClick={() => addSkill(skill)}
@@ -1314,7 +1315,7 @@ export default function GoResumeMobileWizard({
                       >
                         <Plus className="w-3 h-3 text-indigo-500" />
                         <span>{skill}</span>
-                      </button>
+                      </WaterButton>
                     ))}
                   </div>
                 </div>
@@ -1359,7 +1360,7 @@ export default function GoResumeMobileWizard({
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
-                        <button
+                        <WaterButton
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
@@ -1369,7 +1370,7 @@ export default function GoResumeMobileWizard({
                           title="Delete project"
                         >
                           <Trash2 className="w-4 h-4" />
-                        </button>
+                        </WaterButton>
                         <div className="text-slate-400">
                           {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                         </div>
@@ -1414,7 +1415,7 @@ export default function GoResumeMobileWizard({
                         <div>
                           <div className="flex items-center justify-between mb-1.5">
                             <label className="block text-xs font-normal text-[#4B4E5A]">Description & Deliverables</label>
-                            <button
+                            <WaterButton
                               type="button"
                               onClick={() => handleStructureProject(projId)}
                               disabled={structuringProjId === projId || !proj.description?.trim()}
@@ -1427,7 +1428,7 @@ export default function GoResumeMobileWizard({
                                 <Sparkles className="w-3 h-3 text-[#4f46e5]" />
                               )}
                               <span>Structure with AI</span>
-                            </button>
+                            </WaterButton>
                           </div>
                           <textarea
                             rows={3}
@@ -1451,14 +1452,14 @@ export default function GoResumeMobileWizard({
                                 {structuredProjectResult.formattedDescription}
                               </div>
                               <div className="flex items-center justify-end gap-2 pt-1">
-                                <button
+                                <WaterButton
                                   type="button"
                                   onClick={() => setStructuredProjectResult(null)}
                                   className="px-3 py-1 text-xs font-semibold text-slate-600 hover:text-slate-800 cursor-pointer"
                                 >
                                   Dismiss
-                                </button>
-                                <button
+                                </WaterButton>
+                                <WaterButton
                                   type="button"
                                   onClick={() => {
                                     updateProjectItem(projId, 'description', structuredProjectResult.formattedDescription);
@@ -1467,7 +1468,7 @@ export default function GoResumeMobileWizard({
                                   className="px-3.5 py-1.5 bg-[#4f46e5] text-white text-xs font-bold rounded-lg shadow-xs hover:bg-[#4338ca] active:scale-95 cursor-pointer"
                                 >
                                   Apply to Project
-                                </button>
+                                </WaterButton>
                               </div>
                             </div>
                           )}
@@ -1479,14 +1480,14 @@ export default function GoResumeMobileWizard({
               })}
             </div>
 
-            <button
+            <WaterButton
               type="button"
               onClick={addProjectItem}
               className="w-full h-12 border-2 border-dashed border-indigo-200 text-[#4f46e5] rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-indigo-50 transition-all cursor-pointer shadow-2xs active:scale-98"
             >
               <Plus className="w-4 h-4" />
               <span>Add Standout Project</span>
-            </button>
+            </WaterButton>
 
           </div>
         )}
@@ -1534,7 +1535,7 @@ export default function GoResumeMobileWizard({
                   placeholder="e.g. AWS Solutions Architect, PMP..."
                   className="flex-1 min-w-0 h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] shadow-2xs"
                 />
-                <button
+                <WaterButton
                   type="button"
                   onClick={() => {
                     const clean = newCertInput.trim();
@@ -1547,7 +1548,7 @@ export default function GoResumeMobileWizard({
                   className="h-12 px-4 sm:px-5 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl font-bold text-xs shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
                 >
                   Add
-                </button>
+                </WaterButton>
               </div>
 
               {/* List of Certifications */}
@@ -1570,7 +1571,7 @@ export default function GoResumeMobileWizard({
                         className="w-full min-w-0 bg-transparent text-xs font-semibold text-slate-900 focus:outline-none focus:bg-slate-50 rounded px-1.5 py-0.5"
                       />
                     </div>
-                    <button
+                    <WaterButton
                       type="button"
                       onClick={() => {
                         const updated = (data.certifications || []).filter((_, i) => i !== idx);
@@ -1580,7 +1581,7 @@ export default function GoResumeMobileWizard({
                       title="Remove certificate"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    </WaterButton>
                   </div>
                 ))}
                 {(data.certifications || []).length === 0 && (
@@ -1610,7 +1611,7 @@ export default function GoResumeMobileWizard({
                   ].map((cand, idx) => {
                     const isAdded = (data.certifications || []).includes(cand);
                     return (
-                      <button
+                      <WaterButton
                         key={idx}
                         type="button"
                         disabled={isAdded}
@@ -1635,7 +1636,7 @@ export default function GoResumeMobileWizard({
                             <Plus className="w-3.5 h-3.5" /> Add
                           </span>
                         )}
-                      </button>
+                      </WaterButton>
                     );
                   })}
                 </div>
@@ -1657,7 +1658,7 @@ export default function GoResumeMobileWizard({
           <div className="flex items-center justify-between px-1">
             <div className="flex items-center gap-1.5">
               {steps.map((st, idx) => (
-                <button
+                <WaterButton
                   key={st.id}
                   type="button"
                   onClick={() => {
@@ -1685,7 +1686,7 @@ export default function GoResumeMobileWizard({
           {/* Buttons Row */}
           <div className="flex items-center gap-2.5">
             {activeStep > 0 && (
-              <button
+              <WaterButton
                 type="button"
                 onClick={handleBack}
                 className="h-12 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center gap-1.5 active:scale-95 transition-all shadow-2xs shrink-0 cursor-pointer"
@@ -1693,10 +1694,10 @@ export default function GoResumeMobileWizard({
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Back</span>
-              </button>
+              </WaterButton>
             )}
 
-            <button
+            <WaterButton
               type="button"
               onClick={handleNext}
               className="flex-1 h-12 bg-[#4f46e5] hover:bg-[#4338ca] active:scale-98 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
@@ -1711,7 +1712,7 @@ export default function GoResumeMobileWizard({
               ) : (
                 <Sparkles className="w-4 h-4" />
               )}
-            </button>
+            </WaterButton>
           </div>
 
         </div>
@@ -1735,13 +1736,13 @@ export default function GoResumeMobileWizard({
                   <p className="text-[11px] text-slate-500">Fact-checked using your verified experience</p>
                 </div>
               </div>
-              <button
+              <WaterButton
                 type="button"
                 onClick={() => setIsSummaryModalOpen(false)}
                 className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </WaterButton>
             </div>
 
             {/* Variants Body */}
@@ -1766,7 +1767,7 @@ export default function GoResumeMobileWizard({
                     {v.text}
                   </p>
 
-                  <button
+                  <WaterButton
                     type="button"
                     onClick={() => {
                       onChange({ ...data, summary: v.text });
@@ -1776,14 +1777,14 @@ export default function GoResumeMobileWizard({
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>Apply This Summary</span>
-                  </button>
+                  </WaterButton>
                 </div>
               ))}
             </div>
 
             {/* Modal Footer */}
             <div className="p-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between shrink-0">
-              <button
+              <WaterButton
                 type="button"
                 onClick={generateAiSummary}
                 disabled={isGeneratingSummary}
@@ -1791,15 +1792,15 @@ export default function GoResumeMobileWizard({
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isGeneratingSummary ? 'animate-spin' : ''}`} />
                 <span>Regenerate</span>
-              </button>
+              </WaterButton>
 
-              <button
+              <WaterButton
                 type="button"
                 onClick={() => setIsSummaryModalOpen(false)}
                 className="px-4 py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
               >
                 Cancel
-              </button>
+              </WaterButton>
             </div>
 
           </div>

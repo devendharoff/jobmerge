@@ -24,6 +24,7 @@ import ResumeIoScreeningWizardModal from './autoapply/ResumeIoScreeningWizardMod
 import AutoApplyPreflightDrawer from './autoapply/AutoApplyPreflightDrawer';
 import AutoApplyEarlyAccessBanner from './autoapply/AutoApplyEarlyAccessBanner';
 import AutoApplyEarlyAccessModal from './autoapply/AutoApplyEarlyAccessModal';
+import { WaterButton } from './ui/WaterButton';
 
 export type { TargetPortal } from './autoapply/types';
 
@@ -814,12 +815,12 @@ export default function AutoApplyBot({
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <span>Cohort Workspace Active</span>
             </span>
-            <button
+            <WaterButton
               onClick={() => setActiveView('announcement')}
               className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors cursor-pointer"
             >
               ← Back to Program Overview &amp; Setup Guide
-            </button>
+            </WaterButton>
           </div>
 
           <AutoApplySimpleDashboard
@@ -959,50 +960,50 @@ export default function AutoApplyBot({
           <div className="mt-5 sm:mt-7 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3">
             {earlyAccessStatus === 'approved' ? (
               <>
-                <button
+                <WaterButton
                   onClick={() => setIsEarlyAccessModalOpen(true)}
                   className="w-full sm:w-auto min-h-[48px] px-5 py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98"
                 >
                   <Download className="w-4 h-4" />
                   <span>Download Extension &amp; Setup Guide</span>
-                </button>
+                </WaterButton>
 
-                <button
+                <WaterButton
                   onClick={() => setActiveView('dashboard')}
                   className="w-full sm:w-auto min-h-[48px] px-5 py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all cursor-pointer active:scale-98"
                 >
                   <Sliders className="w-4 h-4" />
                   <span>Open Auto-Apply Dashboard</span>
-                </button>
+                </WaterButton>
               </>
             ) : earlyAccessStatus === 'pending' ? (
-              <button
+              <WaterButton
                 onClick={() => setIsEarlyAccessModalOpen(true)}
                 className="w-full sm:w-auto min-h-[48px] px-5 py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 transition-all cursor-pointer active:scale-98"
               >
                 <Clock className="w-4 h-4 text-amber-600 animate-pulse" />
                 <span>View Request Status (In Admin Review)</span>
-              </button>
+              </WaterButton>
             ) : (
-              <button
+              <WaterButton
                 onClick={() => setIsEarlyAccessModalOpen(true)}
                 className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>Request Early Access</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </WaterButton>
             )}
 
             {onNavigateToResumeStudio && (
-              <button
+              <WaterButton
                 onClick={onNavigateToResumeStudio}
                 className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 transition-all cursor-pointer active:scale-98"
               >
                 <FileText className="w-4 h-4 text-[#4f46e5]" />
                 <span>Build ATS Resume Now</span>
                 <ArrowRight className="w-4 h-4 ml-0.5 text-slate-400" />
-              </button>
+              </WaterButton>
             )}
           </div>
 

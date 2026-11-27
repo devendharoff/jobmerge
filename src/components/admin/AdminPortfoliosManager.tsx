@@ -13,6 +13,7 @@ import {
   saveAdminPortfolioTemplate, 
   deleteAdminPortfolioTemplate 
 } from '../../services/portfolioService';
+import { WaterButton } from '../ui/WaterButton';
 
 interface AdminPortfoliosManagerProps {
   showToast?: (message: string) => void;
@@ -211,21 +212,21 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
         </div>
 
         <div className="flex items-center gap-3 relative z-10 shrink-0">
-          <button
+          <WaterButton
             onClick={loadTemplates}
             disabled={isLoading}
             className="p-3 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-2xl border border-slate-200 transition-all cursor-pointer disabled:opacity-50 shadow-2xs"
             title="Refresh templates"
           >
             <RefreshCw className={`w-4 h-4 text-[#4f46e5] ${isLoading ? 'animate-spin' : ''}`} />
-          </button>
-          <button
+          </WaterButton>
+          <WaterButton
             onClick={handleOpenCreateModal}
             className="px-5 py-3 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-2xl font-bold text-xs sm:text-sm shadow-xs flex items-center gap-2 transition-all cursor-pointer active:scale-95"
           >
             <Plus className="w-4 h-4 stroke-[3]" />
             <span>Add New Portfolio</span>
-          </button>
+          </WaterButton>
         </div>
       </div>
 
@@ -300,12 +301,12 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
             Try adjusting your search query or category filter, or create a new template directly.
           </p>
-          <button
+          <WaterButton
             onClick={handleOpenCreateModal}
             className="px-4 py-2 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
           >
             + Create New Template
-          </button>
+          </WaterButton>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -403,17 +404,17 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
 
               {/* Actions Footer */}
               <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                <button
+                <WaterButton
                   onClick={() => setViewingPromptTemplate(template)}
                   className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
                   title="View Prompt"
                 >
                   <Code2 className="w-3.5 h-3.5 text-[#4f46e5]" />
                   <span>Prompt</span>
-                </button>
+                </WaterButton>
 
                 <div className="flex items-center gap-2">
-                  <button
+                  <WaterButton
                     onClick={() => handleCopyPrompt(template)}
                     className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all cursor-pointer shadow-2xs"
                     title="Copy AI Prompt"
@@ -423,21 +424,21 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                     ) : (
                       <Copy className="w-3.5 h-3.5" />
                     )}
-                  </button>
-                  <button
+                  </WaterButton>
+                  <WaterButton
                     onClick={() => handleOpenEditModal(template)}
                     className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-[#4f46e5] text-[#4f46e5] hover:text-white text-xs font-bold border border-indigo-200 transition-all flex items-center gap-1.5 cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     <span>Edit</span>
-                  </button>
-                  <button
+                  </WaterButton>
+                  <WaterButton
                     onClick={() => setDeletingTemplate(template)}
                     className="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition-all cursor-pointer"
                     title="Delete Template"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  </WaterButton>
                 </div>
               </div>
             </div>
@@ -464,12 +465,12 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                   </p>
                 </div>
               </div>
-              <button
+              <WaterButton
                 onClick={() => setIsFormModalOpen(false)}
                 className="p-2 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
-              </button>
+              </WaterButton>
             </div>
 
             {/* Form */}
@@ -685,14 +686,14 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
 
               {/* Modal Actions */}
               <div className="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
-                <button
+                <WaterButton
                   type="button"
                   onClick={() => setIsFormModalOpen(false)}
                   className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all cursor-pointer"
                 >
                   Cancel
-                </button>
-                <button
+                </WaterButton>
+                <WaterButton
                   type="submit"
                   disabled={isSaving}
                   className="px-6 py-2.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl text-xs font-black shadow-xs transition-all cursor-pointer flex items-center gap-2 disabled:opacity-50"
@@ -708,7 +709,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                       <span>{editingTemplate.id ? 'Update Template' : 'Publish Template'}</span>
                     </>
                   )}
-                </button>
+                </WaterButton>
               </div>
             </form>
           </div>
@@ -724,12 +725,12 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                 <h3 className="text-lg font-black text-slate-900">{viewingPromptTemplate.name}</h3>
                 <p className="text-xs text-[#4f46e5] font-bold">AI Vibe-Coding Prompt</p>
               </div>
-              <button
+              <WaterButton
                 onClick={() => setViewingPromptTemplate(null)}
                 className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-5 h-5" />
-              </button>
+              </WaterButton>
             </div>
 
             <div className="flex-1 overflow-y-auto bg-slate-50 rounded-2xl p-4 border border-slate-200 font-mono text-xs text-slate-800 whitespace-pre-wrap">
@@ -740,7 +741,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
               <span className="text-xs text-slate-500">
                 {viewingPromptTemplate.prompt.length} characters
               </span>
-              <button
+              <WaterButton
                 onClick={() => handleCopyPrompt(viewingPromptTemplate)}
                 className="px-4 py-2 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-xs cursor-pointer"
               >
@@ -755,7 +756,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                     <span>Copy Full Prompt</span>
                   </>
                 )}
-              </button>
+              </WaterButton>
             </div>
           </div>
         </div>
@@ -776,19 +777,19 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
             </div>
 
             <div className="flex items-center justify-center gap-3 pt-2">
-              <button
+              <WaterButton
                 onClick={() => setDeletingTemplate(null)}
                 className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all cursor-pointer"
               >
                 Cancel
-              </button>
-              <button
+              </WaterButton>
+              <WaterButton
                 onClick={handleDeleteTemplate}
                 disabled={isDeleting}
                 className="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
               >
                 {isDeleting ? 'Deleting...' : 'Confirm Delete'}
-              </button>
+              </WaterButton>
             </div>
           </div>
         </div>

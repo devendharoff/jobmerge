@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ShieldCheck, Mail, Lock, Eye, EyeOff, ArrowRight, Home } from 'lucide-react';
 import { ActiveScreen } from '../types';
 import { sanitizeInput, checkRateLimit } from '../utils/security';
+import { WaterButton } from './ui/WaterButton';
 
 interface AdminSignInProps {
   onNavigate: (screen: ActiveScreen) => void;
@@ -75,20 +76,20 @@ export default function AdminSignIn({ onNavigate, onLoginSuccess }: AdminSignInP
         
         {/* Header navigation bar */}
         <div className="w-full flex justify-between items-center mb-8 max-w-4xl">
-          <button 
+          <WaterButton 
             onClick={() => onNavigate('Landing')}
             className="flex items-center gap-2 cursor-pointer text-slate-400 hover:text-white bg-slate-900/60 border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition-all focus:outline-none"
           >
             <Home className="w-4 h-4" />
             <span>JobMerge Home</span>
-          </button>
+          </WaterButton>
           
-          <button 
+          <WaterButton 
             onClick={() => onNavigate('SignIn')}
             className="text-xs font-black text-indigo-400 hover:text-indigo-300 hover:underline cursor-pointer uppercase tracking-wider bg-indigo-950/30 border border-indigo-900/40 px-3.5 py-2 rounded-xl transition-all"
           >
             Candidate Sign In →
-          </button>
+          </WaterButton>
         </div>
 
         {/* Main Content Area */}
@@ -148,18 +149,18 @@ export default function AdminSignIn({ onNavigate, onLoginSuccess }: AdminSignInP
                   autoComplete="current-password"
                   required
                 />
-                <button 
+                <WaterButton 
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300 focus:outline-none cursor-pointer"
                   tabIndex={-1}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
+                </WaterButton>
               </div>
             </div>
 
-            <button 
+            <WaterButton 
               type="submit"
               disabled={isLoading}
               className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold text-xs hover:shadow-lg hover:shadow-indigo-500/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 active:scale-98 border border-indigo-500/30 mt-3"
@@ -172,7 +173,7 @@ export default function AdminSignIn({ onNavigate, onLoginSuccess }: AdminSignInP
                   <ArrowRight className="w-4 h-4 stroke-[2.5]" />
                 </>
               )}
-            </button>
+            </WaterButton>
           </form>
         </div>
 

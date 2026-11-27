@@ -16,6 +16,7 @@ import {
   AlertTriangle
 } from 'lucide-react';
 import { PortfolioTemplate } from '../../data/portfoliosData';
+import { WaterButton } from '../ui/WaterButton';
 
 interface PortfolioPromptModalProps {
   portfolio: PortfolioTemplate | null;
@@ -162,7 +163,7 @@ export function PortfolioPromptModal({
         }`}>
           {/* Left: Template info */}
           <div className="flex items-center gap-3 min-w-0">
-            <button
+            <WaterButton
               type="button"
               onClick={onClose}
               className={`p-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 ${
@@ -171,7 +172,7 @@ export function PortfolioPromptModal({
               title="Back to Portfolios"
             >
               ← Back
-            </button>
+            </WaterButton>
             <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-black text-sm shrink-0">
               {portfolio.author.charAt(0)}
             </div>
@@ -199,7 +200,7 @@ export function PortfolioPromptModal({
             <div className={`flex items-center gap-1 p-1 rounded-xl border text-xs font-semibold ${
               isDark ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'
             }`}>
-              <button
+              <WaterButton
                 type="button"
                 onClick={() => handleTabChange('preview')}
                 className={`px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
@@ -210,9 +211,9 @@ export function PortfolioPromptModal({
               >
                 <Eye className="w-3.5 h-3.5" />
                 <span>Website Preview</span>
-              </button>
+              </WaterButton>
 
-              <button
+              <WaterButton
                 type="button"
                 onClick={() => handleTabChange('prompt')}
                 className={`px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
@@ -223,7 +224,7 @@ export function PortfolioPromptModal({
               >
                 <Terminal className="w-3.5 h-3.5" />
                 <span>AI Prompt</span>
-              </button>
+              </WaterButton>
             </div>
 
             {/* Viewport Switcher (Active in preview mode) */}
@@ -231,7 +232,7 @@ export function PortfolioPromptModal({
               <div className={`flex items-center gap-1 p-1 rounded-xl border text-xs ${
                 isDark ? 'bg-slate-900 border-slate-800 text-slate-400' : 'bg-slate-100 border-slate-200 text-slate-600'
               }`}>
-                <button
+                <WaterButton
                   type="button"
                   onClick={() => setViewport('desktop')}
                   title="Desktop View (Full Width)"
@@ -242,8 +243,8 @@ export function PortfolioPromptModal({
                   }`}
                 >
                   <Monitor className="w-4 h-4" />
-                </button>
-                <button
+                </WaterButton>
+                <WaterButton
                   type="button"
                   onClick={() => setViewport('tablet')}
                   title="Tablet View (768px)"
@@ -254,8 +255,8 @@ export function PortfolioPromptModal({
                   }`}
                 >
                   <Tablet className="w-4 h-4" />
-                </button>
-                <button
+                </WaterButton>
+                <WaterButton
                   type="button"
                   onClick={() => setViewport('mobile')}
                   title="Mobile View (390px)"
@@ -266,8 +267,8 @@ export function PortfolioPromptModal({
                   }`}
                 >
                   <Smartphone className="w-4 h-4" />
-                </button>
-                <button
+                </WaterButton>
+                <WaterButton
                   type="button"
                   onClick={handleRetryIframe}
                   title="Reload Preview"
@@ -276,7 +277,7 @@ export function PortfolioPromptModal({
                   }`}
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                </button>
+                </WaterButton>
               </div>
             )}
           </div>
@@ -300,7 +301,7 @@ export function PortfolioPromptModal({
             </a>
 
             {/* Share / Copy URL button */}
-            <button
+            <WaterButton
               type="button"
               onClick={handleCopyUrl}
               className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
@@ -321,9 +322,9 @@ export function PortfolioPromptModal({
                   <span>Share</span>
                 </>
               )}
-            </button>
+            </WaterButton>
 
-            <button
+            <WaterButton
               type="button"
               onClick={handleCopyPrompt}
               className={`px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-sm active:scale-95 ${
@@ -343,9 +344,9 @@ export function PortfolioPromptModal({
                   <span className="hidden sm:inline">Copy Prompt</span>
                 </>
               )}
-            </button>
+            </WaterButton>
 
-            <button
+            <WaterButton
               type="button"
               onClick={onClose}
               className={`p-2 rounded-xl transition-colors cursor-pointer z-50 ${
@@ -356,7 +357,7 @@ export function PortfolioPromptModal({
               aria-label="Close template preview modal"
             >
               <X className="w-5 h-5 stroke-[2.5]" />
-            </button>
+            </WaterButton>
           </div>
         </div>
 
@@ -387,7 +388,7 @@ export function PortfolioPromptModal({
                     >
                       <span>Open Live Site ↗</span>
                     </a>
-                    <button
+                    <WaterButton
                       type="button"
                       onClick={handleRetryIframe}
                       className={`px-3 py-1 rounded-lg border font-bold flex items-center gap-1 transition-colors cursor-pointer ${
@@ -396,7 +397,7 @@ export function PortfolioPromptModal({
                     >
                       <RotateCcw className="w-3 h-3" />
                       <span>Retry</span>
-                    </button>
+                    </WaterButton>
                   </div>
                 </div>
               )}
@@ -410,13 +411,13 @@ export function PortfolioPromptModal({
                     <span className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                       Loading interactive preview for {portfolio.name}...
                     </span>
-                    <button
+                    <WaterButton
                       type="button"
                       onClick={() => setIframeTimedOut(true)}
                       className="text-[11px] text-indigo-500 hover:underline mt-2 font-medium cursor-pointer"
                     >
                       Taking too long? Show instant preview
-                    </button>
+                    </WaterButton>
                   </div>
                 )}
 
@@ -493,14 +494,14 @@ export function PortfolioPromptModal({
                       Sign In Required
                     </span>
                   )}
-                  <button
+                  <WaterButton
                     type="button"
                     onClick={handleCopyPrompt}
                     className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer shrink-0"
                   >
                     {copiedPrompt ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedPrompt ? 'Prompt Copied!' : isSignedIn ? 'Copy Full Prompt' : 'Sign In to Copy Prompt'}</span>
-                  </button>
+                  </WaterButton>
                 </div>
               </div>
 
@@ -522,7 +523,7 @@ export function PortfolioPromptModal({
             <span>Live interactive template preview • Scroll and interact directly with components</span>
           </div>
           <div className="flex items-center gap-4">
-            <button
+            <WaterButton
               type="button"
               onClick={() => handleTabChange('prompt')}
               className={`hover:underline transition-colors cursor-pointer font-bold flex items-center gap-1 ${
@@ -531,7 +532,7 @@ export function PortfolioPromptModal({
             >
               <Terminal className="w-3 h-3 text-indigo-400" />
               <span>View AI Prompt</span>
-            </button>
+            </WaterButton>
           </div>
         </div>
       </div>

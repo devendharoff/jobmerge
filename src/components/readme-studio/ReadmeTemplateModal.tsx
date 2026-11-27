@@ -3,6 +3,7 @@ import { Search, X, Sparkles, Code, Terminal, Briefcase, Compass, Check, Layers 
 import { ReadmeTemplate } from '../../types/readmeStudio';
 import { README_TEMPLATES } from '../../data/readmeTemplates';
 import { ReadmeTheme } from '../../types/readmeStudio';
+import { WaterButton } from '../ui/WaterButton';
 
 interface ReadmeTemplateModalProps {
   isOpen: boolean;
@@ -65,12 +66,12 @@ export function ReadmeTemplateModal({
               Select a cohesive aesthetic skin for your GitHub profile. Every template is tailored to synchronize with your chosen color palette.
             </p>
           </div>
-          <button 
+          <WaterButton 
             onClick={onClose}
             className="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
           >
             <X className="w-5 h-5" />
-          </button>
+          </WaterButton>
         </div>
 
         {/* Search & Category Filter Toolbar */}
@@ -80,7 +81,7 @@ export function ReadmeTemplateModal({
               const Icon = cat.icon;
               const isSelected = selectedCategory === cat.id;
               return (
-                <button
+                <WaterButton
                   key={cat.id}
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all whitespace-nowrap ${
@@ -96,7 +97,7 @@ export function ReadmeTemplateModal({
                   }`}>
                     {cat.count}
                   </span>
-                </button>
+                </WaterButton>
               );
             })}
           </div>
@@ -177,12 +178,12 @@ export function ReadmeTemplateModal({
         {/* Footer */}
         <div className="p-4 border-t border-slate-800/80 bg-slate-900/60 flex items-center justify-between text-xs text-slate-400">
           <span>Showing {filteredTemplates.length} of {README_TEMPLATES.length} templates</span>
-          <button 
+          <WaterButton 
             onClick={onClose}
             className="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium transition-colors"
           >
             Close
-          </button>
+          </WaterButton>
         </div>
       </div>
     </div>

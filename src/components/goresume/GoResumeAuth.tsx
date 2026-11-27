@@ -3,6 +3,7 @@ import {
   Sparkles, Star, CheckCircle2, ArrowRight, Lock, Mail, User, 
   Eye, EyeOff, ShieldCheck, ArrowLeft, Check
 } from 'lucide-react';
+import { WaterButton } from '../ui/WaterButton';
 
 interface GoResumeAuthProps {
   onSuccess: (user: { name: string; email: string }) => void;
@@ -93,12 +94,12 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
           </div>
 
           {onCancel && (
-            <button
+            <WaterButton
               onClick={onCancel}
               className="flex items-center gap-1.5 text-xs font-semibold text-white/80 hover:text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-xl transition-all"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Back to Studio
-            </button>
+            </WaterButton>
           )}
         </div>
 
@@ -149,7 +150,7 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
             </div>
             <div className="flex gap-1.5">
               {testimonials.map((_, idx) => (
-                <button
+                <WaterButton
                   key={idx}
                   onClick={() => setActiveTestimonial(idx)}
                   className={`w-2 h-2 rounded-full transition-all ${
@@ -190,12 +191,12 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
           </div>
 
           {onCancel && (
-            <button
+            <WaterButton
               onClick={onCancel}
               className="text-xs font-bold text-slate-600 hover:text-slate-900"
             >
               Back to Studio
-            </button>
+            </WaterButton>
           )}
         </div>
 
@@ -214,7 +215,7 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
           </div>
 
           {/* Social Sign In Button */}
-          <button
+          <WaterButton
             type="button"
             onClick={handleDemoLogin}
             className="w-full py-2.5 px-4 bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 rounded-xl text-xs font-bold text-slate-700 flex items-center justify-center gap-2.5 shadow-2xs transition-all active:scale-[0.99]"
@@ -226,7 +227,7 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
               <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
             </svg>
             <span>Continue with Google</span>
-          </button>
+          </WaterButton>
 
           {/* Separator */}
           <div className="relative flex items-center justify-center">
@@ -275,9 +276,9 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-slate-700">Password</label>
                 {!isRegister && (
-                  <button type="button" className="text-[11px] font-bold text-[#4f46e5] hover:underline">
+                  <WaterButton type="button" className="text-[11px] font-bold text-[#4f46e5] hover:underline">
                     Forgot password?
-                  </button>
+                  </WaterButton>
                 )}
               </div>
               <div className="relative">
@@ -290,13 +291,13 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full pl-10 pr-10 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#4f46e5] transition-all"
                 />
-                <button
+                <WaterButton
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
+                </WaterButton>
               </div>
             </div>
 
@@ -313,7 +314,7 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
             </div>
 
             {/* Primary Submit */}
-            <button
+            <WaterButton
               type="submit"
               disabled={isLoading}
               className="w-full py-3 bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold text-xs rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
@@ -326,7 +327,7 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
-            </button>
+            </WaterButton>
 
           </form>
 
@@ -335,24 +336,24 @@ export default function GoResumeAuth({ onSuccess, onCancel, initialMode = 'login
             {isRegister ? (
               <span>
                 Already have an account?{' '}
-                <button
+                <WaterButton
                   type="button"
                   onClick={() => setIsRegister(false)}
                   className="font-bold text-[#4f46e5] hover:underline"
                 >
                   Log in here
-                </button>
+                </WaterButton>
               </span>
             ) : (
               <span>
                 Don't have an account yet?{' '}
-                <button
+                <WaterButton
                   type="button"
                   onClick={() => setIsRegister(true)}
                   className="font-bold text-[#4f46e5] hover:underline"
                 >
                   Sign up for free
-                </button>
+                </WaterButton>
               </span>
             )}
           </div>

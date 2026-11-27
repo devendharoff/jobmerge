@@ -37,6 +37,7 @@ import BetaNoJobsNotice from './components/BetaNoJobsNotice';
 import UnifiedDashboardHub from './components/dashboard/UnifiedDashboardHub';
 import GlobalWorkspaceHeader, { WorkspaceIdentifier } from './components/GlobalWorkspaceHeader';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { WaterButton } from './components/ui/WaterButton';
 
 function CircularProgress({ percentage, size = 48, strokeWidth = 4 }: { percentage: number; size?: number; strokeWidth?: number }) {
   const radius = (size - strokeWidth) / 2;
@@ -1546,24 +1547,24 @@ export default function App() {
           <header className="bg-white border-b border-gray-200/80 px-4 sm:px-8 py-3 flex items-center justify-between shrink-0 shadow-2xs z-30">
             {/* Logo */}
             <div className="flex items-center gap-3">
-              <button 
+              <WaterButton 
                 onClick={() => setActiveScreen('Landing')}
                 className="flex items-center gap-2 cursor-pointer focus:outline-none group"
               >
                 <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-8 w-auto object-contain group-hover:scale-105 transition-transform" />
                 <span className="font-extrabold text-xl text-slate-900 tracking-tight font-display font-black">JobMerge</span>
-              </button>
+              </WaterButton>
             </div>
 
             {/* Middle Nav Links */}
             <nav className="hidden md:flex items-center gap-6 text-xs font-bold text-slate-600">
-              <button 
+              <WaterButton 
                 onClick={() => setActiveScreen('Landing')}
                 className="hover:text-indigo-600 transition-colors cursor-pointer"
               >
                 Home
-              </button>
-              <button 
+              </WaterButton>
+              <WaterButton 
                 onClick={() => {
                   setActiveScreen('Landing');
                   setTimeout(() => {
@@ -1574,30 +1575,30 @@ export default function App() {
               >
                 <FileText className="w-3.5 h-3.5 text-indigo-500" />
                 <span>Resume</span>
-              </button>
-              <button 
+              </WaterButton>
+              <WaterButton 
                 onClick={() => setActiveScreen('CareerPaths')}
                 className="text-[#4f46e5] font-black px-2.5 py-1 bg-indigo-50 rounded-lg cursor-pointer flex items-center gap-1.5"
               >
                 <span>Career Paths</span>
-              </button>
-              <button 
+              </WaterButton>
+              <WaterButton 
                 onClick={() => setActiveScreen('Portfolios')}
                 className="hover:text-indigo-600 transition-colors cursor-pointer flex items-center gap-1"
               >
                 <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
                 <span>Portfolios</span>
                 <span className="text-[10px] font-black bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full uppercase">New</span>
-              </button>
-              <button 
+              </WaterButton>
+              <WaterButton 
                 onClick={() => setActiveScreen('ReadmeStudio')}
                 className="hover:text-indigo-600 transition-colors cursor-pointer flex items-center gap-1"
               >
                 <Code2 className="w-3.5 h-3.5 text-indigo-500" />
                 <span>README Studio</span>
                 <span className="text-[10px] font-black bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full uppercase">Skins</span>
-              </button>
-              <button 
+              </WaterButton>
+              <WaterButton 
                 onClick={() => {
                   setActiveScreen('Landing');
                   setTimeout(() => {
@@ -1607,14 +1608,14 @@ export default function App() {
                 className="hover:text-indigo-600 transition-colors cursor-pointer"
               >
                 Pricing
-              </button>
+              </WaterButton>
             </nav>
 
             {/* Right Actions */}
             <div className="flex items-center gap-2 sm:gap-3">
               {isSignedIn || isLoggedIn ? (
                 <div className="flex items-center gap-2">
-                  <button
+                  <WaterButton
                     onClick={() => {
                       setActiveScreen('Dashboard');
                       setActiveDashboardTab('CareerPaths');
@@ -1622,7 +1623,7 @@ export default function App() {
                     className="px-3.5 py-1.5 text-xs font-bold text-gray-700 hover:text-indigo-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors cursor-pointer"
                   >
                     Dashboard
-                  </button>
+                  </WaterButton>
                   <img 
                     alt={userProfile.name} 
                     className="w-8 h-8 rounded-full object-cover border border-gray-200 shadow-2xs"
@@ -1631,18 +1632,18 @@ export default function App() {
                 </div>
               ) : (
                 <>
-                  <button
+                  <WaterButton
                     onClick={() => setActiveScreen('SignIn')}
                     className="px-3.5 py-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 transition-colors cursor-pointer"
                   >
                     Sign in
-                  </button>
-                  <button
+                  </WaterButton>
+                  <WaterButton
                     onClick={() => setActiveScreen('SignUp')}
                     className="px-4 py-2 bg-[#3f37c9] hover:bg-[#4f46e5] text-white rounded-xl font-bold text-xs shadow-xs hover:shadow-indigo-500/20 transition-all cursor-pointer"
                   >
                     Get Started Free
-                  </button>
+                  </WaterButton>
                 </>
               )}
             </div>
@@ -1666,7 +1667,7 @@ export default function App() {
           }`}>
             {/* Logo */}
             <div className="flex items-center gap-3">
-              <button 
+              <WaterButton 
                 onClick={() => setActiveScreen('Landing')}
                 className="flex items-center gap-2 cursor-pointer focus:outline-none group"
               >
@@ -1676,22 +1677,22 @@ export default function App() {
                 }`}>
                   JobMerge
                 </span>
-              </button>
+              </WaterButton>
             </div>
 
             {/* Middle Nav Links */}
             <nav className={`hidden md:flex items-center gap-6 text-xs font-bold transition-colors ${
               portfolioTheme === 'dark' ? 'text-slate-300' : 'text-slate-600'
             }`}>
-              <button 
+              <WaterButton 
                 onClick={() => setActiveScreen('Landing')}
                 className={`transition-colors cursor-pointer ${
                   portfolioTheme === 'dark' ? 'hover:text-indigo-400' : 'hover:text-indigo-600'
                 }`}
               >
                 Home
-              </button>
-              <button 
+              </WaterButton>
+              <WaterButton 
                 onClick={() => {
                   setActiveScreen('Landing');
                   setTimeout(() => {
@@ -1704,16 +1705,16 @@ export default function App() {
               >
                 <FileText className="w-3.5 h-3.5 text-indigo-400" />
                 <span>Resume</span>
-              </button>
-              <button 
+              </WaterButton>
+              <WaterButton 
                 onClick={() => setActiveScreen('CareerPaths')}
                 className={`transition-colors cursor-pointer flex items-center gap-1.5 ${
                   portfolioTheme === 'dark' ? 'hover:text-indigo-400' : 'hover:text-indigo-600'
                 }`}
               >
                 <span>Career Paths</span>
-              </button>
-              <button 
+              </WaterButton>
+              <WaterButton 
                 onClick={() => setActiveScreen('Portfolios')}
                 className={`font-black px-2.5 py-1 rounded-lg cursor-pointer flex items-center gap-1.5 transition-colors ${
                   portfolioTheme === 'dark'
@@ -1724,8 +1725,8 @@ export default function App() {
                 <Sparkles className={`w-3.5 h-3.5 ${portfolioTheme === 'dark' ? 'text-indigo-400' : 'text-[#4f46e5]'}`} />
                 <span>Portfolios</span>
                 <span className="text-[10px] font-black bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full uppercase">New</span>
-              </button>
-              <button 
+              </WaterButton>
+              <WaterButton 
                 onClick={() => setActiveScreen('ReadmeStudio')}
                 className={`transition-colors cursor-pointer flex items-center gap-1.5 ${
                   portfolioTheme === 'dark' ? 'hover:text-indigo-400' : 'hover:text-indigo-600'
@@ -1734,8 +1735,8 @@ export default function App() {
                 <Code2 className="w-3.5 h-3.5 text-indigo-500" />
                 <span>README Studio</span>
                 <span className="text-[10px] font-black bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full uppercase">Skins</span>
-              </button>
-              <button 
+              </WaterButton>
+              <WaterButton 
                 onClick={() => {
                   setActiveScreen('Landing');
                   setTimeout(() => {
@@ -1747,13 +1748,13 @@ export default function App() {
                 }`}
               >
                 Pricing
-              </button>
+              </WaterButton>
             </nav>
 
             {/* Right Actions */}
             <div className="flex items-center gap-2 sm:gap-3">
               {/* Theme Toggle Button */}
-              <button
+              <WaterButton
                 type="button"
                 onClick={handleTogglePortfolioTheme}
                 aria-label={`Switch to ${portfolioTheme === 'dark' ? 'light' : 'dark'} mode`}
@@ -1775,11 +1776,11 @@ export default function App() {
                     <span className="text-[11px] text-slate-700 font-semibold">Dark</span>
                   </>
                 )}
-              </button>
+              </WaterButton>
 
               {isSignedIn || isLoggedIn ? (
                 <div className="flex items-center gap-2">
-                  <button
+                  <WaterButton
                     onClick={() => {
                       setActiveScreen('Dashboard');
                     }}
@@ -1790,7 +1791,7 @@ export default function App() {
                     }`}
                   >
                     Dashboard
-                  </button>
+                  </WaterButton>
                   <img 
                     alt={userProfile.name} 
                     className={`w-8 h-8 rounded-full object-cover border shadow-2xs ${
@@ -1801,7 +1802,7 @@ export default function App() {
                 </div>
               ) : (
                 <>
-                  <button
+                  <WaterButton
                     onClick={() => setActiveScreen('SignIn')}
                     className={`px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                       portfolioTheme === 'dark'
@@ -1810,13 +1811,13 @@ export default function App() {
                     }`}
                   >
                     Sign in
-                  </button>
-                  <button
+                  </WaterButton>
+                  <WaterButton
                     onClick={() => setActiveScreen('SignUp')}
                     className="px-4 py-2 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl font-bold text-xs shadow-xs hover:shadow-indigo-500/20 transition-all cursor-pointer"
                   >
                     Get Started Free
-                  </button>
+                  </WaterButton>
                 </>
               )}
             </div>
@@ -1864,12 +1865,12 @@ export default function App() {
 
       {activeScreen === 'SignIn' && (
         <div className="flex-1 flex flex-col items-center justify-center min-h-[85vh] py-12 px-4 bg-[#f8f9fa] relative">
-          <button 
+          <WaterButton 
             onClick={() => setActiveScreen('Landing')}
             className="absolute top-6 left-6 text-xs font-bold text-gray-500 hover:text-gray-900 bg-white border border-gray-200 px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer z-20"
           >
             ← Back to JobMerge
-          </button>
+          </WaterButton>
 
           <div className="w-full max-w-md flex flex-col items-center justify-center min-h-[480px]">
             {!isLoaded ? (
@@ -1890,12 +1891,12 @@ export default function App() {
 
       {activeScreen === 'SignUp' && (
         <div className="flex-1 flex flex-col items-center justify-center min-h-[85vh] py-12 px-4 bg-[#f8f9fa] relative">
-          <button 
+          <WaterButton 
             onClick={() => setActiveScreen('Landing')}
             className="absolute top-6 left-6 text-xs font-bold text-gray-500 hover:text-gray-900 bg-white border border-gray-200 px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer z-20"
           >
             ← Back to JobMerge
-          </button>
+          </WaterButton>
 
           <div className="w-full max-w-md flex flex-col items-center justify-center min-h-[480px]">
             {!isLoaded ? (
@@ -1954,14 +1955,14 @@ export default function App() {
           {/* Mobile Sticky Top Header */}
           <header className="lg:hidden sticky top-0 bg-white/95 backdrop-blur-md border-b border-gray-200/80 z-40 px-4 py-3 flex items-center justify-between shadow-xs">
             <div className="flex items-center gap-2">
-              <button 
+              <WaterButton 
                 onClick={() => setIsMobileMenuOpen(prev => !prev)}
                 className="flex items-center gap-2 cursor-pointer focus:outline-none group"
                 title="Toggle Navigation Menu"
               >
                 <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-7 w-auto object-contain" />
                 <span className="font-extrabold text-lg text-gray-900 tracking-tight font-display font-black">JobMerge</span>
-              </button>
+              </WaterButton>
             </div>
 
             <div className="flex items-center gap-2">
@@ -1970,19 +1971,19 @@ export default function App() {
                 className="w-8 h-8 rounded-full object-cover border border-gray-200"
                 src={userProfile.avatarUrl} 
               />
-              <button 
+              <WaterButton 
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 className="p-2 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50 active:scale-95 transition-all cursor-pointer"
                 aria-label="Toggle Navigation Menu"
               >
                 {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-              </button>
+              </WaterButton>
             </div>
           </header>
 
           {/* Mobile App-Style Bottom Navigation Bar */}
           <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-[#E8E8F3] z-40 px-2 h-16 pb-[env(safe-area-inset-bottom,0px)] flex justify-around items-center shadow-lg select-none">
-            <button
+            <WaterButton
               onClick={() => { setActiveDashboardTab('Dashboard'); setIsMobileMenuOpen(false); }}
               className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
                 activeDashboardTab === 'Dashboard' ? 'text-[#5538F5] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
@@ -1991,9 +1992,9 @@ export default function App() {
               <Home className="w-5 h-5 shrink-0" />
               <span className="text-[10px] tracking-tight mt-0.5">Dashboard</span>
               {activeDashboardTab === 'Dashboard' && <span className="w-1 h-1 rounded-full bg-[#5538F5] mt-0.5" />}
-            </button>
+            </WaterButton>
 
-            <button
+            <WaterButton
               onClick={() => { setActiveDashboardTab('JobStudio'); setIsMobileMenuOpen(false); }}
               className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
                 activeDashboardTab === 'JobStudio' ? 'text-[#5538F5] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
@@ -2002,9 +2003,9 @@ export default function App() {
               <FileText className="w-5 h-5 shrink-0" />
               <span className="text-[10px] tracking-tight mt-0.5">Resume</span>
               {activeDashboardTab === 'JobStudio' && <span className="w-1 h-1 rounded-full bg-[#5538F5] mt-0.5" />}
-            </button>
+            </WaterButton>
 
-            <button
+            <WaterButton
               onClick={() => { setActiveDashboardTab('AutoApply'); setIsMobileMenuOpen(false); }}
               className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
                 activeDashboardTab === 'AutoApply' ? 'text-[#5538F5] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
@@ -2013,9 +2014,9 @@ export default function App() {
               <Zap className="w-5 h-5 shrink-0" />
               <span className="text-[10px] tracking-tight mt-0.5">Auto Apply</span>
               {activeDashboardTab === 'AutoApply' && <span className="w-1 h-1 rounded-full bg-[#5538F5] mt-0.5" />}
-            </button>
+            </WaterButton>
 
-            <button
+            <WaterButton
               onClick={() => { setActiveDashboardTab('CareerPaths'); setIsMobileMenuOpen(false); }}
               className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
                 activeDashboardTab === 'CareerPaths' ? 'text-[#5538F5] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
@@ -2024,9 +2025,9 @@ export default function App() {
               <Compass className="w-5 h-5 shrink-0" />
               <span className="text-[10px] tracking-tight mt-0.5">Roadmaps</span>
               {activeDashboardTab === 'CareerPaths' && <span className="w-1 h-1 rounded-full bg-[#5538F5] mt-0.5" />}
-            </button>
+            </WaterButton>
 
-            <button
+            <WaterButton
               onClick={() => { setActiveDashboardTab('Portfolios'); setIsMobileMenuOpen(false); }}
               className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
                 activeDashboardTab === 'Portfolios' ? 'text-[#5538F5] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
@@ -2035,9 +2036,9 @@ export default function App() {
               <Star className="w-5 h-5 shrink-0" />
               <span className="text-[10px] tracking-tight mt-0.5">Portfolios</span>
               {activeDashboardTab === 'Portfolios' && <span className="w-1 h-1 rounded-full bg-[#5538F5] mt-0.5" />}
-            </button>
+            </WaterButton>
 
-            <button
+            <WaterButton
               onClick={() => { setActiveDashboardTab('ReadmeStudio'); setIsMobileMenuOpen(false); }}
               className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
                 activeDashboardTab === 'ReadmeStudio' ? 'text-[#5538F5] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
@@ -2046,7 +2047,7 @@ export default function App() {
               <Code2 className="w-5 h-5 shrink-0" />
               <span className="text-[10px] tracking-tight mt-0.5">README</span>
               {activeDashboardTab === 'ReadmeStudio' && <span className="w-1 h-1 rounded-full bg-[#5538F5] mt-0.5" />}
-            </button>
+            </WaterButton>
           </nav>
 
           {/* Mobile Drawer Backdrop */}
@@ -2068,17 +2069,17 @@ export default function App() {
               <div className="flex flex-col items-center justify-between h-full w-full">
                 <div className="space-y-6 flex flex-col items-center w-full">
                   {/* Top Logo Icon (Click expands full sidebar) */}
-                  <button 
+                  <WaterButton 
                     onClick={() => setIsSidebarCollapsed(false)}
                     className="w-10 h-10 rounded-2xl flex items-center justify-center hover:scale-105 transition-transform cursor-pointer hover:bg-[#F3F0FF]"
                     title="Expand Full Sidebar"
                   >
                     <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-8 w-8 object-contain" />
-                  </button>
+                  </WaterButton>
 
                   {/* Vertical Dock Nav Stack */}
                   <nav className="space-y-2 flex flex-col items-center w-full">
-                    <button
+                    <WaterButton
                       onClick={() => setActiveDashboardTab('Dashboard')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
                         activeDashboardTab === 'Dashboard'
@@ -2088,9 +2089,9 @@ export default function App() {
                       title="Dashboard"
                     >
                       <Home className="w-5 h-5" />
-                    </button>
+                    </WaterButton>
 
-                    <button
+                    <WaterButton
                       onClick={() => setActiveDashboardTab('JobStudio')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
                         activeDashboardTab === 'JobStudio'
@@ -2100,9 +2101,9 @@ export default function App() {
                       title="Resume Studio"
                     >
                       <FileText className="w-5 h-5" />
-                    </button>
+                    </WaterButton>
 
-                    <button
+                    <WaterButton
                       onClick={() => setActiveDashboardTab('AutoApply')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
                         activeDashboardTab === 'AutoApply'
@@ -2112,9 +2113,9 @@ export default function App() {
                       title="Auto Apply"
                     >
                       <Zap className="w-5 h-5" />
-                    </button>
+                    </WaterButton>
 
-                    <button
+                    <WaterButton
                       onClick={() => setActiveDashboardTab('CareerPaths')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
                         activeDashboardTab === 'CareerPaths'
@@ -2124,9 +2125,9 @@ export default function App() {
                       title="Career Roadmaps"
                     >
                       <Compass className="w-5 h-5" />
-                    </button>
+                    </WaterButton>
 
-                    <button
+                    <WaterButton
                       onClick={() => setActiveDashboardTab('Portfolios')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
                         activeDashboardTab === 'Portfolios'
@@ -2136,9 +2137,9 @@ export default function App() {
                       title="Portfolio Studio"
                     >
                       <Star className="w-5 h-5" />
-                    </button>
+                    </WaterButton>
 
-                    <button
+                    <WaterButton
                       onClick={() => setActiveDashboardTab('ReadmeStudio')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
                         activeDashboardTab === 'ReadmeStudio'
@@ -2148,37 +2149,37 @@ export default function App() {
                       title="README Studio"
                     >
                       <Code2 className="w-5 h-5" />
-                    </button>
+                    </WaterButton>
 
                     {isAdminUser && (
-                      <button
+                      <WaterButton
                         onClick={() => setActiveScreen('AdminDashboard')}
                         className="p-2.5 rounded-2xl transition-all cursor-pointer relative text-amber-500 hover:bg-amber-50"
                         title="Admin Console"
                       >
                         <ShieldCheck className="w-5 h-5" />
-                      </button>
+                      </WaterButton>
                     )}
                   </nav>
                 </div>
 
                 {/* Bottom Dock Controls */}
                 <div className="flex flex-col items-center space-y-3 w-full pt-4 border-t border-[#E8E8F3]">
-                  <button
+                  <WaterButton
                     onClick={() => setActiveDashboardTab('Profile')}
                     className="p-2 text-[#64748B] hover:text-[#111827] hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
                     title="Settings"
                   >
                     <Settings className="w-4.5 h-4.5" />
-                  </button>
+                  </WaterButton>
 
-                  <button
+                  <WaterButton
                     onClick={() => setShowHelpModal(true)}
                     className="p-2 text-[#64748B] hover:text-[#111827] hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
                     title="Help & Support"
                   >
                     <HelpCircle className="w-4.5 h-4.5" />
-                  </button>
+                  </WaterButton>
 
                   <div 
                     onClick={() => setActiveDashboardTab('Profile')}
@@ -2192,13 +2193,13 @@ export default function App() {
                   </div>
 
                   {/* Expand Sidebar Button (>>) */}
-                  <button
+                  <WaterButton
                     onClick={() => setIsSidebarCollapsed(false)}
                     className="w-8 h-8 mt-2 bg-slate-100 hover:bg-[#5538F5] text-[#64748B] hover:text-white rounded-full flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
                     title="Expand Full Sidebar"
                   >
                     <ChevronsRight className="w-4 h-4" />
-                  </button>
+                  </WaterButton>
                 </div>
               </div>
             ) : (
@@ -2207,7 +2208,7 @@ export default function App() {
                 <div className="space-y-6 overflow-y-auto pr-1 scrollbar-none">
                   {/* Top Logo & Brand Header */}
                   <div className="flex items-center justify-between">
-                    <button 
+                    <WaterButton 
                       onClick={() => {
                         if (isMobileMenuOpen) {
                           setIsMobileMenuOpen(false);
@@ -2220,26 +2221,26 @@ export default function App() {
                     >
                       <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-8 w-8 object-contain rounded-xl shadow-2xs group-hover:scale-105 transition-transform" />
                       <span className="font-extrabold text-xl text-[#111827] tracking-tight">JobMerge</span>
-                    </button>
+                    </WaterButton>
 
                     {/* Mobile close button (X) vs Desktop collapse button (<<) */}
                     {isMobileMenuOpen ? (
-                      <button 
+                      <WaterButton 
                         onClick={() => setIsMobileMenuOpen(false)}
                         className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
                         title="Close Menu"
                         aria-label="Close Navigation Menu"
                       >
                         <X className="w-5 h-5" />
-                      </button>
+                      </WaterButton>
                     ) : (
-                      <button 
+                      <WaterButton 
                         onClick={() => setIsSidebarCollapsed(true)}
                         className="p-1.5 text-slate-400 hover:text-[#111827] hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
                         title="Collapse Sidebar"
                       >
                         <ChevronsLeft className="w-4.5 h-4.5" />
-                      </button>
+                      </WaterButton>
                     )}
                   </div>
 
@@ -2247,7 +2248,7 @@ export default function App() {
                   <nav className="space-y-1">
                     
                     {/* 1. Dashboard */}
-                    <button
+                    <WaterButton
                       onClick={() => { setActiveDashboardTab('Dashboard'); setIsMobileMenuOpen(false); }}
                       className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                         activeDashboardTab === 'Dashboard'
@@ -2257,10 +2258,10 @@ export default function App() {
                     >
                       <Home className="w-4.5 h-4.5 shrink-0" />
                       <span>Dashboard</span>
-                    </button>
+                    </WaterButton>
 
                     {/* 2. Resume Studio */}
-                    <button
+                    <WaterButton
                       onClick={() => { setActiveDashboardTab('JobStudio'); setIsMobileMenuOpen(false); }}
                       className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                         activeDashboardTab === 'JobStudio'
@@ -2270,10 +2271,10 @@ export default function App() {
                     >
                       <FileText className="w-4.5 h-4.5 shrink-0" />
                       <span>Resume Studio</span>
-                    </button>
+                    </WaterButton>
 
                     {/* 3. Auto Apply */}
-                    <button
+                    <WaterButton
                       onClick={() => { setActiveDashboardTab('AutoApply'); setIsMobileMenuOpen(false); }}
                       className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                         activeDashboardTab === 'AutoApply'
@@ -2283,10 +2284,10 @@ export default function App() {
                     >
                       <Zap className="w-4.5 h-4.5 shrink-0" />
                       <span>Auto Apply</span>
-                    </button>
+                    </WaterButton>
 
                     {/* 4. Career Roadmaps */}
-                    <button
+                    <WaterButton
                       onClick={() => { setActiveDashboardTab('CareerPaths'); setIsMobileMenuOpen(false); }}
                       className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                         activeDashboardTab === 'CareerPaths'
@@ -2296,10 +2297,10 @@ export default function App() {
                     >
                       <Compass className="w-4.5 h-4.5 shrink-0" />
                       <span>Career Roadmaps</span>
-                    </button>
+                    </WaterButton>
 
                     {/* 5. Portfolio Studio */}
-                    <button
+                    <WaterButton
                       onClick={() => { setActiveDashboardTab('Portfolios'); setIsMobileMenuOpen(false); }}
                       className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                         activeDashboardTab === 'Portfolios'
@@ -2309,10 +2310,10 @@ export default function App() {
                     >
                       <Star className="w-4.5 h-4.5 shrink-0" />
                       <span>Portfolio Studio</span>
-                    </button>
+                    </WaterButton>
 
                     {/* 6. README Studio */}
-                    <button
+                    <WaterButton
                       onClick={() => { setActiveDashboardTab('ReadmeStudio'); setIsMobileMenuOpen(false); }}
                       className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                         activeDashboardTab === 'ReadmeStudio'
@@ -2322,11 +2323,11 @@ export default function App() {
                     >
                       <Code2 className="w-4.5 h-4.5 shrink-0" />
                       <span>README Studio</span>
-                    </button>
+                    </WaterButton>
 
                     {/* Admin Console Switcher (Only visible when authenticated as Super Admin) */}
                     {isAdminUser && (
-                      <button
+                      <WaterButton
                         onClick={() => { setActiveScreen('AdminDashboard'); setIsMobileMenuOpen(false); }}
                         className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-slate-700 hover:text-indigo-600 hover:bg-amber-50/60 transition-all cursor-pointer"
                       >
@@ -2335,7 +2336,7 @@ export default function App() {
                           <span>Admin Console</span>
                         </div>
                         <span className="px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-[9px] font-black">Super Admin</span>
-                      </button>
+                      </WaterButton>
                     )}
                   </nav>
                 </div>
@@ -2344,7 +2345,7 @@ export default function App() {
                 <div className="pt-4 border-t border-[#E8E8F3] space-y-1">
                   
                   {/* Settings */}
-                  <button
+                  <WaterButton
                     onClick={() => { setActiveDashboardTab('Profile'); setIsMobileMenuOpen(false); }}
                     className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                       activeDashboardTab === 'Profile'
@@ -2354,16 +2355,16 @@ export default function App() {
                   >
                     <Settings className="w-4.5 h-4.5 text-[#64748B]" />
                     <span>Settings</span>
-                  </button>
+                  </WaterButton>
 
                   {/* Help & Support */}
-                  <button
+                  <WaterButton
                     onClick={() => { setShowHelpModal(true); setIsMobileMenuOpen(false); }}
                     className="w-full flex items-center gap-3 px-3.5 py-2 rounded-2xl text-xs font-semibold text-[#475569] hover:text-[#111827] hover:bg-[#F8F8FC] transition-all cursor-pointer"
                   >
                     <HelpCircle className="w-4.5 h-4.5 text-[#64748B]" />
                     <span>Help & Support</span>
-                  </button>
+                  </WaterButton>
 
                   {/* Go Premium Sidebar Card */}
                   <div
@@ -2634,12 +2635,12 @@ export default function App() {
                     <p className="text-xs text-gray-400 font-semibold max-w-xs leading-relaxed">
                       While browsing available positions, tap the bookmark icon on any job card to save it for easy access later.
                     </p>
-                    <button 
+                    <WaterButton 
                       onClick={() => setActiveDashboardTab('FindJobs')}
                       className="px-5 py-2.5 bg-[#4f46e5] text-white rounded-xl font-bold text-xs hover:bg-[#3f37c9] shadow-md transition-all cursor-pointer"
                     >
                       Find Jobs Now
-                    </button>
+                    </WaterButton>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -2664,34 +2665,34 @@ export default function App() {
                             <p className="text-xs font-semibold text-gray-400 truncate">{job.company} • {job.location}</p>
                             <p className="text-xs font-bold text-[#4f46e5] mt-1">{job.salaryRange}</p>
                           </div>
-                          <button
+                          <WaterButton
                             onClick={(e) => handleToggleBookmark(job.id, e)}
                             className="p-1.5 rounded-xl border border-[#4f46e5]/25 text-[#4f46e5] bg-[#4f46e5]/5 hover:bg-red-50 hover:border-red-100 hover:text-red-600 transition-all cursor-pointer"
                             title="Remove bookmark"
                           >
                             <Bookmark className="w-4 h-4 fill-current" />
-                          </button>
+                          </WaterButton>
                         </div>
 
                         <div className="flex items-center justify-between pt-3 border-t border-gray-100 text-xs font-bold">
-                          <button
+                          <WaterButton
                             onClick={() => handleViewJob(job)}
                             className="text-[#4f46e5] hover:underline cursor-pointer"
                           >
                             View details
-                          </button>
+                          </WaterButton>
                           
                           {appliedJobIds.includes(job.id) ? (
                             <span className="flex items-center gap-1 text-[10px] text-green-600 bg-green-50 border border-green-250 px-2.5 py-1 rounded-lg font-bold">
                               <Check className="w-3 h-3 stroke-[3]" /> Applied
                             </span>
                           ) : (
-                            <button
+                            <WaterButton
                               onClick={() => handleApplyJob(job)}
                               className="px-4 py-2 bg-[#4f46e5] text-white hover:bg-[#3f37c9] rounded-xl font-bold text-xs transition-all cursor-pointer shadow-sm shadow-[#4f46e5]/10"
                             >
                               Apply Now
-                            </button>
+                            </WaterButton>
                           )}
                         </div>
                       </div>
@@ -2723,13 +2724,13 @@ export default function App() {
               </div>
 
               <div className="flex items-center gap-2">
-                <button
+                <WaterButton
                   onClick={() => setActiveScreen('Dashboard')}
                   className="text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl transition-all cursor-pointer"
                 >
                   Candidate View
-                </button>
-                <button
+                </WaterButton>
+                <WaterButton
                   onClick={() => {
                     setUserProfile(DEFAULT_USER);
                     setIsLoggedIn(false);
@@ -2740,13 +2741,13 @@ export default function App() {
                   title="Log out"
                 >
                   <LogOut className="w-4 h-4" />
-                </button>
+                </WaterButton>
               </div>
             </div>
 
             {/* Mobile Segmented Tab Selector */}
             <div className="grid grid-cols-2 bg-slate-100 p-1 rounded-xl gap-1">
-              <button
+              <WaterButton
                 onClick={() => setAdminTab('users')}
                 className={`py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                   adminTab === 'users'
@@ -2756,9 +2757,9 @@ export default function App() {
               >
                 <Users className="w-3.5 h-3.5" />
                 <span>Users &amp; Governance</span>
-              </button>
+              </WaterButton>
 
-              <button
+              <WaterButton
                 onClick={() => setAdminTab('portfolios')}
                 className={`py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                   adminTab === 'portfolios'
@@ -2768,7 +2769,7 @@ export default function App() {
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 <span>Portfolio CMS</span>
-              </button>
+              </WaterButton>
             </div>
           </div>
           
@@ -2790,7 +2791,7 @@ export default function App() {
               <div className="space-y-1.5">
                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-3 mb-2">Platform Governance</p>
                 
-                <button
+                <WaterButton
                   onClick={() => setAdminTab('users')}
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     adminTab === 'users'
@@ -2807,9 +2808,9 @@ export default function App() {
                   }`}>
                     Live
                   </span>
-                </button>
+                </WaterButton>
 
-                <button
+                <WaterButton
                   onClick={() => setAdminTab('portfolios')}
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     adminTab === 'portfolios'
@@ -2824,7 +2825,7 @@ export default function App() {
                   <span className="text-[10px] bg-amber-50 text-amber-700 border border-amber-200/60 px-2 py-0.5 rounded-full font-black">
                     CMS
                   </span>
-                </button>
+                </WaterButton>
               </div>
             </div>
 
@@ -2841,7 +2842,7 @@ export default function App() {
                   <p className="text-[10px] text-slate-500 font-medium leading-tight truncate">avasarama04@gmail.com</p>
                 </div>
               </div>
-              <button 
+              <WaterButton 
                 onClick={() => {
                   setUserProfile(DEFAULT_USER);
                   setIsLoggedIn(false);
@@ -2851,7 +2852,7 @@ export default function App() {
                 className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5"
               >
                 Log Out
-              </button>
+              </WaterButton>
             </div>
           </aside>
 
@@ -2870,18 +2871,18 @@ export default function App() {
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
-                <button
+                <WaterButton
                   onClick={() => setActiveScreen('Dashboard')}
                   className="text-xs font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 px-3 py-1.5 rounded-xl transition-all cursor-pointer"
                 >
                   Candidate View
-                </button>
-                <button
+                </WaterButton>
+                <WaterButton
                   onClick={() => setActiveScreen('Landing')}
                   className="text-xs font-bold text-[#4f46e5] hover:text-[#4338ca] bg-indigo-50 hover:bg-indigo-100/70 border border-indigo-100 px-3 py-1.5 rounded-xl transition-all cursor-pointer"
                 >
                   Landing Page
-                </button>
+                </WaterButton>
               </div>
             </header>
 
@@ -2917,12 +2918,12 @@ export default function App() {
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
               <h3 className="text-md font-extrabold text-gray-900 font-display">All Filters</h3>
-              <button 
+              <WaterButton 
                 onClick={() => setIsAllFiltersOpen(false)}
                 className="p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-50 transition-colors"
               >
                 <X className="w-5 h-5" />
-              </button>
+              </WaterButton>
             </div>
 
             {/* Scrollable Filters Content */}
@@ -3114,7 +3115,7 @@ export default function App() {
                     <h4 className="text-xs font-bold text-gray-900">Easy Apply Only</h4>
                     <p className="text-[10px] text-gray-400 font-semibold">Show only jobs that support quick one-click application</p>
                   </div>
-                  <button 
+                  <WaterButton 
                     onClick={() => setEasyApplyOnly(!easyApplyOnly)}
                     className={`w-11 h-6 rounded-full transition-colors flex items-center p-0.5 cursor-pointer ${
                       easyApplyOnly ? 'bg-emerald-500' : 'bg-gray-200'
@@ -3123,7 +3124,7 @@ export default function App() {
                     <span className={`w-5 h-5 bg-white rounded-full shadow transition-transform ${
                       easyApplyOnly ? 'translate-x-5' : 'translate-x-0'
                     }`}></span>
-                  </button>
+                  </WaterButton>
                 </div>
               </div>
 
@@ -3169,7 +3170,7 @@ export default function App() {
 
             {/* Drawer Footer Actions */}
             <div className="px-6 py-4 border-t border-gray-100 bg-gray-50 flex items-center justify-between">
-              <button 
+              <WaterButton 
                 onClick={() => {
                   setSelectedDatePosted('all');
                   setSelectedWorkplaceTypes([]);
@@ -3182,14 +3183,14 @@ export default function App() {
                 className="text-xs font-bold text-gray-500 hover:text-gray-900 cursor-pointer hover:underline uppercase tracking-wider"
               >
                 Reset all
-              </button>
+              </WaterButton>
               
-              <button 
+              <WaterButton 
                 onClick={() => setIsAllFiltersOpen(false)}
                 className="px-6 py-2.5 bg-[#4f46e5] hover:bg-[#4338ca] active:scale-98 text-white text-xs font-black rounded-xl cursor-pointer shadow-premium"
               >
                 Show {filteredJobs.length} Results
-              </button>
+              </WaterButton>
             </div>
           </div>
         </div>
@@ -3223,12 +3224,12 @@ export default function App() {
                 </div>
               </div>
 
-              <button 
+              <WaterButton 
                 onClick={() => setSelectedJobDetailModal(null)} 
                 className="p-2 text-gray-400 hover:text-gray-700 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
-              </button>
+              </WaterButton>
             </div>
 
             {/* Modal Scrollable Content */}
@@ -3348,7 +3349,7 @@ export default function App() {
             {/* Modal Footer CTA */}
             <div className="px-6 py-4 border-t border-gray-100 bg-gray-50 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <button 
+                <WaterButton 
                   onClick={(e) => handleToggleBookmark(selectedJobDetailModal.id, e)}
                   className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     savedJobIds.includes(selectedJobDetailModal.id)
@@ -3357,9 +3358,9 @@ export default function App() {
                   }`}
                 >
                   {savedJobIds.includes(selectedJobDetailModal.id) ? 'Saved' : 'Save Job'}
-                </button>
+                </WaterButton>
 
-                <button 
+                <WaterButton 
                   onClick={() => {
                     setSelectedJobForCoverLetter(selectedJobDetailModal);
                     setShowCoverLetterModal(true);
@@ -3368,15 +3369,15 @@ export default function App() {
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span>AI Cover Letter</span>
-                </button>
+                </WaterButton>
               </div>
 
               {appliedJobIds.includes(selectedJobDetailModal.id) ? (
-                <button disabled className="px-6 py-2.5 bg-green-50 text-green-700 border border-green-200 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                <WaterButton disabled className="px-6 py-2.5 bg-green-50 text-green-700 border border-green-200 rounded-xl text-xs font-bold flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4" /> Already Applied
-                </button>
+                </WaterButton>
               ) : (
-                <button 
+                <WaterButton 
                   onClick={() => {
                     handleApplyJob(selectedJobDetailModal);
                     setSelectedJobDetailModal(null);
@@ -3384,7 +3385,7 @@ export default function App() {
                   className="px-6 py-2.5 bg-[#4f46e5] text-white hover:bg-[#3f37c9] rounded-xl text-xs font-extrabold shadow-md flex items-center gap-2 cursor-pointer active:scale-98"
                 >
                   <span>{getPlatformInfo(selectedJobDetailModal).btnText}</span> <ExternalLink className="w-3.5 h-3.5" />
-                </button>
+                </WaterButton>
               )}
             </div>
           </div>
@@ -3423,7 +3424,7 @@ export default function App() {
               onClick={(e) => e.stopPropagation()}
             >
               {/* Close Button */}
-              <button 
+              <WaterButton 
                 type="button"
                 onClick={() => setShowAuthModal(false)}
                 className={`absolute top-4 right-4 p-2 rounded-lg transition-colors cursor-pointer ${
@@ -3434,7 +3435,7 @@ export default function App() {
                 aria-label="Close modal"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </WaterButton>
 
               {/* Brand Header: Authentic JobMerge Mark */}
               <div className="space-y-3 text-center pt-1">
@@ -3574,7 +3575,7 @@ export default function App() {
               {/* Action Buttons: Clean, Consistent Auth Buttons */}
               <div className="space-y-2.5 pt-1">
                 <SignInButton mode="modal">
-                  <button 
+                  <WaterButton 
                     onClick={() => setShowAuthModal(false)}
                     className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold border transition-colors flex items-center justify-center gap-2.5 cursor-pointer shadow-xs ${
                       isDarkModal 
@@ -3589,10 +3590,10 @@ export default function App() {
                       <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
                     </svg>
                     <span>Continue with Google</span>
-                  </button>
+                  </WaterButton>
                 </SignInButton>
 
-                <button 
+                <WaterButton 
                   type="button"
                   onClick={() => {
                     setShowAuthModal(false);
@@ -3605,7 +3606,7 @@ export default function App() {
                   }`}
                 >
                   <span>Continue with Email</span>
-                </button>
+                </WaterButton>
 
                 <p className={`text-[10px] text-center tracking-wide ${
                   isDarkModal ? 'text-slate-500' : 'text-slate-400'
@@ -3647,12 +3648,12 @@ export default function App() {
                   <p className="text-xs text-[#64748B]">We're here to accelerate your career.</p>
                 </div>
               </div>
-              <button 
+              <WaterButton 
                 onClick={() => setShowHelpModal(false)}
                 className="p-1.5 text-gray-400 hover:text-gray-700 rounded-full hover:bg-gray-100 transition-colors"
               >
                 <X className="w-5 h-5" />
-              </button>
+              </WaterButton>
             </div>
 
             <div className="space-y-3 text-xs text-[#475569]">
@@ -3674,12 +3675,12 @@ export default function App() {
               </div>
             </div>
 
-            <button
+            <WaterButton
               onClick={() => setShowHelpModal(false)}
               className="w-full py-2.5 bg-[#5538F5] hover:bg-[#472ce3] text-white rounded-xl text-xs font-semibold transition-all cursor-pointer shadow-xs"
             >
               Got it, thanks!
-            </button>
+            </WaterButton>
           </div>
         </div>
       )}

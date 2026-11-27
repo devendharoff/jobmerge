@@ -1,5 +1,6 @@
 import React from 'react';
 import { X, Check, Sparkles } from 'lucide-react';
+import { WaterButton } from './ui/WaterButton';
 
 interface PricingModalProps {
   isOpen: boolean;
@@ -26,14 +27,14 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
         
         {/* Close Button (Hidden during onboarding) */}
         {!isOnboarding && (
-          <button 
+          <WaterButton 
             type="button"
             onClick={onClose}
             className="absolute top-5 right-5 p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors cursor-pointer z-20"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
-          </button>
+          </WaterButton>
         )}
 
         {/* Modal Header */}
@@ -99,7 +100,7 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
               </div>
             </div>
 
-            <button
+            <WaterButton
               type="button"
               onClick={() => handleCheckout('Free')}
               className={`w-full py-3 border rounded-xl text-xs font-black transition-all cursor-pointer text-center ${
@@ -109,7 +110,7 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
               }`}
             >
               {currentPlan === 'Free' ? '✓ Selected Free Starter' : 'Continue with Starter'}
-            </button>
+            </WaterButton>
           </div>
 
           {/* 2. Job Hunter Pro (Highlighted) */}
@@ -160,7 +161,7 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
               </div>
             </div>
 
-            <button
+            <WaterButton
               type="button"
               onClick={() => handleCheckout('Pro')}
               className={`w-full py-3 rounded-xl text-xs font-black transition-all cursor-pointer text-center active:scale-98 ${
@@ -170,7 +171,7 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
               }`}
             >
               {currentPlan === 'Pro' ? '✓ Selected Job Hunter Pro' : 'Enjoy Pro Early Access'}
-            </button>
+            </WaterButton>
           </div>
 
           {/* 3. Career Accelerator */}
@@ -217,7 +218,7 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
               </div>
             </div>
 
-            <button
+            <WaterButton
               type="button"
               onClick={() => handleCheckout('Accelerator')}
               className={`w-full py-3 rounded-xl text-xs font-black transition-all cursor-pointer text-center ${
@@ -227,7 +228,7 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
               }`}
             >
               {currentPlan === 'Accelerator' ? '✓ Selected VIP Accelerator' : 'Claim Early VIP Access'}
-            </button>
+            </WaterButton>
           </div>
 
         </div>

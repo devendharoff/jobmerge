@@ -38,6 +38,7 @@ export default function Error({
 
         <div className="flex items-center gap-3 pt-2">
           <button
+            type="button"
             onClick={() => reset()}
             className="flex-1 py-3 px-4 bg-[#4f46e5] hover:bg-[#3f37c9] text-white text-xs font-black rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
           >
@@ -46,6 +47,7 @@ export default function Error({
           </button>
           
           <button
+            type="button"
             onClick={() => { window.location.href = '/'; }}
             className="py-3 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-black rounded-xl transition-all cursor-pointer flex items-center gap-2"
           >

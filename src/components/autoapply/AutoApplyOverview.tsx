@@ -8,6 +8,7 @@ import {
   TargetPortal, PORTAL_CONFIGS, AutoApplyStats, 
   ActivityTimelineItem, ApplicationRecord, AutoApplyPersona 
 } from './types';
+import { WaterButton } from '../ui/WaterButton';
 
 interface AutoApplyOverviewProps {
   isBotRunning: boolean;
@@ -224,33 +225,33 @@ export default function AutoApplyOverview({
           <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100">
             {isBotRunning ? (
               isPaused ? (
-                <button
+                <WaterButton
                   onClick={onResume}
                   className="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-emerald-200"
                 >
                   <Play className="w-3.5 h-3.5 fill-emerald-700" />
                   <span>Resume</span>
-                </button>
+                </WaterButton>
               ) : (
-                <button
+                <WaterButton
                   onClick={onPause}
                   className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-slate-200"
                 >
                   <Pause className="w-3.5 h-3.5 fill-slate-600" />
                   <span>Pause</span>
-                </button>
+                </WaterButton>
               )
             ) : (
-              <button
+              <WaterButton
                 onClick={onStart}
                 className="py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-indigo-200"
               >
                 <Play className="w-3.5 h-3.5 fill-indigo-600" />
                 <span>Start</span>
-              </button>
+              </WaterButton>
             )}
 
-            <button
+            <WaterButton
               onClick={onStop}
               disabled={!isBotRunning}
               className={`py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors border ${
@@ -261,15 +262,15 @@ export default function AutoApplyOverview({
             >
               <Square className="w-3.5 h-3.5" />
               <span>Stop</span>
-            </button>
+            </WaterButton>
 
-            <button
+            <WaterButton
               onClick={onNavigateToLive}
               className="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm shadow-indigo-600/20 active:scale-95 transition-all cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5 text-indigo-200" />
               <span>View Live</span>
-            </button>
+            </WaterButton>
           </div>
         </div>
 
@@ -361,12 +362,12 @@ export default function AutoApplyOverview({
           <div>
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-base font-black text-slate-900 tracking-tight font-display">Live Activity</h2>
-              <button
+              <WaterButton
                 onClick={onNavigateToLive}
                 className="text-xs font-black text-indigo-600 hover:text-indigo-800 transition-colors cursor-pointer"
               >
                 View All
-              </button>
+              </WaterButton>
             </div>
 
             {/* Vertical Activity Feed */}
@@ -424,13 +425,13 @@ export default function AutoApplyOverview({
           </div>
 
           <div className="pt-2 border-t border-slate-100 text-center">
-            <button
+            <WaterButton
               onClick={onNavigateToLive}
               className="text-[11px] font-bold text-slate-500 hover:text-indigo-600 transition-colors inline-flex items-center gap-1 cursor-pointer"
             >
               <span>See full real-time event log</span>
               <ChevronRight className="w-3 h-3" />
-            </button>
+            </WaterButton>
           </div>
         </div>
 
@@ -512,13 +513,13 @@ export default function AutoApplyOverview({
           </div>
         </div>
 
-        <button
+        <WaterButton
           onClick={onNavigateToConfig}
           className="px-4 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
         >
           <Edit3 className="w-3.5 h-3.5" />
           <span>Edit Configuration</span>
-        </button>
+        </WaterButton>
       </div>
 
       {/* RECENT APPLICATIONS TABLE / CARDS */}
@@ -539,7 +540,7 @@ export default function AutoApplyOverview({
               { label: 'Interview', count: counts.interview },
               { label: 'Failed', count: counts.failed },
             ].map((tab) => (
-              <button
+              <WaterButton
                 key={tab.label}
                 onClick={() => setHistoryFilter(tab.label)}
                 className={`px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
@@ -554,7 +555,7 @@ export default function AutoApplyOverview({
                 }`}>
                   {tab.count}
                 </span>
-              </button>
+              </WaterButton>
             ))}
           </div>
 
@@ -571,12 +572,12 @@ export default function AutoApplyOverview({
               />
             </div>
 
-            <button
+            <WaterButton
               onClick={onNavigateToHistory}
               className="px-3.5 py-2 sm:py-1.5 min-h-[40px] sm:min-h-[34px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer shrink-0"
             >
               View All
-            </button>
+            </WaterButton>
           </div>
         </div>
 
@@ -753,7 +754,7 @@ export default function AutoApplyOverview({
                     </td>
 
                     <td className="py-3.5 text-right">
-                      <button 
+                      <WaterButton 
                         onClick={(e) => {
                           e.stopPropagation();
                           onSelectApplication(app);
@@ -761,7 +762,7 @@ export default function AutoApplyOverview({
                         className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors"
                       >
                         <MoreVertical className="w-4 h-4" />
-                      </button>
+                      </WaterButton>
                     </td>
                   </tr>
                 );

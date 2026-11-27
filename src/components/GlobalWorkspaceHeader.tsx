@@ -3,6 +3,7 @@ import {
   Search, Bell, ChevronDown, User, Sparkles, LogOut, CheckCircle2,
   FileText, Zap, Compass, Star, Code2, Check, X
 } from 'lucide-react';
+import { WaterButton } from './ui/WaterButton';
 
 export type WorkspaceIdentifier = 
   | 'home' 
@@ -157,7 +158,7 @@ export default function GlobalWorkspaceHeader({
                 {searchItems.map(item => {
                   const Icon = item.icon;
                   return (
-                    <button
+                    <WaterButton
                       key={item.id}
                       onClick={() => {
                         setIsSearchFocused(false);
@@ -177,7 +178,7 @@ export default function GlobalWorkspaceHeader({
                           {item.desc}
                         </p>
                       </div>
-                    </button>
+                    </WaterButton>
                   );
                 })}
               </div>
@@ -200,7 +201,7 @@ export default function GlobalWorkspaceHeader({
 
           {/* Notification Icon */}
           <div className="relative" ref={notificationsRef}>
-            <button
+            <WaterButton
               onClick={() => setIsNotificationsOpen(prev => !prev)}
               className="p-2 text-[#64748B] hover:text-[#111827] hover:bg-[#F8F8FC] rounded-full transition-colors relative cursor-pointer"
               title="Notifications"
@@ -210,7 +211,7 @@ export default function GlobalWorkspaceHeader({
               {hasActiveNotifications && (
                 <span className="w-2 h-2 rounded-full bg-rose-500 absolute top-1.5 right-1.5 ring-2 ring-white" />
               )}
-            </button>
+            </WaterButton>
 
             {/* Notifications Dropdown Drawer */}
             {isNotificationsOpen && (
@@ -241,7 +242,7 @@ export default function GlobalWorkspaceHeader({
 
           {/* User Avatar & Dropdown */}
           <div className="relative" ref={dropdownRef}>
-            <button
+            <WaterButton
               onClick={() => setIsDropdownOpen(prev => !prev)}
               className="flex items-center gap-1.5 p-0.5 rounded-full hover:ring-2 hover:ring-[#5538F5]/20 transition-all cursor-pointer"
               title="Account Menu"
@@ -258,7 +259,7 @@ export default function GlobalWorkspaceHeader({
                 </div>
               )}
               <ChevronDown className={`w-3.5 h-3.5 text-[#64748B] transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
-            </button>
+            </WaterButton>
 
             {/* Profile Dropdown Menu */}
             {isDropdownOpen && (
@@ -275,7 +276,7 @@ export default function GlobalWorkspaceHeader({
 
                 <div className="py-1">
                   {onNavigateToProfile && (
-                    <button
+                    <WaterButton
                       onClick={() => {
                         setIsDropdownOpen(false);
                         onNavigateToProfile();
@@ -284,11 +285,11 @@ export default function GlobalWorkspaceHeader({
                     >
                       <User className="w-3.5 h-3.5 text-[#64748B]" />
                       <span>Profile & Settings</span>
-                    </button>
+                    </WaterButton>
                   )}
 
                   {onOpenPricing && (
-                    <button
+                    <WaterButton
                       onClick={() => {
                         setIsDropdownOpen(false);
                         onOpenPricing();
@@ -297,11 +298,11 @@ export default function GlobalWorkspaceHeader({
                     >
                       <Sparkles className="w-3.5 h-3.5 text-[#5538F5]" />
                       <span>Plan & Billing</span>
-                    </button>
+                    </WaterButton>
                   )}
 
                   {onLogout && (
-                    <button
+                    <WaterButton
                       onClick={() => {
                         setIsDropdownOpen(false);
                         onLogout();
@@ -310,7 +311,7 @@ export default function GlobalWorkspaceHeader({
                     >
                       <LogOut className="w-3.5 h-3.5 text-rose-500" />
                       <span>Sign Out</span>
-                    </button>
+                    </WaterButton>
                   )}
                 </div>
               </div>

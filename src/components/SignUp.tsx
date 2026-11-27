@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Sparkles, User, Mail, Lock, Eye, EyeOff, ArrowRight, Sun, Briefcase, Plus, X } from 'lucide-react';
 import { ActiveScreen } from '../types';
+import { WaterButton } from './ui/WaterButton';
 
 interface SignUpProps {
   onNavigate: (screen: ActiveScreen) => void;
@@ -64,13 +65,13 @@ export default function SignUp({ onNavigate, onSignUpSuccess }: SignUpProps) {
         <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-[#4f46e5]/50 rounded-full blur-[120px] -ml-20 -mb-20"></div>
 
         {/* Branding header */}
-        <button 
+        <WaterButton 
           onClick={() => onNavigate('Landing')}
           className="flex items-center gap-2.5 cursor-pointer text-white self-start focus:outline-none group"
         >
           <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-9 w-auto object-contain group-hover:scale-105 transition-transform" />
           <span className="font-extrabold text-2xl font-display tracking-tight text-white font-black">JobMerge</span>
-        </button>
+        </WaterButton>
 
         {/* Interactive Feature list */}
         <div className="space-y-10 max-w-md relative z-10 text-left">
@@ -130,22 +131,22 @@ export default function SignUp({ onNavigate, onSignUpSuccess }: SignUpProps) {
       <div className="w-full lg:w-1/2 p-8 md:p-16 flex flex-col justify-between items-center bg-white shadow-xl lg:shadow-none overflow-y-auto">
         {/* Header link */}
         <div className="w-full flex justify-between lg:justify-end items-center mb-8 shrink-0">
-          <button 
+          <WaterButton 
             onClick={() => onNavigate('Landing')}
             className="flex items-center gap-2 cursor-pointer focus:outline-none group"
           >
             <img src="/jobmerge-logo.svg" alt="JobMerge" className="h-9 w-auto object-contain group-hover:scale-105 transition-transform" />
-          </button>
+          </WaterButton>
           
           <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">
             Already have an account?{' '}
-            <button 
+            <WaterButton 
               onClick={() => onNavigate('SignIn')} 
               className="text-[#4f46e5] font-black hover:underline cursor-pointer uppercase tracking-wider"
               id="btn-signin-redirect"
             >
               Sign in
-            </button>
+            </WaterButton>
           </p>
         </div>
 
@@ -162,7 +163,7 @@ export default function SignUp({ onNavigate, onSignUpSuccess }: SignUpProps) {
 
           {/* Social buttons */}
           <div className="grid grid-cols-2 gap-4">
-            <button 
+            <WaterButton 
               type="button"
               onClick={() => handleOAuthSignUp('Google')}
               className="flex items-center justify-center gap-2 px-4 py-3 bg-white border border-gray-100 rounded-xl text-xs font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-200 transition-all cursor-pointer shadow-sm active:scale-[0.98]"
@@ -174,8 +175,8 @@ export default function SignUp({ onNavigate, onSignUpSuccess }: SignUpProps) {
                 src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" 
               />
               Google
-            </button>
-            <button 
+            </WaterButton>
+            <WaterButton 
               type="button"
               onClick={() => handleOAuthSignUp('LinkedIn')}
               className="flex items-center justify-center gap-2 px-4 py-3 bg-white border border-gray-100 rounded-xl text-xs font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-200 transition-all cursor-pointer shadow-sm active:scale-[0.98]"
@@ -187,7 +188,7 @@ export default function SignUp({ onNavigate, onSignUpSuccess }: SignUpProps) {
                 src="https://upload.wikimedia.org/wikipedia/commons/c/ca/LinkedIn_logo_initials.svg" 
               />
               LinkedIn
-            </button>
+            </WaterButton>
           </div>
 
           <div className="relative flex items-center justify-center py-1">
@@ -258,13 +259,13 @@ export default function SignUp({ onNavigate, onSignUpSuccess }: SignUpProps) {
                   required
                   id="signup-password-input"
                 />
-                <button 
+                <WaterButton 
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
+                </WaterButton>
               </div>
             </div>
 
@@ -301,13 +302,13 @@ export default function SignUp({ onNavigate, onSignUpSuccess }: SignUpProps) {
                   placeholder="e.g. React, Python, Figma"
                   id="signup-skill-input"
                 />
-                <button 
+                <WaterButton 
                   type="button"
                   onClick={handleAddSkill}
                   className="px-3.5 py-2 bg-[#4f46e5] text-white rounded-xl hover:bg-[#3f37c9] flex items-center justify-center font-bold text-xs shadow-sm transition-all cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                </button>
+                </WaterButton>
               </div>
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {skills.map((skill) => (
@@ -316,19 +317,19 @@ export default function SignUp({ onNavigate, onSignUpSuccess }: SignUpProps) {
                     className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#4f46e5]/5 border border-[#4f46e5]/10 rounded-xl text-[11px] font-bold text-[#4f46e5]"
                   >
                     {skill}
-                    <button 
+                    <WaterButton 
                       type="button" 
                       onClick={() => handleRemoveSkill(skill)}
                       className="text-[#4f46e5] hover:text-red-500 hover:scale-115 cursor-pointer focus:outline-none transition-transform"
                     >
                       <X className="w-3.5 h-3.5" />
-                    </button>
+                    </WaterButton>
                   </span>
                 ))}
               </div>
             </div>
 
-            <button 
+            <WaterButton 
               type="submit"
               disabled={isLoading}
               className="w-full py-3.5 bg-[#3f37c9] hover:bg-[#4f46e5] text-white rounded-xl font-bold text-xs hover:shadow-lg hover:shadow-[#4f46e5]/15 transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 active:scale-98"
@@ -342,7 +343,7 @@ export default function SignUp({ onNavigate, onSignUpSuccess }: SignUpProps) {
                   <ArrowRight className="w-4 h-4 stroke-[2.5]" />
                 </>
               )}
-            </button>
+            </WaterButton>
           </form>
         </div>
 

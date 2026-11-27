@@ -28,6 +28,7 @@ import {
   TailoringSuggestion 
 } from '../../../services/tailoring/types';
 import { validateSuggestionIntegrity } from '../../../services/tailoring/validator';
+import { WaterButton } from '../ui/WaterButton';
 
 export interface ResumeStudioProps {
   userProfile?: {
@@ -1210,14 +1211,14 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
         {/* Primary Group: Back + Editable Title + Saved + Template Selector */}
         <div className="flex items-center flex-wrap gap-2.5 sm:gap-3.5 min-w-0">
           
-          <button
+          <WaterButton
             onClick={() => setViewMode('dashboard')}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition-all shadow-2xs shrink-0"
             title="Return to Resumes Dashboard"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">All Resumes</span>
-          </button>
+          </WaterButton>
 
           <div className="h-5 w-px bg-slate-200 hidden sm:block shrink-0" />
 
@@ -1234,14 +1235,14 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 className="px-2.5 py-1 text-xs font-bold text-slate-900 bg-white rounded-xl border border-[#4f46e5] ring-2 ring-[#4f46e5]/15 outline-none max-w-[180px] sm:max-w-[240px]"
               />
             ) : (
-              <button 
+              <WaterButton 
                 onClick={() => setIsEditingTitle(true)}
                 className="group flex items-center gap-1.5 text-left text-xs sm:text-sm font-bold text-slate-800 hover:text-[#4f46e5] transition-colors truncate max-w-[130px] sm:max-w-[190px] lg:max-w-[240px]"
                 title="Click to rename resume"
               >
                 <span className="truncate">{activeResume.title}</span>
                 <Edit3 className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#4f46e5] shrink-0" />
-              </button>
+              </WaterButton>
             )}
 
             <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-full shrink-0">
@@ -1253,7 +1254,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           <div className="h-5 w-px bg-slate-200 hidden md:block shrink-0" />
 
           {/* Template Selector Button */}
-          <button
+          <WaterButton
             onClick={() => setIsGalleryOpen(true)}
             className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50/60 hover:border-[#4f46e5]/40 transition-all text-xs font-bold text-slate-800 shadow-2xs shrink-0"
             title="Switch Resume Template"
@@ -1270,14 +1271,14 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
               </span>
             </div>
             <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-          </button>
+          </WaterButton>
         </div>
 
         {/* Secondary Group: ATS Score + Import + Print + Word + PDF Download */}
         <div className="flex items-center gap-2 shrink-0 ml-auto">
           
           {/* Live ATS Score Pill Button */}
-          <button
+          <WaterButton
             onClick={() => setIsAtsDrawerOpen(true)}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs transition-all shadow-2xs border shrink-0 ${
               atsScore.overallScore >= 80 
@@ -1291,7 +1292,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
             <ShieldCheck className="w-4 h-4 shrink-0" />
             <span>ATS {atsScore.overallScore}%</span>
             <span className="text-[10px] font-semibold opacity-75 hidden sm:inline">Check</span>
-          </button>
+          </WaterButton>
 
           {/* Hidden File Input for Resume Upload */}
           <input 
@@ -1304,25 +1305,25 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
 
           {/* Desktop Direct Buttons: Import, Print, Word (visible on 2xl) */}
           <div className="hidden 2xl:flex items-center gap-2">
-            <button
+            <WaterButton
               onClick={() => fileInputRef.current?.click()}
               className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all shadow-2xs"
               title="Import an existing PDF/DOCX resume"
             >
               <UploadCloud className="w-3.5 h-3.5 text-slate-500" />
               <span>Import</span>
-            </button>
+            </WaterButton>
 
-            <button
+            <WaterButton
               onClick={handlePrintResume}
               className="flex items-center gap-1 px-3 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all shadow-2xs"
               title="Print Resume"
             >
               <Printer className="w-3.5 h-3.5 text-slate-500" />
               <span>Print</span>
-            </button>
+            </WaterButton>
 
-            <button
+            <WaterButton
               onClick={() => handleDownloadDocx()}
               disabled={isExporting}
               className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:text-[#4f46e5] transition-all shadow-2xs"
@@ -1330,12 +1331,12 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
             >
               <FileText className="w-3.5 h-3.5 text-slate-500" />
               <span>Word</span>
-            </button>
+            </WaterButton>
           </div>
 
           {/* Responsive Overflow Actions Dropdown (< 2xl screens) */}
           <div className="relative 2xl:hidden" ref={moreMenuRef}>
-            <button
+            <WaterButton
               onClick={() => setIsMoreMenuOpen(prev => !prev)}
               className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all shadow-2xs"
               title="More export and import options"
@@ -1343,11 +1344,11 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
               <MoreHorizontal className="w-4 h-4 text-slate-600" />
               <span className="hidden sm:inline">Actions</span>
               <ChevronDown className="w-3 h-3 text-slate-400" />
-            </button>
+            </WaterButton>
 
             {isMoreMenuOpen && (
               <div className="absolute right-0 mt-2 w-48 bg-white border border-slate-200 rounded-2xl shadow-xl py-2 z-50">
-                <button
+                <WaterButton
                   onClick={() => {
                     setIsMoreMenuOpen(false);
                     fileInputRef.current?.click();
@@ -1356,8 +1357,8 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 >
                   <UploadCloud className="w-4 h-4 text-slate-500" />
                   <span>Import Resume</span>
-                </button>
-                <button
+                </WaterButton>
+                <WaterButton
                   onClick={() => {
                     setIsMoreMenuOpen(false);
                     handlePrintResume();
@@ -1366,8 +1367,8 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 >
                   <Printer className="w-4 h-4 text-slate-500" />
                   <span>Print Resume</span>
-                </button>
-                <button
+                </WaterButton>
+                <WaterButton
                   onClick={() => {
                     setIsMoreMenuOpen(false);
                     handleDownloadDocx();
@@ -1377,13 +1378,13 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 >
                   <FileText className="w-4 h-4 text-slate-500" />
                   <span>Export Word (.docx)</span>
-                </button>
+                </WaterButton>
               </div>
             )}
           </div>
 
           {/* PDF Download Button (Primary CTA) */}
-          <button
+          <WaterButton
             onClick={() => handleDownloadPdf()}
             disabled={isExporting}
             className="flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs font-bold bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl shadow-xs hover:shadow-md transition-all active:scale-95 shrink-0"
@@ -1391,7 +1392,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           >
             <Download className="w-4 h-4 shrink-0" />
             <span>{isExporting ? 'Generating...' : 'Download PDF'}</span>
-          </button>
+          </WaterButton>
         </div>
 
       </header>
@@ -1401,14 +1402,14 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
       {/* ===================================================================== */}
       <div className="no-print md:hidden bg-white border-b border-slate-200 px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0 z-30 shadow-2xs">
         {/* Left: Back to Dashboard */}
-        <button
+        <WaterButton
           onClick={() => setViewMode('dashboard')}
           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition-all shadow-2xs shrink-0 cursor-pointer"
           title="Return to Resumes Dashboard"
         >
           <ArrowLeft className="w-4 h-4 text-slate-600" />
           <span className="text-xs">Resumes</span>
-        </button>
+        </WaterButton>
 
         {/* Center: Title + Saved Badge */}
         <div className="flex items-center gap-1.5 min-w-0 max-w-[170px] sm:max-w-[220px]">
@@ -1423,14 +1424,14 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
               className="px-2 py-0.5 text-xs font-bold text-slate-900 bg-white rounded-lg border border-[#4f46e5] ring-2 ring-[#4f46e5]/15 outline-none w-full"
             />
           ) : (
-            <button
+            <WaterButton
               onClick={() => setIsEditingTitle(true)}
               className="group flex items-center gap-1 text-left text-xs font-bold text-slate-800 hover:text-[#4f46e5] transition-colors truncate"
               title="Click to rename resume"
             >
               <span className="truncate">{activeResume.title}</span>
               <Edit3 className="w-3 h-3 text-slate-400 group-hover:text-[#4f46e5] shrink-0" />
-            </button>
+            </WaterButton>
           )}
           <span className="inline-flex items-center text-[10px] text-emerald-700 font-bold bg-emerald-50 border border-emerald-200/60 px-1.5 py-0.2 rounded-full shrink-0">
             <Check className="w-2.5 h-2.5 text-emerald-600 mr-0.5" />
@@ -1440,23 +1441,23 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
 
         {/* Right Actions: ATS & Download */}
         <div className="flex items-center gap-1.5 shrink-0">
-          <button
+          <WaterButton
             onClick={() => setIsAtsDrawerOpen(true)}
             className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl font-bold text-xs bg-emerald-50 text-emerald-800 border border-emerald-200/90 shadow-2xs cursor-pointer"
             title="ATS Score Check"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
             <span>{atsScore.overallScore || 84}%</span>
-          </button>
+          </WaterButton>
 
-          <button
+          <WaterButton
             onClick={() => handleDownloadPdf()}
             disabled={isExporting}
             className="p-1.5 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white shadow-xs transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
             title="Download PDF"
           >
             <Download className="w-4 h-4 text-white" />
-          </button>
+          </WaterButton>
         </div>
       </div>
 
@@ -1465,7 +1466,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
       {/* ===================================================================== */}
       <div className="no-print md:hidden bg-slate-50/90 border-b border-slate-200/90 px-3 py-2 flex items-center justify-between gap-2 shrink-0 z-30 shadow-2xs">
         {/* Tab 1: Editor */}
-        <button
+        <WaterButton
           onClick={() => setActiveMobileTab('edit')}
           className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             activeMobileTab === 'edit'
@@ -1475,10 +1476,10 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
         >
           <Edit3 className="w-3.5 h-3.5" />
           <span>Content</span>
-        </button>
+        </WaterButton>
 
         {/* Tab 2: Preview */}
-        <button
+        <WaterButton
           onClick={() => setActiveMobileTab('preview')}
           className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             activeMobileTab === 'preview'
@@ -1488,7 +1489,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
         >
           <Eye className="w-3.5 h-3.5" />
           <span>Preview</span>
-        </button>
+        </WaterButton>
       </div>
 
       {/* Success Notification Banner on Import */}
@@ -1500,13 +1501,13 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
               <strong>Resume Extracted Successfully!</strong> Imported <strong>{importNotice.name}</strong> with {importNotice.jobs} jobs, {importNotice.degrees} degrees, and {importNotice.skills} skills. Rendered automatically into <strong>{selectedTemplate.name}</strong>.
             </span>
           </div>
-          <button
+          <WaterButton
             onClick={() => setImportNotice(null)}
             className="p-1 text-emerald-600 hover:text-emerald-900 rounded-md hover:bg-emerald-100 transition-colors cursor-pointer"
             title="Dismiss notice"
           >
             <X className="w-3.5 h-3.5" />
-          </button>
+          </WaterButton>
         </div>
       )}
 
@@ -1569,23 +1570,23 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
             {/* Sticky Bottom Actions Bar (Image: [ 🎨 Templates ] and [ 📥 Download PDF ]) */}
             <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-4 py-3 z-30 flex items-center justify-between gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
               {/* Left: Templates Button */}
-              <button
+              <WaterButton
                 onClick={() => setIsGalleryOpen(true)}
                 className="flex-1 h-12 rounded-2xl border-2 border-[#4f46e5]/30 hover:border-[#4f46e5] text-[#4f46e5] bg-white font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98 shadow-2xs"
               >
                 <Palette className="w-4 h-4 text-[#4f46e5]" />
                 <span>Templates</span>
-              </button>
+              </WaterButton>
 
               {/* Right: Download PDF Button */}
-              <button
+              <WaterButton
                 onClick={() => handleDownloadPdf()}
                 disabled={isExporting}
                 className="flex-1 h-12 rounded-2xl bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition-all active:scale-98 disabled:opacity-50 cursor-pointer"
               >
                 <Download className="w-4 h-4 text-white" />
                 <span>{isExporting ? 'Generating...' : 'Download PDF'}</span>
-              </button>
+              </WaterButton>
             </div>
           </div>
         )}
@@ -1605,7 +1606,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           {/* Subheader: Editor Tabs */}
           <div className="px-4 sm:px-5 py-2.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/80 shrink-0 gap-2">
             <div className="flex items-center gap-1 bg-slate-200/70 p-1 rounded-xl overflow-x-auto no-scrollbar">
-              <button
+              <WaterButton
                 onClick={() => setActiveDesktopTab('editor')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
                   activeDesktopTab === 'editor' 
@@ -1615,8 +1616,8 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
               >
                 <FileText className="w-3.5 h-3.5 text-slate-500" />
                 <span>Content</span>
-              </button>
-              <button
+              </WaterButton>
+              <WaterButton
                 onClick={() => setActiveDesktopTab('design')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
                   activeDesktopTab === 'design' 
@@ -1627,8 +1628,8 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 <Sliders className="w-3.5 h-3.5 text-slate-500" />
                 <span className="hidden sm:inline">Design & Fonts</span>
                 <span className="sm:hidden">Design</span>
-              </button>
-              <button
+              </WaterButton>
+              <WaterButton
                 onClick={() => setActiveDesktopTab('tailor')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
                   activeDesktopTab === 'tailor' 
@@ -1642,8 +1643,8 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 <span className="text-[9px] font-black px-1.5 py-0.2 rounded-md bg-indigo-100 text-indigo-700">
                   AI
                 </span>
-              </button>
-              <button
+              </WaterButton>
+              <WaterButton
                 onClick={() => setActiveDesktopTab('ats')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
                   activeDesktopTab === 'ats' 
@@ -1654,10 +1655,10 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 <ShieldCheck className="w-3.5 h-3.5 text-[#4f46e5]" />
                 <span className="hidden sm:inline">ATS Review</span>
                 <span className="sm:hidden">ATS</span>
-              </button>
+              </WaterButton>
             </div>
 
-            <button
+            <WaterButton
               onClick={() => setIsGalleryOpen(true)}
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 hover:border-[#4f46e5]/30 text-xs font-bold text-slate-700 hover:text-[#4f46e5] transition-all shadow-2xs shrink-0"
               title="Switch Template"
@@ -1667,7 +1668,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
               <span className="px-1.5 py-0.2 rounded-md bg-indigo-100 text-[#4f46e5] text-[10px] font-black">
                 {GORESUME_TEMPLATES_CATALOG.length}
               </span>
-            </button>
+            </WaterButton>
           </div>
 
           {/* Left Panel Dynamic Content */}
@@ -1695,13 +1696,13 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                       </div>
                     </div>
                   </div>
-                  <button
+                  <WaterButton
                     onClick={() => setIsGalleryOpen(true)}
                     className="flex items-center gap-1 px-3 py-1.5 bg-white border border-indigo-200 hover:border-[#4f46e5] text-[#4f46e5] rounded-lg text-xs font-bold transition-all shadow-2xs hover:shadow-xs cursor-pointer shrink-0"
                   >
                     <span>Change</span>
                     <ChevronDown className="w-3.5 h-3.5" />
-                  </button>
+                  </WaterButton>
                 </div>
 
                 <GoResumeEditor 
@@ -1721,12 +1722,12 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                       <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Current Template</span>
                       <h3 className="text-base font-black text-slate-900">{selectedTemplate.name}</h3>
                     </div>
-                    <button
+                    <WaterButton
                       onClick={() => setIsGalleryOpen(true)}
                       className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-[#4f46e5] hover:bg-indigo-50 transition-all shadow-2xs"
                     >
                       Browse All 99
-                    </button>
+                    </WaterButton>
                   </div>
 
                   <p className="text-xs text-slate-600 leading-relaxed">{selectedTemplate.description}</p>
@@ -1748,7 +1749,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                   </label>
                   <div className="grid grid-cols-4 sm:grid-cols-6 gap-2.5">
                     {availableColors.map((color, idx) => (
-                      <button
+                      <WaterButton
                         key={idx}
                         onClick={() => handleSelectColor(color)}
                         className={`h-9 rounded-xl border flex items-center justify-center transition-all ${
@@ -1761,7 +1762,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                         {activeResume.color === color && (
                           <Check className="w-4 h-4 text-white drop-shadow-xs" />
                         )}
-                      </button>
+                      </WaterButton>
                     ))}
                   </div>
                 </div>
@@ -1779,7 +1780,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                       { id: 'serif', name: 'Merriweather (Academic Serif)', sample: 'Authoritative, legal & Wall St.' },
                       { id: 'mono', name: 'JetBrains Mono (Developer)', sample: 'Code & high technical density' },
                     ].map(f => (
-                      <button
+                      <WaterButton
                         key={f.id}
                         onClick={() => handleSelectFont(f.id as any)}
                         className={`p-3 text-left rounded-xl border transition-all ${
@@ -1790,7 +1791,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                       >
                         <p className="text-xs font-bold text-slate-900">{f.name}</p>
                         <p className="text-[10px] text-slate-500 mt-0.5">{f.sample}</p>
-                      </button>
+                      </WaterButton>
                     ))}
                   </div>
                 </div>
@@ -1884,14 +1885,14 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                         </div>
                       )}
 
-                      <button
+                      <WaterButton
                         onClick={handleGenerateTailoring}
                         disabled={isTailoringLoading}
                         className="w-full py-3 bg-[#4f46e5] hover:bg-[#4338ca] disabled:opacity-50 text-white rounded-xl text-xs font-black shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
                       >
                         <Sparkles className={`w-4 h-4 ${isTailoringLoading ? 'animate-spin' : ''}`} />
                         <span>{isTailoringLoading ? 'Analyzing Qualifications & Extracting Gaps...' : 'Analyze JD & Generate Tailoring Plan'}</span>
-                      </button>
+                      </WaterButton>
                     </div>
                   </div>
                 ) : (
@@ -1903,12 +1904,12 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                           Tailoring for: <strong>{tailoringTargetRole}</strong> at <strong>{tailoringTargetCompany || 'Employer'}</strong>
                         </span>
                       </div>
-                      <button
+                      <WaterButton
                         onClick={() => setTailoringResponse(null)}
                         className="text-[11px] font-bold text-indigo-600 hover:underline shrink-0"
                       >
                         Change JD
-                      </button>
+                      </WaterButton>
                     </div>
 
                     <SmartTailorEngine
@@ -1956,39 +1957,39 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
         >
           {/* Floating Zoom Controls Bar */}
           <div className="no-print sticky top-3 z-20 mb-6 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-slate-200 shadow-md flex items-center gap-2">
-            <button
+            <WaterButton
               onClick={() => setZoomScale(prev => Math.max(0.4, Number((prev - 0.05).toFixed(2))))}
               className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-all cursor-pointer"
               title="Zoom Out"
             >
               <ZoomOut className="w-3.5 h-3.5" />
-            </button>
+            </WaterButton>
             <span className="text-xs font-bold text-slate-700 w-12 text-center select-none">
               {Math.round(zoomScale * 100)}%
             </span>
-            <button
+            <WaterButton
               onClick={() => setZoomScale(prev => Math.min(1.4, Number((prev + 0.05).toFixed(2))))}
               className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-all cursor-pointer"
               title="Zoom In"
             >
               <ZoomIn className="w-3.5 h-3.5" />
-            </button>
+            </WaterButton>
             <div className="w-px h-4 bg-slate-200" />
-            <button
+            <WaterButton
               onClick={handleFitWidth}
               className="px-2.5 py-1 text-xs font-bold text-slate-700 hover:text-[#4f46e5] hover:bg-indigo-50 rounded-lg transition-all flex items-center gap-1 cursor-pointer"
               title="Fit to available preview width"
             >
               <Maximize2 className="w-3 h-3 text-[#4f46e5]" />
               <span>Fit</span>
-            </button>
-            <button
+            </WaterButton>
+            <WaterButton
               onClick={() => setZoomScale(1.0)}
               className="px-2 py-1 text-xs font-bold text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-all cursor-pointer"
               title="Reset to 100%"
             >
               100%
-            </button>
+            </WaterButton>
           </div>
 
           {/* Scaled A4 Paper Viewport */}
@@ -2097,12 +2098,12 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                   <p className="text-xs text-slate-500">Recruiter algorithm compatibility score & suggestions</p>
                 </div>
               </div>
-              <button
+              <WaterButton
                 onClick={() => setIsAtsDrawerOpen(false)}
                 className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg"
               >
                 <X className="w-5 h-5" />
-              </button>
+              </WaterButton>
             </div>
 
             <div className="flex-1 overflow-y-auto p-6 bg-slate-50">

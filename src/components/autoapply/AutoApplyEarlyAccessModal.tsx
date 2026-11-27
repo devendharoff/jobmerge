@@ -6,6 +6,7 @@ import {
   ShieldCheck, Terminal, Laptop, HelpCircle, AlertCircle, FileText,
   ExternalLink, Copy, Check
 } from 'lucide-react';
+import { WaterButton } from '../ui/WaterButton';
 
 interface AutoApplyEarlyAccessModalProps {
   isOpen: boolean;
@@ -97,13 +98,13 @@ export default function AutoApplyEarlyAccessModal({
         className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl p-5 sm:p-7 max-w-xl w-full max-h-[88vh] overflow-y-auto overscroll-contain space-y-5 sm:space-y-6 relative animate-scaleUp"
       >
         {/* Close Button with 44x44px touch target */}
-        <button
+        <WaterButton
           onClick={onClose}
           aria-label="Close dialog"
           className="absolute top-4 right-4 sm:top-5 sm:right-5 min-w-[44px] min-h-[44px] p-2.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer flex items-center justify-center"
         >
           <X className="w-5 h-5" />
-        </button>
+        </WaterButton>
 
         {/* Modal Header */}
         <div className="flex items-start gap-3 sm:gap-4 pr-10">
@@ -169,14 +170,14 @@ export default function AutoApplyEarlyAccessModal({
                   <div className="space-y-1 w-full">
                     <div className="flex items-center justify-between">
                       <strong>Open Extensions Page in Chrome:</strong>
-                      <button
+                      <WaterButton
                         type="button"
                         onClick={() => copyToClipboard('chrome://extensions', 'step2')}
                         className="text-[10px] text-indigo-600 hover:underline flex items-center gap-1 cursor-pointer min-h-[36px] py-1 px-2"
                       >
                         {copiedStep === 'step2' ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
                         <span>{copiedStep === 'step2' ? 'Copied URL' : 'Copy URL'}</span>
-                      </button>
+                      </WaterButton>
                     </div>
                     <p className="text-[11px] text-slate-500">Open a new tab in Google Chrome, paste <code className="bg-white px-1.5 py-0.5 rounded border border-slate-200">chrome://extensions</code> in the address bar, and press Enter.</p>
                   </div>
@@ -226,12 +227,12 @@ export default function AutoApplyEarlyAccessModal({
               </p>
             </div>
 
-            <button
+            <WaterButton
               onClick={onClose}
               className="w-full min-h-[48px] py-3 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all cursor-pointer active:scale-98"
             >
               Got it, close
-            </button>
+            </WaterButton>
           </div>
         ) : (
           /* =================================================================== */
@@ -291,14 +292,14 @@ export default function AutoApplyEarlyAccessModal({
             </div>
 
             <div className="pt-2">
-              <button
+              <WaterButton
                 type="submit"
                 disabled={isLoading}
                 className="w-full min-h-[48px] py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 active:scale-98"
               >
                 <span>{isLoading ? 'Submitting Request...' : 'Submit Early Access Request'}</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </WaterButton>
             </div>
           </form>
         )}

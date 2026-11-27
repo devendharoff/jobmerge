@@ -4,6 +4,7 @@ import {
   ChevronLeft, ChevronRight, CheckCircle2, Clock, AlertCircle, FileText
 } from 'lucide-react';
 import { ApplicationRecord, TargetPortal, PORTAL_CONFIGS } from './types';
+import { WaterButton } from '../ui/WaterButton';
 
 interface AutoApplyHistoryProps {
   applications: ApplicationRecord[];
@@ -108,13 +109,13 @@ export default function AutoApplyHistory({
             />
           </div>
 
-          <button
+          <WaterButton
             onClick={handleExportCSV}
             className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export CSV</span>
-          </button>
+          </WaterButton>
         </div>
       </div>
 
@@ -128,7 +129,7 @@ export default function AutoApplyHistory({
           { label: 'Interview', count: counts.interview },
           { label: 'Failed', count: counts.failed },
         ].map((tab) => (
-          <button
+          <WaterButton
             key={tab.label}
             onClick={() => {
               setActiveFilter(tab.label);
@@ -146,7 +147,7 @@ export default function AutoApplyHistory({
             }`}>
               {tab.count}
             </span>
-          </button>
+          </WaterButton>
         ))}
       </div>
 
@@ -252,7 +253,7 @@ export default function AutoApplyHistory({
                     </td>
 
                     <td className="py-3.5 text-right">
-                      <button
+                      <WaterButton
                         onClick={(e) => {
                           e.stopPropagation();
                           onSelectApplication(app);
@@ -260,7 +261,7 @@ export default function AutoApplyHistory({
                         className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition-colors"
                       >
                         Inspect
-                      </button>
+                      </WaterButton>
                     </td>
                   </tr>
                 );
@@ -278,23 +279,23 @@ export default function AutoApplyHistory({
           </span>
 
           <div className="flex items-center gap-1.5">
-            <button
+            <WaterButton
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage === 1}
               className="p-1.5 rounded-lg border border-slate-200 text-slate-600 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
-            </button>
+            </WaterButton>
             <span className="px-3 py-1 font-bold text-slate-700">
               {currentPage} / {totalPages}
             </span>
-            <button
+            <WaterButton
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
               className="p-1.5 rounded-lg border border-slate-200 text-slate-600 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors"
             >
               <ChevronRight className="w-4 h-4" />
-            </button>
+            </WaterButton>
           </div>
         </div>
       )}

@@ -3,6 +3,7 @@ import {
   UploadCloud, FileText, CheckCircle2, AlertCircle, X, 
   ExternalLink, ArrowRight, ShieldCheck, HelpCircle, Download
 } from 'lucide-react';
+import { WaterButton } from '../ui/WaterButton';
 
 interface LinkedInImportModalProps {
   isOpen: boolean;
@@ -83,12 +84,12 @@ export default function LinkedInImportModal({
             </div>
           </div>
 
-          <button
+          <WaterButton
             onClick={onClose}
             className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
-          </button>
+          </WaterButton>
         </div>
 
         {/* Modal Body */}
@@ -186,13 +187,13 @@ export default function LinkedInImportModal({
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
 
-          <button
+          <WaterButton
             type="button"
             onClick={onClose}
             className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl transition-colors cursor-pointer"
           >
             Cancel
-          </button>
+          </WaterButton>
         </div>
 
       </div>

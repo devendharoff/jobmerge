@@ -1,5 +1,6 @@
 import React from 'react';
 import { X, AlertTriangle, RefreshCw, ExternalLink, CheckCircle2, Laptop } from 'lucide-react';
+import { WaterButton } from '../ui/WaterButton';
 
 interface ExtensionHelpModalProps {
   isOpen: boolean;
@@ -31,9 +32,9 @@ export default function ExtensionHelpModal({
             <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />
             <span>Chrome Extension Required (Desktop Only)</span>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+          <WaterButton onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
             <X className="w-4 h-4" />
-          </button>
+          </WaterButton>
         </div>
 
         {/* Content */}
@@ -66,21 +67,21 @@ export default function ExtensionHelpModal({
 
         {/* Footer Actions */}
         <div className="flex items-center justify-between pt-2">
-          <button
+          <WaterButton
             onClick={onClose}
             className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
           >
             Close
-          </button>
+          </WaterButton>
 
           {!isMobile && (
-            <button
+            <WaterButton
               onClick={onRetry}
               className="px-5 py-2.5 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-black shadow-sm transition-colors flex items-center gap-2 cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Retry Connection</span>
-            </button>
+            </WaterButton>
           )}
         </div>
 

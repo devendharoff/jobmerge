@@ -12,6 +12,8 @@ import { sanitizeInput, sanitizeUrl, isValidEmail, checkRateLimit } from '../uti
 import { PortfoliosShowcaseSection } from './portfolios/PortfoliosShowcaseSection';
 import { GORESUME_TEMPLATES_CATALOG, GoResumeTemplate } from '../data/goresumeTemplates';
 import SupportChatWidget from './SupportChatWidget';
+import { WaterButton } from './ui/WaterButton';
+import DoodleCrewFooter from './ui/doodle-crew-footer';
 
 interface LandingPageProps {
   onNavigate: (screen: ActiveScreen, tab?: string) => void;
@@ -144,7 +146,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex justify-between items-center">
           <div className="flex items-center gap-8 lg:gap-10">
             {/* Logo */}
-            <button 
+            <WaterButton 
               type="button"
               onClick={() => onNavigate('Landing')}
               className="flex items-center gap-2.5 cursor-pointer focus:outline-none group"
@@ -156,19 +158,19 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 className="h-8 sm:h-9 w-auto object-contain group-hover:scale-105 transition-transform" 
               />
               <span className="font-extrabold text-xl sm:text-2xl text-slate-900 tracking-tight font-display font-black">JobMerge</span>
-            </button>
+            </WaterButton>
 
             {/* Desktop Menu Navigation */}
             <div className="hidden md:flex items-center gap-1.5 lg:gap-2.5 text-[13px] font-semibold text-slate-600">
-              <button 
+              <WaterButton 
                 onClick={() => {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }} 
                 className="px-3.5 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer"
               >
                 Home
-              </button>
-              <button 
+              </WaterButton>
+              <WaterButton 
                 onClick={() => {
                   document.getElementById('resume-templates-showcase')?.scrollIntoView({ behavior: 'smooth' });
                 }} 
@@ -177,36 +179,36 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               >
                 <FileText className="w-3.5 h-3.5 text-indigo-500 group-hover:text-indigo-600 transition-colors" />
                 <span>Resume</span>
-              </button>
-              <button 
+              </WaterButton>
+              <WaterButton 
                 onClick={() => onNavigate('CareerPaths')} 
                 className="px-3.5 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5 group"
                 id="nav-career-paths"
               >
                 <Compass className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 transition-colors" />
                 <span>Career Paths</span>
-              </button>
-              <button 
+              </WaterButton>
+              <WaterButton 
                 onClick={() => onNavigate('Portfolios')} 
                 className="px-3.5 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5 group"
                 id="nav-portfolios"
               >
                 <Sparkles className="w-3.5 h-3.5 text-indigo-500 group-hover:rotate-12 transition-transform" />
                 <span>Portfolios</span>
-              </button>
-              <button 
+              </WaterButton>
+              <WaterButton 
                 onClick={() => handleFeatureClick('pricing-section')} 
                 className="px-3.5 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5"
               >
                 <span>Pricing</span>
-              </button>
+              </WaterButton>
             </div>
           </div>
 
           {/* Right Action Buttons */}
           <div className="flex items-center gap-2 sm:gap-3">
             {isSignedIn ? (
-              <button 
+              <WaterButton 
                 onClick={() => onNavigate('Dashboard')}
                 className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white rounded-xl font-bold text-xs sm:text-[13px] shadow-sm hover:shadow-md hover:shadow-indigo-600/25 active:scale-[0.98] transition-all cursor-pointer"
                 id="btn-dashboard-nav"
@@ -214,35 +216,35 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 <LayoutDashboard className="w-4 h-4" />
                 <span>Dashboard</span>
                 <ArrowRight className="w-3.5 h-3.5 opacity-80" />
-              </button>
+              </WaterButton>
             ) : (
               <>
-                <button 
+                <WaterButton 
                   onClick={() => onNavigate('SignIn')}
                   className="hidden sm:inline-flex items-center px-3.5 py-2 text-slate-600 font-bold text-[13px] hover:text-indigo-600 hover:bg-slate-50 rounded-xl transition-all cursor-pointer"
                   id="btn-signin-nav"
                 >
                   Sign in
-                </button>
-                <button 
+                </WaterButton>
+                <WaterButton 
                   onClick={() => onNavigate('SignUp')}
                   className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs sm:text-[13px] shadow-md shadow-indigo-600/20 hover:shadow-lg hover:shadow-indigo-600/30 active:scale-[0.98] transition-all cursor-pointer"
                   id="btn-signup-nav"
                 >
                   <span>Get Started Free</span>
                   <ArrowRight className="w-3.5 h-3.5 opacity-85" />
-                </button>
+                </WaterButton>
               </>
             )}
 
             {/* Mobile Nav Hamburger Toggle Button */}
-            <button
+            <WaterButton
               onClick={() => setIsMobileNavOpen(!isMobileNavOpen)}
               className="md:hidden p-2 text-slate-700 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
               aria-label="Toggle Menu"
             >
               {isMobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+            </WaterButton>
           </div>
         </div>
 
@@ -254,7 +256,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               onClick={() => setIsMobileNavOpen(false)}
             />
             <div className="relative z-50 md:hidden bg-white border-b border-slate-200/80 px-5 py-4 space-y-1.5 shadow-xl animate-fade-in">
-              <button 
+              <WaterButton 
                 onClick={() => {
                   setIsMobileNavOpen(false);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -267,8 +269,8 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   </div>
                   <span>Home</span>
                 </span>
-              </button>
-              <button 
+              </WaterButton>
+              <WaterButton 
                 onClick={() => {
                   setIsMobileNavOpen(false);
                   document.getElementById('resume-templates-showcase')?.scrollIntoView({ behavior: 'smooth' });
@@ -281,8 +283,8 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   </div>
                   <span>Resume Templates</span>
                 </span>
-              </button>
-              <button 
+              </WaterButton>
+              <WaterButton 
                 onClick={() => { onNavigate('CareerPaths'); setIsMobileNavOpen(false); }}
                 className="w-full text-left py-2.5 px-3 rounded-xl hover:bg-slate-50 text-sm font-semibold text-slate-700 hover:text-indigo-600 flex items-center justify-between cursor-pointer transition-colors"
                 id="mobile-nav-career-paths"
@@ -293,8 +295,8 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   </div>
                   <span>Career Paths</span>
                 </span>
-              </button>
-              <button 
+              </WaterButton>
+              <WaterButton 
                 onClick={() => { onNavigate('Portfolios'); setIsMobileNavOpen(false); }}
                 className="w-full text-left py-2.5 px-3 rounded-xl hover:bg-slate-50 text-sm font-semibold text-slate-700 hover:text-indigo-600 flex items-center justify-between cursor-pointer transition-colors"
                 id="mobile-nav-portfolios"
@@ -305,8 +307,8 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   </div>
                   <span>Portfolios</span>
                 </span>
-              </button>
-              <button 
+              </WaterButton>
+              <WaterButton 
                 onClick={() => { handleFeatureClick('pricing-section'); setIsMobileNavOpen(false); }}
                 className="w-full text-left py-2.5 px-3 rounded-xl hover:bg-slate-50 text-sm font-semibold text-slate-700 hover:text-indigo-600 flex items-center justify-between cursor-pointer transition-colors"
               >
@@ -316,32 +318,32 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   </div>
                   <span>Pricing & Plans</span>
                 </span>
-              </button>
+              </WaterButton>
 
               <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
                 {isSignedIn ? (
-                  <button 
+                  <WaterButton 
                     onClick={() => { onNavigate('Dashboard'); setIsMobileNavOpen(false); }}
                     className="w-full py-2.5 text-center text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-colors"
                   >
                     <LayoutDashboard className="w-4 h-4" />
                     <span>Go to Dashboard</span>
-                  </button>
+                  </WaterButton>
                 ) : (
                   <>
-                    <button 
+                    <WaterButton 
                       onClick={() => { onNavigate('SignIn'); setIsMobileNavOpen(false); }}
                       className="w-full py-2.5 text-center text-sm font-bold text-slate-700 hover:text-indigo-600 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors"
                     >
                       Sign in
-                    </button>
-                    <button 
+                    </WaterButton>
+                    <WaterButton 
                       onClick={() => { onNavigate('SignUp'); setIsMobileNavOpen(false); }}
                       className="w-full py-2.5 text-center text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md shadow-indigo-600/20 flex items-center justify-center gap-1.5 cursor-pointer transition-all"
                     >
                       <span>Get Started Free</span>
                       <ArrowRight className="w-4 h-4" />
-                    </button>
+                    </WaterButton>
                   </>
                 )}
               </div>
@@ -397,7 +399,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
 
             {/* Flagship Hero CTAs */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-              <button 
+              <WaterButton 
                 type="button"
                 onClick={() => {
                   try {
@@ -417,9 +419,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 <Sparkles className="w-4 h-4 text-amber-300" />
                 <span>Create Your ATS-Friendly Job-Ready Resume</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </WaterButton>
               
-              <button 
+              <WaterButton 
                 type="button"
                 onClick={() => {
                   document.getElementById('resume-templates-showcase')?.scrollIntoView({ behavior: 'smooth' });
@@ -429,7 +431,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               >
                 <FileText className="w-4 h-4 text-[#4f46e5]" />
                 <span>Explore Resume Templates</span>
-              </button>
+              </WaterButton>
             </div>
           </div>
 
@@ -442,9 +444,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   <h3 className="text-sm font-extrabold text-gray-900 font-display">Auto-Apply Sources</h3>
                   <p className="text-[11px] text-gray-400 font-medium">Supported portals for seamless 1-click browser auto-application</p>
                 </div>
-                <button onClick={() => handleFeatureClick(undefined, 'Dashboard')} className="text-[#4f46e5] text-xs font-extrabold flex items-center gap-0.5 hover:underline cursor-pointer">
+                <WaterButton onClick={() => handleFeatureClick(undefined, 'Dashboard')} className="text-[#4f46e5] text-xs font-extrabold flex items-center gap-0.5 hover:underline cursor-pointer">
                   View portals <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </WaterButton>
               </div>
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
                 {/* LinkedIn */}
@@ -551,9 +553,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                     </div>
                   </div>
                 </div>
-                <button onClick={() => handleFeatureClick(undefined, 'Dashboard')} className="mt-6 text-[#4f46e5] text-xs font-extrabold flex items-center gap-0.5 hover:underline cursor-pointer text-left">
+                <WaterButton onClick={() => handleFeatureClick(undefined, 'Dashboard')} className="mt-6 text-[#4f46e5] text-xs font-extrabold flex items-center gap-0.5 hover:underline cursor-pointer text-left">
                   Explore all trends <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </WaterButton>
               </div>
 
               {/* Market Insights Component */}
@@ -729,7 +731,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             {/* Categories filter pills */}
             <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-gray-50 border border-gray-200 rounded-2xl">
               {['All', 'ATS Safe', 'Popular', 'Technical', 'Executive', 'Creative', 'Minimalist'].map((category) => (
-                <button
+                <WaterButton
                   key={category}
                   type="button"
                   onClick={() => setSelectedResumeCategory(category)}
@@ -740,7 +742,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   }`}
                 >
                   {category}
-                </button>
+                </WaterButton>
               ))}
             </div>
           </div>
@@ -785,7 +787,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
 
                     {/* Hover Overlay with Create Button */}
                     <div className="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-4 backdrop-blur-[2px]">
-                      <button
+                      <WaterButton
                         type="button"
                         onClick={() => {
                           try {
@@ -803,7 +805,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                       >
                         <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                         <span>Use This Template</span>
-                      </button>
+                      </WaterButton>
                     </div>
                   </div>
 
@@ -816,7 +818,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                     <p className="text-xs text-gray-500 font-medium line-clamp-2 leading-relaxed">
                       {template.description}
                     </p>
-                    <button
+                    <WaterButton
                       type="button"
                       onClick={() => {
                         try {
@@ -834,14 +836,14 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                     >
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>Create Your First Resume</span>
-                    </button>
+                    </WaterButton>
                   </div>
                 </div>
               ))}
           </div>
 
           <div className="text-center pt-2">
-            <button
+            <WaterButton
               type="button"
               onClick={() => {
                 if (isSignedIn) {
@@ -857,7 +859,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <Sparkles className="w-4 h-4 text-amber-300" />
               <span>Create Your ATS-Friendly Job-Ready Resume</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </WaterButton>
           </div>
         </div>
       </section>
@@ -894,9 +896,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 </p>
               </div>
               <div className="pt-6">
-                <button onClick={() => handleFeatureClick('Dashboard')} className="text-xs font-extrabold text-[#4f46e5] hover:underline flex items-center gap-1 group-hover:gap-2 transition-all cursor-pointer">
+                <WaterButton onClick={() => handleFeatureClick('Dashboard')} className="text-xs font-extrabold text-[#4f46e5] hover:underline flex items-center gap-1 group-hover:gap-2 transition-all cursor-pointer">
                   Explore Live Aggregator <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </WaterButton>
               </div>
             </div>
 
@@ -916,9 +918,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 </p>
               </div>
               <div className="pt-6 relative">
-                <button onClick={() => handleFeatureClick('Dashboard')} className="text-xs font-extrabold text-purple-600 hover:underline flex items-center gap-1 group-hover:gap-2 transition-all cursor-pointer">
+                <WaterButton onClick={() => handleFeatureClick('Dashboard')} className="text-xs font-extrabold text-purple-600 hover:underline flex items-center gap-1 group-hover:gap-2 transition-all cursor-pointer">
                   Try Auto-Apply Bot <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </WaterButton>
               </div>
             </div>
 
@@ -937,9 +939,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 </p>
               </div>
               <div className="pt-6">
-                <button onClick={() => handleFeatureClick('Dashboard')} className="text-xs font-extrabold text-emerald-600 hover:underline flex items-center gap-1 group-hover:gap-2 transition-all cursor-pointer">
+                <WaterButton onClick={() => handleFeatureClick('Dashboard')} className="text-xs font-extrabold text-emerald-600 hover:underline flex items-center gap-1 group-hover:gap-2 transition-all cursor-pointer">
                   Build ATS Resume <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </WaterButton>
               </div>
             </div>
 
@@ -958,9 +960,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 </p>
               </div>
               <div className="pt-6">
-                <button onClick={() => handleFeatureClick('Dashboard')} className="text-xs font-extrabold text-amber-600 hover:underline flex items-center gap-1 group-hover:gap-2 transition-all cursor-pointer">
+                <WaterButton onClick={() => handleFeatureClick('Dashboard')} className="text-xs font-extrabold text-amber-600 hover:underline flex items-center gap-1 group-hover:gap-2 transition-all cursor-pointer">
                   View Pipeline Board <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </WaterButton>
               </div>
             </div>
 
@@ -979,9 +981,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 </p>
               </div>
               <div className="pt-6">
-                <button onClick={() => handleFeatureClick('Dashboard')} className="text-xs font-extrabold text-teal-600 hover:underline flex items-center gap-1 group-hover:gap-2 transition-all cursor-pointer">
+                <WaterButton onClick={() => handleFeatureClick('Dashboard')} className="text-xs font-extrabold text-teal-600 hover:underline flex items-center gap-1 group-hover:gap-2 transition-all cursor-pointer">
                   Calculate Salary Bands <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </WaterButton>
               </div>
             </div>
 
@@ -1000,9 +1002,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 </p>
               </div>
               <div className="pt-6">
-                <button onClick={() => handleFeatureClick('Dashboard')} className="text-xs font-extrabold text-blue-600 hover:underline flex items-center gap-1 group-hover:gap-2 transition-all cursor-pointer">
+                <WaterButton onClick={() => handleFeatureClick('Dashboard')} className="text-xs font-extrabold text-blue-600 hover:underline flex items-center gap-1 group-hover:gap-2 transition-all cursor-pointer">
                   Learn About Security <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </WaterButton>
               </div>
             </div>
           </div>
@@ -1165,13 +1167,13 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 </div>
               </div>
 
-              <button
+              <WaterButton
                 type="button"
                 onClick={() => onNavigate('SignUp')}
                 className="w-full py-3.5 bg-white border border-gray-300 hover:bg-gray-100 text-gray-900 rounded-2xl text-xs font-black transition-all cursor-pointer shadow-xs text-center"
               >
                 Get Started Free
-              </button>
+              </WaterButton>
             </div>
 
             {/* Plan 2: Pro Plan (Highlighted / Most Popular) */}
@@ -1220,13 +1222,13 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 </div>
               </div>
 
-              <button
+              <WaterButton
                 type="button"
                 onClick={() => onNavigate('SignUp')}
                 className="w-full py-3.5 bg-[#4f46e5] hover:bg-[#3f37c9] text-white rounded-2xl text-xs font-black shadow-md shadow-[#4f46e5]/20 transition-all cursor-pointer text-center active:scale-98"
               >
                 Join Pro Early Access →
-              </button>
+              </WaterButton>
             </div>
 
             {/* Plan 3: Enterprise / Career Accelerator */}
@@ -1275,13 +1277,13 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 </div>
               </div>
 
-              <button
+              <WaterButton
                 type="button"
                 onClick={() => onNavigate('SignUp')}
                 className="w-full py-3.5 bg-gray-900 hover:bg-black text-white rounded-2xl text-xs font-black transition-all cursor-pointer shadow-xs text-center"
               >
                 Claim Early VIP Spot
-              </button>
+              </WaterButton>
             </div>
 
           </div>
@@ -1314,7 +1316,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             </div>
 
             <div className="relative z-10 flex flex-col items-center gap-3 shrink-0 w-full md:w-auto">
-              <button 
+              <WaterButton 
                 type="button"
                 onClick={() => onNavigate('SignUp')}
                 className="w-full md:w-auto px-8 py-3.5 bg-white text-indigo-700 hover:bg-slate-50 rounded-xl font-black text-xs sm:text-sm hover:shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
@@ -1322,7 +1324,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               >
                 <span>Get Started Free</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </WaterButton>
               <div className="flex items-center gap-4 text-white/90 text-xs font-bold mt-1">
                 <div className="flex items-center gap-1.5">
                   <Check className="w-4 h-4 text-emerald-300 stroke-[3]" />
@@ -1339,138 +1341,72 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
       </section>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-gray-100">
-        <div className="max-w-7xl mx-auto px-6 pt-12 pb-8">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 mb-12">
-            <div className="md:col-span-4 space-y-4">
-              <button 
-                onClick={() => onNavigate('Landing')}
-                className="flex items-center gap-2 text-left cursor-pointer focus:outline-none group"
-              >
-                <img 
-                  src="/jobmerge-icon.svg" 
-                  alt="JobMerge Logo" 
-                  className="h-9 w-auto object-contain group-hover:scale-105 transition-transform" 
-                />
-                <span className="font-extrabold text-xl text-gray-900 tracking-tight font-display font-black">JobMerge</span>
-              </button>
-              <p className="text-gray-400 text-xs font-bold leading-relaxed max-w-xs">
-                Simplifying the job search by aggregating the world's best opportunities into one powerful interface.
-              </p>
-              <div className="flex gap-3">
-                <button onClick={() => setActiveModal('security')} className="w-8 h-8 bg-gray-50 text-gray-400 rounded-lg flex items-center justify-center hover:bg-[#4f46e5] hover:text-white transition-all border border-gray-100 cursor-pointer" title="Security Center">
-                  <ShieldCheck className="w-4 h-4" />
-                </button>
-                <button onClick={() => setActiveModal('contact')} className="w-8 h-8 bg-gray-50 text-gray-400 rounded-lg flex items-center justify-center hover:bg-[#4f46e5] hover:text-white transition-all border border-gray-100 cursor-pointer" title="Contact Us">
-                  <MessageSquare className="w-4 h-4" />
-                </button>
-                <button onClick={() => setActiveModal('contact')} className="w-8 h-8 bg-gray-50 text-gray-400 rounded-lg flex items-center justify-center hover:bg-[#4f46e5] hover:text-white transition-all border border-gray-100 cursor-pointer" title="Support Mail">
-                  <Mail className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            <div className="md:col-span-2 space-y-3">
-              <h4 className="font-black text-gray-900 text-xs uppercase tracking-wider">Product</h4>
-              <ul className="space-y-2">
-                <li><button type="button" onClick={() => handleFeatureClick('Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] cursor-pointer">Find Jobs</button></li>
-                <li><button type="button" onClick={() => handleFeatureClick('Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] cursor-pointer">Salaries</button></li>
-                <li><button type="button" onClick={() => handleFeatureClick('Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] cursor-pointer">AI Matching</button></li>
-                <li><button type="button" onClick={() => onNavigate('Portfolios')} className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] cursor-pointer flex items-center gap-1.5"><span>Portfolio Prompts</span><span className="text-[9px] bg-indigo-50 text-indigo-600 px-1 py-0.2 rounded font-black uppercase">New</span></button></li>
-                <li><button type="button" onClick={() => setActiveModal('security')} className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] cursor-pointer">Security Shield</button></li>
-              </ul>
-            </div>
-
-            <div className="md:col-span-2 space-y-3">
-              <h4 className="font-black text-gray-900 text-xs uppercase tracking-wider">Company & Legal</h4>
-              <ul className="space-y-2">
-                <li><button type="button" onClick={() => handleFeatureClick('feature-superpowers')} className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] cursor-pointer">About Us</button></li>
-                <li><button type="button" onClick={() => handleFeatureClick(undefined, 'Dashboard')} className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] cursor-pointer">Careers</button></li>
-                <li><button type="button" onClick={() => setActiveModal('employers')} className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] cursor-pointer">For Employers</button></li>
-                <li><Link href="/privacy" className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] transition-colors block">Privacy Policy</Link></li>
-                <li><Link href="/terms" className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] transition-colors block">Terms of Service</Link></li>
-                <li><Link href="/refund-policy" className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] transition-colors block">Refund Policy</Link></li>
-                <li><Link href="/contact" className="text-gray-400 text-xs font-bold hover:text-[#4f46e5] transition-colors block">Contact Support</Link></li>
-              </ul>
-            </div>
-
-            <div className="md:col-span-4 space-y-3.5">
-              <h4 className="font-black text-gray-900 text-xs uppercase tracking-wider">Subscribe to our newsletter</h4>
-              <p className="text-gray-400 text-xs font-bold leading-relaxed">Get the latest job trends and insights delivered to your inbox.</p>
-              
-              {newsletterError && (
-                <div className="p-2.5 bg-red-50 text-red-700 text-xs rounded-xl border border-red-200 font-bold flex items-center gap-1.5" role="alert" aria-live="polite">
-                  <ShieldAlert className="w-4 h-4 shrink-0 text-red-600" />
-                  <span>{newsletterError}</span>
-                </div>
-              )}
-
-              {newsletterSubscribed ? (
-                <div className="bg-green-50 text-green-700 text-xs p-3 rounded-xl border border-green-200 font-bold flex items-center justify-between gap-2" role="status" aria-live="polite">
-                  <div className="flex items-center gap-2">
-                    <Check className="w-4 h-4 stroke-[3] text-emerald-600 shrink-0" />
-                    <span>Awesome! You've successfully subscribed to our weekly newsletter.</span>
-                  </div>
-                  <button 
-                    type="button" 
-                    onClick={() => setNewsletterSubscribed(false)} 
-                    className="text-xs text-green-800 underline hover:no-underline font-semibold cursor-pointer shrink-0"
-                  >
-                    Subscribe another
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleNewsletterSubscribe} className="flex gap-2" id="newsletter-form">
-                  <label htmlFor="footer-newsletter-email" className="sr-only">
-                    Email address for weekly newsletter
-                  </label>
-                  <input 
-                    id="footer-newsletter-email"
-                    name="newsletterEmail"
-                    aria-label="Email address for weekly newsletter"
-                    className="flex-1 bg-gray-50 border border-gray-200/80 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#4f46e5] text-xs font-semibold text-gray-800 placeholder-gray-400 shadow-inner" 
-                    placeholder="Enter your email" 
-                    type="email" 
-                    value={emailInput}
-                    onChange={(e) => setEmailInput(e.target.value)}
-                    required
-                  />
-                  <button 
-                    type="submit"
-                    disabled={isSubscribing}
-                    className="px-4 py-2.5 bg-[#4f46e5] text-white rounded-xl font-bold text-xs hover:bg-[#3f37c9] disabled:opacity-75 shadow-md shadow-[#4f46e5]/10 active:scale-[0.98] transition-all flex items-center gap-1.5 cursor-pointer"
-                  >
-                    {isSubscribing ? (
-                      <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    ) : (
-                      <>
-                        <span>Join</span>
-                        <Send className="w-3.5 h-3.5" />
-                      </>
-                    )}
-                  </button>
-                </form>
-              )}
-            </div>
-          </div>
-
-          <div className="pt-6 border-t border-gray-100 flex flex-col md:flex-row justify-between items-center gap-3">
-            <p className="text-gray-400 text-[11px] font-bold">© 2026 JobMerge Inc. All rights reserved.</p>
-            <div className="flex flex-wrap justify-center gap-5 text-[11px] font-bold text-gray-400 items-center">
-              <Link href="/privacy" className="hover:text-[#4f46e5] transition-colors cursor-pointer">Privacy Policy</Link>
-              <Link href="/terms" className="hover:text-[#4f46e5] transition-colors cursor-pointer">Terms of Service</Link>
-              <Link href="/refund-policy" className="hover:text-[#4f46e5] transition-colors cursor-pointer">Refund Policy</Link>
-              <Link href="/cookies" className="hover:text-[#4f46e5] transition-colors cursor-pointer">Cookie Settings</Link>
-              <Link href="/contact" className="hover:text-[#4f46e5] transition-colors cursor-pointer">Contact Support</Link>
-              <span className="text-gray-200">|</span>
-              <button onClick={() => setActiveModal('security')} className="hover:text-emerald-600 text-emerald-600 font-extrabold transition-colors cursor-pointer uppercase tracking-wider text-[10px] flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5" /> Security Shield
-              </button>
-
-            </div>
-          </div>
-        </div>
-      </footer>
+      <DoodleCrewFooter
+        wordmark="JOBMERGE"
+        brand="JobMerge"
+        blurb="Simplifying the job search by aggregating the world's best opportunities into one powerful interface."
+        tagline="Craft your resume, ship your portfolio, and land your next role."
+        preset="paper"
+        palette={{ background: '#ffffff', ink: '#111827', accent: '#5538F5' }}
+        columns={[
+          {
+            title: 'Product',
+            links: [
+              { label: 'Find Jobs', onClick: () => handleFeatureClick('Dashboard') },
+              { label: 'Salaries', onClick: () => handleFeatureClick('Dashboard') },
+              { label: 'AI Matching', onClick: () => handleFeatureClick('Dashboard') },
+              { label: 'Portfolio Prompts', onClick: () => onNavigate('Portfolios') },
+            ],
+          },
+          {
+            title: 'Company',
+            links: [
+              { label: 'About Us', onClick: () => handleFeatureClick('feature-superpowers') },
+              { label: 'Careers', onClick: () => handleFeatureClick(undefined, 'Dashboard') },
+              { label: 'For Employers', onClick: () => setActiveModal('employers') },
+              { label: 'Security Shield', onClick: () => setActiveModal('security') },
+            ],
+          },
+          {
+            title: 'Legal',
+            links: [
+              { label: 'Privacy Policy', href: '/privacy' },
+              { label: 'Terms of Service', href: '/terms' },
+              { label: 'Refund Policy', href: '/refund-policy' },
+              { label: 'Cookie Settings', href: '/cookies' },
+            ],
+          },
+          {
+            title: 'Support',
+            links: [
+              { label: 'Contact Support', href: '/contact' },
+              { label: 'Support Mail', onClick: () => setActiveModal('contact') },
+            ],
+          },
+        ]}
+        actions={[
+          {
+            label: 'Explore Portfolios',
+            icon: 'sparkle',
+            variant: 'outline',
+            onClick: () => onNavigate('Portfolios'),
+          },
+          {
+            label: 'Start Free',
+            icon: 'bolt',
+            variant: 'solid',
+            onClick: () => handleFeatureClick('Dashboard'),
+          },
+        ]}
+        copyright="© 2026 JobMerge Inc. All rights reserved."
+        legal={[
+          { label: 'Privacy', href: '/privacy' },
+          { label: 'Terms', href: '/terms' },
+          { label: 'Cookies', href: '/cookies' },
+          { label: 'Refund Policy', href: '/refund-policy' },
+        ]}
+        socials={[{ label: 'Contact Support', href: '/contact' }]}
+      />
 
       {/* ---------------------------------------------------- */}
       {/* SECURITY & COMPLIANCE MODAL DIALOGS                  */}
@@ -1490,9 +1426,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   <p className="text-gray-400 text-xs font-semibold">Last updated: October 2026</p>
                 </div>
               </div>
-              <button onClick={() => setActiveModal(null)} className="p-2 text-gray-400 hover:text-gray-600 rounded-xl hover:bg-gray-100 transition-colors">
+              <WaterButton onClick={() => setActiveModal(null)} className="p-2 text-gray-400 hover:text-gray-600 rounded-xl hover:bg-gray-100 transition-colors">
                 <X className="w-5 h-5" />
-              </button>
+              </WaterButton>
             </div>
             <div className="p-6 overflow-y-auto space-y-4 text-xs text-gray-600 leading-relaxed font-medium">
               <h4 className="font-bold text-gray-900 text-sm">1. Data Ownership & Confidentiality</h4>
@@ -1507,9 +1443,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 <span>View Full Privacy Document</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
-              <button onClick={() => setActiveModal(null)} className="px-6 py-2 bg-gray-900 text-white rounded-xl font-bold text-xs hover:bg-gray-800 transition-colors cursor-pointer">
+              <WaterButton onClick={() => setActiveModal(null)} className="px-6 py-2 bg-gray-900 text-white rounded-xl font-bold text-xs hover:bg-gray-800 transition-colors cursor-pointer">
                 Close Policy
-              </button>
+              </WaterButton>
             </div>
           </div>
         </div>
@@ -1529,9 +1465,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   <p className="text-gray-400 text-xs font-semibold">User agreement & acceptable use guidelines</p>
                 </div>
               </div>
-              <button onClick={() => setActiveModal(null)} className="p-2 text-gray-400 hover:text-gray-600 rounded-xl hover:bg-gray-100 transition-colors">
+              <WaterButton onClick={() => setActiveModal(null)} className="p-2 text-gray-400 hover:text-gray-600 rounded-xl hover:bg-gray-100 transition-colors">
                 <X className="w-5 h-5" />
-              </button>
+              </WaterButton>
             </div>
             <div className="p-6 overflow-y-auto space-y-4 text-xs text-gray-600 leading-relaxed font-medium">
               <h4 className="font-bold text-gray-900 text-sm">1. Platform Services</h4>
@@ -1546,9 +1482,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 <span>View Full Terms of Service</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
-              <button onClick={() => setActiveModal(null)} className="px-6 py-2 bg-gray-900 text-white rounded-xl font-bold text-xs hover:bg-gray-800 transition-colors cursor-pointer">
+              <WaterButton onClick={() => setActiveModal(null)} className="px-6 py-2 bg-gray-900 text-white rounded-xl font-bold text-xs hover:bg-gray-800 transition-colors cursor-pointer">
                 I Understand & Agree
-              </button>
+              </WaterButton>
             </div>
           </div>
         </div>
@@ -1568,9 +1504,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   <p className="text-gray-400 text-xs font-semibold">Manage your tracking & storage consent</p>
                 </div>
               </div>
-              <button onClick={() => setActiveModal(null)} className="p-2 text-gray-400 hover:text-gray-600 rounded-xl hover:bg-gray-100 transition-colors">
+              <WaterButton onClick={() => setActiveModal(null)} className="p-2 text-gray-400 hover:text-gray-600 rounded-xl hover:bg-gray-100 transition-colors">
                 <X className="w-5 h-5" />
-              </button>
+              </WaterButton>
             </div>
             <div className="p-6 space-y-4 text-xs">
               {cookieSaved && (
@@ -1616,12 +1552,12 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 <span>View Full Cookie Policy</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
-              <button 
+              <WaterButton 
                 onClick={() => { setCookieSaved(true); setTimeout(() => setActiveModal(null), 1200); }} 
                 className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs transition-colors shadow-md shadow-indigo-600/10 cursor-pointer"
               >
                 Save Preferences
-              </button>
+              </WaterButton>
             </div>
           </div>
         </div>
@@ -1641,9 +1577,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   <p className="text-gray-400 text-xs font-semibold">We respond to candidate inquiries within 24h</p>
                 </div>
               </div>
-              <button onClick={() => setActiveModal(null)} className="p-2 text-gray-400 hover:text-gray-600 rounded-xl hover:bg-gray-100 transition-colors">
+              <WaterButton onClick={() => setActiveModal(null)} className="p-2 text-gray-400 hover:text-gray-600 rounded-xl hover:bg-gray-100 transition-colors">
                 <X className="w-5 h-5" />
-              </button>
+              </WaterButton>
             </div>
             {contactSuccess ? (
               <div className="p-8 text-center space-y-3">
@@ -1695,9 +1631,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   />
                 </div>
                 <div className="pt-2 flex justify-end gap-2">
-                  <button type="submit" className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold transition-colors cursor-pointer">
+                  <WaterButton type="submit" className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold transition-colors cursor-pointer">
                     Submit Ticket
-                  </button>
+                  </WaterButton>
                 </div>
               </form>
             )}
@@ -1719,9 +1655,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   <p className="text-gray-400 text-xs font-semibold">Connect directly with vetted tech talent</p>
                 </div>
               </div>
-              <button onClick={() => setActiveModal(null)} className="p-2 text-gray-400 hover:text-gray-600 rounded-xl hover:bg-gray-100 transition-colors">
+              <WaterButton onClick={() => setActiveModal(null)} className="p-2 text-gray-400 hover:text-gray-600 rounded-xl hover:bg-gray-100 transition-colors">
                 <X className="w-5 h-5" />
-              </button>
+              </WaterButton>
             </div>
             <div className="p-6 space-y-4 text-xs text-gray-600 font-medium">
               <div className="p-4 bg-emerald-50/60 border border-emerald-200/80 rounded-2xl space-y-2">
@@ -1741,9 +1677,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             </div>
             <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-between items-center">
               <span className="text-[11px] font-bold text-gray-400">Questions? Contact sales@jobmerge.ai</span>
-              <button onClick={() => setActiveModal('contact')} className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs transition-colors cursor-pointer">
+              <WaterButton onClick={() => setActiveModal('contact')} className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs transition-colors cursor-pointer">
                 Request Employer Demo
-              </button>
+              </WaterButton>
             </div>
           </div>
         </div>
@@ -1763,9 +1699,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   <p className="text-slate-400 text-xs font-semibold">OWASP Top 10 defense & Client-side protection status</p>
                 </div>
               </div>
-              <button onClick={() => setActiveModal(null)} className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors">
+              <WaterButton onClick={() => setActiveModal(null)} className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors">
                 <X className="w-5 h-5" />
-              </button>
+              </WaterButton>
             </div>
             <div className="p-6 overflow-y-auto space-y-4 text-xs font-medium text-slate-300">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -1797,9 +1733,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               </div>
             </div>
             <div className="p-4 border-t border-slate-800 bg-slate-900/80 flex justify-end">
-              <button onClick={() => setActiveModal(null)} className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold text-xs transition-colors cursor-pointer">
+              <WaterButton onClick={() => setActiveModal(null)} className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold text-xs transition-colors cursor-pointer">
                 Close Security Dashboard
-              </button>
+              </WaterButton>
             </div>
           </div>
         </div>

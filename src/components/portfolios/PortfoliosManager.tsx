@@ -1,13 +1,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Search, 
-  Sparkles, 
-  Bot, 
   ChevronDown, 
-  Layers, 
-  Terminal, 
-  Code2,
-  RefreshCw
+  Layers
 } from 'lucide-react';
 import { 
   PORTFOLIO_TEMPLATES, 
@@ -17,6 +12,8 @@ import {
 import { fetchPortfolioTemplates } from '../../services/portfolioService';
 import { PortfolioCard } from './PortfolioCard';
 import { PortfolioPromptModal } from './PortfolioPromptModal';
+import { PlatformMarquee } from './PlatformMarquee';
+import { WaterButton } from '../ui/WaterButton';
 
 interface PortfoliosManagerProps {
   theme?: 'dark' | 'light';
@@ -97,94 +94,79 @@ export function PortfoliosManager({
     <div className={`flex-1 flex flex-col min-h-0 overflow-y-auto transition-colors duration-200 relative ${
       isDark ? 'bg-[#0a0d14] text-slate-100' : 'bg-[#f8f9fa] text-slate-900'
     }`}>
-      {/* Background Radial Glow Matching Reference Image */}
-      <div className={`absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[450px] blur-3xl pointer-events-none transition-opacity duration-300 ${
-        isDark 
-          ? 'bg-gradient-to-b from-indigo-700/25 via-violet-900/15 to-transparent' 
-          : 'bg-gradient-to-b from-indigo-100/70 via-purple-50/40 to-transparent'
-      }`} />
-
       {/* Main Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8 relative z-10">
-        {/* Tool Ecosystem Strip (Matching JobMerge System) */}
-        <div className="flex items-center justify-center gap-4 sm:gap-6 text-xs font-bold overflow-x-auto py-1">
-          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border shadow-2xs transition-colors ${
-            isDark 
-              ? 'bg-slate-900/80 border-slate-800 text-slate-300' 
-              : 'bg-white border-gray-200/80 text-gray-700'
-          }`}>
-            <span className="w-2 h-2 rounded-full bg-indigo-500"></span>
-            <span>CURSOR</span>
-          </span>
-          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border shadow-2xs transition-colors ${
-            isDark 
-              ? 'bg-slate-900/80 border-slate-800 text-slate-300' 
-              : 'bg-white border-gray-200/80 text-gray-700'
-          }`}>
-            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span>bolt.new</span>
-          </span>
-          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border shadow-2xs transition-colors ${
-            isDark 
-              ? 'bg-slate-900/80 border-slate-800 text-slate-300' 
-              : 'bg-white border-gray-200/80 text-gray-700'
-          }`}>
-            <span className="w-2 h-2 rounded-full bg-pink-500"></span>
-            <span>Lovable</span>
-          </span>
-          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border shadow-2xs transition-colors ${
-            isDark 
-              ? 'bg-slate-900/80 border-slate-800 text-slate-300' 
-              : 'bg-white border-gray-200/80 text-gray-700'
-          }`}>
-            <span className="w-2 h-2 rounded-full bg-cyan-500"></span>
-            <span>v0.dev</span>
-          </span>
-          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border shadow-2xs transition-colors ${
-            isDark 
-              ? 'bg-slate-900/80 border-slate-800 text-slate-300' 
-              : 'bg-white border-gray-200/80 text-gray-700'
-          }`}>
-            <span className="w-2 h-2 rounded-full bg-violet-500"></span>
-            <span>Claude 3.7</span>
-          </span>
-        </div>
+        {/* Supported AI Agent Platforms Marquee */}
+        <PlatformMarquee isDark={isDark} />
 
-        {/* Hero Section */}
-        <div className="text-center max-w-3xl mx-auto space-y-4 pt-2">
-          {/* Badge */}
-          <div className="inline-flex items-center justify-center">
-            <span className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full font-bold text-xs transition-colors shadow-xs ${
-              isDark 
-                ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20' 
-                : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
-            }`}>
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>22 Handcrafted Templates</span>
-            </span>
+        {/* Hero Section — Clean Editorial Split Layout */}
+        <div className={`rounded-3xl border p-6 sm:p-8 transition-colors ${
+          isDark
+            ? 'bg-[#111522] border-slate-800/90'
+            : 'bg-white border-[#E8E8F3] shadow-xs'
+        }`}>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            {/* Left: Title & Value Proposition */}
+            <div className="lg:col-span-7 space-y-3">
+              <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold text-xs transition-colors ${
+                isDark 
+                  ? 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/25' 
+                  : 'bg-[#F3F0FF] text-[#5538F5] border border-[#E4DCFC]'
+              }`}>
+                <Layers className="w-3.5 h-3.5" />
+                <span>22 Handcrafted Templates</span>
+              </span>
+
+              <h1 className={`text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight font-display leading-[1.15] ${
+                isDark ? 'text-white' : 'text-[#111827]'
+              }`}>
+                Vibe Code Better Portfolios
+              </h1>
+
+              <p className={`text-xs sm:text-sm max-w-xl leading-relaxed ${
+                isDark ? 'text-slate-400' : 'text-[#64748B]'
+              }`}>
+                Explore live interactive portfolio websites, copy their production-ready AI prompts, and ship your own site in minutes.
+              </p>
+            </div>
+
+            {/* Right: Clean 3-Step Workflow Strip */}
+            <div className="lg:col-span-5 grid grid-cols-3 gap-2.5 sm:gap-3">
+              {[
+                { step: '01', title: 'Preview', desc: 'Test live designs' },
+                { step: '02', title: 'Copy Prompt', desc: 'One-click AI spec' },
+                { step: '03', title: 'Ship Fast', desc: 'Paste & deploy' },
+              ].map((item) => (
+                <div
+                  key={item.step}
+                  className={`rounded-2xl border p-3 sm:p-3.5 space-y-1 transition-colors ${
+                    isDark
+                      ? 'bg-slate-900/70 border-slate-800'
+                      : 'bg-[#FAFAFE] border-[#E8E8F3]'
+                  }`}
+                >
+                  <span className={`block text-[10px] font-bold tracking-wider uppercase ${
+                    isDark ? 'text-indigo-400' : 'text-[#5538F5]'
+                  }`}>
+                    {item.step}
+                  </span>
+                  <p className={`text-xs sm:text-sm font-bold leading-tight ${
+                    isDark ? 'text-white' : 'text-[#111827]'
+                  }`}>
+                    {item.title}
+                  </p>
+                  <p className={`text-[11px] leading-snug ${
+                    isDark ? 'text-slate-400' : 'text-[#64748B]'
+                  }`}>
+                    {item.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
-
-          <h1 className={`text-3xl sm:text-5xl font-black tracking-tight font-display transition-colors ${
-            isDark ? 'text-white' : 'text-slate-900'
-          }`}>
-            The Design Prompt Library to <br />
-            <span className={`bg-clip-text text-transparent ${
-              isDark 
-                ? 'bg-gradient-to-r from-indigo-400 via-indigo-300 to-violet-400' 
-                : 'bg-gradient-to-r from-indigo-600 via-purple-600 to-violet-700'
-            }`}>
-              Vibe Code Better Portfolios
-            </span>
-          </h1>
-
-          <p className={`text-xs sm:text-sm max-w-xl mx-auto leading-relaxed transition-colors ${
-            isDark ? 'text-slate-400' : 'text-slate-600'
-          }`}>
-            Browse real interactive designs → Sign in → Copy AI prompt → Paste into Cursor or Bolt → Ship your portfolio fast.
-          </p>
         </div>
 
-        {/* Filter Bar (Matching JobMerge Page Style) */}
+        {/* Filter Bar */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-2">
           {/* Left Pill Group: Featured | Newest | Free */}
           <div className={`flex items-center gap-1.5 p-1.5 rounded-2xl border transition-colors ${
@@ -192,39 +174,39 @@ export function PortfoliosManager({
               ? 'bg-[#131722] border-slate-800' 
               : 'bg-white border-gray-200/90 shadow-xs'
           }`}>
-            <button
+            <WaterButton
               type="button"
               onClick={() => setFilterMode('featured')}
               className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 filterMode === 'featured'
-                  ? isDark ? 'bg-slate-800 text-white shadow-sm' : 'bg-[#3f37c9] text-white shadow-xs'
-                  : isDark ? 'text-slate-400 hover:text-white' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                  ? isDark ? 'bg-white text-slate-950 shadow-sm' : 'bg-slate-900 text-white shadow-xs'
+                  : isDark ? 'text-slate-400 hover:text-white hover:bg-slate-800/60' : 'text-slate-600 hover:text-slate-950 hover:bg-slate-100/80'
               }`}
             >
               Featured
-            </button>
-            <button
+            </WaterButton>
+            <WaterButton
               type="button"
               onClick={() => setFilterMode('newest')}
               className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 filterMode === 'newest'
-                  ? isDark ? 'bg-slate-800 text-white shadow-sm' : 'bg-[#3f37c9] text-white shadow-xs'
-                  : isDark ? 'text-slate-400 hover:text-white' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                  ? isDark ? 'bg-white text-slate-950 shadow-sm' : 'bg-slate-900 text-white shadow-xs'
+                  : isDark ? 'text-slate-400 hover:text-white hover:bg-slate-800/60' : 'text-slate-600 hover:text-slate-950 hover:bg-slate-100/80'
               }`}
             >
               Newest
-            </button>
-            <button
+            </WaterButton>
+            <WaterButton
               type="button"
               onClick={() => setFilterMode('all')}
               className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 filterMode === 'all'
-                  ? isDark ? 'bg-slate-800 text-white shadow-sm' : 'bg-[#3f37c9] text-white shadow-xs'
-                  : isDark ? 'text-slate-400 hover:text-white' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                  ? isDark ? 'bg-white text-slate-950 shadow-sm' : 'bg-slate-900 text-white shadow-xs'
+                  : isDark ? 'text-slate-400 hover:text-white hover:bg-slate-800/60' : 'text-slate-600 hover:text-slate-950 hover:bg-slate-100/80'
               }`}
             >
               Free
-            </button>
+            </WaterButton>
           </div>
 
           {/* Center Search Input */}
@@ -237,10 +219,10 @@ export function PortfoliosManager({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search portfolios..."
-              className={`w-full pl-9 pr-3 py-2 text-xs rounded-xl border transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/10 ${
+              className={`w-full pl-9 pr-3 py-2 text-xs rounded-xl border transition-colors focus:outline-none focus:ring-2 ${
                 isDark 
-                  ? 'bg-[#131722] border-slate-800 text-white placeholder-slate-500 focus:border-indigo-500' 
-                  : 'bg-white border-gray-200 text-gray-900 placeholder-gray-400 shadow-xs focus:border-[#4f46e5]'
+                  ? 'bg-[#131722] border-slate-800 text-white placeholder-slate-500 focus:border-slate-500 focus:ring-slate-500/20' 
+                  : 'bg-white border-gray-200 text-gray-900 placeholder-gray-400 shadow-xs focus:border-slate-900 focus:ring-slate-900/10'
               }`}
             />
           </div>
@@ -251,10 +233,10 @@ export function PortfoliosManager({
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               aria-label="Filter templates by category"
-              className={`appearance-none border text-xs font-bold px-4 py-2 pr-9 rounded-xl cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all ${
+              className={`appearance-none border text-xs font-bold px-4 py-2 pr-9 rounded-xl cursor-pointer focus:outline-none focus:ring-2 transition-all ${
                 isDark 
-                  ? 'bg-[#131722] hover:bg-slate-800 border-slate-800 text-white focus:border-indigo-500' 
-                  : 'bg-white hover:bg-gray-50 border-gray-200 text-gray-800 shadow-xs focus:border-[#4f46e5]'
+                  ? 'bg-[#131722] hover:bg-slate-800 border-slate-800 text-white focus:border-slate-500 focus:ring-slate-500/20' 
+                  : 'bg-white hover:bg-gray-50 border-gray-200 text-gray-800 shadow-xs focus:border-slate-900 focus:ring-slate-900/10'
               }`}
             >
               <option value="All">All Categories ({portfolios.length})</option>
@@ -295,17 +277,21 @@ export function PortfoliosManager({
             <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
               We couldn't find any portfolio matching your search. Try resetting your filters.
             </p>
-            <button
+            <WaterButton
               type="button"
               onClick={() => {
                 setSearchQuery('');
                 setSelectedCategory('All');
                 setFilterMode('featured');
               }}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl cursor-pointer"
+              className={`px-4 py-2 font-bold text-xs rounded-xl cursor-pointer transition-colors ${
+                isDark
+                  ? 'bg-white hover:bg-slate-200 text-slate-950'
+                  : 'bg-slate-900 hover:bg-slate-800 text-white'
+              }`}
             >
               Reset Filters
-            </button>
+            </WaterButton>
           </div>
         )}
       </div>

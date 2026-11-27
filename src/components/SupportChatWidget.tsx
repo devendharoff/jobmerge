@@ -16,6 +16,7 @@ import {
   Headphones
 } from 'lucide-react';
 import { sanitizeInput } from '../utils/security';
+import { WaterButton } from './ui/WaterButton';
 
 interface ChatMessage {
   id: string;
@@ -161,7 +162,7 @@ export default function SupportChatWidget() {
     <div className="fixed bottom-5 right-5 z-50">
       {/* Floating Toggle Button */}
       {!isOpen && (
-        <button
+        <WaterButton
           type="button"
           onClick={() => setIsOpen(true)}
           className="group relative flex items-center gap-2.5 px-4 py-3 bg-[#353df6] hover:bg-[#252ccb] text-white rounded-full shadow-2xl hover:shadow-indigo-500/30 hover:scale-105 active:scale-95 transition-all cursor-pointer font-bold text-xs"
@@ -173,7 +174,7 @@ export default function SupportChatWidget() {
           </span>
           <MessageSquare className="w-4 h-4" />
           <span>Support Desk</span>
-        </button>
+        </WaterButton>
       )}
 
       {/* Chat Window */}
@@ -198,27 +199,27 @@ export default function SupportChatWidget() {
               </div>
             </div>
 
-            <button
+            <WaterButton
               type="button"
               onClick={() => setIsOpen(false)}
               className="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
               aria-label="Close Chat"
             >
               <X className="w-5 h-5" />
-            </button>
+            </WaterButton>
           </div>
 
           {/* Quick Action Badges */}
           <div className="p-2.5 bg-gray-50/80 border-b border-gray-100 flex items-center gap-1.5 overflow-x-auto scrollbar-none">
             {quickPrompts.map((q) => (
-              <button
+              <WaterButton
                 key={q.key}
                 type="button"
                 onClick={() => handleQuickPrompt(q.key)}
                 className="px-2.5 py-1 bg-white hover:bg-indigo-50 hover:text-indigo-600 text-gray-700 border border-gray-200 rounded-lg text-[11px] font-bold whitespace-nowrap shadow-2xs transition-colors cursor-pointer"
               >
                 {q.label}
-              </button>
+              </WaterButton>
             ))}
           </div>
 
@@ -293,14 +294,14 @@ export default function SupportChatWidget() {
               placeholder="Ask a question..."
               className="flex-1 bg-gray-50 border border-gray-200/80 rounded-xl px-3.5 py-2 text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
-            <button
+            <WaterButton
               type="submit"
               disabled={!inputValue.trim()}
               className="p-2 bg-[#353df6] hover:bg-[#252ccb] disabled:opacity-40 text-white rounded-xl transition-all cursor-pointer shadow-xs"
               aria-label="Send message"
             >
               <Send className="w-4 h-4" />
-            </button>
+            </WaterButton>
           </form>
         </div>
       )}

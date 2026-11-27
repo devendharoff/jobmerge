@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Career, RoadmapNode } from '../../types/careerPaths';
 import { getCareerIcon, getStageIcon } from './CareerIcons';
+import { WaterButton } from '../ui/WaterButton';
 
 interface CareerRoadmapViewProps {
   career: Career;
@@ -91,14 +92,14 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
       <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-xs border-b border-gray-200/80 px-4 sm:px-6 py-3.5 shadow-2xs shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="min-w-0">
           {showBackButton && onBack && (
-            <button
+            <WaterButton
               type="button"
               onClick={onBack}
               className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-indigo-600 mb-1.5 transition-colors cursor-pointer group"
             >
               <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
               <span>Back to all careers</span>
-            </button>
+            </WaterButton>
           )}
 
           <div className="flex items-center gap-3">
@@ -136,7 +137,7 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
             )}
           </div>
 
-          <button
+          <WaterButton
             type="button"
             onClick={toggleAllStages}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 active:scale-95 border border-gray-200 rounded-xl shadow-2xs transition-all cursor-pointer"
@@ -153,7 +154,7 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
                 <span>Expand All</span>
               </>
             )}
-          </button>
+          </WaterButton>
         </div>
       </header>
 
@@ -223,7 +224,7 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
                   
                   {/* STAGE HEADER CARD */}
                   <div className="w-full">
-                    <button
+                    <WaterButton
                       type="button"
                       onClick={() => toggleStage(stage.id)}
                       aria-expanded={isExpanded}
@@ -287,7 +288,7 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
                           </div>
                         </div>
                       </div>
-                    </button>
+                    </WaterButton>
                   </div>
 
                   {/* EXPANDABLE CHILD TOPICS & SPECIALIZATIONS */}

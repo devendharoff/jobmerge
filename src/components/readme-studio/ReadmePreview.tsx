@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { ReadmeProfileData, ReadmeTemplate, ReadmeTheme } from '../../types/readmeStudio';
 import { generateReadmeMarkdown } from '../../utils/readmeMarkdownGenerator';
+import { WaterButton } from '../ui/WaterButton';
 
 interface ReadmePreviewProps {
   profile: ReadmeProfileData;
@@ -91,7 +92,7 @@ export function ReadmePreview({ profile, template, theme }: ReadmePreviewProps) 
         {/* View Switcher & Action Buttons */}
         <div className="flex items-center gap-2">
           <div className="flex items-center p-1 rounded-xl bg-slate-900 border border-slate-800">
-            <button
+            <WaterButton
               onClick={() => setActiveTab('preview')}
               className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'preview'
@@ -101,8 +102,8 @@ export function ReadmePreview({ profile, template, theme }: ReadmePreviewProps) 
             >
               <Eye className="w-3.5 h-3.5" />
               <span>Preview</span>
-            </button>
-            <button
+            </WaterButton>
+            <WaterButton
               onClick={() => setActiveTab('markdown')}
               className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'markdown'
@@ -112,10 +113,10 @@ export function ReadmePreview({ profile, template, theme }: ReadmePreviewProps) 
             >
               <Code2 className="w-3.5 h-3.5" />
               <span>Raw .md</span>
-            </button>
+            </WaterButton>
           </div>
 
-          <button
+          <WaterButton
             onClick={handleCopy}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
               copied 
@@ -125,9 +126,9 @@ export function ReadmePreview({ profile, template, theme }: ReadmePreviewProps) 
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copied ? 'Copied!' : 'Copy'}</span>
-          </button>
+          </WaterButton>
 
-          <button
+          <WaterButton
             onClick={handleDownload}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-white shadow-md transition-all hover:brightness-110"
             style={{ 
@@ -137,7 +138,7 @@ export function ReadmePreview({ profile, template, theme }: ReadmePreviewProps) 
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download</span>
-          </button>
+          </WaterButton>
         </div>
       </div>
 

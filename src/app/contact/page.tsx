@@ -15,6 +15,7 @@ import {
   Building2,
   FileQuestion
 } from 'lucide-react';
+import { WaterButton } from '../../components/ui/WaterButton';
 
 export default function ContactSupportPage() {
   const [category, setCategory] = useState<'general' | 'billing' | 'security' | 'employer'>('general');
@@ -106,7 +107,7 @@ export default function ContactSupportPage() {
               <p className="text-xs sm:text-sm text-gray-600 max-w-md mx-auto">
                 Thank you for reaching out. We have logged your request under ticket reference <strong>#JM-{Math.floor(100000 + Math.random() * 900000)}</strong>. A support engineer will reply to <strong>{email}</strong> within 24 hours.
               </p>
-              <button
+              <WaterButton
                 type="button"
                 onClick={() => {
                   setSubmitted(false);
@@ -116,7 +117,7 @@ export default function ContactSupportPage() {
                 className="mt-4 px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs cursor-pointer transition-colors"
               >
                 Submit Another Request
-              </button>
+              </WaterButton>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4 text-xs sm:text-sm">
@@ -131,7 +132,7 @@ export default function ContactSupportPage() {
                     { id: 'security', label: 'Security & Bug' },
                     { id: 'employer', label: 'For Employers' },
                   ].map((cat) => (
-                    <button
+                    <WaterButton
                       key={cat.id}
                       type="button"
                       onClick={() => setCategory(cat.id as any)}
@@ -142,7 +143,7 @@ export default function ContactSupportPage() {
                       }`}
                     >
                       {cat.label}
-                    </button>
+                    </WaterButton>
                   ))}
                 </div>
               </div>
@@ -205,7 +206,7 @@ export default function ContactSupportPage() {
               </div>
 
               <div className="pt-2 flex justify-end">
-                <button
+                <WaterButton
                   type="submit"
                   disabled={isSubmitting}
                   className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-75 text-white rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition-all shadow-md shadow-indigo-600/10"
@@ -218,7 +219,7 @@ export default function ContactSupportPage() {
                       <Send className="w-4 h-4" />
                     </>
                   )}
-                </button>
+                </WaterButton>
               </div>
             </form>
           )}
@@ -235,7 +236,7 @@ export default function ContactSupportPage() {
                 key={idx}
                 className="border border-gray-200/80 rounded-xl bg-white overflow-hidden transition-all"
               >
-                <button
+                <WaterButton
                   type="button"
                   onClick={() => setActiveFaq(activeFaq === idx ? null : idx)}
                   className="w-full p-4 text-left font-bold text-xs sm:text-sm text-gray-800 flex justify-between items-center hover:bg-gray-50/50 cursor-pointer"
@@ -246,7 +247,7 @@ export default function ContactSupportPage() {
                       activeFaq === idx ? 'rotate-180 text-indigo-600' : ''
                     }`}
                   />
-                </button>
+                </WaterButton>
                 {activeFaq === idx && (
                   <div className="p-4 pt-0 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-50 bg-gray-50/30">
                     {faq.a}

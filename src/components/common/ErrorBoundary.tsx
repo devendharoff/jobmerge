@@ -1,5 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, LayoutDashboard } from 'lucide-react';
+import { WaterButton } from '../ui/WaterButton';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -81,24 +82,24 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           )}
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <button
+            <WaterButton
               type="button"
               onClick={this.handleReset}
               className="px-4 py-2.5 bg-[#4f46e5] hover:bg-[#3f37c9] text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Retry Section</span>
-            </button>
+            </WaterButton>
 
             {this.props.onNavigateHome && (
-              <button
+              <WaterButton
                 type="button"
                 onClick={this.props.onNavigateHome}
                 className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
               >
                 <LayoutDashboard className="w-3.5 h-3.5" />
                 <span>Return to Dashboard</span>
-              </button>
+              </WaterButton>
             )}
           </div>
         </div>

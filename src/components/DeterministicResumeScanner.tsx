@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { CanonicalResume } from "../../services/deterministicExtractor/types";
 import { extractDocumentTextInBrowser } from "../utils/browserDocumentExtractor";
+import { WaterButton } from './ui/WaterButton';
 
 interface DeterministicResumeScannerProps {
   onExtractionComplete?: (resume: CanonicalResume) => void;
@@ -213,7 +214,7 @@ export default function DeterministicResumeScanner({
           </div>
 
           <div className="flex items-center gap-3">
-            <button
+            <WaterButton
               onClick={() => setShowDebug(!showDebug)}
               className={`px-3 py-1.5 text-xs font-bold rounded-xl border transition-all flex items-center gap-1.5 cursor-pointer ${
                 showDebug
@@ -223,7 +224,7 @@ export default function DeterministicResumeScanner({
             >
               <Bug className="w-3.5 h-3.5" />
               {showDebug ? "Hide Diagnostics" : "Debug Panel"}
-            </button>
+            </WaterButton>
             <span className="text-xs font-bold text-slate-400 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700">
               v1.0.0
             </span>
@@ -388,7 +389,7 @@ export default function DeterministicResumeScanner({
                 </div>
               </div>
               <div className="flex justify-end pt-1">
-                <button
+                <WaterButton
                   onClick={() => {
                     setErrorMsg(null);
                     setIsParsing(false);
@@ -398,7 +399,7 @@ export default function DeterministicResumeScanner({
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   Retry Extraction
-                </button>
+                </WaterButton>
               </div>
             </div>
           )}
@@ -447,7 +448,7 @@ export default function DeterministicResumeScanner({
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                 Fact Validated
               </span>
-              <button
+              <WaterButton
                 onClick={() => {
                   setExtractedResume(null);
                   setFile(null);
@@ -457,7 +458,7 @@ export default function DeterministicResumeScanner({
                 className="px-3 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs rounded-xl transition-all cursor-pointer ml-2"
               >
                 Upload New
-              </button>
+              </WaterButton>
             </div>
           </div>
 
@@ -484,7 +485,7 @@ export default function DeterministicResumeScanner({
           {/* Tab Navigation Controls */}
           <div className="flex flex-wrap items-center justify-between border-b border-gray-200 pb-3 gap-3">
             <div className="flex bg-gray-100 p-1 rounded-2xl">
-              <button
+              <WaterButton
                 onClick={() => setActiveTab("structured")}
                 className={`px-4 py-2 text-xs font-extrabold rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
                   activeTab === "structured"
@@ -494,8 +495,8 @@ export default function DeterministicResumeScanner({
               >
                 <Layers className="w-4 h-4 text-[#4f46e5]" />
                 Structured Facts
-              </button>
-              <button
+              </WaterButton>
+              <WaterButton
                 onClick={() => setActiveTab("raw")}
                 className={`px-4 py-2 text-xs font-extrabold rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
                   activeTab === "raw"
@@ -505,8 +506,8 @@ export default function DeterministicResumeScanner({
               >
                 <FileText className="w-4 h-4 text-emerald-600" />
                 Raw Text Stream
-              </button>
-              <button
+              </WaterButton>
+              <WaterButton
                 onClick={() => setActiveTab("source")}
                 className={`px-4 py-2 text-xs font-extrabold rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
                   activeTab === "source"
@@ -516,8 +517,8 @@ export default function DeterministicResumeScanner({
               >
                 <Eye className="w-4 h-4 text-amber-600" />
                 Source Inspector
-              </button>
-              <button
+              </WaterButton>
+              <WaterButton
                 onClick={() => setActiveTab("json")}
                 className={`px-4 py-2 text-xs font-extrabold rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
                   activeTab === "json"
@@ -527,16 +528,16 @@ export default function DeterministicResumeScanner({
               >
                 <Code className="w-4 h-4 text-indigo-600" />
                 Zod Schema JSON
-              </button>
+              </WaterButton>
             </div>
 
-            <button
+            <WaterButton
               onClick={handleCopyJson}
               className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-extrabold text-xs rounded-xl flex items-center gap-1.5 cursor-pointer"
             >
               {copiedJson ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-gray-500" />}
               <span>{copiedJson ? "Copied JSON!" : "Copy Canonical JSON"}</span>
-            </button>
+            </WaterButton>
           </div>
 
           {/* TAB 1: STRUCTURED FACTS VIEW */}

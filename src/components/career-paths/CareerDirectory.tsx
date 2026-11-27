@@ -3,6 +3,7 @@ import { Career } from '../../types/careerPaths';
 import { CAREER_ROADMAPS } from '../../data/careerRoadmaps';
 import { getCareerIcon } from './CareerIcons';
 import { Search, ArrowRight, X } from 'lucide-react';
+import { WaterButton } from '../ui/WaterButton';
 
 interface CareerDirectoryProps {
   selectedCareerId?: string | null;
@@ -48,13 +49,13 @@ export function CareerDirectory({ selectedCareerId, onSelectCareer, className = 
             id="search-careers-sidebar"
           />
           {searchQuery && (
-            <button
+            <WaterButton
               onClick={() => setSearchQuery('')}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-600 rounded-md cursor-pointer"
               aria-label="Clear search"
             >
               <X className="w-3.5 h-3.5" />
-            </button>
+            </WaterButton>
           )}
         </div>
       </div>

@@ -11,6 +11,7 @@ import {
   saveStoredAutoApplyPreference 
 } from '../../data/atsCoreTemplates';
 import GoResumeTemplateRenderer, { ResumeData } from '../goresume/GoResumeTemplateRenderer';
+import { WaterButton } from '../ui/WaterButton';
 
 interface AutoApplyTemplateSelectorModalProps {
   isOpen: boolean;
@@ -98,12 +99,12 @@ export default function AutoApplyTemplateSelectorModal({
             </p>
           </div>
 
-          <button
+          <WaterButton
             onClick={onClose}
             className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-full transition-colors"
           >
             <X className="w-5 h-5" />
-          </button>
+          </WaterButton>
         </div>
 
         {/* Body Split: 6 Templates Grid + Style Customizer */}
@@ -157,7 +158,7 @@ export default function AutoApplyTemplateSelectorModal({
                       className="w-full h-full object-cover object-top"
                     />
                     <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/10 transition-colors flex items-center justify-center">
-                      <button
+                      <WaterButton
                         onClick={(e) => {
                           e.stopPropagation();
                           setPreviewTemplate(tmpl);
@@ -166,7 +167,7 @@ export default function AutoApplyTemplateSelectorModal({
                       >
                         <Eye className="w-3.5 h-3.5" />
                         <span>Preview</span>
-                      </button>
+                      </WaterButton>
                     </div>
                   </div>
 
@@ -211,7 +212,7 @@ export default function AutoApplyTemplateSelectorModal({
                 <label className="block text-xs font-bold text-slate-700 mb-2">Accent Color</label>
                 <div className="flex items-center gap-2">
                   {ACCENT_COLORS.map((col, idx) => (
-                    <button
+                    <WaterButton
                       key={idx}
                       onClick={() => setSelectedColor(col)}
                       style={{ backgroundColor: col }}
@@ -220,7 +221,7 @@ export default function AutoApplyTemplateSelectorModal({
                       }`}
                     >
                       {selectedColor === col && <Check className="w-3.5 h-3.5 text-white" />}
-                    </button>
+                    </WaterButton>
                   ))}
                   <input
                     type="color"
@@ -242,7 +243,7 @@ export default function AutoApplyTemplateSelectorModal({
                     { id: 'serif', name: 'Merriweather (Serif)' },
                     { id: 'mono', name: 'JetBrains (Mono)' }
                   ].map((f) => (
-                    <button
+                    <WaterButton
                       key={f.id}
                       onClick={() => setSelectedFont(f.id as any)}
                       className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all ${
@@ -252,7 +253,7 @@ export default function AutoApplyTemplateSelectorModal({
                       }`}
                     >
                       {f.name.split(' ')[0]}
-                    </button>
+                    </WaterButton>
                   ))}
                 </div>
               </div>
@@ -268,13 +269,13 @@ export default function AutoApplyTemplateSelectorModal({
           </div>
 
           <div className="flex items-center gap-3">
-            <button
+            <WaterButton
               onClick={onClose}
               className="px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </WaterButton>
+            <WaterButton
               onClick={handleSave}
               className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-md hover:shadow-lg transition-all flex items-center gap-2"
             >
@@ -289,7 +290,7 @@ export default function AutoApplyTemplateSelectorModal({
                   <span>Set as Active Auto-Apply Style</span>
                 </>
               )}
-            </button>
+            </WaterButton>
           </div>
         </div>
 
@@ -306,9 +307,9 @@ export default function AutoApplyTemplateSelectorModal({
                   100% ATS Certified
                 </span>
               </div>
-              <button onClick={() => setPreviewTemplate(null)} className="p-1.5 hover:bg-slate-200 rounded-full">
+              <WaterButton onClick={() => setPreviewTemplate(null)} className="p-1.5 hover:bg-slate-200 rounded-full">
                 <X className="w-4 h-4 text-slate-500" />
-              </button>
+              </WaterButton>
             </div>
             <div className="flex-1 overflow-auto p-6 bg-slate-100 flex justify-center">
               <div className="transform scale-90 origin-top">
@@ -357,7 +358,7 @@ export default function AutoApplyTemplateSelectorModal({
               </div>
             </div>
             <div className="p-4 border-t border-slate-200 flex justify-end bg-white">
-              <button
+              <WaterButton
                 onClick={() => {
                   setSelectedTemplateId(previewTemplate.id);
                   setPreviewTemplate(null);
@@ -365,7 +366,7 @@ export default function AutoApplyTemplateSelectorModal({
                 className="px-4 py-2 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-xl transition-all"
               >
                 Select {previewTemplate.name}
-              </button>
+              </WaterButton>
             </div>
           </div>
         </div>

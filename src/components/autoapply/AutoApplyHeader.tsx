@@ -4,6 +4,7 @@ import {
   Layers, Sliders, Activity, Clock, ShieldCheck, ArrowRight, ExternalLink
 } from 'lucide-react';
 import { TargetPortal, AutoApplyTab, PORTAL_CONFIGS } from './types';
+import { WaterButton } from '../ui/WaterButton';
 
 interface AutoApplyHeaderProps {
   currentTab: AutoApplyTab;
@@ -111,49 +112,49 @@ export default function AutoApplyHeader({
           {/* Header Action Controls */}
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 flex-wrap sm:flex-nowrap w-full sm:w-auto">
             {!isBotRunning ? (
-              <button
+              <WaterButton
                 onClick={onStart}
                 className="w-full sm:w-auto min-h-[44px] px-5 sm:px-6 py-2.5 sm:py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-indigo-600/20 active:scale-98 transition-all cursor-pointer"
               >
                 <span>Configure & Start</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </WaterButton>
             ) : (
               <div className="flex items-center gap-2 w-full sm:w-auto">
                 {isPaused ? (
-                  <button
+                  <WaterButton
                     onClick={onResume}
                     className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 fill-white" />
                     <span>Resume</span>
-                  </button>
+                  </WaterButton>
                 ) : (
-                  <button
+                  <WaterButton
                     onClick={onPause}
                     className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
                   >
                     <Pause className="w-3.5 h-3.5 fill-white" />
                     <span>Pause</span>
-                  </button>
+                  </WaterButton>
                 )}
-                <button
+                <WaterButton
                   onClick={onStop}
                   className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
                 >
                   <Square className="w-3.5 h-3.5 fill-white" />
                   <span>Stop Engine</span>
-                </button>
+                </WaterButton>
               </div>
             )}
 
-            <button
+            <WaterButton
               onClick={onOpenConfiguration}
               className="min-w-[44px] min-h-[44px] p-2.5 sm:p-3 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 shadow-2xs transition-colors cursor-pointer flex items-center justify-center"
               title="Configure Application Settings"
             >
               <Settings className="w-4 h-4" />
-            </button>
+            </WaterButton>
           </div>
         </div>
 
@@ -228,7 +229,7 @@ export default function AutoApplyHeader({
       {/* Navigation Sub-Tabs Bar (Clean horizontal scroll on mobile with 44px min tap targets) */}
       <div className="flex items-center justify-between border-b border-slate-200/80 px-1 overflow-x-auto no-scrollbar scroll-smooth">
         <div className="flex items-center gap-1 sm:gap-2 shrink-0 py-0.5">
-          <button
+          <WaterButton
             onClick={() => onSelectTab('overview')}
             className={`px-3.5 sm:px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-2 border-b-2 -mb-px shrink-0 whitespace-nowrap ${
               currentTab === 'overview'
@@ -238,9 +239,9 @@ export default function AutoApplyHeader({
           >
             <Layers className="w-3.5 h-3.5 shrink-0" />
             <span>Overview</span>
-          </button>
+          </WaterButton>
 
-          <button
+          <WaterButton
             onClick={() => onSelectTab('configuration')}
             className={`px-3.5 sm:px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-2 border-b-2 -mb-px shrink-0 whitespace-nowrap ${
               currentTab === 'configuration'
@@ -250,9 +251,9 @@ export default function AutoApplyHeader({
           >
             <Sliders className="w-3.5 h-3.5 shrink-0" />
             <span>Configuration</span>
-          </button>
+          </WaterButton>
 
-          <button
+          <WaterButton
             onClick={() => onSelectTab('live')}
             className={`px-3.5 sm:px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-2 border-b-2 -mb-px shrink-0 whitespace-nowrap ${
               currentTab === 'live'
@@ -265,9 +266,9 @@ export default function AutoApplyHeader({
             {isBotRunning && (
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping shrink-0" />
             )}
-          </button>
+          </WaterButton>
 
-          <button
+          <WaterButton
             onClick={() => onSelectTab('history')}
             className={`px-3.5 sm:px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-2 border-b-2 -mb-px shrink-0 whitespace-nowrap ${
               currentTab === 'history'
@@ -278,7 +279,7 @@ export default function AutoApplyHeader({
             <Clock className="w-3.5 h-3.5 shrink-0" />
             <span className="sm:hidden">History</span>
             <span className="hidden sm:inline">Application History</span>
-          </button>
+          </WaterButton>
         </div>
 
         {/* Current Active Platform Tag on Right */}

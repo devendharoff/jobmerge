@@ -196,3 +196,20 @@
   width: max-content;
   animation: marquee 40s linear infinite;
 }
+
+@keyframes platform-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-platform-marquee {
+  display: flex;
+  width: max-content;
+  flex-wrap: nowrap;
+  animation: platform-marquee 24s linear infinite;
+  will-change: transform;
+}

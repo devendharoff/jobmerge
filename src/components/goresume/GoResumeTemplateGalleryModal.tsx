@@ -5,6 +5,7 @@ import {
   Palette, ZoomIn, ArrowLeft
 } from 'lucide-react';
 import { GORESUME_TEMPLATES_CATALOG, GoResumeTemplate, findTemplate } from '../../data/goresumeTemplates';
+import { WaterButton } from '../ui/WaterButton';
 
 interface GoResumeTemplateGalleryModalProps {
   isOpen: boolean;
@@ -120,14 +121,14 @@ export default function GoResumeTemplateGalleryModal({
           {/* Mobile Back button and Title matching Image 3 */}
           <div className="flex items-center gap-3 w-full justify-between md:justify-start">
             <div className="flex items-center gap-2">
-              <button 
+              <WaterButton 
                 onClick={onClose}
                 className="p-1.5 -ml-1 text-slate-800 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-all flex items-center justify-center cursor-pointer"
                 title="Back"
                 aria-label="Back"
               >
                 <ArrowLeft className="w-5 h-5 text-slate-800 stroke-[2.5]" />
-              </button>
+              </WaterButton>
               <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                 Choose a Template
               </h2>
@@ -135,7 +136,7 @@ export default function GoResumeTemplateGalleryModal({
 
             {/* Mobile Search Toggle Icon */}
             <div className="flex items-center gap-1.5 md:hidden">
-              <button 
+              <WaterButton 
                 onClick={() => setIsSearchOpenMobile(!isSearchOpenMobile)}
                 className={`p-2 rounded-full transition-all cursor-pointer ${
                   isSearchOpenMobile ? 'bg-indigo-50 text-[#4f46e5]' : 'text-slate-700 hover:bg-slate-100'
@@ -144,7 +145,7 @@ export default function GoResumeTemplateGalleryModal({
                 aria-label="Search templates"
               >
                 <Search className="w-5 h-5" />
-              </button>
+              </WaterButton>
             </div>
           </div>
 
@@ -160,22 +161,22 @@ export default function GoResumeTemplateGalleryModal({
                 className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#4f46e5] focus:border-transparent transition-all"
               />
               {searchQuery && (
-                <button 
+                <WaterButton 
                   onClick={() => setSearchQuery('')}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                 >
                   <X className="w-3.5 h-3.5" />
-                </button>
+                </WaterButton>
               )}
             </div>
 
-            <button 
+            <WaterButton 
               onClick={onClose}
               className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all cursor-pointer"
               title="Close Gallery"
             >
               <X className="w-5 h-5" />
-            </button>
+            </WaterButton>
           </div>
         </div>
 
@@ -193,12 +194,12 @@ export default function GoResumeTemplateGalleryModal({
                 className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#4f46e5]"
               />
               {searchQuery && (
-                <button 
+                <WaterButton 
                   onClick={() => setSearchQuery('')}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
                 >
                   <X className="w-3.5 h-3.5" />
-                </button>
+                </WaterButton>
               )}
             </div>
           </div>
@@ -214,7 +215,7 @@ export default function GoResumeTemplateGalleryModal({
             {categories.map((cat) => {
               const isActive = activeCategory === cat;
               return (
-                <button
+                <WaterButton
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
                   className={`px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border shrink-0 cursor-pointer ${
@@ -224,14 +225,14 @@ export default function GoResumeTemplateGalleryModal({
                   }`}
                 >
                   {cat}
-                </button>
+                </WaterButton>
               );
             })}
           </div>
 
           {/* ATS only toggle chip pill with peach background (Matching Image 3) */}
           <div className="shrink-0 flex items-center">
-            <button
+            <WaterButton
               type="button"
               onClick={() => setAtsOnly(!atsOnly)}
               className={`flex items-center gap-2 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border shrink-0 ${
@@ -253,7 +254,7 @@ export default function GoResumeTemplateGalleryModal({
                   }`}
                 />
               </div>
-            </button>
+            </WaterButton>
           </div>
         </div>
 
@@ -270,12 +271,12 @@ export default function GoResumeTemplateGalleryModal({
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
                 Try searching for another keyword or turn off the ATS-only filter to see all templates.
               </p>
-              <button
+              <WaterButton
                 onClick={() => { setSearchQuery(''); setAtsOnly(false); setActiveCategory('All'); }}
                 className="px-4 py-2 bg-white border border-slate-200 text-xs font-bold text-[#4f46e5] rounded-xl hover:bg-slate-50 shadow-xs cursor-pointer"
               >
                 Reset Filters
-              </button>
+              </WaterButton>
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-6 pb-24 md:pb-6 w-full max-w-full">
@@ -386,13 +387,13 @@ export default function GoResumeTemplateGalleryModal({
           </div>
 
           {/* Confirm & Proceed Button */}
-          <button
+          <WaterButton
             onClick={handleConfirm}
             className="px-4 py-2.5 sm:px-6 sm:py-3 bg-[#4f46e5] hover:bg-[#4338ca] active:scale-95 text-white font-semibold text-xs sm:text-base rounded-xl shadow-md transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer"
           >
             <span>Confirm & Proceed</span>
             <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-          </button>
+          </WaterButton>
         </div>
 
       </div>

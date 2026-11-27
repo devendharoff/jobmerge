@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, ShieldCheck, Play, FileText, CheckCircle2 } from 'lucide-react';
 import { TargetPortal, AutoApplyPersona } from './types';
+import { WaterButton } from '../ui/WaterButton';
 
 interface ConfirmStartModalProps {
   isOpen: boolean;
@@ -46,9 +47,9 @@ export default function ConfirmStartModal({
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1">
+          <WaterButton onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1">
             <X className="w-5 h-5" />
-          </button>
+          </WaterButton>
         </div>
 
         {/* Criteria Summary Box */}
@@ -116,19 +117,19 @@ export default function ConfirmStartModal({
 
         {/* Modal Actions */}
         <div className="flex items-center justify-end gap-3 pt-2">
-          <button
+          <WaterButton
             onClick={onClose}
             className="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold transition-colors cursor-pointer"
           >
             Cancel
-          </button>
-          <button
+          </WaterButton>
+          <WaterButton
             onClick={onConfirm}
             className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-md flex items-center gap-2 cursor-pointer active:scale-95 transition-all"
           >
             <Play className="w-3.5 h-3.5 fill-white" />
             <span>Start Applications Now</span>
-          </button>
+          </WaterButton>
         </div>
 
       </div>

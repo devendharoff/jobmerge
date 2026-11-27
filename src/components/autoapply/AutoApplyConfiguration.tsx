@@ -9,6 +9,7 @@ import {
   FileText, ExternalLink, HelpCircle, Layers, Sliders, AlertCircle
 } from 'lucide-react';
 import { ATS_CORE_SIX_TEMPLATES, AtsCoreTemplateConfig } from '../../data/atsCoreTemplates';
+import { WaterButton } from '../ui/WaterButton';
 
 interface AutoApplyConfigurationProps {
   targetPortal: TargetPortal;
@@ -106,20 +107,20 @@ export default function AutoApplyConfiguration({
             </span>
           </div>
 
-          <button
+          <WaterButton
             onClick={() => setShowPresetModal(true)}
             className="text-xs font-black text-indigo-600 hover:text-indigo-800 transition-colors cursor-pointer flex items-center gap-1"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Save Current as Preset</span>
-          </button>
+          </WaterButton>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
           {STRATEGY_PRESETS.map((preset) => {
             const isSelected = selectedPresetId === preset.id;
             return (
-              <button
+              <WaterButton
                 key={preset.id}
                 onClick={() => onApplyPreset(preset)}
                 className={`p-3 rounded-2xl border text-left transition-all cursor-pointer relative flex flex-col justify-between space-y-2 ${
@@ -151,7 +152,7 @@ export default function AutoApplyConfiguration({
                     </span>
                   ))}
                 </div>
-              </button>
+              </WaterButton>
             );
           })}
         </div>
@@ -192,13 +193,13 @@ export default function AutoApplyConfiguration({
                     className="px-2.5 py-1 bg-white border border-slate-200 text-slate-800 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs group"
                   >
                     <span>{title}</span>
-                    <button
+                    <WaterButton
                       type="button"
                       onClick={() => onRemoveJobTitle(title)}
                       className="text-slate-400 hover:text-rose-500 font-bold transition-colors cursor-pointer"
                     >
                       ✕
-                    </button>
+                    </WaterButton>
                   </span>
                 ))}
                 <input
@@ -216,14 +217,14 @@ export default function AutoApplyConfiguration({
                 <span className="text-[10px] font-bold text-slate-400">Popular:</span>
                 {['Software Engineer', 'Full Stack Developer', 'Frontend Engineer', 'Backend Developer', 'React Developer'].map((sug) => (
                   !targetJobTitles.includes(sug) && (
-                    <button
+                    <WaterButton
                       key={sug}
                       type="button"
                       onClick={() => onAddJobTitle(sug)}
                       className="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 text-[10px] font-bold transition-colors cursor-pointer"
                     >
                       + {sug}
-                    </button>
+                    </WaterButton>
                   )
                 ))}
               </div>
@@ -242,13 +243,13 @@ export default function AutoApplyConfiguration({
                     className="px-2.5 py-1 bg-white border border-slate-200 text-slate-800 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs group"
                   >
                     <span>{loc}</span>
-                    <button
+                    <WaterButton
                       type="button"
                       onClick={() => onRemoveLocation(loc)}
                       className="text-slate-400 hover:text-rose-500 font-bold transition-colors cursor-pointer"
                     >
                       ✕
-                    </button>
+                    </WaterButton>
                   </span>
                 ))}
                 <input
@@ -266,14 +267,14 @@ export default function AutoApplyConfiguration({
                 <span className="text-[10px] font-bold text-slate-400">Popular:</span>
                 {['Bengaluru', 'Remote', 'Hyderabad', 'Pune', 'India', 'United States'].map((sug) => (
                   !targetLocations.includes(sug) && (
-                    <button
+                    <WaterButton
                       key={sug}
                       type="button"
                       onClick={() => onAddLocation(sug)}
                       className="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 text-[10px] font-bold transition-colors cursor-pointer"
                     >
                       + {sug}
-                    </button>
+                    </WaterButton>
                   )
                 ))}
               </div>
@@ -307,7 +308,7 @@ export default function AutoApplyConfiguration({
                 const config = PORTAL_CONFIGS[portalKey];
                 const isSelected = targetPortal === portalKey;
                 return (
-                  <button
+                  <WaterButton
                     key={portalKey}
                     type="button"
                     onClick={() => onSelectPortal(portalKey)}
@@ -336,7 +337,7 @@ export default function AutoApplyConfiguration({
                       <p className="font-extrabold text-xs text-slate-900">{config.name}</p>
                       <p className="text-[10px] font-bold text-slate-400">{config.badge}</p>
                     </div>
-                  </button>
+                  </WaterButton>
                 );
               })}
             </div>
@@ -388,7 +389,7 @@ export default function AutoApplyConfiguration({
             <div>
               <label className="block font-bold text-slate-700 mb-1.5">Easy Apply Filter</label>
               <div className="flex items-center gap-2 pt-2">
-                <button
+                <WaterButton
                   type="button"
                   onClick={onToggleEasyApply}
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
@@ -400,7 +401,7 @@ export default function AutoApplyConfiguration({
                       easyApplyOnly ? 'translate-x-5' : 'translate-x-0'
                     }`}
                   />
-                </button>
+                </WaterButton>
                 <span className="text-[11px] font-bold text-slate-600">
                   {easyApplyOnly ? 'Easy Apply only' : 'All job types'}
                 </span>
@@ -454,7 +455,7 @@ export default function AutoApplyConfiguration({
             ].map((arch) => {
               const isSelected = persona.candidateType === arch.id;
               return (
-                <button
+                <WaterButton
                   key={arch.id}
                   type="button"
                   onClick={() => {
@@ -501,7 +502,7 @@ export default function AutoApplyConfiguration({
                     <p className="text-xs font-black text-slate-900">{arch.title}</p>
                     <p className="text-[10px] text-slate-500 font-medium leading-snug mt-0.5">{arch.desc}</p>
                   </div>
-                </button>
+                </WaterButton>
               );
             })}
           </div>
@@ -622,14 +623,14 @@ export default function AutoApplyConfiguration({
 
           {/* Collapsible Advanced Persona Settings */}
           <div>
-            <button
+            <WaterButton
               type="button"
               onClick={() => setShowAdvancedPersona(!showAdvancedPersona)}
               className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors flex items-center gap-1 cursor-pointer"
             >
               <span>{showAdvancedPersona ? 'Hide Advanced Work Authorization & URLs' : 'Show Advanced Work Authorization & Links'}</span>
               {showAdvancedPersona ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-            </button>
+            </WaterButton>
 
             {showAdvancedPersona && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-3 mt-3 border-t border-slate-100">
@@ -782,13 +783,13 @@ export default function AutoApplyConfiguration({
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>100% Master Resume Safe</span>
                 </span>
-                <button
+                <WaterButton
                   type="button"
                   onClick={onOpenTemplateModal}
                   className="px-3 py-1.5 bg-white hover:bg-slate-100 text-indigo-600 border border-indigo-200 rounded-xl text-[11px] font-black cursor-pointer shadow-2xs"
                 >
                   Change Style (6 Core)
-                </button>
+                </WaterButton>
               </div>
             </div>
 
@@ -860,13 +861,13 @@ export default function AutoApplyConfiguration({
           </p>
         </div>
 
-        <button
+        <WaterButton
           onClick={onStartAutomation}
           className="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30 active:scale-95 transition-all cursor-pointer shrink-0"
         >
           <span>Start Automation Now</span>
           <ArrowRight className="w-4 h-4" />
-        </button>
+        </WaterButton>
       </div>
 
       {/* SAVE CUSTOM PRESET MODAL */}
@@ -875,9 +876,9 @@ export default function AutoApplyConfiguration({
           <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 border border-slate-200 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-sm font-black text-slate-900">Save Custom Preset</h3>
-              <button onClick={() => setShowPresetModal(false)} className="p-1 text-slate-400 hover:text-slate-600">
+              <WaterButton onClick={() => setShowPresetModal(false)} className="p-1 text-slate-400 hover:text-slate-600">
                 <X className="w-4 h-4" />
-              </button>
+              </WaterButton>
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">Preset Title</label>
@@ -890,13 +891,13 @@ export default function AutoApplyConfiguration({
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
-              <button
+              <WaterButton
                 onClick={() => setShowPresetModal(false)}
                 className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100"
               >
                 Cancel
-              </button>
-              <button
+              </WaterButton>
+              <WaterButton
                 onClick={() => {
                   if (customPresetName.trim()) {
                     onSaveCustomPreset(customPresetName.trim());
@@ -907,7 +908,7 @@ export default function AutoApplyConfiguration({
                 className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black"
               >
                 Save
-              </button>
+              </WaterButton>
             </div>
           </div>
         </div>

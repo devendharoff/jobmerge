@@ -4,6 +4,7 @@ import {
   GraduationCap, Award, UploadCloud, FileText, ChevronRight,
   TrendingUp, Zap, LayoutGrid
 } from 'lucide-react';
+import { WaterButton } from '../ui/WaterButton';
 
 export interface OnboardingContext {
   experienceLevel: string;
@@ -154,12 +155,12 @@ export default function EnhancvOnboardingModal({
             </div>
           </div>
 
-          <button
+          <WaterButton
             onClick={onClose}
             className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
-          </button>
+          </WaterButton>
         </div>
 
         {/* Stepper Progress Bar */}
@@ -250,7 +251,7 @@ export default function EnhancvOnboardingModal({
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   <span className="text-[10px] text-slate-400 font-bold uppercase py-1">Quick pick:</span>
                   {POPULAR_ROLES.map((r) => (
-                    <button
+                    <WaterButton
                       key={r}
                       type="button"
                       onClick={() => setTargetRole(r)}
@@ -261,7 +262,7 @@ export default function EnhancvOnboardingModal({
                       }`}
                     >
                       {r}
-                    </button>
+                    </WaterButton>
                   ))}
                 </div>
               </div>
@@ -336,13 +337,13 @@ export default function EnhancvOnboardingModal({
                     Ready to build for <strong>{currentContext.targetRole}</strong> ({currentContext.experienceLevel})
                   </span>
                 </div>
-                <button
+                <WaterButton
                   type="button"
                   onClick={() => setCurrentStep(2)}
                   className="text-[11px] font-bold text-indigo-600 hover:underline"
                 >
                   Edit
-                </button>
+                </WaterButton>
               </div>
 
               <div className="space-y-3 pt-1">
@@ -437,42 +438,42 @@ export default function EnhancvOnboardingModal({
         {/* Footer Navigation */}
         <div className="px-6 sm:px-8 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between shrink-0">
           {currentStep > 1 ? (
-            <button
+            <WaterButton
               type="button"
               onClick={() => setCurrentStep((prev) => (prev - 1) as any)}
               className="px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back</span>
-            </button>
+            </WaterButton>
           ) : (
-            <button
+            <WaterButton
               type="button"
               onClick={onClose}
               className="text-xs font-bold text-slate-400 hover:text-slate-600"
             >
               Skip setup
-            </button>
+            </WaterButton>
           )}
 
           {currentStep < 3 ? (
-            <button
+            <WaterButton
               type="button"
               onClick={() => setCurrentStep((prev) => (prev + 1) as any)}
               className="px-5 py-2.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
             >
               <span>Continue</span>
               <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            </WaterButton>
           ) : (
-            <button
+            <WaterButton
               type="button"
               onClick={() => onStartManualBuilder(currentContext)}
               className="px-5 py-2.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
             >
               <LayoutGrid className="w-3.5 h-3.5" />
               <span>Start in Studio</span>
-            </button>
+            </WaterButton>
           )}
         </div>
 

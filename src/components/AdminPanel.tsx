@@ -7,6 +7,7 @@ import {
   Clock, MapPin, Mail, Phone, Award, Check, Eye, Trash2, MessageSquare,
   Tag, ChevronRight, Layers, Plus
 } from 'lucide-react';
+import { WaterButton } from './ui/WaterButton';
 
 export interface AdminUser {
   id: string;
@@ -573,7 +574,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
           {/* Action Hub */}
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             {/* Sync Database */}
-            <button 
+            <WaterButton 
               onClick={() => fetchRealUsers(true)}
               disabled={isDbLoading}
               className="px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 font-bold text-xs rounded-xl border border-slate-200 transition-all cursor-pointer flex items-center gap-2 active:scale-95 disabled:opacity-50 shadow-2xs"
@@ -581,10 +582,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
             >
               <RefreshCw className={`w-3.5 h-3.5 text-[#4f46e5] ${isDbLoading ? 'animate-spin' : ''}`} />
               <span>{isDbLoading ? 'Syncing...' : 'Sync Data'}</span>
-            </button>
+            </WaterButton>
 
             {/* Purge Demo Data */}
-            <button
+            <WaterButton
               onClick={handleCleanupDemoData}
               disabled={isCleaningDemo}
               className="px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl border border-rose-200 transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 disabled:opacity-50 shadow-2xs"
@@ -592,17 +593,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
             >
               <Trash2 className="w-3.5 h-3.5 text-rose-500" />
               <span>{isCleaningDemo ? 'Purging...' : 'Purge Demo Data'}</span>
-            </button>
+            </WaterButton>
 
             {/* Export CSV */}
-            <button
+            <WaterButton
               onClick={handleExportCSV}
               className="px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-all cursor-pointer flex items-center gap-2 active:scale-95 shadow-2xs"
               title="Download full candidate list as CSV"
             >
               <Download className="w-3.5 h-3.5 text-emerald-600" />
               <span>Export CSV</span>
-            </button>
+            </WaterButton>
 
             {/* Super Admin Status Badge */}
             <div className="px-3.5 py-2.5 bg-amber-50 border border-amber-200/80 rounded-xl text-amber-800 text-xs font-bold flex items-center gap-2 shadow-2xs">
@@ -706,7 +707,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
       {/* SECTION TABS: Candidate Governance | Auto-Apply Cohort | Admin Notes      */}
       {/* ========================================================================= */}
       <div className="flex items-center gap-2 border-b border-slate-200 pb-3 overflow-x-auto scrollbar-thin">
-        <button
+        <WaterButton
           onClick={() => setAdminSection('candidates')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
             adminSection === 'candidates'
@@ -721,9 +722,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
           }`}>
             {metrics ? metrics.totalUsers : users.length}
           </span>
-        </button>
+        </WaterButton>
 
-        <button
+        <WaterButton
           onClick={() => {
             setAdminSection('earlyAccess');
             fetchEarlyAccessRequests();
@@ -747,9 +748,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
               {earlyAccessRequests.length}
             </span>
           )}
-        </button>
+        </WaterButton>
 
-        <button
+        <WaterButton
           onClick={() => {
             setAdminSection('notesLedger');
             fetchAllNotes();
@@ -767,7 +768,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
           }`}>
             {allNotes.length}
           </span>
-        </button>
+        </WaterButton>
       </div>
 
       {/* ========================================================================= */}
@@ -799,19 +800,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                   className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 transition-colors shadow-2xs"
                 />
                 {searchTerm && (
-                  <button 
+                  <WaterButton 
                     onClick={() => setSearchTerm('')} 
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
-                  </button>
+                  </WaterButton>
                 )}
               </div>
 
               {/* Plan Filter Pills */}
               <div className="flex bg-slate-100 border border-slate-200/80 p-1 rounded-xl gap-1">
                 {(['All', 'Free', 'Pro', 'VIP'] as const).map((filter) => (
-                  <button
+                  <WaterButton
                     key={filter}
                     onClick={() => setPlanFilter(filter)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
@@ -821,14 +822,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                     }`}
                   >
                     {filter}
-                  </button>
+                  </WaterButton>
                 ))}
               </div>
 
               {/* Status Filter Pills */}
               <div className="flex bg-slate-100 border border-slate-200/80 p-1 rounded-xl gap-1">
                 {(['All', 'active', 'suspended', 'blocked'] as const).map((s) => (
-                  <button
+                  <WaterButton
                     key={s}
                     onClick={() => setStatusFilter(s)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold capitalize transition-all cursor-pointer ${
@@ -838,7 +839,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                     }`}
                   >
                     {s}
-                  </button>
+                  </WaterButton>
                 ))}
               </div>
             </div>
@@ -934,7 +935,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
 
                     {/* Notes Badge */}
                     <td className="py-3.5 px-4 text-center">
-                      <button
+                      <WaterButton
                         onClick={() => openCandidateDossier(u, 'notes')}
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                           (u.notesCount || 0) > 0
@@ -945,7 +946,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                       >
                         <MessageSquare className="w-3.5 h-3.5" />
                         <span>{u.notesCount || 0}</span>
-                      </button>
+                      </WaterButton>
                     </td>
 
                     {/* Quick Administrative Actions */}
@@ -953,17 +954,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                       <div className="flex items-center justify-end gap-1.5">
                         
                         {/* Inspect Dossier */}
-                        <button
+                        <WaterButton
                           onClick={() => openCandidateDossier(u, 'profile')}
                           className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 font-bold rounded-lg text-xs border border-slate-200 transition-all cursor-pointer flex items-center gap-1"
                           title="Open Candidate 360° Dossier"
                         >
                           <Eye className="w-3.5 h-3.5 text-[#4f46e5]" />
                           <span>Inspect</span>
-                        </button>
+                        </WaterButton>
 
                         {/* Promote to Pro */}
-                        <button
+                        <WaterButton
                           disabled={updatingUserId === u.id || u.plan === 'Pro'}
                           onClick={() => handlePlanChange(u, 'Pro')}
                           className={`px-2 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
@@ -974,10 +975,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                           title="Promote User to Pro Plan (₹499/mo)"
                         >
                           + Pro
-                        </button>
+                        </WaterButton>
 
                         {/* Promote to VIP */}
-                        <button
+                        <WaterButton
                           disabled={updatingUserId === u.id || u.plan === 'VIP'}
                           onClick={() => handlePlanChange(u, 'VIP')}
                           className={`px-2 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
@@ -988,27 +989,27 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                           title="Promote User to VIP Plan (₹1,499/mo)"
                         >
                           + VIP
-                        </button>
+                        </WaterButton>
 
                         {/* Block / Unblock */}
                         {u.status === 'blocked' ? (
-                          <button
+                          <WaterButton
                             disabled={updatingUserId === u.id}
                             onClick={() => handleStatusChange(u, 'active', 'Reinstated by admin')}
                             className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 rounded-lg text-xs font-bold transition-all cursor-pointer"
                             title="Unblock Candidate"
                           >
                             Unblock
-                          </button>
+                          </WaterButton>
                         ) : (
-                          <button
+                          <WaterButton
                             disabled={updatingUserId === u.id}
                             onClick={() => handleStatusChange(u, 'blocked', 'Suspended by admin')}
                             className="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-bold transition-all cursor-pointer"
                             title="Block candidate account"
                           >
                             <Ban className="w-3.5 h-3.5" />
-                          </button>
+                          </WaterButton>
                         )}
 
                       </div>
@@ -1085,7 +1086,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
 
               <div className="flex bg-slate-100 border border-slate-200/80 p-1 rounded-xl gap-1">
                 {(['All', 'pending', 'approved', 'rejected'] as const).map((filter) => (
-                  <button
+                  <WaterButton
                     key={filter}
                     onClick={() => setRequestFilter(filter)}
                     className={`px-3 py-1 rounded-lg text-xs font-bold capitalize transition-all cursor-pointer ${
@@ -1097,7 +1098,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                     {filter === 'pending' && pendingRequestsCount > 0
                       ? `Pending (${pendingRequestsCount})`
                       : filter}
-                  </button>
+                  </WaterButton>
                 ))}
               </div>
 
@@ -1177,30 +1178,30 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                     <td className="py-3.5 px-5 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
                         {req.status !== 'approved' && (
-                          <button
+                          <WaterButton
                             onClick={() => handleUpdateEarlyAccessStatus(req.id, 'approve', req.name)}
                             className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1 cursor-pointer transition-all shadow-2xs active:scale-95"
                           >
                             <Check className="w-3.5 h-3.5" />
                             <span>Approve</span>
-                          </button>
+                          </WaterButton>
                         )}
                         {req.status === 'pending' && (
-                          <button
+                          <WaterButton
                             onClick={() => handleUpdateEarlyAccessStatus(req.id, 'reject', req.name)}
                             className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 font-bold text-xs transition-all cursor-pointer"
                           >
                             Reject
-                          </button>
+                          </WaterButton>
                         )}
                         {req.status === 'approved' && (
-                          <button
+                          <WaterButton
                             onClick={() => handleUpdateEarlyAccessStatus(req.id, 'reject', req.name)}
                             className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition-all cursor-pointer"
                             title="Revoke access"
                           >
                             Revoke
-                          </button>
+                          </WaterButton>
                         )}
                       </div>
                     </td>
@@ -1268,7 +1269,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
 
               <div className="flex bg-slate-100 border border-slate-200/80 p-1 rounded-xl gap-1">
                 {(['All', 'General', 'Interview', 'Compliance', 'VIP Support'] as const).map((cat) => (
-                  <button
+                  <WaterButton
                     key={cat}
                     onClick={() => setNotesCategoryFilter(cat)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
@@ -1278,7 +1279,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                     }`}
                   >
                     {cat}
-                  </button>
+                  </WaterButton>
                 ))}
               </div>
             </div>
@@ -1316,13 +1317,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                     <span className="font-bold text-[#4f46e5] truncate max-w-[180px]">
                       {note.targetUserEmail}
                     </span>
-                    <button
+                    <WaterButton
                       onClick={() => handleDeleteNote(note.id, note.targetUserEmail)}
                       className="text-slate-400 hover:text-rose-600 p-1 rounded transition-colors cursor-pointer"
                       title="Delete note"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    </WaterButton>
                   </div>
                 </div>
               ))}
@@ -1382,12 +1383,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                 </div>
               </div>
 
-              <button 
+              <WaterButton 
                 onClick={() => setSelectedUser(null)}
                 className="w-8 h-8 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </WaterButton>
             </div>
 
             {/* Dossier Tabs Navigation */}
@@ -1402,7 +1403,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                 const Icon = tab.icon;
                 const active = dossierTab === tab.id;
                 return (
-                  <button
+                  <WaterButton
                     key={tab.id}
                     onClick={() => setDossierTab(tab.id as any)}
                     className={`flex items-center gap-1.5 px-3.5 py-2 font-bold text-xs rounded-t-xl transition-all cursor-pointer border-b-2 whitespace-nowrap ${
@@ -1413,7 +1414,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                   >
                     <Icon className="w-3.5 h-3.5" />
                     <span>{tab.label}</span>
-                  </button>
+                  </WaterButton>
                 );
               })}
             </div>
@@ -1489,7 +1490,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                       </h4>
                       <div className="flex gap-1.5">
                         {(['General', 'Interview', 'Compliance', 'VIP Support'] as const).map(cat => (
-                          <button
+                          <WaterButton
                             key={cat}
                             type="button"
                             onClick={() => setNewNoteCategory(cat)}
@@ -1500,7 +1501,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                             }`}
                           >
                             {cat}
-                          </button>
+                          </WaterButton>
                         ))}
                       </div>
                     </div>
@@ -1514,14 +1515,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                     />
 
                     <div className="flex justify-end">
-                      <button
+                      <WaterButton
                         onClick={() => handleAddNote(selectedUser.email)}
                         disabled={isSubmittingNote || !newNoteText.trim()}
                         className="px-4 py-2 bg-[#4f46e5] hover:bg-[#4338ca] disabled:opacity-50 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 cursor-pointer transition-all shadow-xs"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>{isSubmittingNote ? 'Saving...' : 'Save Note'}</span>
-                      </button>
+                      </WaterButton>
                     </div>
                   </div>
 
@@ -1543,13 +1544,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                                 <span className="text-[10px] text-slate-400 font-mono">
                                   {new Date(note.createdAt).toLocaleString()}
                                 </span>
-                                <button
+                                <WaterButton
                                   onClick={() => handleDeleteNote(note.id, selectedUser.email)}
                                   className="text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
                                   title="Delete note"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
-                                </button>
+                                </WaterButton>
                               </div>
                             </div>
                             <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">
@@ -1649,7 +1650,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                       Promote or demote candidate tier. Updates will instantly broadcast live to the candidate's active session.
                     </p>
                     <div className="flex flex-wrap gap-2 pt-1">
-                      <button
+                      <WaterButton
                         onClick={() => handlePlanChange(selectedUser, 'Free')}
                         disabled={selectedUser.plan === 'Free'}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -1657,8 +1658,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                         }`}
                       >
                         Free Starter
-                      </button>
-                      <button
+                      </WaterButton>
+                      <WaterButton
                         onClick={() => handlePlanChange(selectedUser, 'Pro')}
                         disabled={selectedUser.plan === 'Pro'}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -1666,8 +1667,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                         }`}
                       >
                         ⚡ Job Hunter Pro (₹499)
-                      </button>
-                      <button
+                      </WaterButton>
+                      <WaterButton
                         onClick={() => handlePlanChange(selectedUser, 'VIP')}
                         disabled={selectedUser.plan === 'VIP'}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -1675,7 +1676,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                         }`}
                       >
                         👑 Career Accelerator VIP (₹1,499)
-                      </button>
+                      </WaterButton>
                     </div>
                   </div>
 
@@ -1689,18 +1690,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                       Reset quota usage counters for ATS scans or Auto-Applies.
                     </p>
                     <div className="flex gap-2">
-                      <button
+                      <WaterButton
                         onClick={() => handleResetUsage(selectedUser, 'atsScans')}
                         className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 cursor-pointer shadow-2xs"
                       >
                         Reset ATS Scans to 0
-                      </button>
-                      <button
+                      </WaterButton>
+                      <WaterButton
                         onClick={() => handleResetUsage(selectedUser, 'autoApplies')}
                         className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 cursor-pointer shadow-2xs"
                       >
                         Reset Auto-Applies to 0
-                      </button>
+                      </WaterButton>
                     </div>
                   </div>
 
@@ -1724,26 +1725,26 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                       />
                       <div className="flex gap-2 pt-1">
                         {selectedUser.status === 'blocked' ? (
-                          <button
+                          <WaterButton
                             onClick={() => handleStatusChange(selectedUser, 'active', 'Reinstated by admin')}
                             className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl cursor-pointer shadow-2xs"
                           >
                             Unblock Candidate Account
-                          </button>
+                          </WaterButton>
                         ) : (
                           <>
-                            <button
+                            <WaterButton
                               onClick={() => handleStatusChange(selectedUser, 'suspended', statusChangeReason)}
                               className="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl cursor-pointer shadow-2xs"
                             >
                               Suspend Account
-                            </button>
-                            <button
+                            </WaterButton>
+                            <WaterButton
                               onClick={() => handleStatusChange(selectedUser, 'blocked', statusChangeReason)}
                               className="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl cursor-pointer shadow-2xs"
                             >
                               Block Account Completely
-                            </button>
+                            </WaterButton>
                           </>
                         )}
                       </div>
@@ -1756,12 +1757,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
 
             {/* Modal Footer */}
             <div className="p-4 bg-slate-50 border-t border-slate-200 flex justify-end">
-              <button 
+              <WaterButton 
                 onClick={() => setSelectedUser(null)}
                 className="px-5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs rounded-xl transition-all cursor-pointer shadow-2xs"
               >
                 Close Dossier
-              </button>
+              </WaterButton>
             </div>
 
           </div>

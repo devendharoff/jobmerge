@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ShieldCheck, ExternalLink, AlertTriangle, X, Lock } from 'lucide-react';
 import { Job } from '../types';
+import { WaterButton } from './ui/WaterButton';
 
 interface ExternalRedirectModalProps {
   job: Job | null;
@@ -48,12 +49,12 @@ export default function ExternalRedirectModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
       <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-200/80 relative space-y-5 animate-scale-up">
         {/* Close Button */}
-        <button
+        <WaterButton
           onClick={onClose}
           className="absolute top-4 right-4 p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
-        </button>
+        </WaterButton>
 
         {/* Security Header Icon */}
         <div className="flex items-center gap-3">
@@ -98,21 +99,21 @@ export default function ExternalRedirectModal({
 
         {/* Actions */}
         <div className="flex gap-3 pt-1">
-          <button
+          <WaterButton
             onClick={onClose}
             className="flex-1 py-2.5 px-4 border border-gray-200 rounded-xl text-gray-700 font-bold text-xs hover:bg-gray-50 cursor-pointer transition-colors"
           >
             Cancel
-          </button>
+          </WaterButton>
           
           {isValidProtocol && (
-            <button
+            <WaterButton
               onClick={handleProceed}
               className="flex-1 py-2.5 px-4 bg-[#353df6] hover:bg-[#252ccb] text-white rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-[#353df6]/20 cursor-pointer transition-all"
             >
               <span>Continue to {domain || 'Portal'}</span>
               <ExternalLink className="w-3.5 h-3.5" />
-            </button>
+            </WaterButton>
           )}
         </div>
       </div>

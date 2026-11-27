@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Sparkles, CheckCircle2, Clock, Download, ArrowRight, ShieldCheck, Terminal } from 'lucide-react';
+import { WaterButton } from '../ui/WaterButton';
 
 interface AutoApplyEarlyAccessBannerProps {
   status: 'none' | 'pending' | 'approved' | 'rejected';
@@ -34,13 +35,13 @@ export default function AutoApplyEarlyAccessBanner({
           </div>
         </div>
 
-        <button
+        <WaterButton
           onClick={onOpenModal}
           className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-emerald-700 border border-emerald-200 text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs shrink-0 whitespace-nowrap active:scale-98"
         >
           <Download className="w-3.5 h-3.5" />
           <span>Extension &amp; Setup Guide</span>
-        </button>
+        </WaterButton>
       </div>
     );
   }
@@ -67,13 +68,13 @@ export default function AutoApplyEarlyAccessBanner({
           </div>
         </div>
 
-        <button
+        <WaterButton
           onClick={onOpenModal}
           className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-white hover:bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs shrink-0 whitespace-nowrap active:scale-98"
         >
           <span>View Request Status</span>
           <ArrowRight className="w-3.5 h-3.5" />
-        </button>
+        </WaterButton>
       </div>
     );
   }
@@ -99,13 +100,13 @@ export default function AutoApplyEarlyAccessBanner({
         </div>
       </div>
 
-      <button
+      <WaterButton
         onClick={onOpenModal}
         className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs shrink-0 whitespace-nowrap active:scale-98"
       >
         <span>Request Early Access</span>
         <ArrowRight className="w-3.5 h-3.5" />
-      </button>
+      </WaterButton>
     </div>
   );
 }

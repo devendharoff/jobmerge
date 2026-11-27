@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { UserProfile, PLAN_LIMITS, UserPlanTier } from '../types';
 import { validateImageUpload } from '../utils/security';
+import { WaterButton } from './ui/WaterButton';
 
 interface UserProfileManagerProps {
   userProfile: UserProfile;
@@ -191,14 +192,14 @@ export default function UserProfileManager({
               </div>
             </div>
 
-            <button
+            <WaterButton
               onClick={handleSaveProfile}
               disabled={isSaving}
               className="px-6 py-2.5 bg-[#4f46e5] hover:bg-[#3f37c9] text-white font-extrabold text-xs rounded-2xl shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
             >
               {isSaving ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               <span>{isSaving ? 'Saving Changes...' : 'Save Profile Changes'}</span>
-            </button>
+            </WaterButton>
           </div>
         </div>
 
@@ -214,7 +215,7 @@ export default function UserProfileManager({
             const IconComp = tab.icon;
             const isActive = activeTab === tab.id;
             return (
-              <button
+              <WaterButton
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
                 className={`px-4 py-2 rounded-2xl text-xs font-extrabold transition-all cursor-pointer shrink-0 flex items-center gap-2 ${
@@ -225,7 +226,7 @@ export default function UserProfileManager({
               >
                 <IconComp className="w-4 h-4" />
                 <span>{tab.label}</span>
-              </button>
+              </WaterButton>
             );
           })}
         </div>
@@ -420,13 +421,13 @@ export default function UserProfileManager({
                 onChange={(e) => setNewSkillInput(e.target.value)}
                 className="flex-1 bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#4f46e5] text-gray-900"
               />
-              <button
+              <WaterButton
                 type="submit"
                 className="px-5 py-2.5 bg-[#4f46e5] hover:bg-[#3f37c9] text-white font-extrabold text-xs rounded-2xl flex items-center gap-1.5 cursor-pointer shadow-xs"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Skill</span>
-              </button>
+              </WaterButton>
             </form>
 
             {/* Active User Skills Badges */}
@@ -439,13 +440,13 @@ export default function UserProfileManager({
                     className="px-3.5 py-1.5 bg-indigo-50 border border-indigo-200 text-[#4f46e5] font-black text-xs rounded-2xl flex items-center gap-2 shadow-xs group"
                   >
                     <span>{skill}</span>
-                    <button 
+                    <WaterButton 
                       type="button" 
                       onClick={() => handleRemoveSkill(skill)}
                       className="text-indigo-400 hover:text-red-600 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    </WaterButton>
                   </span>
                 ))}
               </div>
@@ -456,7 +457,7 @@ export default function UserProfileManager({
               <h3 className="text-xs font-black text-gray-400 uppercase tracking-wider">Recommended Skills for Software Engineering Roles</h3>
               <div className="flex flex-wrap gap-1.5">
                 {PRESET_SKILLS.filter(s => !skills.includes(s)).map((preset) => (
-                  <button
+                  <WaterButton
                     key={preset}
                     type="button"
                     onClick={() => handleAddSkill(preset)}
@@ -464,7 +465,7 @@ export default function UserProfileManager({
                   >
                     <Plus className="w-3 h-3" />
                     <span>{preset}</span>
-                  </button>
+                  </WaterButton>
                 ))}
               </div>
             </div>
@@ -479,13 +480,13 @@ export default function UserProfileManager({
                 <h2 className="text-lg font-extrabold text-gray-900 font-display">Subscription Plan & Usage Quotas</h2>
                 <p className="text-xs font-semibold text-gray-500">Track active feature allocations and plan benefits.</p>
               </div>
-              <button
+              <WaterButton
                 onClick={onOpenPricing}
                 className="px-5 py-2.5 bg-[#4f46e5] hover:bg-[#3f37c9] text-white font-extrabold text-xs rounded-2xl shadow-md cursor-pointer flex items-center gap-2"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>{plan === 'Free' ? 'Upgrade to Pro' : 'Change Plan'}</span>
-              </button>
+              </WaterButton>
             </div>
 
             {/* Active Plan Card */}

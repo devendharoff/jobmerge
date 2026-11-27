@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Sparkles, Mail, Lock, Eye, EyeOff, ArrowRight, Sun } from 'lucide-react';
 import { ActiveScreen } from '../types';
+import { WaterButton } from './ui/WaterButton';
 
 interface SignInProps {
   onNavigate: (screen: ActiveScreen) => void;
@@ -49,13 +50,13 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
         <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-[#4f46e5]/50 rounded-full blur-[120px] -ml-20 -mb-20"></div>
 
         {/* Branding header */}
-        <button 
+        <WaterButton 
           onClick={() => onNavigate('Landing')}
           className="flex items-center gap-2.5 cursor-pointer text-white self-start focus:outline-none group"
         >
           <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-9 w-auto object-contain group-hover:scale-105 transition-transform" />
           <span className="font-extrabold text-2xl font-display tracking-tight text-white font-black">JobMerge</span>
-        </button>
+        </WaterButton>
 
         {/* Interactive mock user feedback visual card in center */}
         <div className="space-y-8 max-w-md relative z-10">
@@ -107,32 +108,32 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
       <div className="w-full lg:w-1/2 p-8 md:p-16 flex flex-col justify-between items-center bg-white shadow-xl lg:shadow-none">
         {/* Mobile Logo / Header */}
         <div className="w-full flex justify-between lg:justify-end items-center mb-8">
-          <button 
+          <WaterButton 
             onClick={() => onNavigate('Landing')}
             className="flex items-center gap-2 cursor-pointer focus:outline-none group mb-2"
           >
             <img src="/jobmerge-logo.svg" alt="JobMerge" className="h-9 w-auto object-contain group-hover:scale-105 transition-transform" />
-          </button>
+          </WaterButton>
           
           <div className="flex flex-col items-end gap-1.5">
             <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
               Don't have an account?{' '}
-              <button 
+              <WaterButton 
                 onClick={() => onNavigate('SignUp')} 
                 className="text-[#4f46e5] font-black hover:underline cursor-pointer uppercase tracking-wider animate-pulse"
                 id="btn-signup-redirect"
               >
                 Sign up free
-              </button>
+              </WaterButton>
             </p>
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
               System Administrator?{' '}
-              <button 
+              <WaterButton 
                 onClick={() => onNavigate('AdminSignIn')} 
                 className="text-indigo-600 font-black hover:underline cursor-pointer uppercase tracking-wider"
               >
                 Admin Gateway
-              </button>
+              </WaterButton>
             </p>
           </div>
         </div>
@@ -150,7 +151,7 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
 
           {/* Social Sign-in Buttons */}
           <div className="grid grid-cols-2 gap-4">
-            <button 
+            <WaterButton 
               type="button"
               onClick={() => handleOAuthLogin('Google')}
               className="flex items-center justify-center gap-2 px-4 py-3 bg-white border border-gray-100 rounded-xl text-xs font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-200 transition-all cursor-pointer shadow-sm active:scale-[0.98]"
@@ -162,8 +163,8 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
                 src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" 
               />
               Google
-            </button>
-            <button 
+            </WaterButton>
+            <WaterButton 
               type="button"
               onClick={() => handleOAuthLogin('LinkedIn')}
               className="flex items-center justify-center gap-2 px-4 py-3 bg-white border border-gray-100 rounded-xl text-xs font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-200 transition-all cursor-pointer shadow-sm active:scale-[0.98]"
@@ -175,7 +176,7 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
                 src="https://upload.wikimedia.org/wikipedia/commons/c/ca/LinkedIn_logo_initials.svg" 
               />
               LinkedIn
-            </button>
+            </WaterButton>
           </div>
 
           <div className="relative flex items-center justify-center py-1">
@@ -231,13 +232,13 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
                   required
                   id="login-password-input"
                 />
-                <button 
+                <WaterButton 
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
+                </WaterButton>
               </div>
             </div>
 
@@ -254,7 +255,7 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
               </label>
             </div>
 
-            <button 
+            <WaterButton 
               type="submit"
               disabled={isLoading}
               className="w-full py-3.5 bg-[#3f37c9] hover:bg-[#4f46e5] text-white rounded-xl font-bold text-xs hover:shadow-lg hover:shadow-[#4f46e5]/15 transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 active:scale-98"
@@ -268,7 +269,7 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
                   <ArrowRight className="w-4 h-4 stroke-[2.5]" />
                 </>
               )}
-            </button>
+            </WaterButton>
           </form>
 
           {/* Quick Demo Helper */}

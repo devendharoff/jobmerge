@@ -6,6 +6,7 @@ import {
   HelpCircle, Eye
 } from 'lucide-react';
 import { AutoApplyPersona } from './types';
+import { WaterButton } from '../ui/WaterButton';
 
 interface ResumeIoScreeningWizardModalProps {
   isOpen: boolean;
@@ -133,13 +134,13 @@ export default function ResumeIoScreeningWizardModal({
             </p>
           </div>
 
-          <button
+          <WaterButton
             onClick={onClose}
             className="min-w-[44px] min-h-[44px] p-2.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer shrink-0 flex items-center justify-center"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
-          </button>
+          </WaterButton>
         </div>
 
         {/* Progress Tracker Bar */}
@@ -341,7 +342,7 @@ export default function ResumeIoScreeningWizardModal({
                   {defaultLanguages.map((lang) => {
                     const isSelected = activeLanguages.includes(lang);
                     return (
-                      <button
+                      <WaterButton
                         key={lang}
                         type="button"
                         onClick={() => handleToggleLanguage(lang)}
@@ -353,7 +354,7 @@ export default function ResumeIoScreeningWizardModal({
                       >
                         {isSelected && <Check className="w-3 h-3 inline mr-1 stroke-3" />}
                         {lang}
-                      </button>
+                      </WaterButton>
                     );
                   })}
                   <input
@@ -376,7 +377,7 @@ export default function ResumeIoScreeningWizardModal({
                   {defaultCountries.map((c) => {
                     const isSelected = activeCountries.includes(c);
                     return (
-                      <button
+                      <WaterButton
                         key={c}
                         type="button"
                         onClick={() => handleToggleCountry(c)}
@@ -388,7 +389,7 @@ export default function ResumeIoScreeningWizardModal({
                       >
                         {isSelected && <Check className="w-3 h-3 inline mr-1 stroke-3" />}
                         {c}
-                      </button>
+                      </WaterButton>
                     );
                   })}
                   <input
@@ -505,7 +506,7 @@ export default function ResumeIoScreeningWizardModal({
           {/* =================================================================== */}
           <section className="bg-slate-50/70 rounded-2xl border border-slate-200 overflow-hidden transition-all shadow-2xs">
             {/* Accordion Header Toggle */}
-            <button
+            <WaterButton
               type="button"
               onClick={() => setIsOptionalQuestionsOpen(!isOptionalQuestionsOpen)}
               className="w-full p-3.5 sm:p-5 flex items-center justify-between text-left hover:bg-slate-100/60 transition-colors cursor-pointer"
@@ -534,7 +535,7 @@ export default function ResumeIoScreeningWizardModal({
                   <ChevronDown className="w-4 h-4 text-slate-500" />
                 )}
               </div>
-            </button>
+            </WaterButton>
 
             {/* Accordion Body */}
             {isOptionalQuestionsOpen && (
@@ -691,20 +692,20 @@ export default function ResumeIoScreeningWizardModal({
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto ml-auto">
-            <button
+            <WaterButton
               onClick={onClose}
               className="h-11 px-4 text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-all cursor-pointer"
             >
               Cancel
-            </button>
+            </WaterButton>
 
-            <button
+            <WaterButton
               onClick={handleSaveAndProceed}
               className="flex-1 sm:flex-initial h-11 sm:h-12 px-5 sm:px-6 bg-[#4f46e5] hover:bg-[#4338ca] active:scale-95 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Continue to Pre-Flight</span>
               <ArrowRight className="w-4 h-4 stroke-[2.5] shrink-0" />
-            </button>
+            </WaterButton>
           </div>
         </div>
 

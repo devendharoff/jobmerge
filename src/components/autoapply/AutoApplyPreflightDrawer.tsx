@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { TargetPortal, PORTAL_CONFIGS, AutoApplyPersona } from './types';
 import { AtsCoreTemplateConfig } from '../../data/atsCoreTemplates';
+import { WaterButton } from '../ui/WaterButton';
 
 interface AutoApplyPreflightDrawerProps {
   isOpen: boolean;
@@ -100,13 +101,13 @@ export default function AutoApplyPreflightDrawer({
             </div>
           </div>
 
-          <button
+          <WaterButton
             onClick={onClose}
             className="min-w-[44px] min-h-[44px] p-2.5 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-200/50 transition-colors cursor-pointer shrink-0 flex items-center justify-center"
             aria-label="Close Pre-Flight Drawer"
           >
             <X className="w-5 h-5" />
-          </button>
+          </WaterButton>
         </div>
 
         {/* SCROLLABLE BODY */}
@@ -132,13 +133,13 @@ export default function AutoApplyPreflightDrawer({
                 <Briefcase className="w-4 h-4 text-indigo-600" />
                 <h3 className="font-black text-slate-900 text-xs sm:text-sm font-display">Targeting & Platform</h3>
               </div>
-              <button
+              <WaterButton
                 onClick={onEditPreferences}
                 className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <Edit3 className="w-3 h-3" />
                 <span>Edit</span>
-              </button>
+              </WaterButton>
             </div>
 
             <div className="grid grid-cols-2 gap-2 sm:gap-3">
@@ -208,13 +209,13 @@ export default function AutoApplyPreflightDrawer({
                   {hasScreening ? '100% Completed' : 'Needs Review'}
                 </span>
               </div>
-              <button
+              <WaterButton
                 onClick={onEditScreening}
                 className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <Edit3 className="w-3 h-3" />
                 <span>Edit</span>
-              </button>
+              </WaterButton>
             </div>
 
             <div className="grid grid-cols-2 gap-2 sm:gap-3">
@@ -347,20 +348,20 @@ export default function AutoApplyPreflightDrawer({
 
         {/* BOTTOM STICKY ACTION BAR */}
         <div className="p-4 sm:p-5 md:p-6 border-t border-slate-200 bg-white shrink-0 space-y-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <button
+          <WaterButton
             onClick={handleLaunch}
             className="w-full h-12 md:h-13 py-3 px-6 rounded-xl sm:rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm md:text-base flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/25 transition-all cursor-pointer"
           >
             <Play className="w-4 h-4 md:w-5 md:h-5 fill-white shrink-0" />
             <span className="truncate">Start Auto-Applying Across Portals</span>
-          </button>
+          </WaterButton>
 
-          <button
+          <WaterButton
             onClick={onClose}
             className="w-full h-10 py-2 rounded-xl text-slate-500 hover:text-slate-800 font-bold text-xs transition-colors cursor-pointer"
           >
             Cancel and Return
-          </button>
+          </WaterButton>
         </div>
 
       </div>

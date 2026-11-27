@@ -9,6 +9,7 @@ import {
   VerificationStatus,
   CandidateClarificationInput 
 } from '../../services/tailoring/types';
+import { WaterButton } from './ui/WaterButton';
 
 interface SmartTailorEngineProps {
   tailoringData: TailoringResponse | null;
@@ -95,21 +96,21 @@ export default function SmartTailorEngine({
         </div>
 
         <div className="flex items-center gap-3">
-          <button
+          <WaterButton
             onClick={onGenerate}
             disabled={isLoading}
             className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer"
           >
             <Sparkles className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             {isLoading ? 'Analyzing Qualifications...' : 'Regenerate Optimization Plan'}
-          </button>
+          </WaterButton>
         </div>
       </div>
 
       {/* 4-Phase Plan Navigation Bar */}
       <div className="bg-white border-b border-gray-200 px-6 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
         <span className="text-[10px] font-extrabold uppercase text-gray-400 tracking-wider mr-2 hidden sm:inline">Plan Phases:</span>
-        <button
+        <WaterButton
           onClick={() => setActivePlanPhase('all')}
           className={`px-3 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
             activePlanPhase === 'all'
@@ -118,8 +119,8 @@ export default function SmartTailorEngine({
           }`}
         >
           All Phases
-        </button>
-        <button
+        </WaterButton>
+        <WaterButton
           onClick={() => setActivePlanPhase('diagnostic')}
           className={`px-3 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
             activePlanPhase === 'diagnostic'
@@ -128,8 +129,8 @@ export default function SmartTailorEngine({
           }`}
         >
           1. Gap Diagnostic
-        </button>
-        <button
+        </WaterButton>
+        <WaterButton
           onClick={() => setActivePlanPhase('keywords')}
           className={`px-3 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
             activePlanPhase === 'keywords'
@@ -138,8 +139,8 @@ export default function SmartTailorEngine({
           }`}
         >
           2. Keyword Strategy
-        </button>
-        <button
+        </WaterButton>
+        <WaterButton
           onClick={() => setActivePlanPhase('actions')}
           className={`px-3 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
             activePlanPhase === 'actions'
@@ -148,8 +149,8 @@ export default function SmartTailorEngine({
           }`}
         >
           3. Action Steps ({suggestions.length})
-        </button>
-        <button
+        </WaterButton>
+        <WaterButton
           onClick={() => setActivePlanPhase('commit')}
           className={`px-3 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
             activePlanPhase === 'commit'
@@ -158,7 +159,7 @@ export default function SmartTailorEngine({
           }`}
         >
           4. Execute Plan ({acceptedCount}/{suggestions.length})
-        </button>
+        </WaterButton>
       </div>
 
       {/* Main Content Area */}
@@ -266,7 +267,7 @@ export default function SmartTailorEngine({
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <div className="flex items-center gap-1.5 bg-gray-200/60 p-1 rounded-xl text-xs font-bold text-gray-600">
                 {(['all', 'summary', 'skills', 'experience', 'projects'] as const).map(tab => (
-                  <button
+                  <WaterButton
                     key={tab}
                     onClick={() => setActiveTab(tab)}
                     className={`px-3 py-1.5 rounded-lg capitalize transition cursor-pointer ${
@@ -274,18 +275,18 @@ export default function SmartTailorEngine({
                     }`}
                   >
                     {tab}
-                  </button>
+                  </WaterButton>
                 ))}
               </div>
 
               <div className="flex items-center gap-2">
                 {verifiedCount > 0 && (
-                  <button
+                  <WaterButton
                     onClick={onAcceptAllVerified}
                     className="px-3.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold rounded-xl transition cursor-pointer"
                   >
                     Accept All Verified ({verifiedCount})
-                  </button>
+                  </WaterButton>
                 )}
               </div>
             </div>
@@ -357,15 +358,15 @@ export default function SmartTailorEngine({
                       {/* Actions */}
                       <div className="flex items-center gap-2">
                         {isAccepted ? (
-                          <button
+                          <WaterButton
                             onClick={() => onRestoreOriginal(sug.id)}
                             className="px-3 py-1.5 text-xs font-bold text-gray-500 hover:text-slate-800 border border-gray-200 rounded-xl hover:bg-gray-50 flex items-center gap-1 cursor-pointer"
                           >
                             <RotateCcw className="w-3 h-3" /> Restore Original
-                          </button>
+                          </WaterButton>
                         ) : (
                           <>
-                            <button
+                            <WaterButton
                               onClick={() => onRejectSuggestion(sug.id)}
                               className={`px-3 py-1.5 border rounded-xl text-xs font-bold transition cursor-pointer ${
                                 isRejected 
@@ -374,16 +375,16 @@ export default function SmartTailorEngine({
                               }`}
                             >
                               Reject
-                            </button>
+                            </WaterButton>
                             {!isEditing && (
-                              <button
+                              <WaterButton
                                 onClick={() => handleStartEdit(sug)}
                                 className="px-3 py-1.5 border border-gray-200 hover:bg-gray-50 text-gray-700 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer"
                               >
                                 <Edit3 className="w-3 h-3" /> Edit
-                              </button>
+                              </WaterButton>
                             )}
-                            <button
+                            <WaterButton
                               onClick={() => onAcceptSuggestion(sug.id)}
                               disabled={sug.verificationStatus === 'unsupported'}
                               className={`px-3.5 py-1.5 border rounded-xl text-xs font-extrabold transition cursor-pointer ${
@@ -393,7 +394,7 @@ export default function SmartTailorEngine({
                               }`}
                             >
                               Accept Step
-                            </button>
+                            </WaterButton>
                           </>
                         )}
                       </div>
@@ -426,18 +427,18 @@ export default function SmartTailorEngine({
                               className="w-full text-xs font-medium text-slate-800 bg-white border border-indigo-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             />
                             <div className="flex justify-end gap-2">
-                              <button
+                              <WaterButton
                                 onClick={() => setEditingId(null)}
                                 className="px-2.5 py-1 text-xs text-gray-500 hover:text-gray-700 font-bold"
                               >
                                 Cancel
-                              </button>
-                              <button
+                              </WaterButton>
+                              <WaterButton
                                 onClick={() => handleSaveEdit(sug.id)}
                                 className="px-3 py-1 bg-indigo-600 text-white text-xs font-extrabold rounded-lg hover:bg-indigo-700"
                               >
                                 Save & Accept
-                              </button>
+                              </WaterButton>
                             </div>
                           </div>
                         ) : (
@@ -465,18 +466,18 @@ export default function SmartTailorEngine({
                             onChange={(e) => setClarificationAnswers({ ...clarificationAnswers, [sug.id]: e.target.value })}
                             className="flex-1 bg-white border border-amber-300 rounded-lg px-2.5 py-1 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-amber-500"
                           />
-                          <button
+                          <WaterButton
                             onClick={() => handleClarificationSubmit(sug.id)}
                             className="px-3 py-1 bg-amber-600 text-white font-extrabold text-xs rounded-lg hover:bg-amber-700"
                           >
                             Submit
-                          </button>
-                          <button
+                          </WaterButton>
+                          <WaterButton
                             onClick={() => handleClarificationSkip(sug.id)}
                             className="px-2.5 py-1 text-gray-500 hover:text-gray-700 font-bold text-xs"
                           >
                             Skip
-                          </button>
+                          </WaterButton>
                         </div>
                       </div>
                     )}
@@ -543,20 +544,20 @@ export default function SmartTailorEngine({
 
         {/* Bottom Navigation & Commit Changes */}
         <div className="flex justify-between items-center pt-6 border-t border-gray-200">
-          <button
+          <WaterButton
             onClick={onReviewManually}
             className="px-4 py-2 text-gray-600 font-bold hover:underline text-xs cursor-pointer"
           >
             ← Back to Manual Content
-          </button>
+          </WaterButton>
 
-          <button
+          <WaterButton
             onClick={onApplyChangesAndProceed}
             className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black shadow-md flex items-center gap-1.5 cursor-pointer"
           >
             <span>Apply Optimization Plan ({acceptedCount}) & Proceed to Design</span>
             <ArrowRight className="w-4 h-4" />
-          </button>
+          </WaterButton>
         </div>
 
       </div>

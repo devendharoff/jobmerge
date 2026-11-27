@@ -8,6 +8,7 @@ import { AutoApplyPersona, TargetPortal, PORTAL_CONFIGS } from './types';
 import { AtsCoreTemplateConfig } from '../../data/atsCoreTemplates';
 import { extractDocumentTextInBrowser } from '../../utils/browserDocumentExtractor';
 import { classifyResumeText } from '../../utils/resumeClassifier';
+import { WaterButton } from '../ui/WaterButton';
 
 interface AutoApplyResumeCategoryManagerProps {
   persona: AutoApplyPersona;
@@ -154,39 +155,39 @@ export default function AutoApplyResumeCategoryManager({
         {/* Start / Stop Quick Controls on desktop */}
         <div className="hidden sm:flex items-center gap-2 shrink-0">
           {!isBotRunning ? (
-            <button
+            <WaterButton
               onClick={onStartAutomation}
               className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-black text-xs flex items-center gap-2 shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
             >
               <Play className="w-4 h-4 fill-white" />
               <span>Start Automation</span>
-            </button>
+            </WaterButton>
           ) : (
             <div className="flex items-center gap-2">
               {isPaused ? (
-                <button
+                <WaterButton
                   onClick={onResumeAutomation}
                   className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 fill-white" />
                   <span>Resume</span>
-                </button>
+                </WaterButton>
               ) : (
-                <button
+                <WaterButton
                   onClick={onPauseAutomation}
                   className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
                 >
                   <Pause className="w-3.5 h-3.5 fill-white" />
                   <span>Pause</span>
-                </button>
+                </WaterButton>
               )}
-              <button
+              <WaterButton
                 onClick={onStopAutomation}
                 className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
               >
                 <Square className="w-3.5 h-3.5 fill-white" />
                 <span>Stop</span>
-              </button>
+              </WaterButton>
             </div>
           )}
         </div>
@@ -341,7 +342,7 @@ export default function AutoApplyResumeCategoryManager({
 
           {currentStrategy === 'single_master' && (
             <div className="flex items-center gap-1 p-1 bg-white border border-slate-200 rounded-xl text-[11px] font-bold text-slate-600 self-start sm:self-auto shadow-2xs">
-              <button
+              <WaterButton
                 type="button"
                 onClick={() => setResumeSourceMode('upload')}
                 className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
@@ -349,8 +350,8 @@ export default function AutoApplyResumeCategoryManager({
                 }`}
               >
                 Upload File
-              </button>
-              <button
+              </WaterButton>
+              <WaterButton
                 type="button"
                 onClick={() => setResumeSourceMode('pre_existing')}
                 className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
@@ -358,7 +359,7 @@ export default function AutoApplyResumeCategoryManager({
                 }`}
               >
                 Saved on LinkedIn
-              </button>
+              </WaterButton>
             </div>
           )}
         </div>
@@ -468,14 +469,14 @@ export default function AutoApplyResumeCategoryManager({
                 {activeTemplate.name}
               </span>
             </div>
-            <button
+            <WaterButton
               type="button"
               onClick={onOpenTemplateModal}
               className="p-1 text-slate-400 hover:text-indigo-600 transition-colors"
               title="Change ATS Template Style"
             >
               <Edit2 className="w-3.5 h-3.5" />
-            </button>
+            </WaterButton>
           </div>
         </div>
 
@@ -532,53 +533,53 @@ export default function AutoApplyResumeCategoryManager({
           {!isBotRunning ? (
             <>
               {onOpenFullConfig && (
-                <button
+                <WaterButton
                   type="button"
                   onClick={onOpenFullConfig}
                   className="px-3 sm:px-3.5 h-11 sm:h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   <Sliders className="w-3.5 h-3.5 shrink-0" />
                   <span>Filters</span>
-                </button>
+                </WaterButton>
               )}
-              <button
+              <WaterButton
                 type="button"
                 onClick={onStartAutomation}
                 className="flex-1 sm:flex-initial h-11 sm:h-10 px-5 sm:px-6 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-indigo-600/30 transition-all cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-white shrink-0" />
                 <span>Start Automation Now</span>
-              </button>
+              </WaterButton>
             </>
           ) : (
             <div className="grid grid-cols-2 gap-2 w-full sm:w-auto">
               {isPaused ? (
-                <button
+                <WaterButton
                   type="button"
                   onClick={onResumeAutomation}
                   className="h-11 sm:h-10 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-black text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 fill-white shrink-0" />
                   <span>Resume</span>
-                </button>
+                </WaterButton>
               ) : (
-                <button
+                <WaterButton
                   type="button"
                   onClick={onPauseAutomation}
                   className="h-11 sm:h-10 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-black text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                 >
                   <Pause className="w-3.5 h-3.5 fill-white shrink-0" />
                   <span>Pause</span>
-                </button>
+                </WaterButton>
               )}
-              <button
+              <WaterButton
                 type="button"
                 onClick={onStopAutomation}
                 className="h-11 sm:h-10 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-rose-600/30 transition-all cursor-pointer"
               >
                 <Square className="w-3.5 h-3.5 fill-white shrink-0" />
                 <span>Stop</span>
-              </button>
+              </WaterButton>
             </div>
           )}
         </div>
