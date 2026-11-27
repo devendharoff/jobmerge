@@ -1346,8 +1346,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
         brand="JobMerge"
         blurb="Simplifying the job search by aggregating the world's best opportunities into one powerful interface."
         tagline="Craft your resume, ship your portfolio, and land your next role."
-        preset="paper"
-        palette={{ background: '#ffffff', ink: '#111827', accent: '#5538F5' }}
+        preset="jobmerge"
+        palette={{ background: '#F8F7FF', ink: '#111827', accent: '#5538F5' }}
+        className="border-t border-[#E8E8F3]"
         columns={[
           {
             title: 'Product',

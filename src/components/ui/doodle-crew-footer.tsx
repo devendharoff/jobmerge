@@ -184,7 +184,7 @@ export const timeline = (letters: number, crew: number, words: number, actions: 
 
 export type CrewKind = "yeti" | "kid" | "bird" | "cat" | "ghost" | "mushroom"
 export type DoodleKind = "flame" | "sandwich" | "star" | "heart" | "bolt" | "sparkle" | "spiral" | "plane"
-export type DoodleCrewPreset = "auto" | "paper" | "night" | "riso" | "sunny"
+export type DoodleCrewPreset = "auto" | "paper" | "night" | "riso" | "sunny" | "jobmerge"
 
 export interface CrewMember {
   kind: CrewKind
@@ -263,11 +263,12 @@ export interface DoodleCrewFooterProps {
 }
 
 const PRESETS = {
-  auto: { background: "var(--color-background, #ffffff)", ink: "var(--color-foreground, #0d0d0d)", accent: "#ff6b2c" },
-  paper: { background: "#ffffff", ink: "#0d0d0d", accent: "#ff6b2c" },
-  night: { background: "#0e0e10", ink: "#f4f1ea", accent: "#ff8a3d" },
-  riso: { background: "#f4f2ff", ink: "#2433c9", accent: "#ff4f8b" },
-  sunny: { background: "#ffd94a", ink: "#141414", accent: "#e8402a" },
+  auto: { background: "var(--color-background, #ffffff)", ink: "var(--color-foreground, #0d0d0d)", accent: "#5538F5" },
+  paper: { background: "#ffffff", ink: "#111827", accent: "#5538F5" },
+  night: { background: "#0e0e10", ink: "#f4f1ea", accent: "#8B5CF6" },
+  riso: { background: "#f4f2ff", ink: "#2433c9", accent: "#5538F5" },
+  sunny: { background: "#ffd94a", ink: "#141414", accent: "#5538F5" },
+  jobmerge: { background: "#F8F7FF", ink: "#111827", accent: "#5538F5" },
 }
 
 const DEFAULT_CREW: CrewMember[] = [
@@ -293,7 +294,7 @@ const DEFAULT_ACTIONS: FooterAction[] = [
 
 const DEFAULT_DOODLES: DoodleKind[] = ["flame", "sandwich", "star", "flame", "heart", "sandwich", "bolt", "sparkle"]
 
-const ACCENT = { flame: "#ff7a1a", flameCore: "#ffd23f", gold: "#ffd23f", heart: "#ff5c7a", bread: "#f2c48d", crumb: "#fff1d6", leaf: "#5fb247", beak: "#ff9f1c", cap: "#ff4d4d" }
+const ACCENT = { flame: "#5538F5", flameCore: "#C4B5FD", gold: "#7C3AED", heart: "#8B5CF6", bread: "#EDE9FE", crumb: "#F8F7FF", leaf: "#22C55E", beak: "#7C3AED", cap: "#5538F5" }
 
 // ---- the crew's drawings --------------------------------------------------------
 type Eye = { x: number; y: number; r: number; pupil: number; max: number }
@@ -505,7 +506,7 @@ const Doodle = ({ kind }: { kind: DoodleKind }) => {
     case "bolt":
       return <path fill={ACCENT.gold} d="M3 -14 L-8 2 L-1 2 L-4 14 L8 -3 L1 -3 Z" />
     case "sparkle":
-      return <path fill="#8fdcff" d="M0 -13 C1 -4 4 -1 13 0 C4 1 1 4 0 13 C-1 4 -4 1 -13 0 C-4 -1 -1 -4 0 -13 Z" />
+      return <path fill="#C4B5FD" d="M0 -13 C1 -4 4 -1 13 0 C4 1 1 4 0 13 C-1 4 -4 1 -13 0 C-4 -1 -1 -4 0 -13 Z" />
     case "spiral":
       return <path fill="none" d="M0 0 C2 -2 4 0 3 3 C1 6 -4 5 -5 1 C-6 -4 -1 -8 4 -7 C9 -5 10 2 7 6" />
     case "plane":
@@ -1274,7 +1275,7 @@ const CSS =
   ".dcf-svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}" +
   ".dcf-svg text{fill:var(--dcf-ink)}" +
   ".dcf-art{fill:var(--dcf-bg);stroke:var(--dcf-ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}" +
-  ".dcf-art .n{fill:none}.dcf-art .k{fill:var(--dcf-ink)}.dcf-art .a{fill:var(--dcf-accent)}.dcf-art .o{fill:#ff9f1c}.dcf-art .r{fill:#ff4d4d}" +
+  ".dcf-art .n{fill:none}.dcf-art .k{fill:var(--dcf-ink)}.dcf-art .a{fill:var(--dcf-accent)}.dcf-art .o{fill:#7C3AED}.dcf-art .r{fill:#5538F5}" +
   ".dcf-art .thin{stroke-width:1.5}.dcf-art .thick{stroke-width:3.4}" +
   ".dcf-art .dcf-glint{fill:var(--dcf-bg);stroke:none}" +
   ".dcf-art .dcf-shadow{fill:var(--dcf-ink);stroke:none;opacity:.14}" +
