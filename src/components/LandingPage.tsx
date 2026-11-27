@@ -609,63 +609,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
         </div>
       </section>
 
-      {/* Quick Stats Grid */}
-      <section className="py-8 max-w-7xl mx-auto px-6">
-        <div className="bg-white rounded-3xl py-6 px-8 border border-gray-200/80 shadow-lg shadow-gray-250/10 grid grid-cols-2 md:grid-cols-5 gap-6 md:gap-4 divide-y md:divide-y-0 md:divide-x divide-gray-100">
-          <div className="flex items-center gap-3.5 w-full justify-start md:justify-center p-2 md:p-0">
-            <div className="w-11 h-11 bg-[#4f46e5]/10 rounded-full flex items-center justify-center text-[#4f46e5] shrink-0">
-              <Briefcase className="w-5.5 h-5.5 stroke-[2.2]" />
-            </div>
-            <div>
-              <p className="text-xl font-black text-gray-900 font-display">50+</p>
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide">Auto-Apply Portals</p>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-3.5 w-full justify-start md:justify-center p-2 md:p-0 pt-4 md:pt-0">
-            <div className="w-11 h-11 bg-emerald-500/10 rounded-full flex items-center justify-center text-emerald-600 shrink-0">
-              <Bolt className="w-5.5 h-5.5 stroke-[2.2]" />
-            </div>
-            <div>
-              <p className="text-xl font-black text-gray-900 font-display">100%</p>
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide">ATS Parser Safe</p>
-            </div>
-          </div>
 
-          <div className="flex items-center gap-3.5 w-full justify-start md:justify-center p-2 md:p-0 pt-4 md:pt-0">
-            <div className="w-11 h-11 bg-blue-500/10 rounded-full flex items-center justify-center text-blue-600 shrink-0">
-              <Users className="w-5.5 h-5.5 stroke-[2.2]" />
-            </div>
-            <div>
-              <p className="text-xl font-black text-gray-900 font-display">500K+</p>
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide">Resumes Tailored</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3.5 w-full justify-start md:justify-center p-2 md:p-0 pt-4 md:pt-0">
-            <div className="w-11 h-11 bg-orange-500/10 rounded-full flex items-center justify-center text-orange-500 shrink-0">
-              <ShieldCheck className="w-5.5 h-5.5 stroke-[2.2]" />
-            </div>
-            <div>
-              <p className="text-xl font-black text-gray-900 font-display">98%</p>
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide">Screening Pass Rate</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3.5 w-full justify-start md:justify-center p-2 md:p-0 pt-4 md:pt-0">
-            <div className="w-11 h-11 bg-rose-500/10 rounded-full flex items-center justify-center text-rose-500 shrink-0">
-              <Heart className="w-5.5 h-5.5 stroke-[2.2]" />
-            </div>
-            <div>
-              <p className="text-xl font-black text-gray-900 font-display">4.8/5</p>
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide">User Satisfaction</p>
-            </div>
-          </div>
-        </div>
-        <p className="text-center text-[11px] text-gray-400 font-semibold mt-3">
-          Platform metrics updated November 2026 • Verified across 50+ integrated job portals and user placement reports.
-        </p>
-      </section>
 
       {/* Trusted By Section */}
       <section id="top-companies" className="py-12 bg-white border-y border-gray-100 overflow-hidden">
