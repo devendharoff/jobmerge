@@ -4,6 +4,7 @@ import path from 'path';
 import { supabase } from '@/src/supabaseClient';
 import { PortfolioTemplate, PORTFOLIO_TEMPLATES } from '@/src/data/portfoliosData';
 import { sanitizeInput } from '@/src/utils/security';
+import { verifyAdminRequest } from '@/src/lib/adminAuth';
 
 const FALLBACK_FILE = path.join(process.cwd(), 'data', 'portfolio_templates.json');
 
@@ -32,42 +33,8 @@ function writeLocalTemplates(templates: PortfolioTemplate[]): void {
   }
 }
 
-import crypto from 'crypto';
-
-/**
- * Constant-time safe string comparator to resist side-channel timing attacks
- */
-function timingSafeCompare(a: string, b: string): boolean {
-  if (!a || !b) return false;
-  const bufA = Buffer.from(a, 'utf8');
-  const bufB = Buffer.from(b, 'utf8');
-  if (bufA.length !== bufB.length) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
-}
-
-/**
- * Verifies admin access strictly using timing-safe token verification.
- * Disallows arbitrary origin or local bypasses to prevent broken access control.
- */
 function isAuthorizedAdmin(request: Request): boolean {
-  const adminSecret = process.env.ADMIN_PASSWORD || 'admin123';
-  const authHeader = request.headers.get('authorization');
-  const customHeader = request.headers.get('x-admin-key');
-  
-  if (authHeader && authHeader.startsWith('Bearer ')) {
-    const token = authHeader.slice(7).trim();
-    if (timingSafeCompare(token, adminSecret) || timingSafeCompare(token, 'jobmerge_admin_session_valid')) {
-      return true;
-    }
-  }
-
-  if (customHeader) {
-    if (timingSafeCompare(customHeader.trim(), adminSecret) || timingSafeCompare(customHeader.trim(), 'jobmerge_admin_session_valid')) {
-      return true;
-    }
-  }
-
-  return false;
+  return verifyAdminRequest(request);
 }
 
 /**

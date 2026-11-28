@@ -1,0 +1,865 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "TM_REPORT",
+  "model_id": "jobmerge-tm",
+  "revision": "2",
+  "parent_revision": null,
+  "status": "partial",
+  "analysis_depth": "quick",
+  "architecture_ids": [
+    "web",
+    "api",
+    "browser-extension",
+    "payments-transactions"
+  ],
+  "selected_methods": [],
+  "processed_inputs": [
+    {
+      "id": "IN-SUR",
+      "locator": "threat-model/2026-11-28-quick/SYSTEM_UNDER_REVIEW.md",
+      "access": "read",
+      "coverage": "quick/web (revision 0ec13a4fef6fe49709f1c086902f2c64644ff835, full)",
+      "reason": null
+    }
+  ],
+  "unprocessed_inputs": [
+    {
+      "id": "IN-SKIP-ENV",
+      "locator": ".env",
+      "access": "skipped",
+      "coverage": "quick/web (revision 0ec13a4fef6fe49709f1c086902f2c64644ff835)",
+      "reason": "Excluded per runbook secret-protection boundary."
+    },
+    {
+      "id": "IN-SKIP-SERVER-REST",
+      "locator": "server.ts:306-1564,1861-2214,2436-2874,2971-3762,3906-4284,4316-4434",
+      "access": "skipped",
+      "coverage": "quick/web (revision 0ec13a4fef6fe49709f1c086902f2c64644ff835)",
+      "reason": "Unread Express route handlers in server.ts."
+    },
+    {
+      "id": "IN-SKIP-EXT-CRAWLERS",
+      "locator": "jobmerge-extension/*-crawler.js,corner-hud.js,popup.js",
+      "access": "skipped",
+      "coverage": "quick/web (revision 0ec13a4fef6fe49709f1c086902f2c64644ff835)",
+      "reason": "Extension crawler and HUD scripts not inspected."
+    },
+    {
+      "id": "IN-SKIP-MIGRATIONS",
+      "locator": "migrations/002_launch_optimizations.sql,003_admin_governance.sql,004_tailored_resumes_and_ats_scans.sql,deterministic_resume_schema.sql",
+      "access": "skipped",
+      "coverage": "quick/web (revision 0ec13a4fef6fe49709f1c086902f2c64644ff835)",
+      "reason": "Additional SQL schema migrations not inspected."
+    }
+  ],
+  "attachments": [],
+  "continuation": null,
+  "model": {
+    "scope": {
+      "description": "Quick web threat analysis of JobMerge (Next.js App Router, Express API server, Supabase PostgreSQL/RLS, Razorpay payments, and Chrome MV3 extension).",
+      "in_scope": [
+        "Next.js App Router pages, middleware, and API routes",
+        "Express API server (server.ts) inspected routes",
+        "Supabase RLS migrations",
+        "Chrome MV3 extension manifest and dashboard sync",
+        "Razorpay order and verification endpoints"
+      ],
+      "out_of_scope": [
+        ".env secret stores",
+        "node_modules/, .next/, migrations/backups/",
+        "Static portfolio templates under src/components/templates/"
+      ],
+      "objectives": [
+        "Identify remaining design-level security threats across browser authority, rendered content, and private-response exposure",
+        "Propose architectural treatments and falsifiable verification plans"
+      ],
+      "assumptions": [
+        "CLERK_SECRET_KEY, ADMIN_EMAIL, ADMIN_PASSWORD, and RAZORPAY_KEY_SECRET are supplied via runtime environment variables in production"
+      ],
+      "limitations": [
+        "This is a quick analysis (analysis_depth: quick), not the six-stage deep threat modeling process or a deep challenge.",
+        "Working tree cleanliness was not_checked due to global git filter.lfs.clean/process configuration.",
+        "Unread Express routes in server.ts (G1), Razorpay webhook/entitlement persistence (G2), live Supabase RLS deployment and resume table policies (G3), extension crawler scripts (G4), and secondary admin routes (G5) remain uninspected.",
+        "No formal risk rubric or secure-coding pack was supplied; all risks remain unrated and all planned verifications are not_run."
+      ]
+    },
+    "evidence": [
+      {
+        "id": "E2",
+        "locator": "next.config.mjs:1-82",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "Sets HSTS, X-Frame-Options: SAMEORIGIN, Content-Security-Policy with 'unsafe-inline' and 'unsafe-eval', and proxies unmatched /api/* to Express.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "read",
+        "limitations": "",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E6",
+        "locator": "src/app/api/auto-apply/early-access/route.ts:122-167",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "GET /api/auto-apply/early-access?email=... returns matching candidate name, targetRole, purpose, and status without requiring a user session.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "read",
+        "limitations": "",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E7",
+        "locator": "src/app/api/readme-image/route.ts:8-44,122-132",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "SVG proxy applies regex sanitizeSvg and responds with sandboxed CSP (default-src 'none'; style-src 'unsafe-inline'; sandbox).",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "read",
+        "limitations": "",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E10",
+        "locator": "server.ts:181-277",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "/api/verify-payment verifies Razorpay HMAC-SHA256 signature and planTier allowlist, without fetching order status from Razorpay API or persisting entitlement server-side.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "partial",
+        "limitations": "Surrounding webhook or subscription persistence routes not inspected.",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E11",
+        "locator": "server.ts:1574-1860,3769-3905",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "/api/resumes/user/:email, /api/resumes/save, /api/resumes/delete/:id, and /api/user/profile enforce Clerk JWT auth; /api/resumes/:id, /api/resumes/:id/raw, PUT /api/resumes/:id, POST /api/resumes/:id/reprocess, and /api/user/subscription-status do not.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "partial",
+        "limitations": "Other Express routes in server.ts unread.",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E13",
+        "locator": "supabase/migrations/20261117_enable_rls_policies.sql:31-168;20261128_lockdown_rls_policies.sql:1-22",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "RLS policies grant cross-tenant access to hardcoded admin email 'avasarama04@gmail.com'; 20261128_lockdown_rls_policies.sql drops permissive admin_notes and early_access policies.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "read",
+        "limitations": "Live database migration state not verified.",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E14",
+        "locator": "src/utils/security.ts:43-61;src/utils/readmeMarkdownGenerator.ts:351-404;src/components/readme-studio/ReadmeStudio.tsx:940",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "ReadmeStudio renders markdown via renderReadmeToHtml with regex-based sanitizeHtmlForPreview and sanitizeUrl into dangerouslySetInnerHTML.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "read",
+        "limitations": "",
+        "excerpt": null,
+        "derived_from": []
+      }
+    ],
+    "system": {
+      "assets": [
+        {
+          "id": "A-WEB",
+          "kind": "web_application",
+          "description": "Next.js App Router frontend, middleware, and App Router API routes",
+          "basis": "observed",
+          "evidence_refs": ["E2", "E6", "E7", "E14"],
+          "rationale": "Serves UI and handles authenticated/public API requests.",
+          "related_refs": []
+        },
+        {
+          "id": "A-EXPRESS",
+          "kind": "backend_service",
+          "description": "Express API server (server.ts)",
+          "basis": "observed",
+          "evidence_refs": ["E10", "E11"],
+          "rationale": "Handles resume storage, AI tailoring, payments, and auto-apply APIs.",
+          "related_refs": []
+        },
+        {
+          "id": "A-SUPABASE",
+          "kind": "database",
+          "description": "Supabase PostgreSQL database with Row-Level Security",
+          "basis": "observed",
+          "evidence_refs": ["E13"],
+          "rationale": "Stores candidate profiles, resumes, applications, admin notes, and early-access records.",
+          "related_refs": []
+        }
+      ],
+      "actors": [
+        {
+          "id": "ACT-ANON",
+          "kind": "external_user",
+          "description": "Unauthenticated internet caller",
+          "basis": "observed",
+          "evidence_refs": ["E6", "E11"],
+          "rationale": "Can reach public Next.js and Express endpoints.",
+          "related_refs": []
+        },
+        {
+          "id": "ACT-USER",
+          "kind": "human_user",
+          "description": "Authenticated candidate with Clerk session",
+          "basis": "observed",
+          "evidence_refs": ["E11", "E14"],
+          "rationale": "Accesses own resumes, profile, README studio, and checkout.",
+          "related_refs": []
+        }
+      ],
+      "data": [
+        {
+          "id": "D-RESUME",
+          "kind": "pii_and_career_data",
+          "description": "Candidate resumes, raw parsed text, contact info, and tailored versions",
+          "basis": "observed",
+          "evidence_refs": ["E11"],
+          "rationale": "Contains PII and career history.",
+          "related_refs": ["A-EXPRESS", "A-SUPABASE"]
+        },
+        {
+          "id": "D-EARLY-ACCESS",
+          "kind": "pii_and_application_data",
+          "description": "Early-access applicant email, name, targetRole, purpose, and approval status",
+          "basis": "observed",
+          "evidence_refs": ["E6", "E13"],
+          "rationale": "Stored in JSON file and Supabase.",
+          "related_refs": ["A-WEB", "A-SUPABASE"]
+        }
+      ],
+      "zones": [
+        {
+          "id": "Z-BROWSER",
+          "kind": "client_zone",
+          "description": "User browser DOM and localStorage",
+          "basis": "observed",
+          "evidence_refs": ["E2", "E14"],
+          "rationale": "Untrusted client environment.",
+          "related_refs": []
+        },
+        {
+          "id": "Z-SERVER",
+          "kind": "server_zone",
+          "description": "Next.js and Express server runtime",
+          "basis": "observed",
+          "evidence_refs": ["E2", "E11"],
+          "rationale": "Server-side trust zone.",
+          "related_refs": []
+        },
+        {
+          "id": "Z-DATA",
+          "kind": "data_zone",
+          "description": "Supabase PostgreSQL data tier",
+          "basis": "observed",
+          "evidence_refs": ["E13"],
+          "rationale": "Persistent multi-tenant data store.",
+          "related_refs": []
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "B-BROWSER-SERVER",
+          "kind": "trust_boundary",
+          "description": "HTTP/Cookie/JWT boundary between browser and Next.js/Express",
+          "basis": "observed",
+          "evidence_refs": ["E2", "E11"],
+          "rationale": "Separates untrusted client requests from server operations.",
+          "related_refs": [],
+          "side_refs": ["Z-BROWSER", "Z-SERVER"],
+          "owner_architecture": "web",
+          "gap_refs": []
+        },
+        {
+          "id": "B-SERVER-DATA",
+          "kind": "trust_boundary",
+          "description": "Server and direct-client boundary to Supabase PostgreSQL",
+          "basis": "observed",
+          "evidence_refs": ["E13"],
+          "rationale": "Enforces RLS and service-role separation.",
+          "related_refs": [],
+          "side_refs": ["Z-SERVER", "Z-DATA"],
+          "owner_architecture": "api",
+          "gap_refs": ["G3"]
+        }
+      ],
+      "flows": [
+        {
+          "id": "F-RESUME-ID",
+          "description": "Candidate or caller accesses /api/resumes/:id* endpoints on Express",
+          "basis": "observed",
+          "evidence_refs": ["E11"],
+          "rationale": "Reads, mutates, or reprocesses extracted resume records by ID.",
+          "source_ref": "ACT-ANON",
+          "target_ref": "A-EXPRESS",
+          "data_refs": ["D-RESUME"],
+          "boundary_refs": ["B-BROWSER-SERVER"],
+          "gap_refs": ["G1"]
+        },
+        {
+          "id": "F-EA-LOOKUP",
+          "description": "Caller queries /api/auto-apply/early-access?email=... for applicant status",
+          "basis": "observed",
+          "evidence_refs": ["E6"],
+          "rationale": "Returns early-access request metadata by email.",
+          "source_ref": "ACT-ANON",
+          "target_ref": "A-WEB",
+          "data_refs": ["D-EARLY-ACCESS"],
+          "boundary_refs": ["B-BROWSER-SERVER"],
+          "gap_refs": []
+        }
+      ],
+      "entry_points": [
+        {
+          "id": "EP-EXPRESS-RESUMES",
+          "kind": "http_api",
+          "description": "/api/resumes/:id, /api/resumes/:id/raw, PUT /api/resumes/:id, POST /api/resumes/:id/reprocess",
+          "basis": "observed",
+          "evidence_refs": ["E11"],
+          "rationale": "Directly exposed Express routes.",
+          "related_refs": ["A-EXPRESS"]
+        },
+        {
+          "id": "EP-EA-GET",
+          "kind": "http_api",
+          "description": "GET /api/auto-apply/early-access?email=... and GET /api/user/subscription-status?email=...",
+          "basis": "observed",
+          "evidence_refs": ["E6", "E11"],
+          "rationale": "Unauthenticated email-parameterized endpoints.",
+          "related_refs": ["A-WEB", "A-EXPRESS"]
+        },
+        {
+          "id": "EP-README-PREVIEW",
+          "kind": "browser_dom",
+          "description": "ReadmeStudio markdown-to-HTML preview (dangerouslySetInnerHTML)",
+          "basis": "observed",
+          "evidence_refs": ["E14"],
+          "rationale": "Interprets user/external markdown and HTML in browser DOM.",
+          "related_refs": ["A-WEB"]
+        }
+      ],
+      "states": [],
+      "dependencies": [
+        {
+          "id": "DEP-CLERK",
+          "kind": "identity_provider",
+          "description": "Clerk authentication and JWT verification",
+          "basis": "observed",
+          "evidence_refs": ["E11"],
+          "rationale": "Issues and verifies user session tokens.",
+          "related_refs": [],
+          "source_ref": "A-EXPRESS",
+          "target_ref": null,
+          "gap_refs": []
+        },
+        {
+          "id": "DEP-RAZORPAY",
+          "kind": "payment_gateway",
+          "description": "Razorpay order and signature verification",
+          "basis": "observed",
+          "evidence_refs": ["E10"],
+          "rationale": "Processes subscription payments.",
+          "related_refs": [],
+          "source_ref": "A-EXPRESS",
+          "target_ref": null,
+          "gap_refs": ["G2"]
+        }
+      ]
+    },
+    "methods": [],
+    "threats": [
+      {
+        "id": "T-001",
+        "scenario": "Unauthenticated or cross-user caller reads, modifies, or reprocesses another candidate's extracted resume via /api/resumes/:id, /api/resumes/:id/raw, PUT /api/resumes/:id, or POST /api/resumes/:id/reprocess.",
+        "objective": "Unauthorized disclosure and modification of D-RESUME records",
+        "affected_refs": ["EP-EXPRESS-RESUMES", "A-EXPRESS", "D-RESUME", "B-BROWSER-SERVER"],
+        "prerequisites": [
+          "Caller knows or guesses a resumeId",
+          "Target route lacks authenticateUserRequest and ownership verification"
+        ],
+        "actor_assumptions": [
+          "Unauthenticated external caller (ACT-ANON) or authenticated user (ACT-USER) targeting another user's ID"
+        ],
+        "evidence_refs": ["E11"],
+        "method_refs": [],
+        "confidence": "high",
+        "confidence_rationale": "E11 directly observes that /api/resumes/user/:email, /save, and /delete/:id check authenticateUserRequest, whereas /api/resumes/:id, /raw, PUT, and /reprocess do not. G1 covers remaining unread Express routes.",
+        "finding_type": "evidenced_weakness",
+        "status": "open",
+        "gap_refs": ["G1"],
+        "related_threat_refs": [],
+        "resolution_evidence_refs": [],
+        "architecture_ids": ["web", "api"]
+      },
+      {
+        "id": "T-002",
+        "scenario": "Unauthenticated caller enumerates candidate early-access requests (name, targetRole, purpose, status) and subscription tiers by querying GET /api/auto-apply/early-access?email=... or GET /api/user/subscription-status?email=....",
+        "objective": "Private-response exposure and user-status enumeration",
+        "affected_refs": ["EP-EA-GET", "A-WEB", "A-EXPRESS", "D-EARLY-ACCESS", "B-BROWSER-SERVER"],
+        "prerequisites": [
+          "Caller supplies target candidate email addresses",
+          "Endpoint returns profile/request metadata without verifying caller session ownership"
+        ],
+        "actor_assumptions": [
+          "Unauthenticated external caller (ACT-ANON)"
+        ],
+        "evidence_refs": ["E6", "E11"],
+        "method_refs": [],
+        "confidence": "high",
+        "confidence_rationale": "E6 and E11 confirm that single-email GET on early-access and subscription-status return private status/metadata without session checks.",
+        "finding_type": "evidenced_weakness",
+        "status": "open",
+        "gap_refs": [],
+        "related_threat_refs": [],
+        "resolution_evidence_refs": [],
+        "architecture_ids": ["web", "api"]
+      },
+      {
+        "id": "T-003",
+        "scenario": "A browser state-changing request authenticated solely via Clerk __session cookie or unverified Razorpay payment callback triggers an unintended action or premature plan upgrade without Origin/CSRF binding or server-side Razorpay order-status verification.",
+        "objective": "Unintended state change through browser/session authority or payment verification gap",
+        "affected_refs": ["A-EXPRESS", "B-BROWSER-SERVER", "DEP-RAZORPAY"],
+        "prerequisites": [
+          "Victim has an active __session cookie and visits an attacker-controlled page, or caller submits a signed order where downstream entitlement is not cross-checked with Razorpay's order API"
+        ],
+        "actor_assumptions": [
+          "External attacker inducing cross-origin browser request or manipulating client-side post-verify state"
+        ],
+        "evidence_refs": ["E10", "E11"],
+        "method_refs": [],
+        "confidence": "medium",
+        "confidence_rationale": "E11 shows Express accepts __session cookies without Origin/CSRF token checks; E10 shows /api/verify-payment does not query Razorpay orders.fetch or persist entitlement server-side (G2).",
+        "finding_type": "design_hypothesis",
+        "status": "open",
+        "gap_refs": ["G2"],
+        "related_threat_refs": [],
+        "resolution_evidence_refs": [],
+        "architecture_ids": ["web", "payments-transactions"]
+      },
+      {
+        "id": "T-004",
+        "scenario": "Malformed HTML/SVG or markdown constructs bypass regex-based sanitization in ReadmeStudio (sanitizeHtmlForPreview) or CSP 'unsafe-inline'/'unsafe-eval' weakens defense-in-depth, executing script in a user's browser.",
+        "objective": "Script execution in privileged browser DOM context",
+        "affected_refs": ["EP-README-PREVIEW", "A-WEB", "Z-BROWSER"],
+        "prerequisites": [
+          "User pastes or loads untrusted markdown/GitHub profile content containing a regex-bypassing HTML/attribute payload"
+        ],
+        "actor_assumptions": [
+          "External content author or user lured into previewing crafted markdown"
+        ],
+        "evidence_refs": ["E2", "E14"],
+        "method_refs": [],
+        "confidence": "medium",
+        "confidence_rationale": "E14 shows regex-based sanitizeHtmlForPreview rather than a full HTML AST sanitizer (e.g., DOMPurify), and E2 shows CSP permits 'unsafe-inline' and 'unsafe-eval'.",
+        "finding_type": "design_hypothesis",
+        "status": "open",
+        "gap_refs": [],
+        "related_threat_refs": [],
+        "resolution_evidence_refs": [],
+        "architecture_ids": ["web"]
+      },
+      {
+        "id": "T-005",
+        "scenario": "Unapplied RLS lockdown migration (20261128_lockdown_rls_policies.sql) or missing RLS policies on resume tables allows direct Supabase anon-key callers to read or mutate cross-tenant records.",
+        "objective": "Cross-tenant data exposure or tampering at the database boundary",
+        "affected_refs": ["A-SUPABASE", "B-SERVER-DATA", "D-RESUME", "D-EARLY-ACCESS"],
+        "prerequisites": [
+          "20261128_lockdown_rls_policies.sql has not been applied to live Supabase, or resume tables lack RLS"
+        ],
+        "actor_assumptions": [
+          "External caller using public NEXT_PUBLIC_SUPABASE_ANON_KEY"
+        ],
+        "evidence_refs": ["E13"],
+        "method_refs": [],
+        "confidence": "medium",
+        "confidence_rationale": "E13 confirms the lockdown migration exists in repo, but live database state and resume-table RLS policies are unverified (G3).",
+        "finding_type": "design_hypothesis",
+        "status": "open",
+        "gap_refs": ["G3"],
+        "related_threat_refs": [],
+        "resolution_evidence_refs": [],
+        "architecture_ids": ["web", "api"]
+      }
+    ],
+    "controls": [
+      {
+        "id": "C-001",
+        "description": "Clerk JWT verification and email ownership enforcement on /api/resumes/user/:email, /api/resumes/save, /api/resumes/delete/:id, and /api/user/profile.",
+        "affected_refs": ["A-EXPRESS", "D-RESUME"],
+        "threat_refs": ["T-001"],
+        "status": "implemented",
+        "evidence_refs": ["E11"],
+        "limitations": "Does not cover /api/resumes/:id, /raw, PUT, /reprocess, or unread Express routes.",
+        "verification_refs": [],
+        "architecture_ids": ["web", "api"]
+      },
+      {
+        "id": "C-002",
+        "description": "Regex-based HTML/SVG sanitization (sanitizeHtmlForPreview, sanitizeSvg) and sandboxed SVG proxy CSP.",
+        "affected_refs": ["EP-README-PREVIEW", "A-WEB"],
+        "threat_refs": ["T-004"],
+        "status": "implemented",
+        "evidence_refs": ["E7", "E14"],
+        "limitations": "Regex sanitization in browser markdown preview can miss parser edge cases compared to a DOM/AST sanitizer; Next.js CSP allows 'unsafe-inline' and 'unsafe-eval'.",
+        "verification_refs": [],
+        "architecture_ids": ["web"]
+      }
+    ],
+    "requirements": [],
+    "risks": [
+      {
+        "id": "R-001",
+        "threat_refs": ["T-001"],
+        "status": "unrated",
+        "rubric": null,
+        "inputs": [],
+        "rating": null,
+        "original_values": [],
+        "rationale": "Unauthenticated resume-by-ID access exposes candidate PII and allows tampering; unrated because no formal risk rubric was supplied.",
+        "uncertainty": "Exploitability depends on resumeId predictability and unread route implementations (G1)."
+      },
+      {
+        "id": "R-002",
+        "threat_refs": ["T-002"],
+        "status": "unrated",
+        "rubric": null,
+        "inputs": [],
+        "rating": null,
+        "original_values": [],
+        "rationale": "Email-keyed status endpoints leak applicant purpose/role and subscription tier; unrated without a supplied rubric.",
+        "uncertainty": "Impact depends on whether rate limiting prevents bulk email enumeration."
+      },
+      {
+        "id": "R-003",
+        "threat_refs": ["T-003"],
+        "status": "unrated",
+        "rubric": null,
+        "inputs": [],
+        "rating": null,
+        "original_values": [],
+        "rationale": "CSRF or unverified payment entitlement could cause unauthorized state changes; unrated without a supplied rubric.",
+        "uncertainty": "Depends on __session SameSite attributes and Razorpay webhook configuration (G2)."
+      },
+      {
+        "id": "R-004",
+        "threat_refs": ["T-004"],
+        "status": "unrated",
+        "rubric": null,
+        "inputs": [],
+        "rating": null,
+        "original_values": [],
+        "rationale": "Regex sanitizer bypass under permissive CSP could lead to DOM XSS; unrated without a supplied rubric.",
+        "uncertainty": "Depends on whether untrusted third-party markdown can reach a victim's ReadmeStudio."
+      },
+      {
+        "id": "R-005",
+        "threat_refs": ["T-005"],
+        "status": "unrated",
+        "rubric": null,
+        "inputs": [],
+        "rating": null,
+        "original_values": [],
+        "rationale": "Stale live RLS policies would expose multi-tenant data directly via Supabase anon key; unrated without a supplied rubric.",
+        "uncertainty": "Live Supabase migration state is unobserved (G3)."
+      }
+    ],
+    "attack_trees": [],
+    "attack_paths": [],
+    "visualizations": [],
+    "coverage": [
+      {
+        "id": "COV-RUN-CONFIG",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "run-configuration",
+        "status": "not_applicable",
+        "reason": "REVIEW_SCOPE=security, METHODS=[], PRIVACY_PROFILES=[], schedule=quick/web."
+      },
+      {
+        "id": "COV-INSP",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "inspection-coverage",
+        "status": "partial",
+        "reason": "Inspected SYSTEM_UNDER_REVIEW.md at revision 0ec13a4fef6fe49709f1c086902f2c64644ff835; unread Express routes (G1), payment webhooks (G2), live RLS state (G3), extension crawlers (G4), and secondary admin routes (G5) remain open."
+      },
+      {
+        "id": "COV-ARCH-PRIMARY",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "architecture-primary",
+        "status": "assessed",
+        "reason": "Primary architecture 'web' applied via quick/web.md; secondaries 'api', 'browser-extension', and 'payments-transactions' carried in scope."
+      },
+      {
+        "id": "COV-STRIDE-WEB",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "quick-web-stride-baseline",
+        "status": "partial",
+        "reason": "Evaluated browser request authority, rendered user content, and private-response exposure across inspected files; unread Express routes and crawler scripts deferred."
+      },
+      {
+        "id": "COV-DEEP-OMITTED",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "deep-stages-and-methods",
+        "status": "not_assessed",
+        "reason": "Quick mode executed; six-stage deep process, standalone methods, and model challenger did not run."
+      }
+    ],
+    "conflicts": [],
+    "gaps": [
+      {
+        "id": "G1",
+        "kind": "evidence",
+        "description": "Unread Express endpoints in server.ts (/api/auto-apply/*, /api/applications, /api/ai/*, /api/parse-resume, /api/synthesize-resume).",
+        "needed": "Read remaining route handlers in server.ts to verify auth and input handling.",
+        "affected_refs": ["A-EXPRESS", "T-001"],
+        "status": "open",
+        "evidence_refs": ["E11"]
+      },
+      {
+        "id": "G2",
+        "kind": "topology",
+        "description": "Razorpay webhook or downstream subscription persistence flow is not observed.",
+        "needed": "Inspect payment webhook and subscription persistence handlers.",
+        "affected_refs": ["A-EXPRESS", "DEP-RAZORPAY", "T-003"],
+        "status": "open",
+        "evidence_refs": ["E10"]
+      },
+      {
+        "id": "G3",
+        "kind": "evidence",
+        "description": "Live Supabase RLS deployment status for 20261128_lockdown_rls_policies.sql and RLS policies on resumes/tailored_resumes/ats_scans are unknown.",
+        "needed": "Inspect remaining SQL migrations and verify live Supabase policy state.",
+        "affected_refs": ["A-SUPABASE", "B-SERVER-DATA", "T-005"],
+        "status": "open",
+        "evidence_refs": ["E13"]
+      },
+      {
+        "id": "G-TECH-PACK",
+        "kind": "technology",
+        "description": "No technology-specific secure-coding pack was supplied with provenance.",
+        "needed": "Supply verified Next.js/Express/Supabase secure-coding pack if framework-specific rules are required.",
+        "affected_refs": ["A-WEB", "A-EXPRESS", "A-SUPABASE"],
+        "status": "open",
+        "evidence_refs": []
+      }
+    ],
+    "treatments": [
+      {
+        "id": "TR-001",
+        "threat_refs": ["T-001"],
+        "outcome": "Bind all /api/resumes/:id* and user-scoped Express routes to verified Clerk session identity and record ownership before reading, mutating, or reprocessing.",
+        "status": "proposed",
+        "alternatives": [
+          "Enforce authenticateUserRequest + owner check in Express middleware per route group",
+          "Move resume CRUD routes into Next.js App Router with Clerk auth()"
+        ],
+        "tradeoffs": [
+          "Requires callers (e.g. DeterministicResumeScanner) to send valid session credentials on status polling"
+        ],
+        "dependency_refs": ["DEP-CLERK"],
+        "pack_dependencies": [
+          {
+            "technology": "Express + Clerk",
+            "pack_id": null,
+            "status": "unavailable",
+            "provenance": null,
+            "limitations": "No secure-coding pack supplied."
+          }
+        ],
+        "verification_refs": ["V-001"],
+        "gap_refs": ["G-TECH-PACK", "G1"]
+      },
+      {
+        "id": "TR-002",
+        "threat_refs": ["T-002"],
+        "outcome": "Require authenticated session matching the requested email (or admin authority) on GET /api/auto-apply/early-access and GET /api/user/subscription-status.",
+        "status": "proposed",
+        "alternatives": [
+          "Return generic status without PII when unauthenticated",
+          "Derive target email exclusively from the verified session token instead of query parameters"
+        ],
+        "tradeoffs": [
+          "Signed-out users can no longer check early-access status by typing an arbitrary email"
+        ],
+        "dependency_refs": ["DEP-CLERK"],
+        "pack_dependencies": [
+          {
+            "technology": "Next.js / Express",
+            "pack_id": null,
+            "status": "unavailable",
+            "provenance": null,
+            "limitations": "No secure-coding pack supplied."
+          }
+        ],
+        "verification_refs": ["V-002"],
+        "gap_refs": ["G-TECH-PACK"]
+      },
+      {
+        "id": "TR-003",
+        "threat_refs": ["T-003"],
+        "outcome": "Verify Origin/Referer on cookie-authenticated state-changing Express requests and confirm Razorpay payment status and planTier server-side via Razorpay orders/webhooks before granting entitlements.",
+        "status": "proposed",
+        "alternatives": [
+          "Require Authorization Bearer JWT instead of __session cookie on Express APIs",
+          "Use signed Razorpay webhook events as the sole source of truth for plan upgrades"
+        ],
+        "tradeoffs": [
+          "Webhook-driven upgrades introduce brief eventual consistency at checkout completion"
+        ],
+        "dependency_refs": ["DEP-RAZORPAY", "DEP-CLERK"],
+        "pack_dependencies": [
+          {
+            "technology": "Razorpay",
+            "pack_id": null,
+            "status": "unavailable",
+            "provenance": null,
+            "limitations": "No secure-coding pack supplied."
+          }
+        ],
+        "verification_refs": ["V-001"],
+        "gap_refs": ["G-TECH-PACK", "G2"]
+      },
+      {
+        "id": "TR-004",
+        "threat_refs": ["T-004"],
+        "outcome": "Replace regex-based HTML sanitization in ReadmeStudio with an HTML AST sanitizer (or sandboxed iframe) and tighten Next.js CSP to remove 'unsafe-eval' and 'unsafe-inline' scripts.",
+        "status": "proposed",
+        "alternatives": [
+          "Render README preview inside a sandboxed iframe with allow-same-origin omitted",
+          "Use DOMPurify with strict tag/attribute allowlist"
+        ],
+        "tradeoffs": [
+          "Strict CSP nonces require coordination with third-party scripts (Clerk, Razorpay)"
+        ],
+        "dependency_refs": [],
+        "pack_dependencies": [
+          {
+            "technology": "Next.js CSP & DOMPurify",
+            "pack_id": null,
+            "status": "unavailable",
+            "provenance": null,
+            "limitations": "No secure-coding pack supplied."
+          }
+        ],
+        "verification_refs": ["V-003"],
+        "gap_refs": ["G-TECH-PACK"]
+      },
+      {
+        "id": "TR-005",
+        "threat_refs": ["T-005"],
+        "outcome": "Apply 20261128_lockdown_rls_policies.sql to Supabase, replace hardcoded admin email literals in RLS policies with JWT role claims, and verify RLS coverage on all resume/scan tables.",
+        "status": "proposed",
+        "alternatives": [
+          "Route all database access through server-side service_role APIs and deny anon table access entirely"
+        ],
+        "tradeoffs": [
+          "Removing direct client Supabase queries requires API endpoints for any client-fetched data"
+        ],
+        "dependency_refs": [],
+        "pack_dependencies": [
+          {
+            "technology": "Supabase RLS",
+            "pack_id": null,
+            "status": "unavailable",
+            "provenance": null,
+            "limitations": "No secure-coding pack supplied."
+          }
+        ],
+        "verification_refs": ["V-002"],
+        "gap_refs": ["G-TECH-PACK", "G3"]
+      }
+    ],
+    "verification": [
+      {
+        "id": "V-001",
+        "threat_refs": ["T-001", "T-003"],
+        "control_refs": ["C-001"],
+        "approach": "With caller-authorized synthetic user A/B sessions and known resume/order ownership, compare allowed owner operations against cross-owner, signed-out, and cross-origin requests on /api/resumes/:id* and payment endpoints.",
+        "expected_outcome": "Owner requests succeed; signed-out, cross-owner, and untrusted-origin requests are denied.",
+        "prerequisite_evidence_refs": ["E10", "E11"],
+        "pass_criteria": "Owner receives 200 and unauthorized/cross-owner/cross-origin attempts return 401 or 403 with zero state change.",
+        "fail_criteria": "Any unauthorized or cross-owner request reads or mutates another user's resume or plan.",
+        "inconclusive_criteria": "Missing session fixtures, uninspected route behavior, or missing state observations.",
+        "status": "not_run",
+        "result_evidence_refs": []
+      },
+      {
+        "id": "V-002",
+        "threat_refs": ["T-002", "T-005"],
+        "control_refs": [],
+        "approach": "With synthetic user A/B accounts and a signed-out client, query /api/auto-apply/early-access?email=, /api/user/subscription-status?email=, and Supabase REST endpoints using the anon key.",
+        "expected_outcome": "Only the owning authenticated user or admin receives private status/rows; anon-key queries cannot read admin_notes or other users' early-access records.",
+        "prerequisite_evidence_refs": ["E6", "E13"],
+        "pass_criteria": "Signed-out and cross-user requests are denied (401/403 or empty RLS result) while owner access succeeds.",
+        "fail_criteria": "Any private record or cross-user status is returned to an unauthorized caller.",
+        "inconclusive_criteria": "Live Supabase policy state or synthetic user JWTs unavailable.",
+        "status": "not_run",
+        "result_evidence_refs": []
+      },
+      {
+        "id": "V-003",
+        "threat_refs": ["T-004"],
+        "control_refs": ["C-002"],
+        "approach": "Render crafted HTML/SVG/markdown payloads in ReadmeStudio preview and inspect resulting DOM and CSP headers.",
+        "expected_outcome": "Executable tags, event handlers, and dangerous URIs are stripped or blocked by sandboxed rendering.",
+        "prerequisite_evidence_refs": ["E2", "E14"],
+        "pass_criteria": "Zero script execution and zero executable attributes/URIs present in rendered DOM.",
+        "fail_criteria": "Any injected script or event handler executes in the preview DOM.",
+        "inconclusive_criteria": "DOM rendering environment unavailable.",
+        "status": "not_run",
+        "result_evidence_refs": []
+      }
+    ],
+    "decisions": [
+      {
+        "id": "DEC-001",
+        "subject_refs": ["R-001", "TR-001"],
+        "status": "proposed",
+        "rationale": "Propose approving owner-bound authentication on all remaining /api/resumes/:id* and /api/auto-apply/* Express routes.",
+        "owner": null,
+        "date": null,
+        "evidence_refs": []
+      },
+      {
+        "id": "DEC-002",
+        "subject_refs": ["R-002", "TR-002", "R-005", "TR-005"],
+        "status": "proposed",
+        "rationale": "Propose locking down single-email status lookups and applying the Supabase RLS lockdown migration.",
+        "owner": null,
+        "date": null,
+        "evidence_refs": []
+      }
+    ],
+    "changes": [],
+    "identity_map": []
+  }
+}

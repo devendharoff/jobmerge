@@ -644,6 +644,8 @@ export async function parsePdfWithOpenDataLoader(buffer: Buffer): Promise<string
   return new Promise((resolve, reject) => {
     const jarPath = path.resolve(process.cwd(), "lib", "opendataloader-pdf-cli.jar");
     const args = [
+      "-Xmx256m",
+      "-XX:+ExitOnOutOfMemoryError",
       "-Djava.awt.headless=true",
       "-Dapple.awt.UIElement=true",
       "-jar",
@@ -658,23 +660,39 @@ export async function parsePdfWithOpenDataLoader(buffer: Buffer): Promise<string
     const javaProcess = spawn("java", args);
     let stdout = "";
     let stderr = "";
+    let timedOut = false;
+    const MAX_STDOUT_BYTES = 10 * 1024 * 1024;
+
+    const killTimer = setTimeout(() => {
+      timedOut = true;
+      try {
+        javaProcess.kill("SIGKILL");
+      } catch (_) {}
+    }, 15000);
 
     javaProcess.stdout.on("data", (data) => {
-      stdout += data.toString("utf8");
+      if (stdout.length < MAX_STDOUT_BYTES) {
+        stdout += data.toString("utf8");
+      }
     });
 
     javaProcess.stderr.on("data", (data) => {
-      stderr += data.toString("utf8");
+      if (stderr.length < 65536) {
+        stderr += data.toString("utf8");
+      }
     });
 
     javaProcess.on("close", async (code) => {
+      clearTimeout(killTimer);
       try {
         await fs.promises.unlink(tempFilePath);
       } catch (unlinkErr) {
         console.error("[ResumeParser] Error deleting temp file:", unlinkErr);
       }
 
-      if (code === 0) {
+      if (timedOut) {
+        reject(new Error("opendataloader-pdf timed out after 15000ms"));
+      } else if (code === 0) {
         resolve(stdout);
       } else {
         reject(new Error(`opendataloader-pdf exited with code ${code}: ${stderr || stdout}`));

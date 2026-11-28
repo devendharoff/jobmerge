@@ -36,7 +36,7 @@ else:
     print("[WARN] SUPABASE_URL or SUPABASE_KEY environment variables missing.")
 
 # Google Jobs API Credentials
-SCRAPINGDOG_KEY = os.getenv("SCRAPINGDOG_KEY") or "6a4b73dfda12fa772b9df4da"
+SCRAPINGDOG_KEY = os.getenv("SCRAPINGDOG_KEY")
 SERPAPI_KEY = os.getenv("SERPAPI_KEY")
 
 # Targeted search queries for Google Jobs engine

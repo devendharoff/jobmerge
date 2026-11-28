@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "TM_CONTEXT",
+  "model_id": "jobmerge-deep-tm-2",
+  "revision": "1",
+  "parent_revision": null,
+  "status": "partial",
+  "analysis_depth": "deep",
+  "architecture_ids": ["web", "api", "browser-extension", "payments-transactions"],
+  "selected_methods": [],
+  "processed_inputs": [
+    {"id": "IN-SUR", "locator": "threat-model/2026-11-28-deep-web-2/SYSTEM_UNDER_REVIEW.md", "access": "read", "coverage": "stage-00 (post-hardening, full)", "reason": null}
+  ],
+  "unprocessed_inputs": [
+    {"id": "IN-SKIP-ENV", "locator": ".env", "access": "skipped", "coverage": "stage-00", "reason": "Excluded per runbook secret-protection boundary."},
+    {"id": "IN-SKIP-JAR", "locator": "lib/opendataloader-pdf-cli.jar", "access": "skipped", "coverage": "stage-00", "reason": "Binary JAR archive not decompiled."}
+  ],
+  "attachments": [],
+  "continuation": null,
+  "model": {
+    "scope": {
+      "description": "Stage 00 scope and evidence context for refreshed deep web threat model of JobMerge.",
+      "in_scope": ["Next.js App Router frontend, middleware, and API routes", "Express API server (server.ts), services/resumeParser.ts, services/deterministicDb.ts", "Supabase PostgreSQL and RLS migrations", "Razorpay payment endpoints", "Chrome MV3 extension (jobmerge-extension)"],
+      "out_of_scope": [".env secret stores", "node_modules/, .next/, migrations/backups/", "Static UI templates under src/components/templates/"],
+      "objectives": ["Establish post-hardening scope, evidence ledger (E1-E12), and open gaps (G1-G5)"],
+      "assumptions": ["Runtime secrets are injected via environment variables."],
+      "limitations": ["Working tree cleanliness was not_checked due to global git filter.lfs configuration.", "G1-G5 remain open."]
+    },
+    "evidence": [
+      {"id": "E1", "locator": "package.json:1-67;next.config.mjs:1-82", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "Next.js 16.4.6 + Express 4.21.2 stack with CSP (no unsafe-eval), HSTS, HTTPS remotePatterns, and /api/* rewrite.", "status": "observation", "purpose": "implementation", "access": "read", "limitations": "", "excerpt": null, "derived_from": []},
+      {"id": "E2", "locator": "src/middleware.ts:1-115;src/utils/rateLimiter.ts:1-110", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "In-memory sliding-window rate limiter keyed by trusted IP headers.", "status": "observation", "purpose": "implementation", "access": "read", "limitations": "", "excerpt": null, "derived_from": []},
+      {"id": "E3", "locator": "src/lib/adminAuth.ts:1-64;src/app/api/admin/login/route.ts:1-45;src/app/api/admin/portfolios/route.ts:1-330;src/App.tsx:305-315", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "Fail-closed HMAC-SHA256 admin auth.", "status": "observation", "purpose": "implementation", "access": "read", "limitations": "", "excerpt": null, "derived_from": []},
+      {"id": "E4", "locator": "src/app/api/auto-apply/early-access/route.ts:1-335;server.ts:2235-2530", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "Early-access endpoints enforce admin/session auth and 409 duplicate-email overwrite protection.", "status": "observation", "purpose": "implementation", "access": "partial", "limitations": "", "excerpt": null, "derived_from": []},
+      {"id": "E5", "locator": "server.ts:89-296", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "Cookie CSRF check and Razorpay orders.fetch verification.", "status": "observation", "purpose": "implementation", "access": "partial", "limitations": "", "excerpt": null, "derived_from": []},
+      {"id": "E6", "locator": "server.ts:1495-1865,3863-3940;services/deterministicDb.ts:6-80", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "All /api/resumes/*, /api/user/* routes enforce Clerk JWT/admin auth and checkResumeOwnership; /api/config/keys returns 410.", "status": "observation", "purpose": "implementation", "access": "partial", "limitations": "", "excerpt": null, "derived_from": []},
+      {"id": "E7", "locator": "services/resumeParser.ts:645-705", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "PDF parser spawns java with -Xmx256m, ExitOnOutOfMemoryError, 15000ms SIGKILL timeout, and 10MB stdout cap.", "status": "observation", "purpose": "implementation", "access": "partial", "limitations": "JAR binary not inspected (G4).", "excerpt": null, "derived_from": []},
+      {"id": "E8", "locator": "server.ts:2085-2135", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "/api/optimize-resume-for-jd sends user jobDescription and resumeData to Gemini and filters output skills.", "status": "observation", "purpose": "implementation", "access": "partial", "limitations": "No explicit auth check observed in lines 2085-2135.", "excerpt": null, "derived_from": []},
+      {"id": "E9", "locator": "migrations/004_tailored_resumes_and_ats_scans.sql:55-67;supabase/migrations/20261128_lockdown_rls_policies.sql:1-22;20261128_remove_hardcoded_admin_email_rls.sql:1-95", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "All RLS migrations use app_metadata.role = 'admin' / service_role and drop permissive anon/authenticated policies.", "status": "observation", "purpose": "implementation", "access": "read", "limitations": "Live DB deployment unobserved (G2).", "excerpt": null, "derived_from": []},
+      {"id": "E10", "locator": "src/app/api/readme-image/route.ts:1-137;src/utils/security.ts:42-95;src/utils/readmeMarkdownGenerator.ts:351-404", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "SVG proxy uses sandboxed CSP; ReadmeStudio uses strict allowlist sanitizeHtmlForPreview.", "status": "observation", "purpose": "implementation", "access": "read", "limitations": "", "excerpt": null, "derived_from": []},
+      {"id": "E11", "locator": "jobmerge-extension/manifest.json:1-99;dashboard-sync.js:1-150;linkedin-crawler.js:1-100", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "Chrome MV3 extension restricted to jobmerge.ai and localhost origins; linkedin-crawler.js automates LinkedIn DOM.", "status": "observation", "purpose": "implementation", "access": "partial", "limitations": "Crawler lines 101-1865 unread (G3).", "excerpt": null, "derived_from": []},
+      {"id": "E12", "locator": "tests/securityRateLimiting.test.ts:1-463;tests/securityHardening.test.ts:1-240", "source_kind": "test_result", "source_revision": "working-tree", "date": "2026-11-28", "statement": "npm test (9/9) and securityHardening.test.ts (7/7) passed with exit code 0.", "status": "observation", "purpose": "effectiveness", "access": "read", "limitations": "Live Supabase and synthetic Clerk cross-owner JWT tests not run.", "excerpt": null, "derived_from": []}
+    ],
+    "system": {"assets": [], "actors": [], "data": [], "zones": [], "boundaries": [], "flows": [], "entry_points": [], "states": [], "dependencies": []},
+    "methods": [], "threats": [], "controls": [], "requirements": [], "risks": [],
+    "attack_trees": [], "attack_paths": [], "visualizations": [],
+    "coverage": [
+      {"id": "COV-RUN-CONFIG", "target_ref": null, "method_ref": null, "lens": "run-configuration", "status": "not_applicable", "reason": "REVIEW_SCOPE=security, METHODS=[], PRIVACY_PROFILES=[], schedule=deep/web."},
+      {"id": "COV-INSP", "target_ref": null, "method_ref": null, "lens": "inspection-coverage", "status": "partial", "reason": "Stage 00 collected post-hardening evidence E1-E12; G1-G5 remain open."},
+      {"id": "COV-HANDOFF-SYSTEM", "target_ref": null, "method_ref": null, "lens": "handoff:system", "status": "not_assessed", "reason": "Stage 00 collects scope and evidence only."}
+    ],
+    "conflicts": [],
+    "gaps": [
+      {"id": "G1", "kind": "evidence", "description": "Unread Express AI/auto-apply routes (/api/auto-apply/solve, /tailor-for-job, /sync, /api/ai/live-token).", "needed": "Read remaining route handlers in server.ts.", "affected_refs": [], "status": "open", "evidence_refs": []},
+      {"id": "G2", "kind": "evidence", "description": "Live Supabase deployment of 20261128 RLS migrations unverified.", "needed": "Verify live Supabase policy catalog.", "affected_refs": [], "status": "open", "evidence_refs": ["E9"]},
+      {"id": "G3", "kind": "evidence", "description": "Extension crawler scripts unread beyond linkedin-crawler.js:1-100.", "needed": "Inspect crawler scripts.", "affected_refs": [], "status": "open", "evidence_refs": ["E11"]},
+      {"id": "G4", "kind": "topology", "description": "opendataloader-pdf-cli.jar OS/container isolation unverified.", "needed": "Verify container/sandbox boundaries.", "affected_refs": [], "status": "open", "evidence_refs": ["E7"]},
+      {"id": "G5", "kind": "evidence", "description": "Secondary admin Next.js routes unread.", "needed": "Inspect remaining admin routes.", "affected_refs": [], "status": "open", "evidence_refs": []}
+    ],
+    "treatments": [], "verification": [], "decisions": [], "changes": [], "identity_map": []
+  }
+}

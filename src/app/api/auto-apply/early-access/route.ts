@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import { createClient } from '@supabase/supabase-js';
+import { auth } from '@clerk/nextjs/server';
+import { verifyAdminRequest } from '@/src/lib/adminAuth';
+import { isValidEmail, sanitizeInput } from '@/src/utils/security';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,7 +58,13 @@ export async function GET(req: Request) {
 
     const data = readData();
 
-    if (getAll) {
+    if (getAll || !email) {
+      if (!verifyAdminRequest(req)) {
+        return NextResponse.json(
+          { success: false, error: 'Unauthorized: Administrator access token required.' },
+          { status: 401 }
+        );
+      }
       // Merge with Supabase autoapply_early_access table and profiles
       if (supabase) {
         try {
@@ -120,6 +129,18 @@ export async function GET(req: Request) {
     }
 
     if (email) {
+      if (!isValidEmail(email)) {
+        return NextResponse.json({ success: false, error: 'Valid email is required.' }, { status: 400 });
+      }
+      const isAdmin = verifyAdminRequest(req);
+      let isAuthedUser = false;
+      try {
+        const session = await auth();
+        if (session?.userId) isAuthedUser = true;
+      } catch (_) {}
+      if (!isAdmin && !isAuthedUser) {
+        return NextResponse.json({ success: false, error: 'Unauthorized: Valid session required.' }, { status: 401 });
+      }
       const normalizedEmail = email.trim().toLowerCase();
       let match = data.requests.find(r => r.email.trim().toLowerCase() === normalizedEmail);
 
@@ -175,19 +196,35 @@ export async function POST(req: Request) {
 
     // 1. Submit Request for Early Access
     if (action === 'request') {
-      if (!email || !email.includes('@')) {
+      if (!isValidEmail(email)) {
         return NextResponse.json({ error: 'Valid email is required' }, { status: 400 });
       }
 
       const normalizedEmail = email.trim().toLowerCase();
       const existingIdx = data.requests.findIndex(r => r.email.trim().toLowerCase() === normalizedEmail);
 
+      // Prevent unauthenticated callers from overwriting an existing applicant's record (T-003)
+      if (existingIdx >= 0) {
+        const isAdmin = verifyAdminRequest(req);
+        let isAuthedOwner = false;
+        try {
+          const session = await auth();
+          if (session?.userId) isAuthedOwner = true;
+        } catch (_) {}
+        if (!isAdmin && !isAuthedOwner) {
+          return NextResponse.json(
+            { error: 'An early access request for this email already exists.' },
+            { status: 409 }
+          );
+        }
+      }
+
       const newRecord: EarlyAccessRecord = {
         id: existingIdx >= 0 ? data.requests[existingIdx].id : `req_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        name: name?.trim() || 'Candidate',
+        name: sanitizeInput(name)?.slice(0, 120) || 'Candidate',
         email: normalizedEmail,
-        targetRole: targetRole?.trim() || 'Software Professional',
-        purpose: purpose?.trim() || 'Automated job search with tailored ATS resumes.',
+        targetRole: sanitizeInput(targetRole)?.slice(0, 120) || 'Software Professional',
+        purpose: sanitizeInput(purpose)?.slice(0, 500) || 'Automated job search with tailored ATS resumes.',
         status: existingIdx >= 0 ? data.requests[existingIdx].status : 'pending',
         createdAt: existingIdx >= 0 ? data.requests[existingIdx].createdAt : new Date().toISOString()
       };
@@ -252,6 +289,12 @@ export async function POST(req: Request) {
 
     // 2. Admin Action: Approve / Reject
     if (action === 'approve' || action === 'reject') {
+      if (!verifyAdminRequest(req)) {
+        return NextResponse.json(
+          { success: false, error: 'Unauthorized: Administrator access token required.' },
+          { status: 401 }
+        );
+      }
       if (!requestId) {
         return NextResponse.json({ error: 'requestId is required' }, { status: 400 });
       }

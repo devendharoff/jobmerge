@@ -4,7 +4,7 @@ import { CanonicalResume } from "./deterministicExtractor/types";
 
 // In-memory resume store fallback with bounded LRU eviction to prevent Out-Of-Memory (OOM) under 1,000+ concurrent users
 const MAX_IN_MEMORY_RESUMES = 150;
-const inMemoryResumes = new Map<string, { resume: CanonicalResume; buffer: Buffer; fileName: string; timestamp: number }>();
+const inMemoryResumes = new Map<string, { resume: CanonicalResume; buffer: Buffer; fileName: string; timestamp: number; userId?: string }>();
 
 function enforceStoreLimit() {
   while (inMemoryResumes.size >= MAX_IN_MEMORY_RESUMES) {
@@ -28,7 +28,8 @@ export async function saveDeterministicResume(
     resume,
     buffer,
     fileName: resume.metadata.file_name,
-    timestamp: Date.now()
+    timestamp: Date.now(),
+    userId
   });
 
   // 2. Persist to Supabase DB if client is connected
@@ -55,6 +56,22 @@ export async function saveDeterministicResume(
   } catch (err: any) {
     console.warn("[DeterministicDB] Supabase DB write skipped (fallback active):", err.message);
   }
+}
+
+export async function getDeterministicResumeOwner(resumeId: string): Promise<string | null> {
+  const memoryRecord = inMemoryResumes.get(resumeId);
+  if (memoryRecord?.userId) {
+    return memoryRecord.userId;
+  }
+  try {
+    const { data } = await supabase
+      .from("resumes")
+      .select("user_email")
+      .eq("id", resumeId)
+      .single();
+    if (data?.user_email) return data.user_email;
+  } catch (_) {}
+  return null;
 }
 
 export async function getDeterministicResumeById(resumeId: string): Promise<CanonicalResume | null> {

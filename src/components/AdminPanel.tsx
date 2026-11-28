@@ -164,7 +164,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
   const fetchEarlyAccessRequests = async (showNotification = false) => {
     setIsLoadingRequests(true);
     try {
-      const res = await fetch('/api/auto-apply/early-access?all=true');
+      const res = await fetch('/api/auto-apply/early-access?all=true', {
+        headers: getAdminAuthHeaders()
+      });
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data.requests)) {
@@ -453,7 +455,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
     try {
       const res = await fetch('/api/auto-apply/early-access', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...getAdminAuthHeaders() },
         body: JSON.stringify({ action, requestId })
       });
       if (res.ok) {

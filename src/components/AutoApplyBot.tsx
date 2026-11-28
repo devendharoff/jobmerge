@@ -1126,7 +1126,7 @@ export default function AutoApplyBot({
       <div 
         id="jobmerge-sync-auth" 
         style={{ display: 'none' }}
-        data-token="jobmerge_vip_token_2026"
+        data-token=""
         data-api-url={typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000'}
         data-user-email={userProfile?.email || ''}
         data-gemini-key=""
