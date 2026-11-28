@@ -224,7 +224,7 @@ export default function SupportChatWidget() {
           </div>
 
           {/* Messages Container */}
-          <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-[#fafbfc]">
+          <div data-lenis-prevent className="flex-1 p-4 overflow-y-auto space-y-3 bg-[#fafbfc]">
             {messages.map((m) => (
               <div
                 key={m.id}

@@ -1216,12 +1216,19 @@ export default function App() {
 
     if (typeof window !== 'undefined') {
       const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get('career') || urlParams.get('tab') === 'CareerPaths') {
+      const requestedTab = urlParams.get('tab');
+      if (urlParams.get('career') || requestedTab === 'CareerPaths') {
         setActiveScreen('CareerPaths');
         setActiveDashboardTab('CareerPaths');
-      } else if (urlParams.get('portfolios') || urlParams.get('tab') === 'Portfolios') {
+      } else if (urlParams.get('portfolios') || requestedTab === 'Portfolios') {
         setActiveScreen('Portfolios');
         setActiveDashboardTab('Portfolios');
+      } else if (requestedTab === 'ReadmeStudio') {
+        setActiveScreen('ReadmeStudio');
+        setActiveDashboardTab('ReadmeStudio');
+      } else if (requestedTab === 'FindJobs' || requestedTab === 'ResumeScoreChecker' || requestedTab === 'AutoApply') {
+        setActiveScreen('Dashboard');
+        setActiveDashboardTab(requestedTab);
       } else if (urlParams.get('admin') === 'true' || window.location.hash === '#admin') {
         setActiveScreen('AdminSignIn');
       }
