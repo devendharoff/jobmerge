@@ -2,13 +2,77 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { ClerkProvider } from '@clerk/nextjs';
 import './globals.css';
+import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: "JobMerge - Smart Job Aggregator & AI Resume Reviewer",
-  description: "JobMerge - Aggregating the world's best software engineering, design, and analytics opportunities from LinkedIn, Upstock, Indeed, Glassdoor and 50+ platforms with smart AI resume scanner matching.",
-  keywords: "jobs, job aggregator, software engineer, product designer, data analyst, AI resume scanner, resume optimizer, salary trends",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'JobMerge — AI Job Search, Portfolio Library, Resume Builder, README Studio & Auto Apply',
+    template: `%s | ${SITE_NAME}`,
+  },
+  description:
+    'JobMerge (jobmerge.in) is your all-in-one job search workspace: explore 50+ job boards, launch from our curated portfolio library, optimize your resume for ATS, generate standout GitHub README files, and automate applications with Auto Apply.',
+  keywords: [
+    'job search',
+    'jobmerge',
+    'jobmerge.in',
+    'AI job search',
+    'job aggregator',
+    'developer portfolio',
+    'portfolio library',
+    'portfolio templates',
+    'resume builder',
+    'ATS resume scanner',
+    'resume score checker',
+    'GitHub README generator',
+    'README templates',
+    'auto apply jobs',
+    'job auto apply Chrome extension',
+  ],
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: 'JobMerge — AI Job Search, Portfolio Library, Resume & Auto Apply',
+    description:
+      'Search jobs across 50+ platforms, browse ready-to-deploy portfolio templates, pass ATS resume checks, build GitHub READMEs, and auto-apply faster.',
+    images: [
+      {
+        url: '/jobmerge-logo.png',
+        width: 1200,
+        height: 630,
+        alt: 'JobMerge — AI Job Search, Portfolio Library, Resume Builder & Auto Apply',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'JobMerge — AI Job Search, Portfolio Library, Resume & Auto Apply',
+    description:
+      'All-in-one job search platform: curated portfolio library, ATS resume scanner, GitHub README studio, and Chrome auto-apply.',
+    images: ['/jobmerge-logo.png'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
   icons: {
     icon: '/jobmerge-icon.svg',
+    apple: '/jobmerge-icon.png',
   },
 };
 
@@ -26,6 +90,8 @@ export default function RootLayout({
   const content = (
     <html lang="en" suppressHydrationWarning>
       <head suppressHydrationWarning>
+        <link rel="alternate" type="text/markdown" href="/llms.txt" title="JobMerge LLM Summary" />
+        <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="JobMerge Full AI Knowledge Base" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Inter:wght@300;400;500;600;700;800;900&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" suppressHydrationWarning />

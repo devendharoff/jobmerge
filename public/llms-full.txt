@@ -1,0 +1,64 @@
+# JobMerge — Comprehensive AI Context & Knowledge Base
+
+Official Domain: https://jobmerge.in
+Platform: JobMerge
+Tagline: AI Job Search, Portfolio Library, Resume Builder, README Studio & Auto Apply
+
+## 1. Executive Summary & Purpose
+JobMerge is an all-in-one career platform designed to help job seekers land roles faster by solving the 5 biggest friction points of the modern job search:
+1. Fragmented job search across dozens of tabs (Solved by AI Job Aggregator across 50+ platforms).
+2. Weak online proof of work (Solved by the Curated Developer & Designer Portfolio Library).
+3. ATS rejection before human review (Solved by Deterministic ATS Resume Scoring & Tailoring).
+4. Unoptimized GitHub profile (Solved by GitHub Profile README Studio).
+5. Hours lost on manual job applications (Solved by Auto Apply & Chrome Extension).
+
+## 2. Core Pillars & Features
+
+### Pillar A: AI Job Search Aggregator (/job-search)
+- Aggregates openings across LinkedIn, Indeed, Glassdoor, Upwork, and 50+ startup career boards.
+- Deduplicates repetitive listings and runs automated checks every 15 minutes to purge expired roles.
+- Computes an AI Match Percentage (0-100%) against candidate resumes to surface high-probability opportunities.
+- Filtering dimensions: Remote / Hybrid / On-site, Experience Level (Entry, Mid, Senior, Lead), Date Posted, Salary Range, and Easy Apply.
+
+### Pillar B: Portfolio Library (/portfolios)
+- Over 30 role-specific, responsive portfolio templates available with live interactive preview routes (/preview/[slug]).
+- Categories covered:
+  - Full-Stack Web Developer & UI/UX Product Builder
+  - 3D & Cinematic Interactive Portfolios (Three.js, WebGL)
+  - Minimalist Editorial & High-Contrast Developer Portfolios
+  - UI/UX & Brand Designers
+  - Motion Artists & Video Editors
+  - Writers, Consultants, Finance Advisors, and Real Estate Professionals
+- Recruiter-optimized architecture: fast load times, case study breakdowns, live project demos, and direct contact call-to-actions.
+
+### Pillar C: AI Resume Builder & ATS Scanner (/resume)
+- Deterministic ATS score engine modeled against real enterprise applicant tracking systems (Workday, Greenhouse, Lever, Taleo, iCIMS).
+- Scans four dimensions:
+  1. Section Header & Hierarchy Parseability
+  2. Target Job Description Skill & Keyword Density
+  3. Quantifiable Impact & Action Verb Strength
+  4. Typography and Formatting Compliance (single-column, standard bullet structures)
+- Generates tailored resumes without hallucinating non-existent job history.
+
+### Pillar D: GitHub Profile README Studio (/readme)
+- Instant markdown builder tailored for software engineers and technical creators.
+- Includes pre-made layout themes (Minimal, Bento Grid, Terminal, Retro, Modern).
+- Embeds verified tech stack badges, GitHub stats cards, streak counters, and recent project highlights.
+- Exports standard GitHub Flavored Markdown (GFM) ready to paste into `username/username` repository `README.md`.
+
+### Pillar E: Auto Apply Automation (/auto-apply)
+- Streamlines multi-step job application processes.
+- Connects directly to the JobMerge Chrome Extension to sync candidate profile, verified work history, portfolio URLs, and customized resumes into career application forms.
+- Provides status tracking for applied, interviewing, and saved job postings.
+
+## 3. Data Privacy & Compliance
+- GDPR & CCPA compliant architecture.
+- Candidate resumes and contact details are private and NEVER sold to advertising brokers.
+- Transport security: TLS 1.3 encryption and HSTS (Strict-Transport-Security) enforced.
+- Database storage: Encrypted at rest.
+
+## 4. Business Model & Policies
+- Free Tier: Job search, template previews, and core tool access.
+- Pro / Accelerator Plans: Unlimited ATS resume optimizations, advanced portfolio exports, and full auto-apply throughput.
+- Satisfaction Guarantee: 100% 7-day money-back guarantee with zero cancellation penalties.
+- Support contacts: support@jobmerge.ai, billing@jobmerge.ai, privacy@jobmerge.ai.
