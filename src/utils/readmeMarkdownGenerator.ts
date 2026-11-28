@@ -1,4 +1,5 @@
 import { ReadmeProfileData, ReadmeTemplate, ReadmeTheme } from '../types/readmeStudio';
+import { sanitizeUrl, sanitizeHtmlForPreview } from './security';
 
 // Helper to sanitize text for markdown tables and headers
 const sanitize = (text: string) => (text || '').replace(/[<>`*_[\]|]/g, '').trim();
@@ -85,7 +86,7 @@ export function customizeTemplateMarkdown(
 
   const hostOrigin = typeof window !== 'undefined' && window.location.origin 
     ? window.location.origin 
-    : 'https://jobmerge.ai';
+    : 'https://jobmerge.in';
 
   // 1. Clean and normalize all GitSkins API URLs
   result = result.replace(/https:\/\/(?:www\.)?gitskins\.com\/api\/(?:section|readme-reference)\/[a-zA-Z0-9_\-]+[^"'\s>]*/g, (matchedUrl) => {
@@ -200,6 +201,11 @@ export function customizeTemplateMarkdown(
     result = result.replace(/>258</g, `>${profile.totalRepos.toLocaleString()}<`);
     result = result.replace(/258 public repositories/g, `${profile.totalRepos} public repositories`);
   }
+
+  // Replace external website attribution links with jobmerge.in
+  result = result.replace(/https?:\/\/(?:www\.)?gitskins\.com(?!(?:\/api\/))[^\s"'>)]*/gi, 'https://jobmerge.in');
+  result = result.replace(/>GitSkins</gi, '>JobMerge<');
+  result = result.replace(/\bby GitSkins\b/gi, 'by JobMerge');
 
   return result;
 }
@@ -385,13 +391,20 @@ export function renderReadmeToHtml(markdown: string, isDark: boolean = true): st
   html = html.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '<em>$1</em>');
 
   // Convert markdown links [text](url) (ignoring ![alt](url))
-  html = html.replace(/(?<!\!)\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer" class="text-emerald-400 hover:underline">$1</a>');
+  html = html.replace(/(?<!\!)\[([^\]]+)\]\(([^)]+)\)/g, (_m, text, url) => {
+    const safeHref = sanitizeUrl(url, '#');
+    return `<a href="${safeHref}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">${text}</a>`;
+  });
 
   // Convert markdown images ![alt](url)
-  html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" class="inline-block rounded max-w-full my-1" />');
+  html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_m, alt, url) => {
+    const safeSrc = sanitizeUrl(url, '');
+    if (!safeSrc || safeSrc === '#') return '';
+    return `<img src="${safeSrc}" alt="${alt.replace(/"/g, '&quot;')}" class="inline-block rounded max-w-full my-1" />`;
+  });
 
   // Convert horizontal rules
   html = html.replace(/^---$/gim, '<hr class="border-slate-800 my-6" />');
 
-  return html;
+  return sanitizeHtmlForPreview(html);
 }

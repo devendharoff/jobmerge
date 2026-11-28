@@ -39,6 +39,60 @@ export function sanitizeInput(input?: string | null): string {
     .trim();
 }
 
+// 2b. Strict Allowlist HTML Sanitizer for Markdown/README Preview (prevents XSS via disallowed tags, event handlers, and dangerous URIs)
+const ALLOWED_PREVIEW_TAGS = new Set([
+  'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'br', 'hr',
+  'strong', 'b', 'em', 'i', 'u', 's', 'code', 'pre', 'blockquote',
+  'ul', 'ol', 'li', 'a', 'img', 'table', 'thead', 'tbody', 'tr', 'th', 'td',
+  'div', 'span', 'sub', 'sup', 'picture', 'source'
+]);
+
+const ALLOWED_PREVIEW_ATTRS = new Set([
+  'class', 'href', 'src', 'srcset', 'alt', 'title',
+  'width', 'height', 'align', 'valign', 'target', 'rel', 'media'
+]);
+
+export function sanitizeHtmlForPreview(html?: string | null): string {
+  if (!html) return '';
+  // First strip dangerous paired containers completely (including their inner text)
+  let cleaned = html
+    .replace(/<(script|iframe|object|embed|style|svg|math|template|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+    .replace(/<(script|iframe|object|embed|style|svg|math|meta|link|base)\b[^>]*\/?>/gi, '');
+
+  // Enforce strict tag and attribute allowlist on remaining HTML tags
+  cleaned = cleaned.replace(/<\/?([a-zA-Z0-9-]+)([^>]*)>/g, (full, rawTag: string, rawAttrs: string) => {
+    const tag = rawTag.toLowerCase();
+    if (!ALLOWED_PREVIEW_TAGS.has(tag)) {
+      return '';
+    }
+    if (full.startsWith('</')) {
+      return `</${tag}>`;
+    }
+    const safeAttrs: string[] = [];
+    const attrRegex = /([a-zA-Z0-9:-]+)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+    let m: RegExpExecArray | null;
+    while ((m = attrRegex.exec(rawAttrs)) !== null) {
+      const attrName = m[1].toLowerCase();
+      if (attrName.startsWith('on') || !ALLOWED_PREVIEW_ATTRS.has(attrName)) {
+        continue;
+      }
+      const rawVal = m[2] ?? m[3] ?? m[4] ?? '';
+      if (attrName === 'href' || attrName === 'src' || attrName === 'srcset') {
+        const cleanVal = sanitizeUrl(rawVal, '#');
+        if (attrName === 'src' && cleanVal === '#') continue;
+        safeAttrs.push(`${attrName}="${cleanVal.replace(/"/g, '&quot;')}"`);
+      } else {
+        safeAttrs.push(`${attrName}="${rawVal.replace(/"/g, '&quot;')}"`);
+      }
+    }
+    const selfClosing = full.endsWith('/>') || tag === 'br' || tag === 'hr' || tag === 'img' || tag === 'source';
+    const attrStr = safeAttrs.length ? ' ' + safeAttrs.join(' ') : '';
+    return selfClosing ? `<${tag}${attrStr} />` : `<${tag}${attrStr}>`;
+  });
+
+  return cleaned;
+}
+
 // 3. Strict RFC-5322 Email Address Validator
 export function isValidEmail(email?: string | null): boolean {
   if (!email) return false;

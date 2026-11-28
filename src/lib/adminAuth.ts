@@ -1,30 +1,51 @@
 import crypto from 'crypto';
 
-export function getAdminCredentials() {
-  const email = (process.env.ADMIN_EMAIL || 'avasarama04@gmail.com').toLowerCase().trim();
-  const password = process.env.ADMIN_PASSWORD || 'admin123';
-  return { email, password };
+export function getAdminCredentials(): { email: string; password: string; tokenSecret: string } | null {
+  const email = (process.env.ADMIN_EMAIL || '').toLowerCase().trim();
+  const password = process.env.ADMIN_PASSWORD || '';
+  if (!email || !password) {
+    return null;
+  }
+  const tokenSecret =
+    process.env.ADMIN_TOKEN_SECRET ||
+    crypto.createHash('sha256').update(`${password}:jobmerge-admin-hmac-v1`).digest('hex');
+  return { email, password, tokenSecret };
 }
 
 export function generateAdminToken(email: string): string {
-  const { password: secret } = getAdminCredentials();
+  const creds = getAdminCredentials();
+  if (!creds) {
+    throw new Error('Admin credentials are not configured.');
+  }
   const timestamp = Date.now();
-  const signature = crypto.createHmac('sha256', secret).update(`${email}:${timestamp}`).digest('hex');
+  const signature = crypto
+    .createHmac('sha256', creds.tokenSecret)
+    .update(`${email}:${timestamp}`)
+    .digest('hex');
   return Buffer.from(JSON.stringify({ email, timestamp, signature })).toString('base64');
 }
 
 export function verifyAdminToken(tokenStr?: string): boolean {
   if (!tokenStr) return false;
   try {
+    const creds = getAdminCredentials();
+    if (!creds) return false;
+
     const raw = Buffer.from(tokenStr, 'base64').toString('utf8');
     const { email, timestamp, signature } = JSON.parse(raw);
-    const { email: adminEmail, password: secret } = getAdminCredentials();
 
-    if (email !== adminEmail) return false;
-    // Expire token after 24 hours
-    if (Date.now() - timestamp > 24 * 60 * 60 * 1000) return false;
+    if (typeof email !== 'string' || typeof timestamp !== 'number' || typeof signature !== 'string') {
+      return false;
+    }
+    if (email !== creds.email) return false;
+    // Expire token after 24 hours (and reject future-dated tokens > 5m)
+    const age = Date.now() - timestamp;
+    if (age < -5 * 60 * 1000 || age > 24 * 60 * 60 * 1000) return false;
 
-    const expectedSig = crypto.createHmac('sha256', secret).update(`${email}:${timestamp}`).digest('hex');
+    const expectedSig = crypto
+      .createHmac('sha256', creds.tokenSecret)
+      .update(`${email}:${timestamp}`)
+      .digest('hex');
     const sigBuf = Buffer.from(signature, 'utf8');
     const expBuf = Buffer.from(expectedSig, 'utf8');
     return sigBuf.length === expBuf.length && crypto.timingSafeEqual(sigBuf, expBuf);
@@ -44,10 +65,5 @@ export function verifyAdminRequest(req: Request): boolean {
     token = adminKey.trim();
   }
 
-  const { password: adminPass } = getAdminCredentials();
-  const passBuf = Buffer.from(token || '');
-  const expBuf = Buffer.from(adminPass);
-  const isDirectPasswordValid = passBuf.length === expBuf.length && crypto.timingSafeEqual(passBuf, expBuf);
-
-  return isDirectPasswordValid || verifyAdminToken(token);
+  return verifyAdminToken(token);
 }

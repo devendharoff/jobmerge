@@ -5,24 +5,18 @@ import { checkRateLimit, RATE_LIMIT_PROFILES } from './utils/rateLimiter';
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // 1. Identify Client Identity (IP address or User Token)
+  // 1. Identify Client Identity using platform-trusted IP headers (prevent X-Forwarded-For & Bearer spoofing)
+  const cfIp = request.headers.get('cf-connecting-ip');
+  const realIp = request.headers.get('x-real-ip');
   const forwardedFor = request.headers.get('x-forwarded-for');
-  const realIp = request.headers.get('x-real-ip') || request.headers.get('cf-connecting-ip');
-  const clientIp = forwardedFor ? forwardedFor.split(',')[0].trim() : (realIp || '127.0.0.1');
-
-  const authHeader = request.headers.get('authorization');
-  const userIdentifier = (authHeader && authHeader.startsWith('Bearer ')) 
-    ? authHeader.slice(7).trim() 
-    : clientIp;
+  const clientIp = (cfIp || realIp || (forwardedFor ? forwardedFor.split(',')[0].trim() : '') || '127.0.0.1').trim();
+  const userIdentifier = clientIp;
 
   // 2. Handle Rate Limiting for API Routes
   let rateLimitResult = null;
+  const skipRateLimit = pathname === '/api/health' || pathname === '/api/ping' || pathname.startsWith('/api/readme-image');
 
-  if (pathname.startsWith('/api/')) {
-    // Skip health checks and static image proxy from rate limiting
-    if (pathname === '/api/health' || pathname === '/api/ping' || pathname.startsWith('/api/readme-image')) {
-      return NextResponse.next();
-    }
+  if (pathname.startsWith('/api/') && !skipRateLimit) {
 
     // Determine Rate Limit Profile by endpoint sensitivity
     let profile: { windowMs: number; max: number } = RATE_LIMIT_PROFILES.api;

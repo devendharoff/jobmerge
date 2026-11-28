@@ -302,27 +302,14 @@ export default function App() {
     return DEFAULT_USER;
   });
 
-  // Check if active user is authorized Super Admin (avasarama04@gmail.com)
-  const isAdminUser = userProfile.email === 'avasarama04@gmail.com' || 
-                      (user?.primaryEmailAddress?.emailAddress === 'avasarama04@gmail.com');
+  // Check if active user has a verified admin session or Clerk admin role metadata
+  const isAdminUser =
+    (typeof window !== 'undefined' && Boolean(sessionStorage.getItem('jobmerge_admin_token'))) ||
+    (user?.publicMetadata?.role === 'admin');
 
   const handleAdminQuickLogin = () => {
-    setUserProfile({
-      name: 'Super Admin (avasarama04)',
-      email: 'avasarama04@gmail.com',
-      role: 'Platform Owner',
-      avatarUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDygoxBzgjRmZYQ4uIK-GWpjX_FRMByJYrQaV21iuO5-rVvqyFlrzVyxl_a1Vcm27q1W7sFuhkMlLVR0tTqYVJoQ_mPM9ClMRvetN0pCsTVbfoPUpak2f47mmUgJszUtvyU7xBedtbLVrFoIn914KkawqLINIJSkVz9Ued9DSm94XU2wea25YULzaNxYy7taAF-ScbG7PpLXXO0ds-Nvkdy27DQk0fsT8Ms7bQZIsO0Q25v5WbYfdSQB_bKWY4CWlCAwVzoiGXYg3RJ',
-      skills: ['Admin', 'Supabase', 'Analytics'],
-      experienceYears: 10,
-      desiredSalary: '₹50L PA',
-      resumeText: 'Super Admin Profile',
-      profileCompleteness: 100,
-      plan: 'VIP',
-      usage: { resumesCreated: 100, atsScansUsed: 100, autoAppliesUsed: 500 }
-    });
-    setActiveScreen('Dashboard');
-    setActiveDashboardTab('Admin');
-    showToast('👑 Logged in as Super Admin (avasarama04@gmail.com)');
+    setActiveScreen('AdminDashboard');
+    showToast('🔐 Enter administrator credentials to continue.');
   };
   const [jobs, setJobs] = useState<Job[]>(INITIAL_JOBS);
   const [selectedJob, setSelectedJob] = useState<Job>(INITIAL_JOBS[0]);
@@ -651,8 +638,7 @@ export default function App() {
   // Auto-navigate signed-in candidate straight to Dashboard (or AdminDashboard)
   useEffect(() => {
     if (isSignedIn && (activeScreen === 'SignIn' || activeScreen === 'SignUp')) {
-      const email = user?.primaryEmailAddress?.emailAddress || '';
-      if (email === 'avasarama04@gmail.com') {
+      if (user?.publicMetadata?.role === 'admin') {
         setActiveScreen('AdminDashboard');
         showToast(`👑 Welcome back, Super Admin!`);
       } else {
@@ -3697,7 +3683,7 @@ export default function App() {
       <div 
         id="jobmerge-sync-auth" 
         style={{ display: 'none' }}
-        data-token="jobmerge_vip_token_2026"
+        data-token=""
         data-api-url={typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000'}
         data-user-email={userProfile?.email || ''}
         data-gemini-key=""

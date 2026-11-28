@@ -56,12 +56,12 @@ DO $$ BEGIN
   DROP POLICY IF EXISTS "Users can manage their own ATS scans" ON public.ats_scans;
   CREATE POLICY "Users can manage their own ATS scans"
     ON public.ats_scans FOR ALL
-    USING (user_email = (auth.jwt()->>'email') OR (auth.jwt()->>'email' = 'avasarama04@gmail.com'))
-    WITH CHECK (user_email = (auth.jwt()->>'email') OR (auth.jwt()->>'email' = 'avasarama04@gmail.com'));
+    USING (user_email = (auth.jwt()->>'email') OR (auth.jwt()->'app_metadata'->>'role' = 'admin'))
+    WITH CHECK (user_email = (auth.jwt()->>'email') OR (auth.jwt()->'app_metadata'->>'role' = 'admin'));
 
   DROP POLICY IF EXISTS "Users can manage their own custom JDs" ON public.custom_job_descriptions;
   CREATE POLICY "Users can manage their own custom JDs"
     ON public.custom_job_descriptions FOR ALL
-    USING (user_email = (auth.jwt()->>'email') OR (auth.jwt()->>'email' = 'avasarama04@gmail.com'))
-    WITH CHECK (user_email = (auth.jwt()->>'email') OR (auth.jwt()->>'email' = 'avasarama04@gmail.com'));
+    USING (user_email = (auth.jwt()->>'email') OR (auth.jwt()->'app_metadata'->>'role' = 'admin'))
+    WITH CHECK (user_email = (auth.jwt()->>'email') OR (auth.jwt()->'app_metadata'->>'role' = 'admin'));
 END $$;

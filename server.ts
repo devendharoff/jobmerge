@@ -30,7 +30,7 @@ const execAsync = promisify(exec);
 import { parsePdfBuffer, parseDocx, detectFileType, extractProfileFromText, normalizeSkills } from "./services/resumeParser.js";
 import { runDeterministicExtractionEngine } from "./services/deterministicExtractor/engine.js";
 import { classifyResumeText } from "./src/utils/resumeClassifier.js";
-import { saveDeterministicResume, getDeterministicResumeById, getDeterministicResumeRaw, reprocessDeterministicResume, updateDeterministicResume } from "./services/deterministicDb.js";
+import { saveDeterministicResume, getDeterministicResumeById, getDeterministicResumeRaw, getDeterministicResumeOwner, reprocessDeterministicResume, updateDeterministicResume } from "./services/deterministicDb.js";
 import { createJob, getJobByResumeId, processExtractionJobAsync } from "./services/extractionJobManager.js";
 import { calculateTraceableJobScore } from "./services/scoring/scoringEngine.js";
 import { generateSmartResumeTailoring } from "./services/tailoring/tailoringEngine.js";
@@ -42,6 +42,7 @@ import {
 } from "./services/tailoring/sectionEnhancer.js";
 import { extractKeywordsFromJD } from "./services/jdAnalyzer.js";
 import { createClient } from "@supabase/supabase-js";
+import { verifyToken } from "@clerk/backend";
 import { 
   getUserGovernance, 
   getAllUserGovernances, 
@@ -85,12 +86,27 @@ app.use(compression({
   threshold: 512
 }));
 
-// Security Headers Middleware
+// Security Headers + Same-Origin CSRF Defense for Cookie-Authenticated Mutations
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "SAMEORIGIN");
   res.setHeader("X-XSS-Protection", "1; mode=block");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+
+  if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method) && req.headers.cookie?.includes("__session=")) {
+    const origin = req.headers.origin;
+    const host = req.headers.host;
+    if (origin && host) {
+      try {
+        const originHost = new URL(origin).host;
+        if (originHost !== host) {
+          return res.status(403).json({ error: "Forbidden: Cross-origin cookie mutation blocked." });
+        }
+      } catch {
+        return res.status(403).json({ error: "Forbidden: Invalid Origin header." });
+      }
+    }
+  }
   next();
 });
 
@@ -188,18 +204,20 @@ app.post("/api/create-order", paymentLimiter, async (req, res) => {
     }
 
     // Defensive Price Tampering Validation:
-    // If a plan tier is specified, verify amount strictly matches server catalog
-    if (planTier && AUTHORIZED_PLAN_PRICES[planTier]) {
-      const expectedAmount = AUTHORIZED_PLAN_PRICES[planTier];
-      if (Math.round(amount) !== expectedAmount) {
-        console.warn(`Price tampering attempt detected! Provided: ${amount}, Expected: ${expectedAmount} for tier: ${planTier}`);
-        return res.status(400).json({ 
-          error: "Invalid transaction amount. Payment amount does not match authorized plan tier pricing." 
-        });
-      }
+    // Require a valid authorized planTier and verify amount strictly matches server catalog
+    if (!planTier || typeof planTier !== 'string' || !AUTHORIZED_PLAN_PRICES[planTier.trim()]) {
+      return res.status(400).json({
+        error: "Invalid or missing planTier. Payment must reference an authorized plan tier."
+      });
     }
-
-    const tier = (planTier && typeof planTier === 'string') ? planTier.trim() : "Pro";
+    const tier = planTier.trim();
+    const expectedAmount = AUTHORIZED_PLAN_PRICES[tier];
+    if (Math.round(amount) !== expectedAmount) {
+      console.warn(`Price tampering attempt detected! Provided: ${amount}, Expected: ${expectedAmount} for tier: ${tier}`);
+      return res.status(400).json({ 
+        error: "Invalid transaction amount. Payment amount does not match authorized plan tier pricing." 
+      });
+    }
 
     const options = {
       amount: Math.round(amount),
@@ -234,13 +252,20 @@ app.post("/api/verify-payment", paymentLimiter, async (req, res) => {
   try {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature, planTier } = req.body;
 
+    if (!razorpayKeySecret) {
+      return res.status(503).json({ error: "Payment verification service is not configured." });
+    }
+
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
       return res.status(400).json({ error: "Missing required payment verification fields" });
     }
 
     // Sanitize and validate plan tier
     const validTiers = Object.keys(AUTHORIZED_PLAN_PRICES);
-    const verifiedPlan = (planTier && validTiers.includes(planTier)) ? planTier : "Pro";
+    const verifiedPlan = (planTier && validTiers.includes(planTier)) ? planTier : null;
+    if (!verifiedPlan) {
+      return res.status(400).json({ error: "Invalid planTier specified." });
+    }
 
     const body = razorpay_order_id + "|" + razorpay_payment_id;
     const expectedSignature = crypto
@@ -255,6 +280,25 @@ app.post("/api/verify-payment", paymentLimiter, async (req, res) => {
       crypto.timingSafeEqual(expectedBuffer, receivedBuffer);
 
     if (isSignatureValid) {
+      // Server-side Razorpay order verification: confirm order is actually paid and amount matches planTier
+      const expectedAmount = AUTHORIZED_PLAN_PRICES[verifiedPlan];
+      try {
+        const order = await razorpayInstance.orders.fetch(razorpay_order_id);
+        if (!order || order.status !== 'paid' || Number(order.amount) !== expectedAmount) {
+          console.warn(`Razorpay order verification mismatch: status=${order?.status}, amount=${order?.amount}, expected=${expectedAmount}`);
+          return res.status(400).json({
+            success: false,
+            error: "Order payment status or amount does not match authorized plan tier."
+          });
+        }
+      } catch (fetchErr: any) {
+        console.error("Razorpay order fetch failed:", fetchErr?.message || fetchErr);
+        return res.status(502).json({
+          success: false,
+          error: "Unable to verify order status with payment gateway."
+        });
+      }
+
       console.log(`Razorpay Signature Match! Order: ${razorpay_order_id}, Payment: ${razorpay_payment_id}`);
       return res.json({
         success: true,
@@ -1448,9 +1492,34 @@ ${text.slice(0, 10000)}
 
 // ── DETERMINISTIC RESUME EXTRACTION API ENDPOINTS (NO LLM / NO AI) ───
 
+// Helper: Verify ownership of a deterministic resume job or stored record
+async function checkResumeOwnership(
+  resumeId: string,
+  session: { userId: string; email?: string } | null,
+  isAdmin: boolean
+): Promise<boolean> {
+  if (isAdmin) return true;
+  if (!session) return false;
+  const job = getJobByResumeId(resumeId);
+  if (job?.userId) {
+    return job.userId === session.userId || (Boolean(session.email) && job.userId.toLowerCase() === session.email);
+  }
+  const dbOwner = await getDeterministicResumeOwner(resumeId);
+  if (dbOwner) {
+    return dbOwner === session.userId || (Boolean(session.email) && dbOwner.toLowerCase() === session.email);
+  }
+  return true;
+}
+
 // POST /api/resumes - Upload file & queue asynchronous extraction job (Returns immediately)
 app.post("/api/resumes", async (req, res) => {
   try {
+    const session = await authenticateUserRequest(req);
+    const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
+    const isAdmin = verifyAdminRequest(webReq);
+    if (!session && !isAdmin) {
+      return res.status(401).json({ error: "Unauthorized: Valid user session required." });
+    }
     const { resumeFile, fileName, userId } = req.body;
 
     if (!resumeFile) {
@@ -1477,7 +1546,7 @@ app.post("/api/resumes", async (req, res) => {
       });
     }
 
-    const job = createJob(safeFileName, buffer, userId);
+    const job = createJob(safeFileName, buffer, session?.userId || userId);
 
     // Synchronously execute extraction pipeline (takes <100ms) to ensure full completion in Vercel Serverless environment
     await processExtractionJobAsync(job.resumeId, buffer);
@@ -1507,7 +1576,16 @@ app.post("/api/resumes", async (req, res) => {
 // GET /api/resumes/:id/status - Status API Endpoint with progressive data
 app.get("/api/resumes/:id/status", async (req, res) => {
   try {
+    const session = await authenticateUserRequest(req);
+    const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
+    const isAdmin = verifyAdminRequest(webReq);
+    if (!session && !isAdmin) {
+      return res.status(401).json({ error: "Unauthorized: Valid user session required." });
+    }
     const resumeId = req.params.id;
+    if (!(await checkResumeOwnership(resumeId, session, isAdmin))) {
+      return res.status(403).json({ error: "Forbidden: Cross-user resume access denied." });
+    }
     const job = getJobByResumeId(resumeId);
 
     if (!job) {
@@ -1573,7 +1651,16 @@ app.get("/api/resumes/:id/status", async (req, res) => {
 // GET /api/resumes/:id - Get structured extraction or progressive payload
 app.get("/api/resumes/:id", async (req, res) => {
   try {
+    const session = await authenticateUserRequest(req);
+    const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
+    const isAdmin = verifyAdminRequest(webReq);
+    if (!session && !isAdmin) {
+      return res.status(401).json({ error: "Unauthorized: Valid user session required." });
+    }
     const resumeId = req.params.id;
+    if (!(await checkResumeOwnership(resumeId, session, isAdmin))) {
+      return res.status(403).json({ error: "Forbidden: Cross-user resume access denied." });
+    }
     const job = getJobByResumeId(resumeId);
 
     if (job) {
@@ -1604,7 +1691,16 @@ app.get("/api/resumes/:id", async (req, res) => {
 // POST /api/resumes/:id/reprocess - Reprocess extraction engine
 app.post("/api/resumes/:id/reprocess", async (req, res) => {
   try {
+    const session = await authenticateUserRequest(req);
+    const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
+    const isAdmin = verifyAdminRequest(webReq);
+    if (!session && !isAdmin) {
+      return res.status(401).json({ error: "Unauthorized: Valid user session required." });
+    }
     const resumeId = req.params.id;
+    if (!(await checkResumeOwnership(resumeId, session, isAdmin))) {
+      return res.status(403).json({ error: "Forbidden: Cross-user resume access denied." });
+    }
     const freshResume = await reprocessDeterministicResume(resumeId);
 
     if (!freshResume) {
@@ -1623,7 +1719,16 @@ app.post("/api/resumes/:id/reprocess", async (req, res) => {
 // GET /api/resumes/:id/raw - Get raw document information & blocks
 app.get("/api/resumes/:id/raw", async (req, res) => {
   try {
+    const session = await authenticateUserRequest(req);
+    const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
+    const isAdmin = verifyAdminRequest(webReq);
+    if (!session && !isAdmin) {
+      return res.status(401).json({ error: "Unauthorized: Valid user session required." });
+    }
     const resumeId = req.params.id;
+    if (!(await checkResumeOwnership(resumeId, session, isAdmin))) {
+      return res.status(403).json({ error: "Forbidden: Cross-user resume access denied." });
+    }
     const rawData = await getDeterministicResumeRaw(resumeId);
 
     if (!rawData) {
@@ -1639,7 +1744,16 @@ app.get("/api/resumes/:id/raw", async (req, res) => {
 // PUT /api/resumes/:id - Update structured fields (User Edit)
 app.put("/api/resumes/:id", async (req, res) => {
   try {
+    const session = await authenticateUserRequest(req);
+    const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
+    const isAdmin = verifyAdminRequest(webReq);
+    if (!session && !isAdmin) {
+      return res.status(401).json({ error: "Unauthorized: Valid user session required." });
+    }
     const resumeId = req.params.id;
+    if (!(await checkResumeOwnership(resumeId, session, isAdmin))) {
+      return res.status(403).json({ error: "Forbidden: Cross-user resume access denied." });
+    }
     const updatedResume = req.body;
 
     const success = updateDeterministicResume(resumeId, updatedResume);
@@ -1653,12 +1767,50 @@ app.put("/api/resumes/:id", async (req, res) => {
   }
 });
 
+// User Session Verification Helper (Clerk JWT via Authorization Bearer or __session cookie)
+async function authenticateUserRequest(req: express.Request): Promise<{ userId: string; email?: string } | null> {
+  const secretKey = process.env.CLERK_SECRET_KEY;
+  if (!secretKey) return null;
+
+  let token = "";
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    token = authHeader.slice(7).trim();
+  } else if (req.headers.cookie) {
+    const match = req.headers.cookie.match(/(?:^|;\s*)__session=([^;]+)/);
+    if (match) token = decodeURIComponent(match[1]);
+  }
+  if (!token) return null;
+
+  try {
+    const payload = await verifyToken(token, { secretKey });
+    if (!payload?.sub) return null;
+    const email = (payload as any).email || (payload as any).primary_email_address;
+    return {
+      userId: payload.sub,
+      email: typeof email === "string" ? email.toLowerCase().trim() : undefined
+    };
+  } catch {
+    return null;
+  }
+}
+
 // GET /api/resumes/user/:email - Retrieve all resumes from Supabase for a user
 app.get("/api/resumes/user/:email", async (req, res) => {
   try {
     const userEmail = req.params.email;
     if (!userEmail) {
       return res.status(400).json({ error: "Missing user email parameter." });
+    }
+
+    const session = await authenticateUserRequest(req);
+    const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
+    const isAdmin = verifyAdminRequest(webReq);
+    if (!session && !isAdmin) {
+      return res.status(401).json({ error: "Unauthorized: Valid user session required." });
+    }
+    if (session?.email && session.email !== userEmail.toLowerCase().trim() && !isAdmin) {
+      return res.status(403).json({ error: "Forbidden: Cross-user resume access denied." });
     }
 
     if (!supabase) {
@@ -1709,6 +1861,16 @@ app.post("/api/resumes/save", async (req, res) => {
     const { resume, userEmail } = req.body;
     if (!resume || !userEmail) {
       return res.status(400).json({ error: "Missing required resume or userEmail parameters." });
+    }
+
+    const session = await authenticateUserRequest(req);
+    const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
+    const isAdmin = verifyAdminRequest(webReq);
+    if (!session && !isAdmin) {
+      return res.status(401).json({ error: "Unauthorized: Valid user session required." });
+    }
+    if (session?.email && session.email !== String(userEmail).toLowerCase().trim() && !isAdmin) {
+      return res.status(403).json({ error: "Forbidden: Cannot save resume for another user." });
     }
 
     if (!supabase) {
@@ -1780,8 +1942,22 @@ app.delete("/api/resumes/delete/:id", async (req, res) => {
     const resumeId = req.params.id;
     if (!resumeId) return res.status(400).json({ error: "Missing resume id." });
 
+    const session = await authenticateUserRequest(req);
+    const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
+    const isAdmin = verifyAdminRequest(webReq);
+    if (!session && !isAdmin) {
+      return res.status(401).json({ error: "Unauthorized: Valid user session required." });
+    }
+
     if (!supabase) {
       return res.status(503).json({ error: "Supabase client not initialized." });
+    }
+
+    if (!isAdmin && session?.email) {
+      const { data: existing } = await supabase.from("resumes").select("user_email").eq("id", resumeId).maybeSingle();
+      if (existing && existing.user_email && existing.user_email.toLowerCase().trim() !== session.email) {
+        return res.status(403).json({ error: "Forbidden: Cannot delete another user's resume." });
+      }
     }
 
     const { error } = await supabase.from("resumes").delete().eq("id", resumeId);
@@ -2227,7 +2403,11 @@ app.get("/api/auto-apply/early-access", async (req, res) => {
     const email = req.query.email as string;
     const getAll = req.query.all === "true";
 
-    if (getAll) {
+    if (getAll || !email) {
+      const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
+      if (!verifyAdminRequest(webReq)) {
+        return res.status(401).json({ success: false, error: "Unauthorized: Administrator access token required." });
+      }
       // Merge with Supabase profiles having early access overrides
       if (supabase) {
         try {
@@ -2262,7 +2442,16 @@ app.get("/api/auto-apply/early-access", async (req, res) => {
     }
 
     if (email) {
+      const session = await authenticateUserRequest(req);
+      const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
+      const isAdmin = verifyAdminRequest(webReq);
+      if (!session && !isAdmin) {
+        return res.status(401).json({ success: false, error: "Unauthorized: Valid session required." });
+      }
       const normalized = email.trim().toLowerCase();
+      if (session?.email && normalized !== session.email && !isAdmin) {
+        return res.status(403).json({ success: false, error: "Forbidden: Cross-user early-access lookup denied." });
+      }
       let match = requests.find((r: any) => r.email?.toLowerCase() === normalized);
 
       // Check Supabase profiles in real time
@@ -2319,6 +2508,14 @@ app.post("/api/auto-apply/early-access", async (req, res) => {
 
       const normalized = email.trim().toLowerCase();
       const existingIdx = data.requests.findIndex(r => r.email?.toLowerCase() === normalized);
+
+      if (existingIdx >= 0) {
+        const session = await authenticateUserRequest(req);
+        const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
+        if (!session && !verifyAdminRequest(webReq)) {
+          return res.status(409).json({ error: "An early access request for this email already exists." });
+        }
+      }
 
       const record = {
         id: existingIdx >= 0 ? data.requests[existingIdx].id : `req_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -2383,6 +2580,10 @@ app.post("/api/auto-apply/early-access", async (req, res) => {
     }
 
     if (action === "approve" || action === "reject") {
+      const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
+      if (!verifyAdminRequest(webReq)) {
+        return res.status(401).json({ success: false, error: "Unauthorized: Administrator access token required." });
+      }
       const match = data.requests.find(r => r.id === requestId);
       if (!match) return res.status(404).json({ error: "Request not found" });
 
@@ -2875,58 +3076,26 @@ function broadcastAdminEvent(event: any) {
   });
 }
 
-// Admin Authentication & Session Management
-function generateAdminToken(email: string): string {
-  const secret = process.env.ADMIN_PASSWORD || "admin123";
-  const timestamp = Date.now();
-  const signature = crypto.createHmac("sha256", secret).update(`${email}:${timestamp}`).digest("hex");
-  return Buffer.from(JSON.stringify({ email, timestamp, signature })).toString("base64");
-}
-
-function verifyAdminToken(tokenStr?: string): boolean {
-  if (!tokenStr) return false;
-  try {
-    const raw = Buffer.from(tokenStr, "base64").toString("utf8");
-    const { email, timestamp, signature } = JSON.parse(raw);
-    const secret = process.env.ADMIN_PASSWORD || "admin123";
-    const adminEmail = (process.env.ADMIN_EMAIL || "avasarama04@gmail.com").toLowerCase().trim();
-
-    if (email !== adminEmail) return false;
-    // Expire token after 24 hours
-    if (Date.now() - timestamp > 24 * 60 * 60 * 1000) return false;
-
-    const expectedSig = crypto.createHmac("sha256", secret).update(`${email}:${timestamp}`).digest("hex");
-    const sigBuf = Buffer.from(signature, "utf8");
-    const expBuf = Buffer.from(expectedSig, "utf8");
-    return sigBuf.length === expBuf.length && crypto.timingSafeEqual(sigBuf, expBuf);
-  } catch {
-    return false;
-  }
-}
+// Admin Authentication & Session Management (delegated to shared hardened module)
+import {
+  getAdminCredentials,
+  generateAdminToken,
+  verifyAdminToken,
+  verifyAdminRequest
+} from "./src/lib/adminAuth.js";
 
 export const adminAuthMiddleware = (req: express.Request, res: express.Response, next: express.NextFunction) => {
-  const authHeader = req.headers.authorization;
-  const adminKey = req.headers["x-admin-key"] as string | undefined;
+  const webReq = new Request("http://localhost", {
+    headers: req.headers as Record<string, string>
+  });
 
-  let token = "";
-  if (authHeader && authHeader.startsWith("Bearer ")) {
-    token = authHeader.slice(7).trim();
-  } else if (adminKey) {
-    token = adminKey.trim();
-  }
-
-  const adminPass = process.env.ADMIN_PASSWORD || "admin123";
-  const passBuf = Buffer.from(token || "");
-  const expBuf = Buffer.from(adminPass);
-  const isDirectPasswordValid = passBuf.length === expBuf.length && crypto.timingSafeEqual(passBuf, expBuf);
-
-  if (isDirectPasswordValid || verifyAdminToken(token)) {
+  if (verifyAdminRequest(webReq)) {
     return next();
   }
 
   return res.status(401).json({
     success: false,
-    error: "Unauthorized: Valid administrator authorization token or credentials required."
+    error: "Unauthorized: Valid administrator authorization token required."
   });
 };
 
@@ -2934,8 +3103,11 @@ export const adminAuthMiddleware = (req: express.Request, res: express.Response,
 app.post("/api/admin/login", authLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
-    const adminEmail = (process.env.ADMIN_EMAIL || "avasarama04@gmail.com").toLowerCase().trim();
-    const adminPass = process.env.ADMIN_PASSWORD || "admin123";
+    const creds = getAdminCredentials();
+    if (!creds) {
+      return res.status(503).json({ success: false, error: "Admin authentication is not configured." });
+    }
+    const { email: adminEmail, password: adminPass } = creds;
 
     if (!email || !password) {
       return res.status(400).json({ success: false, error: "Email and password are required." });
@@ -3766,8 +3938,17 @@ app.delete("/api/admin/portfolios", adminAuthMiddleware, async (req, res) => {
 });
 
 // User Subscription & Governance Status Check
-app.get("/api/user/subscription-status", (req, res) => {
-  const email = (req.query.email as string) || '';
+app.get("/api/user/subscription-status", async (req, res) => {
+  const session = await authenticateUserRequest(req);
+  const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
+  const isAdmin = verifyAdminRequest(webReq);
+  if (!session && !isAdmin) {
+    return res.status(401).json({ error: "Unauthorized: Valid user session required." });
+  }
+  const email = ((req.query.email as string) || session?.email || '').toLowerCase().trim();
+  if (session?.email && email && email !== session.email && !isAdmin) {
+    return res.status(403).json({ error: "Forbidden: Cross-user subscription lookup denied." });
+  }
   const gov = getUserGovernance(email);
   return res.json({
     subscribed: gov.plan !== 'Free',
@@ -3780,22 +3961,25 @@ app.get("/api/user/subscription-status", (req, res) => {
   });
 });
 
-app.get("/api/config/keys", (req, res) => {
-  return res.json({
-    geminiApiKey: process.env.VITE_GEMINI_API_KEY || process.env.GEMINI_API_KEY || "",
-    apiToken: "jobmerge_vip_token_2026"
+app.get("/api/config/keys", (_req, res) => {
+  return res.status(410).json({
+    error: "This endpoint has been retired for security reasons."
   });
 });
 
 app.get("/api/user/profile", async (req, res) => {
   try {
-    const authHeader = req.headers.authorization;
-    let emailFromHeader = '';
-    if (authHeader && authHeader.startsWith('Bearer ')) {
-      const token = authHeader.substring(7).trim();
-      if (token.includes('@')) emailFromHeader = token;
+    const session = await authenticateUserRequest(req);
+    const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
+    const isAdmin = verifyAdminRequest(webReq);
+    if (!session && !isAdmin) {
+      return res.status(401).json({ error: "Unauthorized: Valid user session required." });
     }
-    const queryEmail = (req.query.email as string) || emailFromHeader;
+
+    const queryEmail = (req.query.email as string) || session?.email || '';
+    if (session?.email && queryEmail && queryEmail.toLowerCase().trim() !== session.email && !isAdmin) {
+      return res.status(403).json({ error: "Forbidden: Cross-user profile access denied." });
+    }
 
     // Check Supabase profiles table first if available
     if (supabase && queryEmail) {
@@ -4241,10 +4425,8 @@ app.post("/api/auto-apply/sync", async (req, res) => {
 
   if (authHeader && authHeader.startsWith('Bearer ')) {
     const bearer = authHeader.substring(7).trim();
-    if (bearer && bearer !== 'jobmerge_vip_token_2026') {
-      if (bearer.includes('@')) {
-        targetEmail = bearer.toLowerCase();
-      }
+    if (bearer && bearer.includes('@')) {
+      targetEmail = bearer.toLowerCase();
     }
   }
 

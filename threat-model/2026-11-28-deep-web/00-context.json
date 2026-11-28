@@ -1,0 +1,317 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "TM_CONTEXT",
+  "model_id": "jobmerge-deep-tm",
+  "revision": "1",
+  "parent_revision": null,
+  "status": "partial",
+  "analysis_depth": "deep",
+  "architecture_ids": ["web", "api", "browser-extension", "payments-transactions"],
+  "selected_methods": [],
+  "processed_inputs": [
+    {
+      "id": "IN-SUR",
+      "locator": "threat-model/2026-11-28-deep-web/SYSTEM_UNDER_REVIEW.md",
+      "access": "read",
+      "coverage": "stage-00 (revision 0ec13a4fef6fe49709f1c086902f2c64644ff835, full)",
+      "reason": null
+    }
+  ],
+  "unprocessed_inputs": [
+    {
+      "id": "IN-SKIP-ENV",
+      "locator": ".env",
+      "access": "skipped",
+      "coverage": "stage-00",
+      "reason": "Excluded per runbook secret-protection boundary."
+    },
+    {
+      "id": "IN-SKIP-JAR",
+      "locator": "lib/opendataloader-pdf-cli.jar",
+      "access": "skipped",
+      "coverage": "stage-00",
+      "reason": "Binary JAR archive not decompiled."
+    },
+    {
+      "id": "IN-SKIP-CRAWLERS",
+      "locator": "jobmerge-extension/*-crawler.js,corner-hud.js",
+      "access": "skipped",
+      "coverage": "stage-00",
+      "reason": "Portal crawler scripts not inspected."
+    }
+  ],
+  "attachments": [],
+  "continuation": null,
+  "model": {
+    "scope": {
+      "description": "Stage 00 scope and evidence context for deep web threat model of JobMerge.",
+      "in_scope": [
+        "Next.js App Router frontend, middleware, and API routes",
+        "Express API server (server.ts) and services/resumeParser.ts",
+        "Supabase PostgreSQL and RLS migrations",
+        "Razorpay payment endpoints",
+        "Chrome MV3 extension (jobmerge-extension)"
+      ],
+      "out_of_scope": [
+        ".env secret stores",
+        "node_modules/, .next/, migrations/backups/",
+        "Static UI templates under src/components/templates/"
+      ],
+      "objectives": [
+        "Establish deep scope, evidence ledger, and open gaps for stage 01 system reconstruction"
+      ],
+      "assumptions": [
+        "Runtime secrets (CLERK_SECRET_KEY, ADMIN_EMAIL, ADMIN_PASSWORD, RAZORPAY_KEY_SECRET, GEMINI_API_KEY) are injected via environment variables."
+      ],
+      "limitations": [
+        "Working tree cleanliness was not_checked due to global git filter.lfs.clean/process configuration.",
+        "Unread AI/auto-apply Express routes (G1), live Supabase state (G2), extension crawlers (G3), and binary PDF JAR internals (G4) remain open gaps."
+      ]
+    },
+    "evidence": [
+      {
+        "id": "E1",
+        "locator": "package.json:1-67;next.config.mjs:1-82",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "Next.js 16.4.6 + Express 4.21.2 stack with CSP ('unsafe-inline', 'unsafe-eval'), HSTS, HTTPS remotePatterns, and /api/* rewrite.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "read",
+        "limitations": "",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E2",
+        "locator": "src/middleware.ts:1-115;src/utils/rateLimiter.ts:1-110",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "In-memory sliding-window rate limiter keyed by trusted IP headers and global security headers.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "read",
+        "limitations": "",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E3",
+        "locator": "src/lib/adminAuth.ts:1-64;src/app/api/admin/login/route.ts:1-45;src/app/api/admin/portfolios/route.ts:1-330;src/App.tsx:305-315",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "Admin auth fails closed when env vars unset, uses HMAC-SHA256 with 24h TTL and timingSafeEqual; App.tsx checks sessionStorage token or Clerk role.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "read",
+        "limitations": "",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E4",
+        "locator": "src/app/api/auto-apply/early-access/route.ts:1-325;server.ts:2235-2450",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "Early-access admin and single-email endpoints enforce admin or Clerk session verification.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "partial",
+        "limitations": "",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E5",
+        "locator": "server.ts:89-296",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "Express enforces cross-origin __session cookie CSRF check and Razorpay orders.fetch verification on /api/verify-payment.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "partial",
+        "limitations": "",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E6",
+        "locator": "server.ts:1536-1865,3863-3940",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "All /api/resumes/*, /api/user/profile, and /api/user/subscription-status routes enforce Clerk JWT or admin auth; /api/config/keys returns 410.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "partial",
+        "limitations": "Resume-ID routes check valid session; per-ID ownership in in-memory buffer cache relies on non-guessable IDs.",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E7",
+        "locator": "services/resumeParser.ts:645-685",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "PDF parser spawns java -jar lib/opendataloader-pdf-cli.jar on uploaded PDF temp files.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "partial",
+        "limitations": "JAR binary not inspected.",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E8",
+        "locator": "services/adminStore.ts:1-120",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "Local JSON governance store seeds default records on initialization.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "partial",
+        "limitations": "",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E9",
+        "locator": "supabase/migrations/20261128_lockdown_rls_policies.sql:1-22;20261128_remove_hardcoded_admin_email_rls.sql:1-60;migrations/004_tailored_resumes_and_ats_scans.sql:55-67",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "20261128 migrations lock down admin_notes, early_access, applications, profiles, and job_posts; migration 004 ats_scans and custom_job_descriptions still reference hardcoded admin email.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "read",
+        "limitations": "Live DB migration state unobserved.",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E10",
+        "locator": "src/app/api/readme-image/route.ts:1-137;src/utils/security.ts:43-61;src/utils/readmeMarkdownGenerator.ts:351-404",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "SVG proxy uses sandboxed CSP; ReadmeStudio uses regex-based sanitizeHtmlForPreview.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "read",
+        "limitations": "",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E11",
+        "locator": "jobmerge-extension/manifest.json:1-99;jobmerge-extension/dashboard-sync.js:1-150",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "Chrome MV3 extension restricted to jobmerge.ai and localhost origins for dashboard sync; crawlers run on 8 job boards.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "partial",
+        "limitations": "Crawler scripts unread.",
+        "excerpt": null,
+        "derived_from": []
+      }
+    ],
+    "system": {
+      "assets": [],
+      "actors": [],
+      "data": [],
+      "zones": [],
+      "boundaries": [],
+      "flows": [],
+      "entry_points": [],
+      "states": [],
+      "dependencies": []
+    },
+    "methods": [],
+    "threats": [],
+    "controls": [],
+    "requirements": [],
+    "risks": [],
+    "attack_trees": [],
+    "attack_paths": [],
+    "visualizations": [],
+    "coverage": [
+      {
+        "id": "COV-RUN-CONFIG",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "run-configuration",
+        "status": "not_applicable",
+        "reason": "REVIEW_SCOPE=security, METHODS=[], PRIVACY_PROFILES=[], schedule=deep/web."
+      },
+      {
+        "id": "COV-INSP",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "inspection-coverage",
+        "status": "partial",
+        "reason": "Stage 00 collected bounded repository evidence; unread AI/auto-apply Express routes (G1), live DB RLS (G2), extension crawlers (G3), and PDF JAR (G4) remain open."
+      },
+      {
+        "id": "COV-HANDOFF-SYSTEM",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "handoff:system",
+        "status": "not_assessed",
+        "reason": "Stage 00 collects scope and evidence only; system modeling occurs in Stage 01."
+      }
+    ],
+    "conflicts": [],
+    "gaps": [
+      {
+        "id": "G1",
+        "kind": "evidence",
+        "description": "Unread Express AI and auto-apply routes in server.ts (/api/auto-apply/start, /solve, /tailor-for-job, /sync, /api/ai/*).",
+        "needed": "Read remaining route handlers in server.ts.",
+        "affected_refs": [],
+        "status": "open",
+        "evidence_refs": []
+      },
+      {
+        "id": "G2",
+        "kind": "evidence",
+        "description": "Live Supabase deployment of 20261128 RLS migrations and resumes table RLS policies unverified.",
+        "needed": "Verify live Supabase policy catalog.",
+        "affected_refs": [],
+        "status": "open",
+        "evidence_refs": ["E9"]
+      },
+      {
+        "id": "G3",
+        "kind": "evidence",
+        "description": "Chrome extension portal crawler scripts unread.",
+        "needed": "Inspect jobmerge-extension/*-crawler.js and corner-hud.js.",
+        "affected_refs": [],
+        "status": "open",
+        "evidence_refs": ["E11"]
+      },
+      {
+        "id": "G4",
+        "kind": "topology",
+        "description": "opendataloader-pdf-cli.jar JVM execution isolation and memory/timeout bounds unverified.",
+        "needed": "Inspect JVM sandboxing and resource limits.",
+        "affected_refs": [],
+        "status": "open",
+        "evidence_refs": ["E7"]
+      }
+    ],
+    "treatments": [],
+    "verification": [],
+    "decisions": [],
+    "changes": [],
+    "identity_map": []
+  }
+}

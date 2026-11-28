@@ -1,0 +1,387 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "TM_REPORT",
+  "model_id": "jobmerge-tm",
+  "revision": "1",
+  "parent_revision": null,
+  "status": "complete",
+  "analysis_depth": "quick",
+  "architecture_ids": [
+    "web",
+    "api",
+    "browser-extension",
+    "payments-transactions"
+  ],
+  "selected_methods": [],
+  "processed_inputs": [
+    {
+      "id": "IN-SUR",
+      "locator": "threat-model/2026-11-28-quick/SYSTEM_UNDER_REVIEW.md",
+      "access": "read",
+      "coverage": "selection (revision 0ec13a4fef6fe49709f1c086902f2c64644ff835, full)",
+      "reason": null
+    }
+  ],
+  "unprocessed_inputs": [
+    {
+      "id": "IN-SKIP-ENV",
+      "locator": ".env",
+      "access": "skipped",
+      "coverage": "selection (revision 0ec13a4fef6fe49709f1c086902f2c64644ff835)",
+      "reason": "Excluded per runbook secret-protection boundary."
+    },
+    {
+      "id": "IN-SKIP-SERVER-REST",
+      "locator": "server.ts:306-1564,1861-2214,2436-2874,2971-3762,3906-4284,4316-4434",
+      "access": "skipped",
+      "coverage": "selection (revision 0ec13a4fef6fe49709f1c086902f2c64644ff835)",
+      "reason": "Unread portions of Express server beyond bounded selection pass."
+    },
+    {
+      "id": "IN-SKIP-EXT-CRAWLERS",
+      "locator": "jobmerge-extension/*-crawler.js,corner-hud.js,popup.js",
+      "access": "skipped",
+      "coverage": "selection (revision 0ec13a4fef6fe49709f1c086902f2c64644ff835)",
+      "reason": "Portal crawler scripts not inspected in bounded pass."
+    }
+  ],
+  "attachments": [],
+  "continuation": null,
+  "model": {
+    "scope": {
+      "description": "Architecture selection for JobMerge web application, API backend, Chrome MV3 extension, and Razorpay payment integration.",
+      "in_scope": [
+        "Next.js App Router frontend and API routes",
+        "Express API server (server.ts)",
+        "Supabase PostgreSQL + RLS policies",
+        "Chrome MV3 extension (jobmerge-extension)",
+        "Razorpay payment endpoints"
+      ],
+      "out_of_scope": [
+        ".env secret stores",
+        "node_modules/, .next/, migrations/backups/",
+        "Static UI templates under src/components/templates/"
+      ],
+      "objectives": [
+        "Select primary architecture and bounded secondary architectures for quick threat modeling"
+      ],
+      "assumptions": [
+        "Selection uses read-only repository evidence collected in SYSTEM_UNDER_REVIEW.md"
+      ],
+      "limitations": [
+        "Working tree cleanliness was not_checked because global git filter.lfs.clean/process filters are configured.",
+        "Only quick/web.md full prompt body was read; secondary architecture prompt bodies were not read in full."
+      ]
+    },
+    "evidence": [
+      {
+        "id": "E1",
+        "locator": "package.json:1-67",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "Next.js 16.4.6, Express 4.21.2, Clerk, Supabase, Google GenAI, and Razorpay dependencies.",
+        "status": "observation",
+        "purpose": "description",
+        "access": "read",
+        "limitations": "",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E2",
+        "locator": "next.config.mjs:1-82",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "Configures public Clerk/Supabase env vars, security headers including CSP, HTTPS image remotePatterns, and /api/* rewrite to Express backend.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "read",
+        "limitations": "",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E10",
+        "locator": "server.ts:181-277",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "Razorpay /api/create-order and /api/verify-payment endpoints validate planTier and HMAC-SHA256 signature.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "partial",
+        "limitations": "Surrounding Express routes in server.ts partially read.",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E15",
+        "locator": "jobmerge-extension/manifest.json:1-99",
+        "source_kind": "repository",
+        "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835",
+        "date": "2026-11-28",
+        "statement": "Chrome MV3 extension with dashboard-sync.js on JobMerge/localhost origins and portal crawlers on 8 job boards.",
+        "status": "observation",
+        "purpose": "implementation",
+        "access": "read",
+        "limitations": "",
+        "excerpt": null,
+        "derived_from": []
+      },
+      {
+        "id": "E17",
+        "locator": "C:/Users/deven/grim-prompter/quick/web.md:1-153",
+        "source_kind": "document",
+        "source_revision": "2a94457c7bc63ffbc4a44ea50ae645ab8cee26bf",
+        "date": "2026-10-28",
+        "statement": "Quick Web Threat Analysis prompt body read in full; api.md, browser-extension.md, payments-transactions.md observed in directory listing only.",
+        "status": "observation",
+        "purpose": "description",
+        "access": "read",
+        "limitations": "Secondary prompt bodies not read.",
+        "excerpt": null,
+        "derived_from": []
+      }
+    ],
+    "system": {
+      "assets": [
+        {
+          "id": "A-WEB",
+          "kind": "web_application",
+          "description": "Next.js App Router frontend, middleware, and /api/* handlers",
+          "basis": "observed",
+          "evidence_refs": ["E1", "E2"],
+          "rationale": "Primary browser-facing application and API proxy.",
+          "related_refs": []
+        },
+        {
+          "id": "A-EXPRESS",
+          "kind": "backend_service",
+          "description": "Express API server (server.ts) handling resumes, AI, admin, and Razorpay payments",
+          "basis": "observed",
+          "evidence_refs": ["E1", "E10"],
+          "rationale": "Processes state-changing API operations and external integrations.",
+          "related_refs": []
+        },
+        {
+          "id": "A-EXT",
+          "kind": "browser_extension",
+          "description": "JobMerge Chrome MV3 extension syncing dashboard auth/profile and automating job portal forms",
+          "basis": "observed",
+          "evidence_refs": ["E15"],
+          "rationale": "Bridges web app DOM/localStorage to chrome.storage.local and third-party job portals.",
+          "related_refs": []
+        }
+      ],
+      "actors": [
+        {
+          "id": "ACT-USER",
+          "kind": "human_user",
+          "description": "Authenticated or anonymous candidate using the web app and extension",
+          "basis": "observed",
+          "evidence_refs": ["E1", "E15"],
+          "rationale": "Initiates browser requests, resume uploads, and payments.",
+          "related_refs": []
+        },
+        {
+          "id": "ACT-ADMIN",
+          "kind": "privileged_user",
+          "description": "Platform administrator authenticating via /api/admin/login",
+          "basis": "observed",
+          "evidence_refs": ["E1"],
+          "rationale": "Manages users, notes, early-access approvals, and portfolio templates.",
+          "related_refs": []
+        }
+      ],
+      "data": [],
+      "zones": [
+        {
+          "id": "Z-BROWSER",
+          "kind": "client_zone",
+          "description": "User browser and Chrome extension runtime",
+          "basis": "observed",
+          "evidence_refs": ["E2", "E15"],
+          "rationale": "Untrusted client execution boundary.",
+          "related_refs": []
+        },
+        {
+          "id": "Z-SERVER",
+          "kind": "server_zone",
+          "description": "Next.js and Express server runtime",
+          "basis": "observed",
+          "evidence_refs": ["E2", "E10"],
+          "rationale": "Trusted server-side execution boundary.",
+          "related_refs": []
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "B-BROWSER-SERVER",
+          "kind": "trust_boundary",
+          "description": "Browser/Client to Next.js & Express server HTTP boundary",
+          "basis": "observed",
+          "evidence_refs": ["E2", "E10"],
+          "rationale": "All browser requests, cookies, and Bearer tokens cross this boundary.",
+          "related_refs": [],
+          "side_refs": ["Z-BROWSER", "Z-SERVER"],
+          "owner_architecture": "web",
+          "gap_refs": []
+        }
+      ],
+      "flows": [],
+      "entry_points": [],
+      "states": [],
+      "dependencies": []
+    },
+    "methods": [],
+    "threats": [],
+    "controls": [],
+    "requirements": [],
+    "risks": [],
+    "attack_trees": [],
+    "attack_paths": [],
+    "visualizations": [],
+    "coverage": [
+      {
+        "id": "COV-RUN-CONFIG",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "run-configuration",
+        "status": "not_applicable",
+        "reason": "REVIEW_SCOPE=security, METHODS=[], PRIVACY_PROFILES=[], schedule=quick/web."
+      },
+      {
+        "id": "COV-INSP",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "inspection-coverage",
+        "status": "partial",
+        "reason": "Selection inspected SYSTEM_UNDER_REVIEW.md derived from bounded reads of config, auth, Next.js API routes, partial server.ts, Supabase migrations, and extension manifest."
+      },
+      {
+        "id": "COV-ARCH-PRIMARY",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "architecture-primary",
+        "status": "assessed",
+        "reason": "Selected 'web' as primary architecture (E1, E2, E15) because browser request authority, session/admin boundaries, rendered markdown/SVG content, and cache/proxy exposure dominate the system."
+      },
+      {
+        "id": "COV-ARCH-SEC-API",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "architecture-secondary:api",
+        "status": "assessed",
+        "reason": "Secondary 'api' covers Express and Next.js API endpoints across B-BROWSER-SERVER (E10), excluding static UI templates."
+      },
+      {
+        "id": "COV-ARCH-SEC-EXT",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "architecture-secondary:browser-extension",
+        "status": "assessed",
+        "reason": "Secondary 'browser-extension' covers jobmerge-extension DOM/localStorage bridge and portal crawlers (E15)."
+      },
+      {
+        "id": "COV-ARCH-SEC-PAY",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "architecture-secondary:payments-transactions",
+        "status": "assessed",
+        "reason": "Secondary 'payments-transactions' covers Razorpay order creation and signature verification in server.ts (E10)."
+      },
+      {
+        "id": "COV-AVAIL-WEB",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "architecture-availability:web",
+        "status": "assessed",
+        "reason": "C:/Users/deven/grim-prompter/quick/web.md (id: quick/web, last_reviewed: 2026-10-28) read in full (E17)."
+      },
+      {
+        "id": "COV-AVAIL-API",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "architecture-availability:api",
+        "status": "partial",
+        "reason": "C:/Users/deven/grim-prompter/quick/api.md listed in quick/ directory; body not read in selection pass (E17)."
+      },
+      {
+        "id": "COV-AVAIL-EXT",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "architecture-availability:browser-extension",
+        "status": "partial",
+        "reason": "C:/Users/deven/grim-prompter/quick/browser-extension.md listed in quick/ directory; body not read in selection pass (E17)."
+      },
+      {
+        "id": "COV-AVAIL-PAY",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "architecture-availability:payments-transactions",
+        "status": "partial",
+        "reason": "C:/Users/deven/grim-prompter/quick/payments-transactions.md listed in quick/ directory; body not read in selection pass (E17)."
+      },
+      {
+        "id": "COV-EFFORT",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "selection-effort",
+        "status": "assessed",
+        "reason": "Quick web baseline runs one pass over browser/session authority, rendered content, and external resource exposure; deeper follow-up would inspect unread server.ts routes, crawler JS files, and remaining Supabase migrations."
+      },
+      {
+        "id": "COV-HANDOFF-THREATS",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "handoff:threats",
+        "status": "not_assessed",
+        "reason": "Selection mode does not enumerate threats."
+      },
+      {
+        "id": "COV-HANDOFF-TREATMENTS",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "handoff:treatments",
+        "status": "not_assessed",
+        "reason": "Selection mode does not propose treatments."
+      },
+      {
+        "id": "COV-HANDOFF-VERIF",
+        "target_ref": null,
+        "method_ref": null,
+        "lens": "handoff:verification",
+        "status": "not_assessed",
+        "reason": "Selection mode does not define verification."
+      }
+    ],
+    "conflicts": [],
+    "gaps": [
+      {
+        "id": "G1",
+        "kind": "evidence",
+        "description": "Unread Express routes in server.ts (/api/auto-apply/*, /api/resumes/:id/*, /api/ai/*, /api/parse-resume).",
+        "needed": "Read remaining route handlers in server.ts.",
+        "affected_refs": ["A-EXPRESS"],
+        "status": "open",
+        "evidence_refs": []
+      },
+      {
+        "id": "G2",
+        "kind": "topology",
+        "description": "Payment entitlement persistence and Razorpay webhook flow unverified.",
+        "needed": "Inspect webhook or subscription persistence handlers.",
+        "affected_refs": ["A-EXPRESS"],
+        "status": "open",
+        "evidence_refs": ["E10"]
+      }
+    ],
+    "treatments": [],
+    "verification": [],
+    "decisions": [],
+    "changes": [],
+    "identity_map": []
+  }
+}

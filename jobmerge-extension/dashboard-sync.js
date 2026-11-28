@@ -2,12 +2,12 @@
 (function() {
   const EXTENSION_VERSION = "2.4.0";
 
-  // Fast exit on external websites (don't interfere with LinkedIn, Google, etc.)
-  const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-  const isJobMergeDomain = window.location.hostname.includes('jobmerge') || window.location.hostname.includes('vercel.app');
-  const hasSyncElement = !!document.getElementById('jobmerge-sync-auth');
+  // Strict origin allowlist: only run on JobMerge production domains or local dev
+  const hostname = window.location.hostname;
+  const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1';
+  const isJobMergeDomain = hostname === 'jobmerge.ai' || hostname.endsWith('.jobmerge.ai');
 
-  if (!isLocalHost && !isJobMergeDomain && !hasSyncElement) {
+  if (!isLocalHost && !isJobMergeDomain) {
     return;
   }
 
@@ -76,7 +76,7 @@
       authSyncEl.setAttribute('data-extension-version', EXTENSION_VERSION);
     }
 
-    const token = authSyncEl?.getAttribute('data-token') || 'jobmerge_vip_token_2026';
+    const token = authSyncEl?.getAttribute('data-token') || '';
     const apiUrl = authSyncEl?.getAttribute('data-api-url') || window.location.origin || 'http://localhost:3000';
     const geminiKey = authSyncEl?.getAttribute('data-gemini-key') || '';
     const userEmail = authSyncEl?.getAttribute('data-user-email') || '';

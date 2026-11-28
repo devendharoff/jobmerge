@@ -35,11 +35,119 @@
         "resumesCreated": 0
       },
       "lastActive": "2026-11-22T16:11:23.165Z",
-      "updatedAt": "2026-11-22T17:08:31.991Z",
+      "updatedAt": "2026-11-28T15:42:20.079Z",
       "statusReason": "Test teardown unblock"
     }
   },
   "auditLogs": [
+    {
+      "id": "audit_1795880540079_rkywt",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "unblock_user",
+      "details": "Account status updated from suspended to active",
+      "reason": "Test teardown unblock",
+      "timestamp": "2026-11-28T15:42:20.079Z"
+    },
+    {
+      "id": "audit_1795880540078_gp1ry",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "suspend_user",
+      "details": "Account status updated from active to suspended",
+      "reason": "Detected abusive bot pattern",
+      "timestamp": "2026-11-28T15:42:20.078Z"
+    },
+    {
+      "id": "audit_1795879435997_k13hy",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "unblock_user",
+      "details": "Account status updated from suspended to active",
+      "reason": "Test teardown unblock",
+      "timestamp": "2026-11-28T15:23:55.997Z"
+    },
+    {
+      "id": "audit_1795879435996_fooav",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "suspend_user",
+      "details": "Account status updated from active to suspended",
+      "reason": "Detected abusive bot pattern",
+      "timestamp": "2026-11-28T15:23:55.996Z"
+    },
+    {
+      "id": "audit_1795877089769_29cuv",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "unblock_user",
+      "details": "Account status updated from suspended to active",
+      "reason": "Test teardown unblock",
+      "timestamp": "2026-11-28T14:44:49.769Z"
+    },
+    {
+      "id": "audit_1795877089769_l49eq",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "suspend_user",
+      "details": "Account status updated from active to suspended",
+      "reason": "Detected abusive bot pattern",
+      "timestamp": "2026-11-28T14:44:49.769Z"
+    },
+    {
+      "id": "audit_1795877038225_yujsl",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "unblock_user",
+      "details": "Account status updated from suspended to active",
+      "reason": "Test teardown unblock",
+      "timestamp": "2026-11-28T14:43:58.225Z"
+    },
+    {
+      "id": "audit_1795877038225_hm9hw",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "suspend_user",
+      "details": "Account status updated from active to suspended",
+      "reason": "Detected abusive bot pattern",
+      "timestamp": "2026-11-28T14:43:58.225Z"
+    },
+    {
+      "id": "audit_1795876996088_obqoa",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "unblock_user",
+      "details": "Account status updated from suspended to active",
+      "reason": "Test teardown unblock",
+      "timestamp": "2026-11-28T14:43:16.088Z"
+    },
+    {
+      "id": "audit_1795876996087_2kfj0",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "suspend_user",
+      "details": "Account status updated from active to suspended",
+      "reason": "Detected abusive bot pattern",
+      "timestamp": "2026-11-28T14:43:16.087Z"
+    },
+    {
+      "id": "audit_1795876944860_ups18",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "unblock_user",
+      "details": "Account status updated from suspended to active",
+      "reason": "Test teardown unblock",
+      "timestamp": "2026-11-28T14:42:24.860Z"
+    },
+    {
+      "id": "audit_1795876944859_ohokc",
+      "adminEmail": "admin_security_bot",
+      "targetUserEmail": "bad_actor@spammer.org",
+      "action": "suspend_user",
+      "details": "Account status updated from active to suspended",
+      "reason": "Detected abusive bot pattern",
+      "timestamp": "2026-11-28T14:42:24.859Z"
+    },
     {
       "id": "audit_1795367311991_5y1hz",
       "adminEmail": "admin_security_bot",

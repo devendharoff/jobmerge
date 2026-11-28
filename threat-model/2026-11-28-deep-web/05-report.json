@@ -1,0 +1,189 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "TM_REPORT",
+  "model_id": "jobmerge-deep-tm",
+  "revision": "6",
+  "parent_revision": "5",
+  "status": "partial",
+  "analysis_depth": "deep",
+  "architecture_ids": ["web", "api", "browser-extension", "payments-transactions"],
+  "selected_methods": [],
+  "processed_inputs": [
+    {"id": "IN-STAGE-04", "locator": "threat-model/2026-11-28-deep-web/04-treatment-plan.json", "access": "read", "coverage": "stage-05 (revision 5, full)", "reason": null}
+  ],
+  "unprocessed_inputs": [
+    {"id": "IN-SKIP-ENV", "locator": ".env", "access": "skipped", "coverage": "stage-00 (carried)", "reason": "Excluded per runbook secret-protection boundary."},
+    {"id": "IN-SKIP-JAR", "locator": "lib/opendataloader-pdf-cli.jar", "access": "skipped", "coverage": "stage-00 (carried)", "reason": "Binary JAR archive not decompiled."},
+    {"id": "IN-SKIP-CRAWLERS", "locator": "jobmerge-extension/*-crawler.js,corner-hud.js", "access": "skipped", "coverage": "stage-00 (carried)", "reason": "Portal crawler scripts not inspected."}
+  ],
+  "attachments": [
+    {
+      "id": "ATT-PRIOR-CHG-2",
+      "kind": "other",
+      "origin": "jobmerge-deep-tm revision 2",
+      "access": "available",
+      "namespace": "prior-changes",
+      "content": {"model_id": "jobmerge-deep-tm", "revision": "2", "changes": [{"id": "CHG-01-SYS", "kind": "added", "current_refs": ["A-WEB", "A-EXPRESS", "A-PDF-JVM", "A-SUPABASE", "A-LOCAL-STORE", "A-EXT", "ACT-ANON", "ACT-USER", "ACT-ADMIN", "D-RESUME", "D-EA", "Z-BROWSER", "Z-SERVER", "Z-DATA", "B-BROWSER-SERVER", "B-SERVER-JVM", "B-SERVER-DATA", "F-PDF-PARSE", "F-EA-SUBMIT", "EP-RESUMES", "EP-EA-POST", "EP-README-DOM", "DEP-CLERK", "DEP-RAZORPAY"], "previous_ids": [], "rationale": "Stage 01 reconstructed system elements from Stage 00 context.", "evidence_refs": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11"]}]},
+      "locator": "threat-model/2026-11-28-deep-web/01-system-model.json",
+      "limitations": "Carries Stage 01 change declarations.",
+      "redaction": {"status": "none_found", "notes": []}
+    },
+    {
+      "id": "ATT-PRIOR-CHG-3",
+      "kind": "other",
+      "origin": "jobmerge-deep-tm revision 3",
+      "access": "available",
+      "namespace": "prior-changes",
+      "content": {"model_id": "jobmerge-deep-tm", "revision": "3", "changes": [{"id": "CHG-02-THREATS", "kind": "added", "current_refs": ["T-001", "T-002", "T-003", "T-004", "T-005", "C-001", "C-002", "C-003"], "previous_ids": [], "rationale": "Stage 02 added grounded threats and existing controls.", "evidence_refs": ["E1", "E3", "E4", "E5", "E6", "E7", "E9", "E10"]}]},
+      "locator": "threat-model/2026-11-28-deep-web/02-threat-analysis.json",
+      "limitations": "Carries Stage 02 change declarations.",
+      "redaction": {"status": "none_found", "notes": []}
+    },
+    {
+      "id": "ATT-PRIOR-CHG-4",
+      "kind": "other",
+      "origin": "jobmerge-deep-tm revision 4",
+      "access": "available",
+      "namespace": "prior-changes",
+      "content": {"model_id": "jobmerge-deep-tm", "revision": "4", "changes": [{"id": "CHG-03-CHALLENGE", "kind": "modified", "current_refs": ["T-001", "T-002", "T-003", "T-004", "T-005"], "previous_ids": ["T-001", "T-002", "T-003", "T-004", "T-005"], "rationale": "Stage 03 updated confidence_rationale with protective counterevidence for T-001..T-005.", "evidence_refs": ["E1", "E4", "E6", "E7", "E9", "E10"]}, {"id": "CHG-03-COV", "kind": "added", "current_refs": ["COV-COUNTEREV-ALL"], "previous_ids": [], "rationale": "Stage 03 recorded counterevidence coverage.", "evidence_refs": []}]},
+      "locator": "threat-model/2026-11-28-deep-web/03-reviewed-model.json",
+      "limitations": "Carries Stage 03 change declarations.",
+      "redaction": {"status": "none_found", "notes": []}
+    },
+    {
+      "id": "ATT-PRIOR-CHG-5",
+      "kind": "other",
+      "origin": "jobmerge-deep-tm revision 5",
+      "access": "available",
+      "namespace": "prior-changes",
+      "content": {"model_id": "jobmerge-deep-tm", "revision": "5", "changes": [{"id": "CHG-04-PLAN", "kind": "added", "current_refs": ["R-001", "R-002", "R-003", "R-004", "R-005", "TR-001", "TR-002", "TR-003", "TR-004", "TR-005", "V-001", "V-002", "V-003", "V-004", "V-005", "DEC-001", "DEC-002", "G-TECH-PACK"], "previous_ids": [], "rationale": "Stage 04 added unrated risks, proposed treatments, not_run verifications, and proposed decisions.", "evidence_refs": []}]},
+      "locator": "threat-model/2026-11-28-deep-web/04-treatment-plan.json",
+      "limitations": "Carries Stage 04 change declarations prior to Stage 05 handoff.",
+      "redaction": {"status": "none_found", "notes": []}
+    }
+  ],
+  "continuation": null,
+  "model": {
+    "scope": {
+      "description": "Stage 05 final deep web threat model report and handoff for JobMerge.",
+      "in_scope": ["Next.js App Router frontend, middleware, and API routes", "Express API server (server.ts) and services/resumeParser.ts", "Supabase PostgreSQL and RLS migrations", "Razorpay payment endpoints", "Chrome MV3 extension (jobmerge-extension)"],
+      "out_of_scope": [".env secret stores", "node_modules/, .next/, migrations/backups/", "Static UI templates under src/components/templates/"],
+      "objectives": ["Deliver cumulative deep web threat model, action register, and verification handoff"],
+      "assumptions": ["Runtime secrets are injected via environment variables."],
+      "limitations": ["Working tree cleanliness was not_checked due to global git filter.lfs configuration.", "Unread AI/auto-apply Express routes (G1), live Supabase state (G2), extension crawlers (G3), binary PDF JAR internals (G4), and missing secure-coding pack (G-TECH-PACK) remain open.", "All risks remain unrated and all planned verifications remain not_run."]
+    },
+    "evidence": [
+      {"id": "E1", "locator": "package.json:1-67;next.config.mjs:1-82", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "Next.js 16.4.6 + Express 4.21.2 stack with CSP ('unsafe-inline', 'unsafe-eval'), HSTS, HTTPS remotePatterns, and /api/* rewrite.", "status": "observation", "purpose": "implementation", "access": "read", "limitations": "", "excerpt": null, "derived_from": []},
+      {"id": "E2", "locator": "src/middleware.ts:1-115;src/utils/rateLimiter.ts:1-110", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "In-memory sliding-window rate limiter keyed by trusted IP headers and global security headers.", "status": "observation", "purpose": "implementation", "access": "read", "limitations": "", "excerpt": null, "derived_from": []},
+      {"id": "E3", "locator": "src/lib/adminAuth.ts:1-64;src/app/api/admin/login/route.ts:1-45;src/app/api/admin/portfolios/route.ts:1-330;src/App.tsx:305-315", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "Admin auth fails closed when env vars unset, uses HMAC-SHA256 with 24h TTL and timingSafeEqual; App.tsx checks sessionStorage token or Clerk role.", "status": "observation", "purpose": "implementation", "access": "read", "limitations": "", "excerpt": null, "derived_from": []},
+      {"id": "E4", "locator": "src/app/api/auto-apply/early-access/route.ts:1-325;server.ts:2235-2450", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "Early-access admin and single-email endpoints enforce admin or Clerk session verification; POST request accepts public submissions by email.", "status": "observation", "purpose": "implementation", "access": "partial", "limitations": "", "excerpt": null, "derived_from": []},
+      {"id": "E5", "locator": "server.ts:89-296", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "Express enforces cross-origin __session cookie CSRF check and Razorpay orders.fetch verification on /api/verify-payment.", "status": "observation", "purpose": "implementation", "access": "partial", "limitations": "", "excerpt": null, "derived_from": []},
+      {"id": "E6", "locator": "server.ts:1536-1865,3863-3940", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "All /api/resumes/*, /api/user/profile, and /api/user/subscription-status routes enforce Clerk JWT or admin auth; /api/config/keys returns 410.", "status": "observation", "purpose": "implementation", "access": "partial", "limitations": "Resume-ID routes check valid session; per-ID ownership in in-memory buffer cache relies on non-guessable IDs.", "excerpt": null, "derived_from": []},
+      {"id": "E7", "locator": "services/resumeParser.ts:645-685", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "PDF parser spawns java -jar lib/opendataloader-pdf-cli.jar on uploaded PDF temp files without observed memory/timeout caps.", "status": "observation", "purpose": "implementation", "access": "partial", "limitations": "JAR binary not inspected.", "excerpt": null, "derived_from": []},
+      {"id": "E8", "locator": "services/adminStore.ts:1-120", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "Local JSON governance store seeds default records on initialization.", "status": "observation", "purpose": "implementation", "access": "partial", "limitations": "", "excerpt": null, "derived_from": []},
+      {"id": "E9", "locator": "supabase/migrations/20261128_lockdown_rls_policies.sql:1-22;20261128_remove_hardcoded_admin_email_rls.sql:1-60;migrations/004_tailored_resumes_and_ats_scans.sql:55-67", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "20261128 migrations lock down admin_notes, early_access, applications, profiles, and job_posts; migration 004 ats_scans and custom_job_descriptions still reference hardcoded admin email.", "status": "observation", "purpose": "implementation", "access": "read", "limitations": "Live DB migration state unobserved.", "excerpt": null, "derived_from": []},
+      {"id": "E10", "locator": "src/app/api/readme-image/route.ts:1-137;src/utils/security.ts:43-61;src/utils/readmeMarkdownGenerator.ts:351-404", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "SVG proxy uses sandboxed CSP; ReadmeStudio uses regex-based sanitizeHtmlForPreview.", "status": "observation", "purpose": "implementation", "access": "read", "limitations": "", "excerpt": null, "derived_from": []},
+      {"id": "E11", "locator": "jobmerge-extension/manifest.json:1-99;jobmerge-extension/dashboard-sync.js:1-150", "source_kind": "repository", "source_revision": "0ec13a4fef6fe49709f1c086902f2c64644ff835", "date": "2026-11-28", "statement": "Chrome MV3 extension restricted to jobmerge.ai and localhost origins for dashboard sync; crawlers run on 8 job boards.", "status": "observation", "purpose": "implementation", "access": "partial", "limitations": "Crawler scripts unread.", "excerpt": null, "derived_from": []}
+    ],
+    "system": {
+      "assets": [
+        {"id": "A-WEB", "kind": "web_application", "description": "Next.js App Router frontend, middleware, and /api/* handlers", "basis": "observed", "evidence_refs": ["E1", "E2", "E10"], "rationale": "Browser-facing UI and API proxy.", "related_refs": []},
+        {"id": "A-EXPRESS", "kind": "backend_service", "description": "Express API server (server.ts)", "basis": "observed", "evidence_refs": ["E5", "E6"], "rationale": "Handles resume CRUD, AI, payments, and auto-apply APIs.", "related_refs": []},
+        {"id": "A-PDF-JVM", "kind": "subprocess_parser", "description": "Java PDF extraction CLI (lib/opendataloader-pdf-cli.jar)", "basis": "observed", "evidence_refs": ["E7"], "rationale": "Invoked via child_process.spawn on uploaded PDFs.", "related_refs": ["A-EXPRESS"]},
+        {"id": "A-SUPABASE", "kind": "database", "description": "Supabase PostgreSQL database with RLS", "basis": "observed", "evidence_refs": ["E9"], "rationale": "Multi-tenant persistent storage.", "related_refs": []},
+        {"id": "A-LOCAL-STORE", "kind": "file_store", "description": "Local JSON files (data/admin_governance.json, data/autoapply_early_access.json)", "basis": "observed", "evidence_refs": ["E4", "E8"], "rationale": "Fallback/local state persistence.", "related_refs": ["A-EXPRESS", "A-WEB"]},
+        {"id": "A-EXT", "kind": "browser_extension", "description": "JobMerge Chrome MV3 extension", "basis": "observed", "evidence_refs": ["E11"], "rationale": "Syncs dashboard state and automates job portal forms.", "related_refs": []}
+      ],
+      "actors": [
+        {"id": "ACT-ANON", "kind": "external_user", "description": "Unauthenticated internet caller", "basis": "observed", "evidence_refs": ["E4"], "rationale": "Can reach public endpoints and submit early-access requests.", "related_refs": []},
+        {"id": "ACT-USER", "kind": "human_user", "description": "Authenticated candidate (Clerk JWT)", "basis": "observed", "evidence_refs": ["E6"], "rationale": "Manages own resumes, profile, README studio, and payments.", "related_refs": []},
+        {"id": "ACT-ADMIN", "kind": "privileged_user", "description": "Platform administrator (HMAC-SHA256 admin token)", "basis": "observed", "evidence_refs": ["E3"], "rationale": "Manages users, notes, early-access approvals, and portfolio templates.", "related_refs": []}
+      ],
+      "data": [
+        {"id": "D-RESUME", "kind": "pii_and_career_data", "description": "Candidate resumes, raw PDFs, and extracted structured PII", "basis": "observed", "evidence_refs": ["E6", "E7"], "rationale": "High-sensitivity PII and career records.", "related_refs": ["A-EXPRESS", "A-SUPABASE"]},
+        {"id": "D-EA", "kind": "pii_and_application_data", "description": "Early-access applicant email, name, targetRole, purpose, status", "basis": "observed", "evidence_refs": ["E4"], "rationale": "Stored in JSON and Supabase.", "related_refs": ["A-WEB", "A-SUPABASE"]}
+      ],
+      "zones": [
+        {"id": "Z-BROWSER", "kind": "client_zone", "description": "Browser DOM, localStorage, and Chrome extension", "basis": "observed", "evidence_refs": ["E1", "E10", "E11"], "rationale": "Untrusted client runtime.", "related_refs": []},
+        {"id": "Z-SERVER", "kind": "server_zone", "description": "Next.js, Express, and Java PDF subprocess runtime", "basis": "observed", "evidence_refs": ["E1", "E6", "E7"], "rationale": "Server execution zone.", "related_refs": []},
+        {"id": "Z-DATA", "kind": "data_zone", "description": "Supabase PostgreSQL data tier", "basis": "observed", "evidence_refs": ["E9"], "rationale": "Database trust zone.", "related_refs": []}
+      ],
+      "boundaries": [
+        {"id": "B-BROWSER-SERVER", "kind": "trust_boundary", "description": "HTTP/Cookie/JWT boundary between browser and Next.js/Express", "basis": "observed", "evidence_refs": ["E2", "E5", "E6"], "rationale": "Enforces auth, CSRF, and rate limits.", "related_refs": [], "side_refs": ["Z-BROWSER", "Z-SERVER"], "owner_architecture": "web", "gap_refs": []},
+        {"id": "B-SERVER-JVM", "kind": "process_boundary", "description": "Express Node.js process to Java PDF parser subprocess", "basis": "observed", "evidence_refs": ["E7"], "rationale": "Untrusted PDF bytes cross into JVM process.", "related_refs": [], "side_refs": ["Z-SERVER", "Z-SERVER"], "owner_architecture": "api", "gap_refs": ["G4"]},
+        {"id": "B-SERVER-DATA", "kind": "trust_boundary", "description": "Server/client boundary to Supabase PostgreSQL", "basis": "observed", "evidence_refs": ["E9"], "rationale": "RLS and service-role separation.", "related_refs": [], "side_refs": ["Z-SERVER", "Z-DATA"], "owner_architecture": "api", "gap_refs": ["G2"]}
+      ],
+      "flows": [
+        {"id": "F-PDF-PARSE", "description": "Candidate uploads base64 PDF to Express, written to temp file and parsed by Java CLI", "basis": "observed", "evidence_refs": ["E7"], "rationale": "Processes untrusted binary documents.", "source_ref": "ACT-USER", "target_ref": "A-PDF-JVM", "data_refs": ["D-RESUME"], "boundary_refs": ["B-BROWSER-SERVER", "B-SERVER-JVM"], "gap_refs": ["G4"]},
+        {"id": "F-EA-SUBMIT", "description": "Unauthenticated caller submits early-access request by email", "basis": "observed", "evidence_refs": ["E4"], "rationale": "Public intake flow.", "source_ref": "ACT-ANON", "target_ref": "A-WEB", "data_refs": ["D-EA"], "boundary_refs": ["B-BROWSER-SERVER"], "gap_refs": []}
+      ],
+      "entry_points": [
+        {"id": "EP-RESUMES", "kind": "http_api", "description": "POST /api/resumes, GET/PUT /api/resumes/:id*, /api/parse-resume", "basis": "observed", "evidence_refs": ["E6", "E7"], "rationale": "Resume upload and ID-based endpoints.", "related_refs": ["A-EXPRESS"]},
+        {"id": "EP-EA-POST", "kind": "http_api", "description": "POST /api/auto-apply/early-access (action: request)", "basis": "observed", "evidence_refs": ["E4"], "rationale": "Public early-access submission.", "related_refs": ["A-WEB"]},
+        {"id": "EP-README-DOM", "kind": "browser_dom", "description": "ReadmeStudio dangerouslySetInnerHTML preview", "basis": "observed", "evidence_refs": ["E10"], "rationale": "Renders sanitized markdown HTML.", "related_refs": ["A-WEB"]}
+      ],
+      "states": [],
+      "dependencies": [
+        {"id": "DEP-CLERK", "kind": "identity_provider", "description": "Clerk JWT verification", "basis": "observed", "evidence_refs": ["E6"], "rationale": "Verifies user sessions.", "related_refs": [], "source_ref": "A-EXPRESS", "target_ref": null, "gap_refs": []},
+        {"id": "DEP-RAZORPAY", "kind": "payment_gateway", "description": "Razorpay orders & HMAC verification", "basis": "observed", "evidence_refs": ["E5"], "rationale": "Payment processing.", "related_refs": [], "source_ref": "A-EXPRESS", "target_ref": null, "gap_refs": []}
+      ]
+    },
+    "methods": [],
+    "threats": [
+      {"id": "T-001", "scenario": "A crafted or oversized PDF uploaded to /api/resumes or /api/parse-resume triggers CPU/memory exhaustion or parser exploitation inside the unsandboxed Java subprocess (opendataloader-pdf-cli.jar).", "objective": "Loss of availability or host/process compromise via untrusted PDF parsing", "affected_refs": ["EP-RESUMES", "A-PDF-JVM", "B-SERVER-JVM", "F-PDF-PARSE"], "prerequisites": ["Caller uploads a malformed or zip-bomb PDF up to 10MB", "Java subprocess runs without observed heap/timeout/container isolation"], "actor_assumptions": ["Authenticated user (ACT-USER) or unauthenticated caller if /api/resumes POST lacks auth"], "evidence_refs": ["E7"], "method_refs": [], "confidence": "medium", "confidence_rationale": "Challenge (C): Counterevidence is the 10MB file size limit on /api/resumes; however, compressed PDF streams can still expand beyond 10MB in JVM heap and no subprocess timeout or -Xmx cap was observed (G4).", "finding_type": "design_hypothesis", "status": "open", "gap_refs": ["G4"], "related_threat_refs": [], "resolution_evidence_refs": [], "architecture_ids": ["api", "web"]},
+      {"id": "T-002", "scenario": "Authenticated user B reads, modifies, or reprocesses user A's extracted resume via /api/resumes/:id, /api/resumes/:id/raw, PUT /api/resumes/:id, or POST /api/resumes/:id/reprocess because those routes verify a valid session but do not bind the resumeId to the caller's userId/email.", "objective": "Cross-tenant disclosure or tampering of D-RESUME in the deterministic extraction cache", "affected_refs": ["EP-RESUMES", "A-EXPRESS", "D-RESUME", "B-BROWSER-SERVER"], "prerequisites": ["User B holds a valid Clerk session and obtains or guesses User A's resumeId"], "actor_assumptions": ["Authenticated candidate (ACT-USER) targeting another user's resumeId"], "evidence_refs": ["E6"], "method_refs": [], "confidence": "high", "confidence_rationale": "Challenge (C): Unauthenticated callers are now blocked (401), and UUID/random resumeIds resist brute force; however, any leaked or shared resumeId remains accessible to any signed-in user without owner binding.", "finding_type": "evidenced_weakness", "status": "open", "gap_refs": [], "related_threat_refs": [], "resolution_evidence_refs": [], "architecture_ids": ["web", "api"]},
+      {"id": "T-003", "scenario": "Unauthenticated caller overwrites an existing pending early-access applicant's name/targetRole/purpose or floods data/autoapply_early_access.json via POST /api/auto-apply/early-access (action: request).", "objective": "Unauthorized modification of another user's early-access record or disk exhaustion", "affected_refs": ["EP-EA-POST", "A-WEB", "A-LOCAL-STORE", "D-EA", "F-EA-SUBMIT"], "prerequisites": ["Caller knows target applicant's email address", "POST action=request upserts by email without proving email ownership or session"], "actor_assumptions": ["Unauthenticated external caller (ACT-ANON)"], "evidence_refs": ["E4"], "method_refs": [], "confidence": "high", "confidence_rationale": "Challenge (C): Rate limiting (120 req/60s in middleware) slows automated flooding, and approve/reject are admin-gated; however, an attacker can still overwrite pending request metadata for a known email.", "finding_type": "evidenced_weakness", "status": "open", "gap_refs": [], "related_threat_refs": [], "resolution_evidence_refs": [], "architecture_ids": ["web", "api"]},
+      {"id": "T-004", "scenario": "Migration 004 (ats_scans, custom_job_descriptions) retains a hardcoded admin email in RLS policies, and unverified live deployment of 20261128 RLS migrations leaves database tables exposed to anon-key queries.", "objective": "Cross-tenant database exposure or tampering at B-SERVER-DATA", "affected_refs": ["A-SUPABASE", "B-SERVER-DATA", "D-RESUME"], "prerequisites": ["20261128 migrations not applied to live Supabase, or migration 004 hardcoded email used"], "actor_assumptions": ["External caller using NEXT_PUBLIC_SUPABASE_ANON_KEY or compromised email account"], "evidence_refs": ["E9"], "method_refs": [], "confidence": "medium", "confidence_rationale": "Challenge (C): 20261128 migrations remediate admin_notes, early_access, applications, profiles, and job_posts in source, but live DB application is unobserved (G2) and migration 004 still has the literal email.", "finding_type": "design_hypothesis", "status": "open", "gap_refs": ["G2"], "related_threat_refs": [], "resolution_evidence_refs": [], "architecture_ids": ["web", "api"]},
+      {"id": "T-005", "scenario": "Regex-based HTML sanitization in ReadmeStudio (sanitizeHtmlForPreview) is bypassed by malformed HTML/attribute syntax, executing script in the browser under a CSP permitting 'unsafe-inline' and 'unsafe-eval'.", "objective": "DOM XSS in Z-BROWSER", "affected_refs": ["EP-README-DOM", "A-WEB", "Z-BROWSER"], "prerequisites": ["Untrusted markdown/HTML reaches ReadmeStudio preview"], "actor_assumptions": ["Content author or attacker supplying crafted markdown"], "evidence_refs": ["E1", "E10"], "method_refs": [], "confidence": "medium", "confidence_rationale": "Challenge (C): ReadmeStudio preview is self-rendered in the user's own session rather than a privileged admin view, reducing cross-user blast radius unless shared/imported markdown is loaded.", "finding_type": "design_hypothesis", "status": "open", "gap_refs": [], "related_threat_refs": [], "resolution_evidence_refs": [], "architecture_ids": ["web"]}
+    ],
+    "controls": [
+      {"id": "C-001", "description": "Clerk JWT verification on /api/resumes/*, /api/user/*, and same-origin CSRF check on cookie-authenticated Express mutations.", "affected_refs": ["A-EXPRESS", "B-BROWSER-SERVER"], "threat_refs": ["T-002"], "status": "implemented", "evidence_refs": ["E5", "E6"], "limitations": "Per-resumeId ownership not yet bound on /api/resumes/:id*.", "verification_refs": [], "architecture_ids": ["web", "api"]},
+      {"id": "C-002", "description": "Fail-closed HMAC-SHA256 admin auth, Razorpay orders.fetch verification, and 20261128 RLS lockdown migrations.", "affected_refs": ["A-WEB", "A-EXPRESS", "A-SUPABASE"], "threat_refs": ["T-004"], "status": "implemented", "evidence_refs": ["E3", "E5", "E9"], "limitations": "Migration 004 still references hardcoded email; live DB deployment unobserved.", "verification_refs": [], "architecture_ids": ["web", "api", "payments-transactions"]},
+      {"id": "C-003", "description": "Regex-based sanitizeHtmlForPreview, sanitizeUrl, and sandboxed SVG proxy CSP.", "affected_refs": ["EP-README-DOM", "A-WEB"], "threat_refs": ["T-005"], "status": "implemented", "evidence_refs": ["E10"], "limitations": "Regex sanitizer can be weaker than DOMPurify; Next.js CSP allows 'unsafe-inline' and 'unsafe-eval'.", "verification_refs": [], "architecture_ids": ["web"]}
+    ],
+    "requirements": [],
+    "risks": [
+      {"id": "R-001", "threat_refs": ["T-001"], "status": "unrated", "rubric": null, "inputs": [], "rating": null, "original_values": [], "rationale": "Unsandboxed JVM PDF parsing can cause DoS or host compromise; unrated without a supplied rubric.", "uncertainty": "JAR internals and container limits are unobserved (G4)."},
+      {"id": "R-002", "threat_refs": ["T-002"], "status": "unrated", "rubric": null, "inputs": [], "rating": null, "original_values": [], "rationale": "Missing per-resumeId owner binding allows cross-user access if ID is known; unrated without a supplied rubric.", "uncertainty": "Depends on resumeId entropy and exposure."},
+      {"id": "R-003", "threat_refs": ["T-003"], "status": "unrated", "rubric": null, "inputs": [], "rating": null, "original_values": [], "rationale": "Unauthenticated early-access upsert allows overwriting pending requests; unrated without a supplied rubric.", "uncertainty": "Mitigated partially by rate limiting."},
+      {"id": "R-004", "threat_refs": ["T-004"], "status": "unrated", "rubric": null, "inputs": [], "rating": null, "original_values": [], "rationale": "Unapplied RLS or hardcoded email in migration 004 weakens DB isolation; unrated without a supplied rubric.", "uncertainty": "Live Supabase policy state unobserved (G2)."},
+      {"id": "R-005", "threat_refs": ["T-005"], "status": "unrated", "rubric": null, "inputs": [], "rating": null, "original_values": [], "rationale": "Regex sanitizer bypass under permissive CSP risks DOM XSS; unrated without a supplied rubric.", "uncertainty": "Self-preview context limits cross-user impact."}
+    ],
+    "attack_trees": [],
+    "attack_paths": [],
+    "visualizations": [],
+    "coverage": [
+      {"id": "COV-RUN-CONFIG", "target_ref": null, "method_ref": null, "lens": "run-configuration", "status": "not_applicable", "reason": "REVIEW_SCOPE=security, METHODS=[], PRIVACY_PROFILES=[], schedule=deep/web."},
+      {"id": "COV-INSP", "target_ref": null, "method_ref": null, "lens": "inspection-coverage", "status": "partial", "reason": "Completed six-stage deep/web handoff; G1-G4 and G-TECH-PACK remain open."},
+      {"id": "COV-COUNTEREV-ALL", "target_ref": null, "method_ref": null, "lens": "counterevidence", "status": "assessed", "reason": "Carried from Stage 03."}
+    ],
+    "conflicts": [],
+    "gaps": [
+      {"id": "G1", "kind": "evidence", "description": "Unread Express AI and auto-apply routes in server.ts (/api/auto-apply/start, /solve, /tailor-for-job, /sync, /api/ai/*).", "needed": "Read remaining route handlers in server.ts.", "affected_refs": ["A-EXPRESS"], "status": "open", "evidence_refs": []},
+      {"id": "G2", "kind": "evidence", "description": "Live Supabase deployment of 20261128 RLS migrations and resumes table RLS policies unverified.", "needed": "Verify live Supabase policy catalog.", "affected_refs": ["A-SUPABASE", "B-SERVER-DATA", "T-004"], "status": "open", "evidence_refs": ["E9"]},
+      {"id": "G3", "kind": "evidence", "description": "Chrome extension portal crawler scripts unread.", "needed": "Inspect jobmerge-extension/*-crawler.js and corner-hud.js.", "affected_refs": ["A-EXT"], "status": "open", "evidence_refs": ["E11"]},
+      {"id": "G4", "kind": "topology", "description": "opendataloader-pdf-cli.jar JVM execution isolation and memory/timeout bounds unverified.", "needed": "Inspect JVM sandboxing and resource limits.", "affected_refs": ["A-PDF-JVM", "B-SERVER-JVM", "T-001"], "status": "open", "evidence_refs": ["E7"]},
+      {"id": "G-TECH-PACK", "kind": "technology", "description": "No technology-specific secure-coding pack was supplied with provenance.", "needed": "Supply verified secure-coding pack if framework-specific rules are required.", "affected_refs": ["A-WEB", "A-EXPRESS", "A-SUPABASE"], "status": "open", "evidence_refs": []}
+    ],
+    "treatments": [
+      {"id": "TR-001", "threat_refs": ["T-001"], "outcome": "Constrain JVM PDF subprocess with strict heap/timeout caps and isolated execution, or replace with pure-JS/sandboxed PDF parsing.", "status": "proposed", "alternatives": ["Run PDF parsing in an isolated worker container with read-only filesystem and no network", "Use pure-JS pdf-parse only"], "tradeoffs": ["Pure-JS extraction may reduce layout accuracy on complex multi-column resumes"], "dependency_refs": [], "pack_dependencies": [{"technology": "Node.js + JVM", "pack_id": null, "status": "unavailable", "provenance": null, "limitations": "No secure-coding pack supplied."}], "verification_refs": ["V-001"], "gap_refs": ["G4", "G-TECH-PACK"]},
+      {"id": "TR-002", "threat_refs": ["T-002"], "outcome": "Store owner userId/email with every deterministic extraction job/record and enforce owner === session.userId on /api/resumes/:id*.", "status": "proposed", "alternatives": ["Move deterministic extraction cache to Supabase with RLS"], "tradeoffs": ["Requires passing authenticated userId into createJob and deterministicDb"], "dependency_refs": ["DEP-CLERK"], "pack_dependencies": [{"technology": "Express + Clerk", "pack_id": null, "status": "unavailable", "provenance": null, "limitations": "No secure-coding pack supplied."}], "verification_refs": ["V-002"], "gap_refs": ["G-TECH-PACK"]},
+      {"id": "TR-003", "threat_refs": ["T-003"], "outcome": "Require authenticated Clerk session on POST /api/auto-apply/early-access (action: request) or prevent overwriting existing non-owned email records.", "status": "proposed", "alternatives": ["Reject duplicate email submissions with 409 Conflict instead of upserting"], "tradeoffs": ["Users cannot update their own pending request without signing in"], "dependency_refs": ["DEP-CLERK"], "pack_dependencies": [{"technology": "Next.js / Express", "pack_id": null, "status": "unavailable", "provenance": null, "limitations": "No secure-coding pack supplied."}], "verification_refs": ["V-003"], "gap_refs": ["G-TECH-PACK"]},
+      {"id": "TR-004", "threat_refs": ["T-004"], "outcome": "Apply 20261128 RLS migrations to live Supabase and update migration 004 policies (ats_scans, custom_job_descriptions) to use role claims instead of hardcoded email.", "status": "proposed", "alternatives": ["Access Supabase solely via service_role on the server"], "tradeoffs": ["Requires updating any direct client-side Supabase queries"], "dependency_refs": [], "pack_dependencies": [{"technology": "Supabase RLS", "pack_id": null, "status": "unavailable", "provenance": null, "limitations": "No secure-coding pack supplied."}], "verification_refs": ["V-004"], "gap_refs": ["G2", "G-TECH-PACK"]},
+      {"id": "TR-005", "threat_refs": ["T-005"], "outcome": "Use an HTML AST sanitizer (e.g., DOMPurify) or sandboxed iframe for ReadmeStudio preview and tighten Next.js CSP to remove 'unsafe-eval'.", "status": "proposed", "alternatives": ["Render preview in sandboxed iframe without allow-same-origin"], "tradeoffs": ["Strict CSP requires nonce coordination with third-party scripts"], "dependency_refs": [], "pack_dependencies": [{"technology": "Next.js CSP & DOMPurify", "pack_id": null, "status": "unavailable", "provenance": null, "limitations": "No secure-coding pack supplied."}], "verification_refs": ["V-005"], "gap_refs": ["G-TECH-PACK"]}
+    ],
+    "verification": [
+      {"id": "V-001", "threat_refs": ["T-001"], "control_refs": [], "approach": "Submit a crafted high-expansion PDF to /api/resumes and observe JVM heap, timeout termination, and host process stability.", "expected_outcome": "Subprocess terminates within configured timeout/memory bounds without affecting Express availability.", "prerequisite_evidence_refs": ["E7"], "pass_criteria": "Malicious PDF is rejected/terminated cleanly within limits and Express remains responsive.", "fail_criteria": "Express hangs, crashes, or JVM exhausts host memory.", "inconclusive_criteria": "Subprocess resource limits or test fixture unavailable.", "status": "not_run", "result_evidence_refs": []},
+      {"id": "V-002", "threat_refs": ["T-002"], "control_refs": ["C-001"], "approach": "With synthetic user A and user B Clerk sessions, create a resume as user A and request /api/resumes/:id, /raw, PUT, and /reprocess as user B.", "expected_outcome": "User A succeeds; user B receives 403 Forbidden.", "prerequisite_evidence_refs": ["E6"], "pass_criteria": "User A gets 200 and user B gets 403 on all four endpoints.", "fail_criteria": "User B reads or modifies user A's resumeId.", "inconclusive_criteria": "Synthetic Clerk JWTs unavailable.", "status": "not_run", "result_evidence_refs": []},
+      {"id": "V-003", "threat_refs": ["T-003"], "control_refs": [], "approach": "Submit POST /api/auto-apply/early-access (action: request) twice for the same email from an unauthenticated caller with modified payload.", "expected_outcome": "Second unauthenticated request is rejected (401 or 409) without overwriting existing record.", "prerequisite_evidence_refs": ["E4"], "pass_criteria": "Existing applicant record remains unmodified.", "fail_criteria": "Unauthenticated caller overwrites existing applicant name/purpose.", "inconclusive_criteria": "Endpoint state observation unavailable.", "status": "not_run", "result_evidence_refs": []},
+      {"id": "V-004", "threat_refs": ["T-004"], "control_refs": ["C-002"], "approach": "Query Supabase REST API with anon key and synthetic user JWTs against admin_notes, autoapply_early_access, ats_scans, and custom_job_descriptions.", "expected_outcome": "Anon key cannot read admin_notes or cross-user rows; no hardcoded email grants cross-tenant access.", "prerequisite_evidence_refs": ["E9"], "pass_criteria": "Zero cross-tenant rows returned.", "fail_criteria": "Any cross-tenant or admin_notes row returned.", "inconclusive_criteria": "Live Supabase environment unavailable.", "status": "not_run", "result_evidence_refs": []},
+      {"id": "V-005", "threat_refs": ["T-005"], "control_refs": ["C-003"], "approach": "Render malformed HTML/SVG XSS payloads in ReadmeStudio preview and inspect DOM.", "expected_outcome": "Zero script execution or executable attributes in DOM.", "prerequisite_evidence_refs": ["E1", "E10"], "pass_criteria": "All payloads rendered inert.", "fail_criteria": "Any script executes.", "inconclusive_criteria": "Browser DOM test harness unavailable.", "status": "not_run", "result_evidence_refs": []}
+    ],
+    "decisions": [
+      {"id": "DEC-001", "subject_refs": ["R-002", "TR-002", "R-003", "TR-003"], "status": "proposed", "rationale": "Propose prioritizing owner-binding on /api/resumes/:id* and duplicate-overwrite protection on early-access POST.", "owner": null, "date": null, "evidence_refs": []},
+      {"id": "DEC-002", "subject_refs": ["R-001", "TR-001", "R-004", "TR-004", "R-005", "TR-005"], "status": "proposed", "rationale": "Propose sandboxing JVM PDF parsing, applying live RLS migrations (including migration 004), and upgrading ReadmeStudio to DOMPurify.", "owner": null, "date": null, "evidence_refs": []}
+    ],
+    "changes": [],
+    "identity_map": []
+  }
+}

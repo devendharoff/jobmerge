@@ -8,7 +8,11 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const { email, password } = body;
-    const { email: adminEmail, password: adminPass } = getAdminCredentials();
+    const creds = getAdminCredentials();
+    if (!creds) {
+      return NextResponse.json({ success: false, error: 'Admin authentication is not configured.' }, { status: 503 });
+    }
+    const { email: adminEmail, password: adminPass } = creds;
 
     if (!email || !password) {
       return NextResponse.json({ success: false, error: 'Email and password are required.' }, { status: 400 });
