@@ -241,6 +241,15 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               >
                 <span>Pricing</span>
               </WaterButton>
+              <a 
+                href="/waitlist" 
+                className="px-3 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-indigo-50/70 text-indigo-600 transition-all cursor-pointer flex items-center gap-1.5 font-bold"
+                id="nav-waitlist"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-indigo-500 animate-pulse" />
+                <span>Waitlist</span>
+                <span className="text-[10px] font-mono px-1.5 py-0.2 bg-indigo-600 text-white rounded-full">2.0</span>
+              </a>
             </div>
           </div>
 
@@ -358,6 +367,20 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   <span>Pricing & Plans</span>
                 </span>
               </WaterButton>
+              <a 
+                href="/waitlist" 
+                onClick={() => setIsMobileNavOpen(false)}
+                className="w-full text-left py-2.5 px-3 rounded-xl hover:bg-indigo-50/60 text-sm font-bold text-indigo-600 flex items-center justify-between cursor-pointer transition-colors"
+                id="mobile-nav-waitlist"
+              >
+                <span className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                  <span>JobMerge 2.0 Waitlist</span>
+                </span>
+                <span className="text-[10px] font-mono px-2 py-0.5 bg-indigo-600 text-white rounded-full">New</span>
+              </a>
 
               <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
                 {isSignedIn ? (
