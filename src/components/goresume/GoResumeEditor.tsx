@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { 
   User, Briefcase, GraduationCap, Code, FolderGit2, Award, 
   Plus, Trash2, ChevronDown, ChevronUp, Sparkles, AlertCircle, 
@@ -11,9 +11,11 @@ import { WaterButton } from '../ui/WaterButton';
 interface GoResumeEditorProps {
   data: ResumeData;
   onChange: (updated: ResumeData) => void;
+  activeSection?: string;
+  onSectionChange?: (section: string) => void;
 }
 
-export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) {
+export default function GoResumeEditor({ data, onChange, activeSection, onSectionChange }: GoResumeEditorProps) {
   const [activeAccordion, setActiveAccordion] = useState<string>('personal');
   const [newSkillInput, setNewSkillInput] = useState('');
 
@@ -27,8 +29,16 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
   const [structuringProjIdx, setStructuringProjIdx] = useState<number | null>(null);
   const [structuredProjResult, setStructuredProjResult] = useState<{ idx: number; formattedDescription: string } | null>(null);
 
+  React.useEffect(() => {
+    if (activeSection) {
+      setActiveAccordion(activeSection);
+    }
+  }, [activeSection]);
+
   const toggleAccordion = (section: string) => {
-    setActiveAccordion(prev => prev === section ? '' : section);
+    const next = activeAccordion === section ? '' : section;
+    setActiveAccordion(next);
+    if (onSectionChange) onSectionChange(next);
   };
 
   // Generate Grounded AI Summary
@@ -296,7 +306,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
     <div className="w-full space-y-5 text-left antialiased">
       
       {/* 1. PERSONAL INFORMATION ACCORDION */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
+      <div id="editor-section-personal" className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
         <WaterButton
           type="button"
           onClick={() => toggleAccordion('personal')}
@@ -466,7 +476,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
       </div>
 
       {/* 2. PROFESSIONAL SUMMARY ACCORDION */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
+      <div id="editor-section-summary" className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
         <WaterButton
           type="button"
           onClick={() => toggleAccordion('summary')}
@@ -565,7 +575,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
       </div>
 
       {/* 3. WORK EXPERIENCE ACCORDION */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
+      <div id="editor-section-experience" className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
         <WaterButton
           type="button"
           onClick={() => toggleAccordion('experience')}
@@ -725,7 +735,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
       </div>
 
       {/* 4. CORE SKILLS ACCORDION */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
+      <div id="editor-section-skills" className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
         <WaterButton
           type="button"
           onClick={() => toggleAccordion('skills')}
@@ -816,7 +826,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
       </div>
 
       {/* 5. EDUCATION ACCORDION */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
+      <div id="editor-section-education" className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
         <WaterButton
           type="button"
           onClick={() => toggleAccordion('education')}
@@ -912,7 +922,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
       </div>
 
       {/* 6. PROJECTS ACCORDION */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
+      <div id="editor-section-projects" className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
         <WaterButton
           type="button"
           onClick={() => toggleAccordion('projects')}
@@ -1060,7 +1070,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
       </div>
 
       {/* 7. CERTIFICATIONS ACCORDION */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
+      <div id="editor-section-certifications" className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
         <WaterButton
           type="button"
           onClick={() => toggleAccordion('certifications')}

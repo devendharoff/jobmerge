@@ -466,8 +466,8 @@ export default function GoResumeDashboard({
                 </div>
                 <WaterButton
                   onClick={() => {
-                    if (selectedCategory === 'ai' && onCreateAiResume) {
-                      onCreateAiResume();
+                    if (selectedCategory === 'ai' && resumes.length > 0 && onOpenTailor) {
+                      onOpenTailor(resumes[0].id);
                     } else {
                       setIsBuildChoiceModalOpen(true);
                     }

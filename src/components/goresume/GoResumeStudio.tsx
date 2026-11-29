@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+﻿import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { 
   Download, Printer, FileText, Sparkles, ShieldCheck, CheckCircle2, 
   ZoomIn, ZoomOut, Maximize2, LayoutGrid, Palette, RefreshCw, 
   Eye, Edit3, X, Sliders, ArrowRight, ArrowLeft, Copy, Check, 
   UploadCloud, AlertCircle, Laptop, Smartphone, HelpCircle, Layers,
-  Type, ChevronDown, ExternalLink, Zap, User, LogOut, MoreHorizontal
+  Type, ChevronDown, ExternalLink, Zap, User, LogOut, MoreHorizontal,
+  Undo2, Redo2, PanelRight, PanelRightClose, Plus
 } from 'lucide-react';
 import { GORESUME_TEMPLATES_CATALOG, GoResumeTemplate, findTemplate } from '../../data/goresumeTemplates';
 import GoResumeTemplateRenderer, { ResumeData } from './GoResumeTemplateRenderer';
@@ -291,6 +292,14 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
   const [isCoverLetterOpen, setIsCoverLetterOpen] = useState(false);
   const [activeDesktopTab, setActiveDesktopTab] = useState<'editor' | 'design' | 'tailor' | 'ats'>('editor');
   const [activeMobileTab, setActiveMobileTab] = useState<'edit' | 'preview'>('edit');
+  const [isRightDrawerOpen, setIsRightDrawerOpen] = useState<boolean>(true);
+  const [rightDrawerTab, setRightDrawerTab] = useState<'design' | 'ats' | 'tailor'>('design');
+  const [selectedEditorSection, setSelectedEditorSection] = useState<string>('personal');
+  const [history, setHistory] = useState<ResumeData[]>(() => [activeResume.data]);
+  const [historyIndex, setHistoryIndex] = useState<number>(0);
+  const isNavigatingHistoryRef = useRef<boolean>(false);
+  const canUndo = historyIndex > 0;
+  const canRedo = historyIndex < history.length - 1;
   const [tailoringTargetRole, setTailoringTargetRole] = useState(userProfile?.role || 'Software Engineer');
   const [tailoringTargetCompany, setTailoringTargetCompany] = useState('');
   const [tailoringJobDescription, setTailoringJobDescription] = useState('');
@@ -383,13 +392,68 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
     setResumes(prev => prev.map(r => r.id === activeResumeId ? updater(r) : r));
   };
 
-  // Helper to update active resume data
+  // Undo & Redo Handlers
+  const handleUndo = () => {
+    if (historyIndex > 0) {
+      isNavigatingHistoryRef.current = true;
+      const targetIdx = historyIndex - 1;
+      const prevData = history[targetIdx];
+      setHistoryIndex(targetIdx);
+      updateActiveResume(r => ({ ...r, updatedAt: 'Just now', data: prevData }));
+      setTimeout(() => { isNavigatingHistoryRef.current = false; }, 50);
+    }
+  };
+
+  const handleRedo = () => {
+    if (historyIndex < history.length - 1) {
+      isNavigatingHistoryRef.current = true;
+      const targetIdx = historyIndex + 1;
+      const nextData = history[targetIdx];
+      setHistoryIndex(targetIdx);
+      updateActiveResume(r => ({ ...r, updatedAt: 'Just now', data: nextData }));
+      setTimeout(() => { isNavigatingHistoryRef.current = false; }, 50);
+    }
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        const target = e.target as HTMLElement | null;
+        const isEditable = target && (
+          target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable
+        );
+        if (isEditable) return;
+
+        e.preventDefault();
+        if (e.shiftKey) {
+          handleRedo();
+        } else {
+          handleUndo();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [historyIndex, history]);
+
+  // Helper to update active resume data with history ring buffer
   const handleResumeDataChange = (updatedData: ResumeData) => {
     updateActiveResume(r => ({
       ...r,
       updatedAt: 'Just now',
       data: updatedData
     }));
+
+    if (!isNavigatingHistoryRef.current) {
+      setHistory(prev => {
+        const trimmed = prev.slice(0, historyIndex + 1);
+        if (trimmed.length >= 30) trimmed.shift();
+        return [...trimmed, updatedData];
+      });
+      setHistoryIndex(prev => Math.min(prev + 1, 29));
+    }
   };
 
   // Preload job from sessionStorage if redirected from job board, score checker, or showcase
@@ -403,6 +467,8 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
         if (parsed.description) setTailoringJobDescription(parsed.description);
         if (parsed.jobId) setTailoringJobId(parsed.jobId);
         setActiveDesktopTab('tailor');
+        setIsRightDrawerOpen(true);
+        setRightDrawerTab('tailor');
         sessionStorage.removeItem('jobmerge_target_job_for_tailoring');
       }
 
@@ -1070,16 +1136,22 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
             setActiveResumeId(id);
             setViewMode('editor');
             setActiveDesktopTab('design');
+            setIsRightDrawerOpen(true);
+            setRightDrawerTab('design');
           }}
           onOpenTailor={(id) => {
             setActiveResumeId(id);
             setViewMode('editor');
             setActiveDesktopTab('tailor');
+            setIsRightDrawerOpen(true);
+            setRightDrawerTab('tailor');
           }}
           onOpenAtsChecker={(id) => {
             setActiveResumeId(id);
             setViewMode('editor');
             setActiveDesktopTab('ats');
+            setIsRightDrawerOpen(true);
+            setRightDrawerTab('ats');
           }}
           onOpenCoverLetter={(id) => {
             if (id) setActiveResumeId(id);
@@ -1249,6 +1321,26 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
               <CheckCircle2 className="w-3 h-3 text-emerald-600" />
               <span>Saved</span>
             </span>
+
+            {/* Undo / Redo buttons */}
+            <div className="flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-lg border border-slate-200 shrink-0">
+              <WaterButton
+                onClick={handleUndo}
+                disabled={!canUndo}
+                className="p-1 rounded-md text-slate-600 hover:text-slate-900 hover:bg-white disabled:opacity-30 disabled:hover:bg-transparent transition-all cursor-pointer"
+                title="Undo (Ctrl+Z)"
+              >
+                <Undo2 className="w-3.5 h-3.5" />
+              </WaterButton>
+              <WaterButton
+                onClick={handleRedo}
+                disabled={!canRedo}
+                className="p-1 rounded-md text-slate-600 hover:text-slate-900 hover:bg-white disabled:opacity-30 disabled:hover:bg-transparent transition-all cursor-pointer"
+                title="Redo (Ctrl+Shift+Z)"
+              >
+                <Redo2 className="w-3.5 h-3.5" />
+              </WaterButton>
+            </div>
           </div>
 
           <div className="h-5 w-px bg-slate-200 hidden md:block shrink-0" />
@@ -1274,8 +1366,76 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           </WaterButton>
         </div>
 
-        {/* Secondary Group: ATS Score + Import + Print + Word + PDF Download */}
+        {/* Secondary Group: Drawer Toggles + ATS Score + Import + Print + Word + PDF Download */}
         <div className="flex items-center gap-2 shrink-0 ml-auto">
+
+          {/* 3-Zone Drawer Quick-Toggles (Desktop lg+) */}
+          <div className="hidden lg:flex items-center gap-1 bg-slate-100 p-0.5 rounded-xl border border-slate-200 shrink-0">
+            <WaterButton
+              onClick={() => {
+                if (isRightDrawerOpen && rightDrawerTab === 'design') {
+                  setIsRightDrawerOpen(false);
+                } else {
+                  setIsRightDrawerOpen(true);
+                  setRightDrawerTab('design');
+                }
+              }}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                isRightDrawerOpen && rightDrawerTab === 'design'
+                  ? 'bg-white text-slate-900 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+              }`}
+              title="Toggle Design drawer"
+            >
+              <Sliders className="w-3 h-3" />
+              <span>Design</span>
+            </WaterButton>
+            <WaterButton
+              onClick={() => {
+                if (isRightDrawerOpen && rightDrawerTab === 'ats') {
+                  setIsRightDrawerOpen(false);
+                } else {
+                  setIsRightDrawerOpen(true);
+                  setRightDrawerTab('ats');
+                }
+              }}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                isRightDrawerOpen && rightDrawerTab === 'ats'
+                  ? 'bg-white text-[#4f46e5] shadow-2xs'
+                  : 'text-slate-600 hover:text-[#4f46e5] hover:bg-white/50'
+              }`}
+              title="Toggle ATS Review drawer"
+            >
+              <ShieldCheck className="w-3 h-3 text-[#4f46e5]" />
+              <span>ATS</span>
+            </WaterButton>
+            <WaterButton
+              onClick={() => {
+                if (isRightDrawerOpen && rightDrawerTab === 'tailor') {
+                  setIsRightDrawerOpen(false);
+                } else {
+                  setIsRightDrawerOpen(true);
+                  setRightDrawerTab('tailor');
+                }
+              }}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                isRightDrawerOpen && rightDrawerTab === 'tailor'
+                  ? 'bg-white text-indigo-700 shadow-2xs'
+                  : 'text-slate-600 hover:text-indigo-600 hover:bg-white/50'
+              }`}
+              title="Toggle AI Tailoring drawer"
+            >
+              <Sparkles className="w-3 h-3 text-indigo-600" />
+              <span>Tailor</span>
+            </WaterButton>
+            <WaterButton
+              onClick={() => setIsRightDrawerOpen(!isRightDrawerOpen)}
+              className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-white/50 transition-all"
+              title={isRightDrawerOpen ? "Collapse Right Panel" : "Expand Right Panel"}
+            >
+              {isRightDrawerOpen ? <PanelRightClose className="w-3.5 h-3.5" /> : <PanelRight className="w-3.5 h-3.5" />}
+            </WaterButton>
+          </div>
           
           {/* Live ATS Score Pill Button */}
           <WaterButton
@@ -1593,367 +1753,93 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
       </div>
 
       {/* ===================================================================== */}
-      {/* MAIN WORKSPACE BODY (Split Screen Desktop / Responsive Mobile) */}
+      {/* MAIN WORKSPACE BODY — 3-Zone Enhancv Layout (Desktop) */}
       {/* ===================================================================== */}
       <div className="hidden md:flex flex-1 overflow-hidden relative">
-        
-        {/* LEFT COLUMN: Form Editor & Controls */}
-        <div 
-          className={`no-print w-full md:w-[480px] lg:w-[540px] xl:w-[580px] h-full flex flex-col bg-white border-r border-slate-200 z-10 shrink-0 ${
-            activeMobileTab === 'preview' ? 'hidden md:flex' : 'flex'
-          }`}
-        >
-          {/* Subheader: Editor Tabs */}
-          <div className="px-4 sm:px-5 py-2.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/80 shrink-0 gap-2">
-            <div className="flex items-center gap-1 bg-slate-200/70 p-1 rounded-xl overflow-x-auto no-scrollbar">
-              <WaterButton
-                onClick={() => setActiveDesktopTab('editor')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
-                  activeDesktopTab === 'editor' 
-                    ? 'bg-white text-slate-900 shadow-xs border border-slate-200/60' 
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/40'
-                }`}
-              >
-                <FileText className="w-3.5 h-3.5 text-slate-500" />
-                <span>Content</span>
-              </WaterButton>
-              <WaterButton
-                onClick={() => setActiveDesktopTab('design')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
-                  activeDesktopTab === 'design' 
-                    ? 'bg-white text-slate-900 shadow-xs border border-slate-200/60' 
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/40'
-                }`}
-              >
-                <Sliders className="w-3.5 h-3.5 text-slate-500" />
-                <span className="hidden sm:inline">Design & Fonts</span>
-                <span className="sm:hidden">Design</span>
-              </WaterButton>
-              <WaterButton
-                onClick={() => setActiveDesktopTab('tailor')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
-                  activeDesktopTab === 'tailor' 
-                    ? 'bg-white text-indigo-700 shadow-xs border border-indigo-200/60' 
-                    : 'text-slate-600 hover:text-indigo-600 hover:bg-white/40'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                <span className="hidden sm:inline">Tailor to Job</span>
-                <span className="sm:hidden">Tailor</span>
-                <span className="text-[9px] font-black px-1.5 py-0.2 rounded-md bg-indigo-100 text-indigo-700">
-                  AI
-                </span>
-              </WaterButton>
-              <WaterButton
-                onClick={() => setActiveDesktopTab('ats')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
-                  activeDesktopTab === 'ats' 
-                    ? 'bg-white text-[#4f46e5] shadow-xs border border-indigo-200/60' 
-                    : 'text-slate-600 hover:text-[#4f46e5] hover:bg-white/40'
-                }`}
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-[#4f46e5]" />
-                <span className="hidden sm:inline">ATS Review</span>
-                <span className="sm:hidden">ATS</span>
-              </WaterButton>
-            </div>
 
+        {/* ── ZONE 1: LEFT COLUMN — Editor + Section Nav Pills ── */}
+        <div className="no-print w-full md:w-[420px] lg:w-[460px] xl:w-[490px] h-full flex flex-col bg-white border-r border-slate-200 z-10 shrink-0">
+
+          {/* Quick-Jump Section Navigator Pills */}
+          <div className="px-3.5 py-2.5 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between shrink-0 gap-2">
+            <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider shrink-0">Sections</span>
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+              {[
+                { id: 'personal',       label: 'Info'       },
+                { id: 'summary',        label: 'Summary'    },
+                { id: 'experience',     label: 'Experience' },
+                { id: 'skills',         label: 'Skills'     },
+                { id: 'education',      label: 'Education'  },
+                { id: 'projects',       label: 'Projects'   },
+                { id: 'certifications', label: 'Certs'      },
+              ].map(sec => (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedEditorSection(sec.id);
+                    document.getElementById(`editor-section-${sec.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className={`px-2 py-0.5 rounded-md text-[10.5px] font-bold transition-all capitalize cursor-pointer shrink-0 ${
+                    selectedEditorSection === sec.id
+                      ? 'bg-indigo-100 text-[#4f46e5] shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  }`}
+                >
+                  {sec.label}
+                </button>
+              ))}
+            </div>
             <WaterButton
               onClick={() => setIsGalleryOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 hover:border-[#4f46e5]/30 text-xs font-bold text-slate-700 hover:text-[#4f46e5] transition-all shadow-2xs shrink-0"
+              className="flex items-center gap-1 px-2 py-0.5 rounded-md border border-slate-200 bg-white hover:bg-indigo-50 hover:border-[#4f46e5]/30 text-[10.5px] font-bold text-[#4f46e5] transition-all shadow-2xs shrink-0"
               title="Switch Template"
             >
-              <LayoutGrid className="w-3.5 h-3.5 text-[#4f46e5]" />
-              <span className="hidden lg:inline">Templates</span>
-              <span className="px-1.5 py-0.2 rounded-md bg-indigo-100 text-[#4f46e5] text-[10px] font-black">
-                {GORESUME_TEMPLATES_CATALOG.length}
-              </span>
+              <LayoutGrid className="w-3 h-3" />
             </WaterButton>
           </div>
 
-          {/* Left Panel Dynamic Content */}
-          <div className="flex-1 overflow-y-auto p-5 sm:p-7 bg-white">
-            {activeDesktopTab === 'editor' && (
-              <div className="space-y-4">
-                {/* Active Template Quick Banner */}
-                <div className="flex items-center justify-between p-3 rounded-xl bg-indigo-50/70 border border-indigo-200/60 shadow-2xs">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-9 rounded-lg bg-white border border-indigo-200/80 overflow-hidden shrink-0 shadow-2xs">
-                      <img src={selectedTemplate.thumbnail} alt="" className="w-full h-full object-cover object-top" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Design:</span>
-                        <span className="text-xs font-black text-slate-900 truncate">{selectedTemplate.name}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-indigo-100 text-[#4f46e5]">
-                          {selectedTemplate.category}
-                        </span>
-                        <span className="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-emerald-100 text-emerald-800">
-                          {selectedTemplate.isAts ? 'ATS Safe' : 'Modern'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <WaterButton
-                    onClick={() => setIsGalleryOpen(true)}
-                    className="flex items-center gap-1 px-3 py-1.5 bg-white border border-indigo-200 hover:border-[#4f46e5] text-[#4f46e5] rounded-lg text-xs font-bold transition-all shadow-2xs hover:shadow-xs cursor-pointer shrink-0"
-                  >
-                    <span>Change</span>
-                    <ChevronDown className="w-3.5 h-3.5" />
-                  </WaterButton>
+          {/* Editor Content */}
+          <div className="flex-1 overflow-y-auto p-4 sm:p-5 bg-white">
+            {/* Active Template Quick Banner */}
+            <div className="flex items-center justify-between p-3 rounded-xl bg-indigo-50/70 border border-indigo-200/60 shadow-2xs mb-4">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-7 h-8 rounded-lg bg-white border border-indigo-200/80 overflow-hidden shrink-0 shadow-2xs">
+                  <img src={selectedTemplate.thumbnail} alt="" className="w-full h-full object-cover object-top" />
                 </div>
-
-                <GoResumeEditor 
-                  data={activeResume.data} 
-                  onChange={handleResumeDataChange} 
-                />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Design:</span>
+                    <span className="text-xs font-black text-slate-900 truncate">{selectedTemplate.name}</span>
+                  </div>
+                  <div className="flex items-center gap-1 mt-0.5">
+                    <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-indigo-100 text-[#4f46e5]">{selectedTemplate.category}</span>
+                    <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800">{selectedTemplate.isAts ? 'ATS Safe' : 'Modern'}</span>
+                  </div>
+                </div>
               </div>
-            )}
+              <WaterButton
+                onClick={() => setIsGalleryOpen(true)}
+                className="flex items-center gap-1 px-2.5 py-1.5 bg-white border border-indigo-200 hover:border-[#4f46e5] text-[#4f46e5] rounded-lg text-[10.5px] font-bold transition-all shadow-2xs cursor-pointer shrink-0"
+              >
+                <span>Change</span>
+                <ChevronDown className="w-3 h-3" />
+              </WaterButton>
+            </div>
 
-            {activeDesktopTab === 'design' && (
-              <div className="space-y-6">
-                
-                {/* Active Template Card */}
-                <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/80 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Current Template</span>
-                      <h3 className="text-base font-black text-slate-900">{selectedTemplate.name}</h3>
-                    </div>
-                    <WaterButton
-                      onClick={() => setIsGalleryOpen(true)}
-                      className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-[#4f46e5] hover:bg-indigo-50 transition-all shadow-2xs"
-                    >
-                      Browse All 99
-                    </WaterButton>
-                  </div>
-
-                  <p className="text-xs text-slate-600 leading-relaxed">{selectedTemplate.description}</p>
-                  
-                  <div className="flex items-center gap-2 pt-1">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-[#4f46e5]">
-                      Layout: {selectedTemplate.layout}
-                    </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                      {selectedTemplate.isAts ? '100% ATS Safe' : 'Modern Visual'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Accent Color Palette */}
-                <div className="space-y-3">
-                  <label className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                    Primary Accent Color
-                  </label>
-                  <div className="grid grid-cols-4 sm:grid-cols-6 gap-2.5">
-                    {availableColors.map((color, idx) => (
-                      <WaterButton
-                        key={idx}
-                        onClick={() => handleSelectColor(color)}
-                        className={`h-9 rounded-xl border flex items-center justify-center transition-all ${
-                          activeResume.color === color 
-                            ? 'ring-2 ring-[#4f46e5] scale-105 shadow-sm' 
-                            : 'hover:scale-102 border-slate-200'
-                        }`}
-                        style={{ backgroundColor: color }}
-                      >
-                        {activeResume.color === color && (
-                          <Check className="w-4 h-4 text-white drop-shadow-xs" />
-                        )}
-                      </WaterButton>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Font Typography Selector */}
-                <div className="space-y-3">
-                  <label className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                    Font Family
-                  </label>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {[
-                      { id: 'dmsans', name: 'DM Sans (GoResume Default)', sample: 'Clean, modern executive typography' },
-                      { id: 'inter', name: 'Inter (Versatile Sans)', sample: 'Universal high-legibility UI sans' },
-                      { id: 'poppins', name: 'Poppins (Geometric Modern)', sample: 'Crisp geometric heading style' },
-                      { id: 'serif', name: 'Merriweather (Academic Serif)', sample: 'Authoritative, legal & Wall St.' },
-                      { id: 'mono', name: 'JetBrains Mono (Developer)', sample: 'Code & high technical density' },
-                    ].map(f => (
-                      <WaterButton
-                        key={f.id}
-                        onClick={() => handleSelectFont(f.id as any)}
-                        className={`p-3 text-left rounded-xl border transition-all ${
-                          activeResume.fontFamily === f.id
-                            ? 'border-[#4f46e5] bg-indigo-50/50 ring-1 ring-[#4f46e5]'
-                            : 'border-slate-200 hover:border-slate-300 bg-white'
-                        }`}
-                      >
-                        <p className="text-xs font-bold text-slate-900">{f.name}</p>
-                        <p className="text-[10px] text-slate-500 mt-0.5">{f.sample}</p>
-                      </WaterButton>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Zoom Level Adjustment */}
-                <div className="space-y-2 pt-2 border-t border-slate-200">
-                  <div className="flex justify-between items-center text-xs font-bold text-slate-700">
-                    <span>Preview Zoom</span>
-                    <span>{Math.round(zoomScale * 100)}%</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0.5"
-                    max="1.3"
-                    step="0.05"
-                    value={zoomScale}
-                    onChange={(e) => setZoomScale(parseFloat(e.target.value))}
-                    className="w-full accent-[#4f46e5]"
-                  />
-                </div>
-
-              </div>
-            )}
-
-            {/* Enhancv Benchmark: Dedicated AI Job Tailoring Workspace */}
-            {activeDesktopTab === 'tailor' && (
-              <div className="space-y-5">
-                {!tailoringResponse ? (
-                  <div className="space-y-4 text-left">
-                    <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-1.5">
-                      <div className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-indigo-600" />
-                        <span className="text-xs font-black uppercase text-indigo-900 tracking-wider">
-                          Enhancv Benchmark • Job-Targeted Tailoring
-                        </span>
-                      </div>
-                      <p className="text-xs text-indigo-800 leading-relaxed font-medium">
-                        Paste any Job Description. Our AI extracts required skills, analyzes qualification gaps, and tailors your resume bullets using Google’s X-Y-Z formula. Your Master Resume remains 100% untouched.
-                      </p>
-                    </div>
-
-                    <div className="space-y-3">
-                      <div>
-                        <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block mb-1">
-                          Target Job Role
-                        </label>
-                        <input
-                          type="text"
-                          value={tailoringTargetRole}
-                          onChange={(e) => setTailoringTargetRole(e.target.value)}
-                          placeholder="e.g. Senior Frontend Engineer"
-                          className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all shadow-2xs"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block mb-1">
-                          Target Employer / Company
-                        </label>
-                        <input
-                          type="text"
-                          value={tailoringTargetCompany}
-                          onChange={(e) => setTailoringTargetCompany(e.target.value)}
-                          placeholder="e.g. Google, Stripe, Microsoft"
-                          className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all shadow-2xs"
-                        />
-                      </div>
-
-                      <div>
-                        <div className="flex items-center justify-between mb-1">
-                          <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
-                            Job Description (JD)
-                          </label>
-                          <span className="text-[10px] text-slate-400 font-medium">
-                            {tailoringJobDescription.length} characters
-                          </span>
-                        </div>
-                        <textarea
-                          rows={8}
-                          value={tailoringJobDescription}
-                          onChange={(e) => setTailoringJobDescription(e.target.value)}
-                          placeholder="Paste the target job description requirements, responsibilities, and qualifications here..."
-                          className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white leading-relaxed resize-y transition-all shadow-2xs"
-                        />
-                      </div>
-
-                      {tailoringError && (
-                        <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
-                          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-                          <span>{tailoringError}</span>
-                        </div>
-                      )}
-
-                      <WaterButton
-                        onClick={handleGenerateTailoring}
-                        disabled={isTailoringLoading}
-                        className="w-full py-3 bg-[#4f46e5] hover:bg-[#4338ca] disabled:opacity-50 text-white rounded-xl text-xs font-black shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
-                      >
-                        <Sparkles className={`w-4 h-4 ${isTailoringLoading ? 'animate-spin' : ''}`} />
-                        <span>{isTailoringLoading ? 'Analyzing Qualifications & Extracting Gaps...' : 'Analyze JD & Generate Tailoring Plan'}</span>
-                      </WaterButton>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <Sparkles className="w-4 h-4 text-indigo-600 shrink-0" />
-                        <span className="text-xs font-bold text-slate-800 truncate">
-                          Tailoring for: <strong>{tailoringTargetRole}</strong> at <strong>{tailoringTargetCompany || 'Employer'}</strong>
-                        </span>
-                      </div>
-                      <WaterButton
-                        onClick={() => setTailoringResponse(null)}
-                        className="text-[11px] font-bold text-indigo-600 hover:underline shrink-0"
-                      >
-                        Change JD
-                      </WaterButton>
-                    </div>
-
-                    <SmartTailorEngine
-                      tailoringData={tailoringResponse}
-                      isLoading={isTailoringLoading}
-                      onGenerate={handleGenerateTailoring}
-                      onAcceptSuggestion={handleAcceptTailoringSuggestion}
-                      onRejectSuggestion={handleRejectTailoringSuggestion}
-                      onRestoreOriginal={handleRestoreTailoringOriginal}
-                      onAcceptAllVerified={handleAcceptAllVerifiedSuggestions}
-                      onApplyChangesAndProceed={handleSaveTailoredResume}
-                      onProvideClarification={handleProvideClarification}
-                      onReviewManually={() => setActiveDesktopTab('editor')}
-                      targetRole={tailoringTargetRole}
-                      targetCompany={tailoringTargetCompany}
-                    />
-                  </div>
-                )}
-              </div>
-            )}
-
-            {activeDesktopTab === 'ats' && (
-              <GoResumeAtsChecker 
-                data={activeResume.data} 
-                template={selectedTemplate}
-                onApplySuggestion={(field, val) => {
-                  handleResumeDataChange({
-                    ...activeResume.data,
-                    [field]: val
-                  });
-                }}
-              />
-            )}
-
-
+            <GoResumeEditor
+              data={activeResume.data}
+              onChange={handleResumeDataChange}
+              activeSection={selectedEditorSection}
+              onSectionChange={(sec) => setSelectedEditorSection(sec)}
+            />
           </div>
         </div>
 
-        {/* RIGHT COLUMN: Live Scaled A4 Resume Canvas */}
-        <div 
+        {/* ── ZONE 2: CENTER CANVAS — Live Scaled A4 Resume ── */}
+        <div
           ref={previewContainerRef}
-          className={`flex-1 h-full bg-[#f4f5f8] overflow-auto flex flex-col items-center justify-start p-4 sm:p-6 lg:p-8 relative ${
-            activeMobileTab === 'edit' ? 'hidden md:flex' : 'flex'
-          }`}
+          className="flex-1 h-full bg-[#f4f5f8] overflow-auto flex flex-col items-center justify-start p-4 sm:p-6 lg:p-8 relative"
         >
           {/* Floating Zoom Controls Bar */}
           <div className="no-print sticky top-3 z-20 mb-6 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-slate-200 shadow-md flex items-center gap-2">
@@ -1993,24 +1879,21 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           </div>
 
           {/* Scaled A4 Paper Viewport */}
-          <div 
+          <div
             id="resume-print-outer"
             className="w-full flex justify-center items-start pb-24 overflow-visible"
-            style={{
-              minHeight: `${1123 * zoomScale + 40}px`,
-            }}
+            style={{ minHeight: `${1123 * zoomScale + 40}px` }}
           >
-            {/* Perfectly sized placeholder matching the scaled resume bounds */}
-            <div 
+            <div
               id="resume-scaled-placeholder"
               style={{
                 width: `${794 * zoomScale}px`,
                 minHeight: `${1123 * zoomScale}px`,
                 position: 'relative',
-                flexShrink: 0
+                flexShrink: 0,
               }}
             >
-              <div 
+              <div
                 id="resume-print-wrapper"
                 style={{
                   width: '794px',
@@ -2024,7 +1907,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 className="shadow-2xl rounded-sm bg-white"
               >
                 <div id="resume-document" className="w-full h-full">
-                  <GoResumeTemplateRenderer 
+                  <GoResumeTemplateRenderer
                     template={selectedTemplate}
                     data={activeResume.data}
                     color={activeResume.color}
@@ -2035,6 +1918,237 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
             </div>
           </div>
         </div>
+
+        {/* ── ZONE 3: RIGHT COLLAPSIBLE DRAWER — Design / ATS / Tailor ── */}
+        {isRightDrawerOpen && (
+          <div className="no-print w-[340px] lg:w-[370px] xl:w-[400px] h-full flex flex-col bg-white border-l border-slate-200 z-10 shrink-0 shadow-[-4px_0_20px_rgba(0,0,0,0.03)]">
+
+            {/* Drawer Header */}
+            <div className="px-4 py-2.5 border-b border-slate-200 flex items-center gap-1 bg-slate-50/80 shrink-0">
+              <div className="flex items-center gap-0.5 bg-slate-200/70 p-0.5 rounded-lg flex-1 overflow-x-auto no-scrollbar">
+                {([
+                  { id: 'design',  label: 'Design',  Icon: Sliders,     activeClass: 'text-slate-900' },
+                  { id: 'ats',     label: 'ATS',     Icon: ShieldCheck, activeClass: 'text-[#4f46e5]' },
+                  { id: 'tailor',  label: 'Tailor',  Icon: Sparkles,    activeClass: 'text-indigo-700' },
+                ] as const).map(({ id, label, Icon, activeClass }) => (
+                  <WaterButton
+                    key={id}
+                    onClick={() => setRightDrawerTab(id)}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-all shrink-0 flex-1 justify-center ${
+                      rightDrawerTab === id
+                        ? `bg-white ${activeClass} shadow-xs border border-slate-200/60`
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-white/40'
+                    }`}
+                  >
+                    <Icon className="w-3 h-3" />
+                    <span>{label}</span>
+                    {id === 'tailor' && <span className="text-[9px] font-black px-1 rounded bg-indigo-100 text-indigo-700">AI</span>}
+                  </WaterButton>
+                ))}
+              </div>
+              <WaterButton
+                onClick={() => setIsRightDrawerOpen(false)}
+                className="ml-1 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all shrink-0"
+                title="Close panel"
+              >
+                <PanelRightClose className="w-4 h-4" />
+              </WaterButton>
+            </div>
+
+            {/* Drawer Body */}
+            <div className="flex-1 overflow-y-auto p-4 bg-white">
+
+              {/* ── Design Tab ── */}
+              {rightDrawerTab === 'design' && (
+                <div className="space-y-5">
+                  <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/80 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Current Template</span>
+                        <h3 className="text-sm font-black text-slate-900">{selectedTemplate.name}</h3>
+                      </div>
+                      <WaterButton
+                        onClick={() => setIsGalleryOpen(true)}
+                        className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-[#4f46e5] hover:bg-indigo-50 transition-all shadow-2xs"
+                      >
+                        Browse All
+                      </WaterButton>
+                    </div>
+                    <p className="text-xs text-slate-600 leading-relaxed">{selectedTemplate.description}</p>
+                    <div className="flex items-center gap-2 pt-1">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-[#4f46e5]">Layout: {selectedTemplate.layout}</span>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">{selectedTemplate.isAts ? '100% ATS Safe' : 'Modern Visual'}</span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <label className="text-xs font-bold text-slate-800 uppercase tracking-wider">Primary Accent Color</label>
+                    <div className="grid grid-cols-5 gap-2">
+                      {availableColors.map((color, idx) => (
+                        <WaterButton
+                          key={idx}
+                          onClick={() => handleSelectColor(color)}
+                          className={`h-8 rounded-xl border flex items-center justify-center transition-all ${
+                            activeResume.color === color
+                              ? 'ring-2 ring-[#4f46e5] scale-105 shadow-sm'
+                              : 'hover:scale-102 border-slate-200'
+                          }`}
+                          style={{ backgroundColor: color }}
+                        >
+                          {activeResume.color === color && <Check className="w-3.5 h-3.5 text-white drop-shadow-xs" />}
+                        </WaterButton>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <label className="text-xs font-bold text-slate-800 uppercase tracking-wider">Font Family</label>
+                    <div className="space-y-2">
+                      {[
+                        { id: 'dmsans', name: 'DM Sans',        sample: 'Clean, modern executive' },
+                        { id: 'inter',  name: 'Inter',          sample: 'Universal high-legibility' },
+                        { id: 'poppins',name: 'Poppins',        sample: 'Crisp geometric heading' },
+                        { id: 'serif',  name: 'Merriweather',   sample: 'Academic / Wall St. serif' },
+                        { id: 'mono',   name: 'JetBrains Mono', sample: 'Developer / high density' },
+                      ].map(f => (
+                        <WaterButton
+                          key={f.id}
+                          onClick={() => handleSelectFont(f.id as any)}
+                          className={`w-full p-3 text-left rounded-xl border transition-all ${
+                            activeResume.fontFamily === f.id
+                              ? 'border-[#4f46e5] bg-indigo-50/50 ring-1 ring-[#4f46e5]'
+                              : 'border-slate-200 hover:border-slate-300 bg-white'
+                          }`}
+                        >
+                          <p className="text-xs font-bold text-slate-900">{f.name}</p>
+                          <p className="text-[10px] text-slate-500 mt-0.5">{f.sample}</p>
+                        </WaterButton>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 pt-2 border-t border-slate-200">
+                    <div className="flex justify-between items-center text-xs font-bold text-slate-700">
+                      <span>Preview Zoom</span>
+                      <span>{Math.round(zoomScale * 100)}%</span>
+                    </div>
+                    <input
+                      type="range" min="0.5" max="1.3" step="0.05"
+                      value={zoomScale}
+                      onChange={(e) => setZoomScale(parseFloat(e.target.value))}
+                      className="w-full accent-[#4f46e5]"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* ── ATS Tab ── */}
+              {rightDrawerTab === 'ats' && (
+                <GoResumeAtsChecker
+                  data={activeResume.data}
+                  template={selectedTemplate}
+                  onApplySuggestion={(field, val) => {
+                    handleResumeDataChange({ ...activeResume.data, [field]: val });
+                  }}
+                />
+              )}
+
+              {/* ── Tailor Tab ── */}
+              {rightDrawerTab === 'tailor' && (
+                <div className="space-y-5">
+                  {!tailoringResponse ? (
+                    <div className="space-y-4 text-left">
+                      <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-1.5">
+                        <div className="flex items-center gap-2">
+                          <Sparkles className="w-4 h-4 text-indigo-600" />
+                          <span className="text-xs font-black uppercase text-indigo-900 tracking-wider">Job-Targeted Tailoring</span>
+                        </div>
+                        <p className="text-xs text-indigo-800 leading-relaxed font-medium">
+                          Paste any Job Description. Our AI extracts required skills, analyzes gaps, and tailors your resume bullets. Your Master Resume remains untouched.
+                        </p>
+                      </div>
+                      <div className="space-y-3">
+                        <div>
+                          <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block mb-1">Target Job Role</label>
+                          <input
+                            type="text" value={tailoringTargetRole}
+                            onChange={(e) => setTailoringTargetRole(e.target.value)}
+                            placeholder="e.g. Senior Frontend Engineer"
+                            className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all shadow-2xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block mb-1">Target Company</label>
+                          <input
+                            type="text" value={tailoringTargetCompany}
+                            onChange={(e) => setTailoringTargetCompany(e.target.value)}
+                            placeholder="e.g. Google, Stripe, Microsoft"
+                            className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all shadow-2xs"
+                          />
+                        </div>
+                        <div>
+                          <div className="flex items-center justify-between mb-1">
+                            <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block">Job Description (JD)</label>
+                            <span className="text-[10px] text-slate-400 font-medium">{tailoringJobDescription.length} chars</span>
+                          </div>
+                          <textarea
+                            rows={7} value={tailoringJobDescription}
+                            onChange={(e) => setTailoringJobDescription(e.target.value)}
+                            placeholder="Paste the job description requirements here..."
+                            className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white leading-relaxed resize-y transition-all shadow-2xs"
+                          />
+                        </div>
+                        {tailoringError && (
+                          <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
+                            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                            <span>{tailoringError}</span>
+                          </div>
+                        )}
+                        <WaterButton
+                          onClick={handleGenerateTailoring}
+                          disabled={isTailoringLoading}
+                          className="w-full py-3 bg-[#4f46e5] hover:bg-[#4338ca] disabled:opacity-50 text-white rounded-xl text-xs font-black shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
+                        >
+                          <Sparkles className={`w-4 h-4 ${isTailoringLoading ? 'animate-spin' : ''}`} />
+                          <span>{isTailoringLoading ? 'Analyzing...' : 'Analyze JD & Generate Plan'}</span>
+                        </WaterButton>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Sparkles className="w-4 h-4 text-indigo-600 shrink-0" />
+                          <span className="text-xs font-bold text-slate-800 truncate">
+                            Tailoring for: <strong>{tailoringTargetRole}</strong> at <strong>{tailoringTargetCompany || 'Employer'}</strong>
+                          </span>
+                        </div>
+                        <WaterButton onClick={() => setTailoringResponse(null)} className="text-[11px] font-bold text-indigo-600 hover:underline shrink-0">
+                          Change JD
+                        </WaterButton>
+                      </div>
+                      <SmartTailorEngine
+                        tailoringData={tailoringResponse}
+                        isLoading={isTailoringLoading}
+                        onGenerate={handleGenerateTailoring}
+                        onAcceptSuggestion={handleAcceptTailoringSuggestion}
+                        onRejectSuggestion={handleRejectTailoringSuggestion}
+                        onRestoreOriginal={handleRestoreTailoringOriginal}
+                        onAcceptAllVerified={handleAcceptAllVerifiedSuggestions}
+                        onApplyChangesAndProceed={handleSaveTailoredResume}
+                        onProvideClarification={handleProvideClarification}
+                        onReviewManually={() => { setRightDrawerTab('design'); }}
+                        targetRole={tailoringTargetRole}
+                        targetCompany={tailoringTargetCompany}
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
+            </div>
+          </div>
+        )}
 
       </div>
 

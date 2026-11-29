@@ -121,7 +121,8 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const rawEmail = sanitizeInput(body.email || '').toLowerCase().trim();
-    const rawName = sanitizeInput(body.name || '').trim();
+    const fallbackName = rawEmail.split('@')[0] || 'Early Supporter';
+    const rawName = sanitizeInput(body.name || fallbackName).trim();
     const role = sanitizeInput(body.role || 'Software Engineer').trim();
     const experienceLevel = sanitizeInput(body.experienceLevel || '1-3 years').trim();
     const referredBy = sanitizeInput(body.referredBy || '').trim();
@@ -132,13 +133,6 @@ export async function POST(req: Request) {
     if (!rawEmail || !isValidEmail(rawEmail)) {
       return NextResponse.json(
         { success: false, error: 'Please provide a valid email address.' },
-        { status: 400 }
-      );
-    }
-
-    if (!rawName || rawName.length < 2) {
-      return NextResponse.json(
-        { success: false, error: 'Please provide your full name.' },
         { status: 400 }
       );
     }
@@ -203,6 +197,7 @@ export async function POST(req: Request) {
           referral_code: referralCode,
           referred_by: newEntry.referredBy,
           position: newPosition,
+          notified: false,
           created_at: newEntry.createdAt
         });
       } catch (dbErr) {
