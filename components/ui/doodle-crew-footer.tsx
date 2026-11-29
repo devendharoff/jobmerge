@@ -260,6 +260,8 @@ export interface DoodleCrewFooterProps {
   /** Minimum height, a definite length. The footer grows past it if its content needs to. */
   height?: string
   className?: string
+  /** Custom action slot (e.g. waitlist email input) replacing default action buttons. */
+  children?: React.ReactNode
 }
 
 const PRESETS = {
@@ -598,6 +600,7 @@ export default function DoodleCrewFooter({
   interactive = true,
   height = "760px",
   className,
+  children,
 }: DoodleCrewFooterProps) {
   const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "")
   const word = wordmark.toUpperCase()
@@ -1185,7 +1188,9 @@ export default function DoodleCrewFooter({
               </span>
             ))}
           </p>
-          {actions.length > 0 && (
+          {children ? (
+            <div className="dcf-custom-action">{children}</div>
+          ) : actions.length > 0 && (
             <div className="dcf-actions">
               {actions.map((a, k) => {
                 const inner = (
@@ -1313,6 +1318,9 @@ const CSS =
   ".dcf-tagline{font-family:var(--dcf-serif);font-size:clamp(17px,1.9vw,22px);line-height:1.4;letter-spacing:-.005em;max-width:44ch;text-wrap:balance}" +
   ".dcf-word{display:inline-block;white-space:pre}" +
   ".dcf-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}" +
+  ".dcf-custom-action{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;width:100%;max-width:540px;margin:0 auto}" +
+  ".dcf-input{height:46px;padding:0 22px;border-radius:999px;border:2px solid var(--dcf-ink);font-size:14.5px;font-weight:600;background:var(--dcf-bg);color:var(--dcf-ink);outline:none;box-shadow:0 3px 0 var(--dcf-ink);flex:1;min-width:240px;transition:box-shadow .18s,border-color .18s}" +
+  ".dcf-input:focus{border-color:var(--dcf-accent);box-shadow:0 3px 0 var(--dcf-accent)}" +
   ".dcf-btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px 0 16px;border-radius:999px;border:2px solid var(--dcf-ink);font-size:14.5px;font-weight:750;letter-spacing:-.01em;box-shadow:0 3px 0 var(--dcf-ink);transition:transform .18s cubic-bezier(.3,1.4,.5,1),box-shadow .18s cubic-bezier(.3,1.4,.5,1)}" +
   ".dcf-btn.is-outline{background:var(--dcf-bg);color:var(--dcf-ink)}" +
   ".dcf-btn.is-solid{background:var(--dcf-ink);color:var(--dcf-bg);box-shadow:0 3px 0 var(--dcf-accent)}" +
