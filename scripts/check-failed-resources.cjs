@@ -1,6 +1,6 @@
 const puppeteer = require('puppeteer-core');
 const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const TARGET_URL = 'https://jobmerg.vercel.app/';
+const TARGET_URL = process.env.TARGET_URL || 'https://www.jobmerge.in/';
 
 async function checkFailedResources() {
   const browser = await puppeteer.launch({

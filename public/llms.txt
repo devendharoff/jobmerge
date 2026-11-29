@@ -1,27 +1,27 @@
 # JobMerge
 
-> JobMerge (https://jobmerge.in) is an AI-powered job search workspace and career tool suite. It aggregates verified job listings across 50+ hiring platforms, provides a curated developer and designer portfolio library with live previews, evaluates resumes with a deterministic ATS score checker, generates recruiter-ready GitHub profile README files, and automates repetitive job application forms via Auto Apply.
+> JobMerge (https://www.jobmerge.in) is an AI-powered career platform for students, freshers, and job seekers. It aggregates verified job listings across 50+ hiring platforms, provides a curated developer and designer portfolio library with live previews, evaluates resumes with a deterministic ATS score checker, generates recruiter-ready GitHub profile README files, and automates repetitive job application forms via Auto Apply.
 
 ## Core Capabilities & Endpoints
 
-- [AI Job Search](https://jobmerge.in/job-search): Real-time aggregation of engineering, product, design, and analytics roles from LinkedIn, Indeed, Glassdoor, and 50+ job boards with AI resume-match scoring.
-- [Portfolio Library](https://jobmerge.in/portfolios): Curated collection of modern, responsive, animated, and 3D portfolio websites with live previews for developers, designers, and creators.
-- [AI Resume Studio & ATS Scanner](https://jobmerge.in/resume): Instant ATS compatibility score checker benchmarked against Workday, Greenhouse, and Lever parsing logic, with missing keyword analysis and DOCX/PDF export.
-- [GitHub README Studio](https://jobmerge.in/readme): Visual builder for GitHub profile README.md files with live preview, markdown syntax formatting, tech stack badges, and stats widgets.
-- [Auto Apply](https://jobmerge.in/auto-apply): Application workflow automation and companion Chrome extension for fast autofill, profile sync, and submission tracking.
+- [AI Job Search](https://www.jobmerge.in/job-search): Real-time aggregation of engineering, product, design, and analytics roles from LinkedIn, Indeed, Glassdoor, and 50+ job boards with AI resume-match scoring.
+- [Portfolio Library](https://www.jobmerge.in/portfolios): Curated collection of modern, responsive, animated, and 3D portfolio websites with live previews for developers, designers, and creators.
+- [AI Resume Studio & ATS Scanner](https://www.jobmerge.in/resume): Instant ATS compatibility score checker benchmarked against Workday, Greenhouse, and Lever parsing logic, with missing keyword analysis and DOCX/PDF export.
+- [GitHub README Studio](https://www.jobmerge.in/readme): Visual builder for GitHub profile README.md files with live preview, markdown syntax formatting, tech stack badges, and stats widgets.
+- [Auto Apply](https://www.jobmerge.in/auto-apply): Application workflow automation and companion Chrome extension for fast autofill, profile sync, and submission tracking.
 
 ## Direct Workspace Links
 
-- Main Workspace: https://jobmerge.in
-- Job Search Tab: https://jobmerge.in/?tab=FindJobs
-- Portfolio Templates: https://jobmerge.in/?tab=Portfolios
-- ATS Resume Scanner: https://jobmerge.in/?tab=ResumeScoreChecker
-- GitHub README Builder: https://jobmerge.in/?tab=ReadmeStudio
-- Auto Apply Hub: https://jobmerge.in/?tab=AutoApply
-- Support & Help Desk: https://jobmerge.in/contact
-- Privacy Policy: https://jobmerge.in/privacy
-- Refund Guarantee: https://jobmerge.in/refund-policy
+- Main Workspace: https://www.jobmerge.in
+- Job Search Tab: https://www.jobmerge.in/?tab=FindJobs
+- Portfolio Templates: https://www.jobmerge.in/?tab=Portfolios
+- ATS Resume Scanner: https://www.jobmerge.in/?tab=ResumeScoreChecker
+- GitHub README Builder: https://www.jobmerge.in/?tab=ReadmeStudio
+- Auto Apply Hub: https://www.jobmerge.in/?tab=AutoApply
+- Support & Help Desk: https://www.jobmerge.in/contact
+- Privacy Policy: https://www.jobmerge.in/privacy
+- Refund Guarantee: https://www.jobmerge.in/refund-policy
 
 ## Complete Specification
 For the exhaustive technical breakdown, full portfolio template index, and parser specifications, see:
-- Full LLM Knowledge Base: https://jobmerge.in/llms-full.txt
+- Full LLM Knowledge Base: https://www.jobmerge.in/llms-full.txt

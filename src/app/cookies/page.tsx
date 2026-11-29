@@ -2,10 +2,23 @@ import React from 'react';
 import type { Metadata } from 'next';
 import LegalLayout from '@/components/legal/LegalLayout';
 import { Lock, Cookie, ShieldCheck, Check, Settings2, HelpCircle } from 'lucide-react';
+import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Cookie Policy | JobMerge',
-  description: 'Understand how JobMerge uses essential session cookies, local storage, and privacy-preserving preferences to deliver your job search experience.',
+  title: 'Cookie Policy',
+  description:
+    'Understand how JobMerge uses essential session cookies, local storage, and privacy-preserving preferences to deliver your career tools.',
+  alternates: {
+    canonical: `${SITE_URL}/cookies`,
+  },
+  openGraph: {
+    title: 'Cookie Policy | JobMerge',
+    description:
+      'Understand how JobMerge uses essential cookies and local storage to deliver your career tools.',
+    url: `${SITE_URL}/cookies`,
+    siteName: SITE_NAME,
+    type: 'website',
+  },
 };
 
 export default function CookiePolicyPage() {

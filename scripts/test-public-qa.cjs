@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const TARGET_URL = 'https://jobmerg.vercel.app/';
+const TARGET_URL = process.env.TARGET_URL || 'https://www.jobmerge.in/';
 const SCREENSHOT_DIR = path.resolve('c:\\Users\\deven\\.gemini\\antigravity\\brain\\cf33b6d2-0230-4d1f-9ab8-e569b0db5e5e\\scratch');
 
 if (!fs.existsSync(SCREENSHOT_DIR)) {

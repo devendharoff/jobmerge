@@ -1,16 +1,18 @@
 import type { Metadata } from 'next';
 import FeatureSeoPage from '@/components/seo/FeatureSeoPage';
+import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'AI Job Search Aggregator Across 50+ Boards',
   description:
-    'Search software engineering, design, product, and analytics roles across 50+ job boards in real time on JobMerge (jobmerge.in) with AI match scoring and one-click filters.',
-  keywords: ['job search', 'AI job search', 'job aggregator', 'remote jobs', 'software engineer jobs', 'jobmerge'],
-  alternates: { canonical: '/job-search' },
+    'Search software engineering, design, product, and analytics roles across 50+ job boards in real time on JobMerge with AI match scoring and verified listings.',
+  keywords: ['job search', 'AI job search', 'job aggregator', 'remote jobs', 'software engineer jobs', 'student jobs', 'jobmerge'],
+  alternates: { canonical: `${SITE_URL}/job-search` },
   openGraph: {
     title: 'AI Job Search Aggregator | JobMerge',
     description: 'Find relevant roles faster with JobMerge real-time job aggregation and AI match scoring.',
-    url: '/job-search',
+    url: `${SITE_URL}/job-search`,
+    siteName: SITE_NAME,
   },
 };
 

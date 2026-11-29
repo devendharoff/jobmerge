@@ -2,10 +2,23 @@ import React from 'react';
 import type { Metadata } from 'next';
 import LegalLayout from '@/components/legal/LegalLayout';
 import { RefreshCw, CheckCircle2, CreditCard, Clock, AlertCircle, HelpCircle } from 'lucide-react';
+import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Refund & Cancellation Policy | JobMerge',
-  description: 'Understand the JobMerge 7-day money-back guarantee, subscription cancellation terms, and Razorpay payment refund process.',
+  title: 'Refund & Cancellation Policy',
+  description:
+    'Understand the JobMerge 7-day money-back satisfaction guarantee, subscription cancellation terms, and Razorpay payment refund process.',
+  alternates: {
+    canonical: `${SITE_URL}/refund-policy`,
+  },
+  openGraph: {
+    title: 'Refund & Cancellation Policy | JobMerge',
+    description:
+      'Understand the JobMerge 7-day satisfaction guarantee, subscription cancellation terms, and refund process.',
+    url: `${SITE_URL}/refund-policy`,
+    siteName: SITE_NAME,
+    type: 'website',
+  },
 };
 
 export default function RefundPolicyPage() {

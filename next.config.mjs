@@ -63,6 +63,37 @@ const nextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      {
+        source: '/preview/template/portfolio/:slug',
+        destination: '/preview/:slug',
+        permanent: true,
+      },
+      {
+        source: '/:path*',
+        has: [
+          {
+            type: 'host',
+            value: 'jobmerge.in',
+          },
+        ],
+        destination: 'https://www.jobmerge.in/:path*',
+        permanent: true,
+      },
+      {
+        source: '/:path*',
+        has: [
+          {
+            type: 'host',
+            value: 'jobmerg.vercel.app',
+          },
+        ],
+        destination: 'https://www.jobmerge.in/:path*',
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     const backendPort = process.env.BACKEND_PORT || process.env.PORT || 3001;
     return {

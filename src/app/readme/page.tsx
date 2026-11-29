@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import FeatureSeoPage from '@/components/seo/FeatureSeoPage';
+import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'GitHub Profile README Generator & Markdown Studio',
@@ -13,11 +14,12 @@ export const metadata: Metadata = {
     'job search GitHub profile',
     'jobmerge readme',
   ],
-  alternates: { canonical: '/readme' },
+  alternates: { canonical: `${SITE_URL}/readme` },
   openGraph: {
     title: 'GitHub Profile README Studio | JobMerge',
     description: 'Build recruiter-ready GitHub profile README.md files in minutes with live preview and themes.',
-    url: '/readme',
+    url: `${SITE_URL}/readme`,
+    siteName: SITE_NAME,
   },
 };
 

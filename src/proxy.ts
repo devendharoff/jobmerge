@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { checkRateLimit, RATE_LIMIT_PROFILES } from './utils/rateLimiter';
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // 1. Identify Client Identity using platform-trusted IP headers (prevent X-Forwarded-For & Bearer spoofing)
@@ -94,6 +94,8 @@ export function middleware(request: NextRequest) {
 
   return response;
 }
+
+export default proxy;
 
 export const config = {
   matcher: [
