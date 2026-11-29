@@ -47,6 +47,8 @@ const features = [
   },
 ];
 
+const platforms = features;
+
 export default function WaitlistClient() {
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
