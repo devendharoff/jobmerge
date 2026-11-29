@@ -58,6 +58,16 @@ export function middleware(request: NextRequest) {
     }
   }
 
+  // Pre-launch waitlist branch mode: all web page routes redirect to the waitlist at '/'
+  if (
+    pathname !== '/' &&
+    !pathname.startsWith('/api') &&
+    !pathname.startsWith('/_next') &&
+    !pathname.includes('.')
+  ) {
+    return NextResponse.redirect(new URL('/', request.url));
+  }
+
   // 3. Continue Request and Apply Global Security Headers
   const response = NextResponse.next();
 
