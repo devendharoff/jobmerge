@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
-import DoodleCrewFooter from '@/components/ui/doodle-crew-footer';
+import DoodleCrewFooter from '@/src/components/ui/doodle-crew-footer';
 
 export default function WaitlistClient() {
   const [email, setEmail] = useState('');
@@ -95,6 +95,8 @@ export default function WaitlistClient() {
       <main className="flex-1 flex flex-col justify-center">
         <DoodleCrewFooter
           showTop={false}
+          brand=""
+          blurb=""
           wordmark="JOBMERGE"
           tagline="Craft your resume, ship your portfolio, and land your next role."
           preset="jobmerge"
