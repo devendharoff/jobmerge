@@ -16,34 +16,34 @@ import {
 } from '@aliimam/logos';
 import { Marquee } from '@/components/ui/hero-02-utils/marquee';
 
-const platforms = [
+const features = [
   {
-    name: 'Greenhouse',
-    designation: 'ATS Hiring System',
-    description: '1-click tailored application autofill.',
+    name: '1-Click Auto Apply',
+    designation: 'Chrome Extension',
+    description: 'Autofills Greenhouse, Lever, Workday & Ashby with tailored answers.',
     logo: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80',
-    icon: <Github className="h-6 w-6 text-black" />,
-  },
-  {
-    name: 'Lever',
-    designation: 'Talent Acquisition',
-    description: 'Custom AI answers matching your resume.',
-    logo: 'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?w=800&auto=format&fit=crop&q=80',
     icon: <OpenAI className="h-6 w-6 text-black" />,
   },
   {
-    name: 'Workday',
-    designation: 'Enterprise Careers',
-    description: 'Autonomous credential & document sync.',
-    logo: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80',
-    icon: <Cursor className="h-6 w-6 text-black" />,
-  },
-  {
-    name: 'LinkedIn & 50+ Boards',
+    name: '50+ Job Boards Radar',
     designation: 'Unified Aggregator',
-    description: 'Real-time deduped job listings radar.',
+    description: 'Consolidated feed from LinkedIn, Indeed, Wellfound & YC with zero ghost jobs.',
     logo: 'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?w=800&auto=format&fit=crop&q=80',
     icon: <Google className="h-6 w-6 text-black" />,
+  },
+  {
+    name: 'ATS Resume Scorer',
+    designation: 'Deterministic AI',
+    description: 'Instant JD keyword matching, scoring, and bullet optimization.',
+    logo: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80',
+    icon: <ClaudeAI className="h-6 w-6 text-black" />,
+  },
+  {
+    name: '50+ Portfolio Templates',
+    designation: 'Instant Deploy',
+    description: 'Curated developer and creator portfolios deployable in under 3 minutes.',
+    logo: 'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?w=800&auto=format&fit=crop&q=80',
+    icon: <Github className="h-6 w-6 text-black" />,
   },
 ];
 
@@ -152,9 +152,9 @@ export default function WaitlistClient() {
               JobMerge 2.0
             </h1>
             <p className="max-w-md text-sm text-center lg:text-left text-slate-700 dark:text-slate-300">
-              Discover top-notch AI career tools and 50+ aggregated job boards.
-              Auto-apply across Greenhouse, Lever, and Workday in one click, and optimize
-              resumes for instant ATS pass rates.
+              The all-in-one autonomous career platform. Aggregates 50+ job boards,
+              auto-applies across ATS platforms with tailored answers, scores resumes against
+              job descriptions, and launches ready-to-deploy portfolios.
             </p>
           </div>
 
@@ -193,7 +193,7 @@ export default function WaitlistClient() {
               />
             </div>
             <h1 className="text-3xl font-medium mix-blend-overlay md:text-5xl lg:text-8xl text-center tracking-tight">
-              AI Auto-Apply
+              Core Features
             </h1>
           </div>
 
@@ -252,10 +252,10 @@ export default function WaitlistClient() {
       {/* Bottom Marquee Row */}
       <div className="w-full z-10 relative flex flex-col items-center pb-20">
         <p className="text-center text-muted-foreground mb-10 text-lg z-10 relative px-4">
-          Some of the top hiring platforms & ATS tools supported by JobMerge
+          Everything included in JobMerge 2.0 Early Access
         </p>
         <Marquee className="w-full">
-          {platforms.map((tech, index) => (
+          {features.map((tech, index) => (
             <div key={index} className="h-full">
               <div className="flex items-center gap-3 h-full overflow-visible border backdrop-blur-md rounded-xl mx-6 sm:mx-10 min-w-[240px] bg-white/50 dark:bg-black/30 border-slate-200/60 dark:border-white/10">
                 <div className="absolute bg-white border-r -z-50 p-3 rounded-l-md -left-12.5 top-6">
