@@ -1,103 +1,87 @@
 import type { MetadataRoute } from 'next';
-import { PORTFOLIO_TEMPLATES } from '@/data/portfoliosData';
 import { SITE_URL } from '@/lib/seo';
 
+/**
+ * Generates an accurate, clean XML Sitemap for Google Search Console and crawlers.
+ * Includes only canonical, indexable public HTML pages with stable source-derived modification dates.
+ * Excludes thin preview iframes, internal dashboards, and non-HTML plain text files.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
+  // Stable modification date derived from latest platform release commit
+  const releaseDate = new Date('2026-11-28T00:00:00.000Z');
 
-  const coreRoutes: MetadataRoute.Sitemap = [
+  return [
     {
       url: SITE_URL,
-      lastModified: now,
-      changeFrequency: 'daily',
+      lastModified: releaseDate,
+      changeFrequency: 'weekly',
       priority: 1.0,
     },
     {
       url: `${SITE_URL}/job-search`,
-      lastModified: now,
+      lastModified: releaseDate,
       changeFrequency: 'daily',
-      priority: 0.95,
-    },
-    {
-      url: `${SITE_URL}/portfolios`,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.95,
+      priority: 0.9,
     },
     {
       url: `${SITE_URL}/resume`,
-      lastModified: now,
+      lastModified: releaseDate,
       changeFrequency: 'weekly',
-      priority: 0.95,
+      priority: 0.9,
     },
     {
-      url: `${SITE_URL}/readme`,
-      lastModified: now,
+      url: `${SITE_URL}/portfolios`,
+      lastModified: releaseDate,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
       url: `${SITE_URL}/auto-apply`,
-      lastModified: now,
+      lastModified: releaseDate,
       changeFrequency: 'weekly',
-      priority: 0.9,
+      priority: 0.85,
     },
     {
       url: `${SITE_URL}/waitlist`,
-      lastModified: now,
+      lastModified: releaseDate,
       changeFrequency: 'daily',
       priority: 0.9,
     },
     {
-      url: `${SITE_URL}/llms.txt`,
-      lastModified: now,
+      url: `${SITE_URL}/readme`,
+      lastModified: releaseDate,
       changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}/llms-full.txt`,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.7,
+      priority: 0.85,
     },
     {
       url: `${SITE_URL}/contact`,
-      lastModified: now,
+      lastModified: releaseDate,
       changeFrequency: 'monthly',
       priority: 0.5,
     },
     {
       url: `${SITE_URL}/privacy`,
-      lastModified: now,
+      lastModified: releaseDate,
       changeFrequency: 'monthly',
       priority: 0.3,
     },
     {
       url: `${SITE_URL}/terms`,
-      lastModified: now,
+      lastModified: releaseDate,
       changeFrequency: 'monthly',
       priority: 0.3,
     },
     {
       url: `${SITE_URL}/cookies`,
-      lastModified: now,
+      lastModified: releaseDate,
       changeFrequency: 'monthly',
       priority: 0.3,
     },
     {
       url: `${SITE_URL}/refund-policy`,
-      lastModified: now,
+      lastModified: releaseDate,
       changeFrequency: 'monthly',
       priority: 0.3,
     },
   ];
-
-  const portfolioPreviewRoutes: MetadataRoute.Sitemap = PORTFOLIO_TEMPLATES.map((template) => ({
-    url: `${SITE_URL}/preview/${template.slug}`,
-    lastModified: now,
-    changeFrequency: 'monthly',
-    priority: 0.7,
-  }));
-
-  return [...coreRoutes, ...portfolioPreviewRoutes];
 }
