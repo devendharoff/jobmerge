@@ -604,7 +604,7 @@ export default function DoodleCrewFooter({
   serifFamily = DEFAULT_SERIF,
   tracking = -0.02,
   interactive = true,
-  height = "760px",
+  height = "auto",
   className,
   children,
 }: DoodleCrewFooterProps) {
@@ -1262,7 +1262,7 @@ export default function DoodleCrewFooter({
 }
 
 const CSS =
-  ".dcf{position:relative;isolation:isolate;overflow:hidden;overflow:clip;width:100%;box-sizing:border-box;display:flex;flex-direction:column;background:var(--dcf-bg);color:var(--dcf-ink);font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--dcf-soft:color-mix(in oklab,var(--dcf-ink) 62%,var(--dcf-bg));--dcf-line:color-mix(in oklab,var(--dcf-ink) 14%,var(--dcf-bg));--dcf-pad:clamp(16px,4vw,56px)}" +
+  ".dcf{position:relative;isolation:isolate;overflow:hidden;overflow:clip;width:100%;min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--dcf-bg);color:var(--dcf-ink);font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;--dcf-soft:color-mix(in oklab,var(--dcf-ink) 62%,var(--dcf-bg));--dcf-line:color-mix(in oklab,var(--dcf-ink) 14%,var(--dcf-bg));--dcf-pad:clamp(16px,4vw,56px)}" +
   ":where(.dcf) *,:where(.dcf) *::before,:where(.dcf) *::after{box-sizing:border-box}" +
   ":where(.dcf) a{color:inherit;text-decoration:none}" +
   ":where(.dcf) button{appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer}" +
@@ -1287,8 +1287,8 @@ const CSS =
   ".dcf-squiggle path{fill:none;stroke:var(--dcf-accent);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .35s cubic-bezier(.4,0,.2,1)}" +
   ".dcf-link:hover .dcf-squiggle path,.dcf-link:focus-visible .dcf-squiggle path{stroke-dashoffset:0}" +
   // world
-  ".dcf-world{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(22px,4vw,48px) var(--dcf-pad) 0;max-width:1360px;width:100%;margin:0 auto}" +
-  ".dcf-stage{position:relative;z-index:1}" +
+  ".dcf-world{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:clamp(10px,2vh,24px) var(--dcf-pad);max-width:1160px;width:100%;margin:0 auto}" +
+  ".dcf-stage{position:relative;z-index:1;width:100%;max-width:1080px;margin:0 auto}" +
   ".dcf-svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}" +
   ".dcf-svg text{fill:var(--dcf-ink)}" +
   ".dcf-art{fill:var(--dcf-bg);stroke:var(--dcf-ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}" +
@@ -1326,8 +1326,8 @@ const CSS =
   ".dcf-doodle svg{width:100%;height:100%;filter:drop-shadow(2px 2px 0 color-mix(in oklab,var(--dcf-ink) 18%,transparent))}" +
   ".dcf-paperfill{fill:var(--dcf-bg)}" +
   // cta
-  ".dcf-cta{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:20px;padding:clamp(20px,3vw,34px) 0 clamp(30px,4vw,48px);text-align:center}" +
-  ".dcf-tagline{font-family:var(--dcf-serif);font-size:clamp(17px,1.9vw,22px);line-height:1.4;letter-spacing:-.005em;max-width:44ch;text-wrap:balance}" +
+  ".dcf-cta{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 0 0;text-align:center;width:100%}" +
+  ".dcf-tagline{font-family:var(--dcf-serif);font-size:clamp(15px,1.6vw,19px);line-height:1.35;letter-spacing:-.005em;max-width:44ch;text-wrap:balance;margin-bottom:2px}" +
   ".dcf-word{display:inline-block;white-space:pre}" +
   ".dcf-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}" +
   ".dcf-custom-action{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;width:100%;max-width:540px;margin:0 auto}" +
