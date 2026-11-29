@@ -1,7 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import Lenis from 'lenis';
-import 'lenis/dist/lenis.css';
 import { 
   Sun, Search, MapPin, SlidersHorizontal, ArrowRight, Check, 
   Briefcase, Bolt, Users, ShieldCheck, Heart, Sparkles, 
@@ -53,53 +51,12 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
     marketing: false
   });
   const [cookieSaved, setCookieSaved] = useState(false);
-  const lenisRef = useRef<Lenis | null>(null);
-
-  useEffect(() => {
-    const lenis = new Lenis({
-      autoRaf: true,
-      anchors: true,
-      lerp: 0.1,
-      smoothWheel: true,
-      respectReducedMotion: true,
-    });
-    lenisRef.current = lenis;
-
-    return () => {
-      lenis.destroy();
-      lenisRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (activeModal) {
-      lenisRef.current?.stop();
-    } else {
-      lenisRef.current?.start();
-    }
-  }, [activeModal]);
-
-  const scrollToTarget = (target: string | number) => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, {
-        offset: typeof target === 'string' ? -72 : 0,
-        duration: 1.1,
-      });
-      return;
-    }
-    if (typeof target === 'number') {
-      window.scrollTo({ top: target, behavior: 'smooth' });
-      return;
-    }
-    const selector = target.startsWith('#') ? target.slice(1) : target;
-    document.getElementById(selector)?.scrollIntoView({ behavior: 'smooth' });
-  };
 
   const handleFeatureClick = (sectionId?: string, targetScreen: ActiveScreen = 'Dashboard') => {
     if (sectionId) {
       const el = document.getElementById(sectionId);
       if (el) {
-        scrollToTarget(`#${sectionId}`);
+        el.scrollIntoView({ behavior: 'smooth' });
         return;
       }
     }
@@ -206,13 +163,17 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             {/* Desktop Menu Navigation */}
             <div className="hidden md:flex items-center gap-1.5 lg:gap-2.5 text-[13px] font-semibold text-slate-600">
               <WaterButton 
-                onClick={() => scrollToTarget(0)} 
+                onClick={() => {
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }} 
                 className="px-3.5 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer"
               >
                 Home
               </WaterButton>
               <WaterButton 
-                onClick={() => scrollToTarget('#resume-templates-showcase')} 
+                onClick={() => {
+                  document.getElementById('resume-templates-showcase')?.scrollIntoView({ behavior: 'smooth' });
+                }} 
                 className="px-3.5 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5 group text-slate-700"
                 id="nav-resume-templates"
               >
@@ -241,15 +202,6 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               >
                 <span>Pricing</span>
               </WaterButton>
-              <a 
-                href="/waitlist" 
-                className="px-3 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-indigo-50/70 text-indigo-600 transition-all cursor-pointer flex items-center gap-1.5 font-bold"
-                id="nav-waitlist"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-indigo-500 animate-pulse" />
-                <span>Waitlist</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.2 bg-indigo-600 text-white rounded-full">2.0</span>
-              </a>
             </div>
           </div>
 
@@ -307,7 +259,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <WaterButton 
                 onClick={() => {
                   setIsMobileNavOpen(false);
-                  scrollToTarget(0);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 className="w-full text-left py-2.5 px-3 rounded-xl hover:bg-slate-50 text-sm font-semibold text-slate-700 hover:text-indigo-600 flex items-center justify-between cursor-pointer transition-colors"
               >
@@ -321,7 +273,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <WaterButton 
                 onClick={() => {
                   setIsMobileNavOpen(false);
-                  scrollToTarget('#resume-templates-showcase');
+                  document.getElementById('resume-templates-showcase')?.scrollIntoView({ behavior: 'smooth' });
                 }}
                 className="w-full text-left py-2.5 px-3 rounded-xl hover:bg-slate-50 text-sm font-semibold text-slate-700 hover:text-indigo-600 flex items-center justify-between cursor-pointer transition-colors"
               >
@@ -367,20 +319,6 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   <span>Pricing & Plans</span>
                 </span>
               </WaterButton>
-              <a 
-                href="/waitlist" 
-                onClick={() => setIsMobileNavOpen(false)}
-                className="w-full text-left py-2.5 px-3 rounded-xl hover:bg-indigo-50/60 text-sm font-bold text-indigo-600 flex items-center justify-between cursor-pointer transition-colors"
-                id="mobile-nav-waitlist"
-              >
-                <span className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
-                    <Sparkles className="w-4 h-4" />
-                  </div>
-                  <span>JobMerge 2.0 Waitlist</span>
-                </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 bg-indigo-600 text-white rounded-full">New</span>
-              </a>
 
               <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
                 {isSignedIn ? (
@@ -485,7 +423,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               
               <WaterButton 
                 type="button"
-                onClick={() => scrollToTarget('#resume-templates-showcase')}
+                onClick={() => {
+                  document.getElementById('resume-templates-showcase')?.scrollIntoView({ behavior: 'smooth' });
+                }}
                 className="px-5 py-4 bg-white hover:bg-gray-50 border border-gray-200 text-gray-800 rounded-2xl flex items-center justify-center gap-2 font-bold text-sm shadow-sm hover:border-gray-300 transition-all cursor-pointer"
                 id="hero-explore-templates-btn"
               >
@@ -1435,7 +1375,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 <X className="w-5 h-5" />
               </WaterButton>
             </div>
-            <div data-lenis-prevent className="p-6 overflow-y-auto space-y-4 text-xs text-gray-600 leading-relaxed font-medium">
+            <div className="p-6 overflow-y-auto space-y-4 text-xs text-gray-600 leading-relaxed font-medium">
               <h4 className="font-bold text-gray-900 text-sm">1. Data Ownership & Confidentiality</h4>
               <p>JobMerge respects your privacy. Your resume data, contact info, and job search preferences belong exclusively to you. We do not sell your candidate profile data to third-party ad networks or brokers.</p>
               <h4 className="font-bold text-gray-900 text-sm">2. AI & Parsing Data Retention</h4>
@@ -1474,7 +1414,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 <X className="w-5 h-5" />
               </WaterButton>
             </div>
-            <div data-lenis-prevent className="p-6 overflow-y-auto space-y-4 text-xs text-gray-600 leading-relaxed font-medium">
+            <div className="p-6 overflow-y-auto space-y-4 text-xs text-gray-600 leading-relaxed font-medium">
               <h4 className="font-bold text-gray-900 text-sm">1. Platform Services</h4>
               <p>JobMerge provides AI-powered resume building, job aggregation, and automated application tooling. By accessing JobMerge, you agree to comply with fair usage standards.</p>
               <h4 className="font-bold text-gray-900 text-sm">2. Automated Application & Browser Extensions</h4>
@@ -1708,7 +1648,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                 <X className="w-5 h-5" />
               </WaterButton>
             </div>
-            <div data-lenis-prevent className="p-6 overflow-y-auto space-y-4 text-xs font-medium text-slate-300">
+            <div className="p-6 overflow-y-auto space-y-4 text-xs font-medium text-slate-300">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="p-3 bg-slate-900 border border-slate-800 rounded-2xl space-y-1">
                   <div className="text-emerald-400 font-black text-xs flex items-center gap-1">
