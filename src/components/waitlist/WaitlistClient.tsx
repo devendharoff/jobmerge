@@ -133,7 +133,7 @@ export default function WaitlistClient() {
             {/* Links rearranged in the middle of the screen */}
             <div className="flex items-center justify-center gap-6 pt-3 text-xs font-semibold text-[#111827]/70">
               <a
-                href="https://github.com"
+                href="https://github.com/devendharoff"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-[#5538F5] transition-colors"
@@ -142,7 +142,7 @@ export default function WaitlistClient() {
               </a>
               <span className="text-[#111827]/25">•</span>
               <a
-                href="https://linkedin.com"
+                href="https://www.linkedin.com/in/devender-goud-033875338/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-[#5538F5] transition-colors"
@@ -151,12 +151,12 @@ export default function WaitlistClient() {
               </a>
               <span className="text-[#111827]/25">•</span>
               <a
-                href="https://x.com"
+                href="https://www.instagram.com/devendharoff/?hl=en"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-[#5538F5] transition-colors"
               >
-                Twitter / X
+                Instagram
               </a>
             </div>
           </div>
