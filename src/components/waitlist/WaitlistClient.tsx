@@ -76,21 +76,7 @@ export default function WaitlistClient() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F7FF] flex flex-col justify-between selection:bg-[#5538F5]/10 selection:text-[#5538F5]">
-      {/* Top Navbar */}
-      <header className="w-full max-w-7xl mx-auto px-6 py-6 flex items-center justify-between z-20">
-        <a href="/" className="flex items-center gap-2.5 group">
-          <img
-            src="/jobmerge-icon.svg"
-            alt="JobMerge Logo"
-            height={36}
-            width={36}
-            className="h-9 w-auto object-contain group-hover:scale-105 transition-transform"
-          />
-          <span className="font-extrabold text-xl text-[#111827] tracking-tight">JobMerge</span>
-        </a>
-      </header>
-
+    <div className="min-h-screen bg-[#F8F7FF] flex flex-col justify-center selection:bg-[#5538F5]/10 selection:text-[#5538F5]">
       {/* Main Waitlist Experience using the JobMerge Doodle Crew Design */}
       <main className="flex-1 flex flex-col justify-center">
         <DoodleCrewFooter
