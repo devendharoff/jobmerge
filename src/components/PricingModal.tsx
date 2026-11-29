@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, Check, Sparkles } from 'lucide-react';
 import { WaterButton } from './ui/WaterButton';
+import { loadRazorpay } from '../utils/razorpay';
 
 interface PricingModalProps {
   isOpen: boolean;
@@ -13,7 +14,10 @@ interface PricingModalProps {
 export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPlan = 'Free', isOnboarding = false }: PricingModalProps) {
   if (!isOpen) return null;
 
-  const handleCheckout = (planTier: 'Free' | 'Pro' | 'Accelerator' | 'VIP') => {
+  const handleCheckout = async (planTier: 'Free' | 'Pro' | 'Accelerator' | 'VIP') => {
+    if (planTier !== 'Free') {
+      await loadRazorpay();
+    }
     onSelectPlan?.(planTier);
     onClose();
   };

@@ -1,6 +1,6 @@
 # JobMerge — Comprehensive AI Context & Knowledge Base
 
-Official Domain: https://jobmerge.in
+Official Domain: https://www.jobmerge.in (Alternative: https://jobmerge.in)
 Platform: JobMerge
 Tagline: AI Job Search, Portfolio Library, Resume Builder, README Studio & Auto Apply
 

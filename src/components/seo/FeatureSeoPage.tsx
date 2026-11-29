@@ -175,7 +175,7 @@ export default function FeatureSeoPage({
 
       <footer className="border-t border-slate-200 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p>&copy; {new Date().getFullYear()} JobMerge (jobmerge.in). All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} JobMerge (www.jobmerge.in). All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-4">
             {NAV_LINKS.map((item) => (
               <Link key={item.href} href={item.href} className="hover:text-slate-900">

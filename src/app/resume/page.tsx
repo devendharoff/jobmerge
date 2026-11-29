@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import FeatureSeoPage from '@/components/seo/FeatureSeoPage';
+import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'AI Resume Builder & ATS Resume Score Checker',
@@ -11,13 +12,15 @@ export const metadata: Metadata = {
     'resume score checker',
     'resume optimizer for job search',
     'ATS friendly resume templates',
+    'student resume builder',
     'jobmerge resume',
   ],
-  alternates: { canonical: '/resume' },
+  alternates: { canonical: `${SITE_URL}/resume` },
   openGraph: {
     title: 'AI Resume Builder & ATS Score Checker | JobMerge',
     description: 'Beat applicant tracking systems with deterministic ATS scoring and AI resume tailoring.',
-    url: '/resume',
+    url: `${SITE_URL}/resume`,
+    siteName: SITE_NAME,
   },
 };
 

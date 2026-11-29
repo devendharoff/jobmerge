@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import FeatureSeoPage from '@/components/seo/FeatureSeoPage';
+import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'AI Job Auto Apply & Chrome Extension Automation',
@@ -11,13 +12,15 @@ export const metadata: Metadata = {
     'job application automation',
     'auto apply Chrome extension',
     'fast job search apply',
+    'student job applications',
     'jobmerge auto apply',
   ],
-  alternates: { canonical: '/auto-apply' },
+  alternates: { canonical: `${SITE_URL}/auto-apply` },
   openGraph: {
     title: 'AI Job Auto Apply | JobMerge',
     description: 'Save hours every week by automating repetitive job application forms with JobMerge Auto Apply.',
-    url: '/auto-apply',
+    url: `${SITE_URL}/auto-apply`,
+    siteName: SITE_NAME,
   },
 };
 

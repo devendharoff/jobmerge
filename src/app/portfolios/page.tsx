@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import FeatureSeoPage from '@/components/seo/FeatureSeoPage';
 import { PORTFOLIO_TEMPLATES } from '@/data/portfoliosData';
+import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Developer & Designer Portfolio Library — Free & Pro Templates',
@@ -13,13 +14,15 @@ export const metadata: Metadata = {
     'designer portfolio website',
     'job search portfolio',
     'Next.js portfolio templates',
+    'student portfolio templates',
     'jobmerge portfolios',
   ],
-  alternates: { canonical: '/portfolios' },
+  alternates: { canonical: `${SITE_URL}/portfolios` },
   openGraph: {
     title: 'Curated Portfolio Library | JobMerge',
     description: 'Stand out in your job search with interactive, production-ready portfolio templates on JobMerge.',
-    url: '/portfolios',
+    url: `${SITE_URL}/portfolios`,
+    siteName: SITE_NAME,
   },
 };
 

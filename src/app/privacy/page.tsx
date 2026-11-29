@@ -2,10 +2,23 @@ import React from 'react';
 import type { Metadata } from 'next';
 import LegalLayout from '@/components/legal/LegalLayout';
 import { Shield, Lock, Eye, UserCheck, Database, CreditCard, Bell, HelpCircle } from 'lucide-react';
+import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | JobMerge',
-  description: 'Learn how JobMerge collects, protects, encrypts, and processes your candidate profile and resume data in compliance with GDPR and CCPA.',
+  title: 'Privacy Policy',
+  description:
+    'Learn how JobMerge collects, protects, encrypts, and processes your candidate profile and resume data in compliance with GDPR and CCPA.',
+  alternates: {
+    canonical: `${SITE_URL}/privacy`,
+  },
+  openGraph: {
+    title: 'Privacy Policy | JobMerge',
+    description:
+      'Learn how JobMerge safeguards your personal data, candidate profile, and resume information with enterprise-grade encryption.',
+    url: `${SITE_URL}/privacy`,
+    siteName: SITE_NAME,
+    type: 'website',
+  },
 };
 
 export default function PrivacyPolicyPage() {

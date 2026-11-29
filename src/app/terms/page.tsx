@@ -2,10 +2,23 @@ import React from 'react';
 import type { Metadata } from 'next';
 import LegalLayout from '@/components/legal/LegalLayout';
 import { FileText, ShieldAlert, Award, Cpu, Scale, AlertTriangle } from 'lucide-react';
+import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service | JobMerge',
-  description: 'Review the terms and conditions governing your use of JobMerge job aggregation, AI resume scanning, and career acceleration tools.',
+  title: 'Terms of Service',
+  description:
+    'Review the terms and conditions governing your use of JobMerge job aggregation, AI resume scanning, and career acceleration tools.',
+  alternates: {
+    canonical: `${SITE_URL}/terms`,
+  },
+  openGraph: {
+    title: 'Terms of Service | JobMerge',
+    description:
+      'Review the terms and conditions governing your use of JobMerge career and job search tools.',
+    url: `${SITE_URL}/terms`,
+    siteName: SITE_NAME,
+    type: 'website',
+  },
 };
 
 export default function TermsOfServicePage() {
