@@ -81,6 +81,7 @@ export default function WaitlistClient() {
       <main className="flex-1 flex flex-col justify-center">
         <DoodleCrewFooter
           showTop={false}
+          showBar={false}
           brand=""
           blurb=""
           wordmark="JOBMERGE"
@@ -89,17 +90,11 @@ export default function WaitlistClient() {
           palette={{ background: '#F8F7FF', ink: '#111827', accent: '#5538F5' }}
           className="bg-transparent"
           columns={[]}
-          copyright="© 2026 JobMerge Inc. All rights reserved."
-          legal={[
-            { label: 'Privacy', href: '/privacy' },
-            { label: 'Terms', href: '/terms' },
-            { label: 'Cookies', href: '/cookies' },
-          ]}
-          socials={[
-            { label: 'GitHub', href: 'https://github.com' },
-            { label: 'LinkedIn', href: 'https://linkedin.com' },
-            { label: 'Twitter / X', href: 'https://x.com' },
-          ]}
+          doodles={[]}
+          doodleCount={0}
+          copyright=""
+          legal={[]}
+          socials={[]}
           backToTop={false}
         >
           {/* Email input form replacing 'Explore portfolios or start free' */}
@@ -134,6 +129,36 @@ export default function WaitlistClient() {
                 {statusMessage}
               </p>
             )}
+
+            {/* Links rearranged in the middle of the screen */}
+            <div className="flex items-center justify-center gap-6 pt-3 text-xs font-semibold text-[#111827]/70">
+              <a
+                href="https://github.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#5538F5] transition-colors"
+              >
+                GitHub
+              </a>
+              <span className="text-[#111827]/25">•</span>
+              <a
+                href="https://linkedin.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#5538F5] transition-colors"
+              >
+                LinkedIn
+              </a>
+              <span className="text-[#111827]/25">•</span>
+              <a
+                href="https://x.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#5538F5] transition-colors"
+              >
+                Twitter / X
+              </a>
+            </div>
           </div>
         </DoodleCrewFooter>
       </main>

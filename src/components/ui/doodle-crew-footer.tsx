@@ -226,6 +226,8 @@ export interface FooterAction {
 export interface DoodleCrewFooterProps {
   /** Whether to render the top brand/blurb/columns section. Defaults to true. */
   showTop?: boolean
+  /** Whether to render the bottom copyright/legal/socials bar. Defaults to true. */
+  showBar?: boolean
   /** The giant word. Short, upper case, 4–9 letters reads best. */
   wordmark?: string
   /** Brand name, top left. */
@@ -582,6 +584,7 @@ const Link = ({ link, className }: { link: FooterLink; className?: string }) =>
 
 export default function DoodleCrewFooter({
   showTop = true,
+  showBar = true,
   wordmark = "MISCHIEF",
   brand = "mischief",
   blurb = "We draw every frame by hand and ship a new chapter every season. Come make a little trouble with us.",
@@ -1223,35 +1226,37 @@ export default function DoodleCrewFooter({
         </div>
       </div>
 
-      <div className="dcf-bar dcf-rise" style={{ "--d": "120ms" } as React.CSSProperties}>
-        <p className="dcf-copy">{copyright}</p>
-        {legal.length > 0 && (
-          <ul className="dcf-inline">
-            {legal.map((l) => (
-              <li key={l.label}>
-                <Link link={l} className="dcf-link" />
-              </li>
-            ))}
-          </ul>
-        )}
-        {socials.length > 0 && (
-          <ul className="dcf-inline dcf-socials">
-            {socials.map((l) => (
-              <li key={l.label}>
-                <Link link={l} className="dcf-link" />
-              </li>
-            ))}
-          </ul>
-        )}
-        {backToTop && (
-          <button type="button" className="dcf-totop" onClick={toTop}>
-            <span>Back to top</span>
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path d="M12 20 C11 14 12.5 9 12 4 M6 10 C8 8 10 6 12 4 C14 6 16 8 18.5 9.5" />
-            </svg>
-          </button>
-        )}
-      </div>
+      {showBar && (copyright || legal.length > 0 || socials.length > 0 || backToTop) && (
+        <div className="dcf-bar dcf-rise" style={{ "--d": "120ms" } as React.CSSProperties}>
+          <p className="dcf-copy">{copyright}</p>
+          {legal.length > 0 && (
+            <ul className="dcf-inline">
+              {legal.map((l) => (
+                <li key={l.label}>
+                  <Link link={l} className="dcf-link" />
+                </li>
+              ))}
+            </ul>
+          )}
+          {socials.length > 0 && (
+            <ul className="dcf-inline dcf-socials">
+              {socials.map((l) => (
+                <li key={l.label}>
+                  <Link link={l} className="dcf-link" />
+                </li>
+              ))}
+            </ul>
+          )}
+          {backToTop && (
+            <button type="button" className="dcf-totop" onClick={toTop}>
+              <span>Back to top</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M12 20 C11 14 12.5 9 12 4 M6 10 C8 8 10 6 12 4 C14 6 16 8 18.5 9.5" />
+              </svg>
+            </button>
+          )}
+        </div>
+      )}
     </footer>
   )
 }
