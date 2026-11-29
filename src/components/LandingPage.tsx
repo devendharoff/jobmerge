@@ -400,17 +400,17 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#4f46e5]/5 text-[#4f46e5] rounded-full border border-[#4f46e5]/10">
                 <Sparkles className="w-4 h-4 text-amber-500 animate-spin-slow" />
-                <span className="text-[11px] font-extrabold tracking-wide uppercase">AI Resume Builder & Auto-Apply Bot</span>
+                <span className="text-[11px] font-extrabold tracking-wide uppercase">AI Career Platform for Students &amp; Job Seekers</span>
               </div>
             </div>
 
             <div className="space-y-4">
               <h1 className="text-4xl md:text-5xl lg:text-[62px] font-extrabold tracking-tight text-gray-900 leading-[1.08] font-display">
-                Build smarter,<br />
-                apply faster, <span className="text-[#4f46e5] relative inline-block">get hired.<span className="absolute bottom-1.5 left-0 w-full h-2.5 bg-[#4f46e5]/10 -z-10 rounded"></span></span>
+                Build Your Career.<br />
+                Find Opportunities, <span className="text-[#4f46e5] relative inline-block">Get Hired.<span className="absolute bottom-1.5 left-0 w-full h-2.5 bg-[#4f46e5]/10 -z-10 rounded"></span></span>
               </h1>
               <p className="text-[15px] text-gray-500 max-w-lg leading-relaxed font-semibold">
-                Tailor ATS-friendly resumes perfectly matched to target role descriptions, and automate your applications across LinkedIn, Indeed, Glassdoor, and 50+ job portals.
+                Find jobs, build ATS-friendly resumes, create professional portfolios and simplify job applications with JobMerge, your AI-powered career platform.
               </p>
             </div>
 

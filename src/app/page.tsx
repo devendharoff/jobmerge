@@ -6,21 +6,19 @@ import {
   buildOrganizationJsonLd,
   buildSoftwareApplicationJsonLd,
   buildWebSiteJsonLd,
-  buildFaqJsonLd,
 } from '@/lib/seo';
-import { HOMEPAGE_FAQS } from '@/components/home/PublicMarketingHome';
 
 export const metadata: Metadata = {
   title: 'JobMerge — AI Career Platform for Students, Freshers & Job Seekers',
   description:
-    'Find verified jobs across 50+ platforms, build ATS-friendly resumes with deterministic scoring, launch developer portfolios, and automate job applications with JobMerge.',
+    'Find jobs, build ATS-friendly resumes, create professional portfolios and simplify job applications with JobMerge, your AI-powered career platform.',
   alternates: {
     canonical: SITE_URL,
   },
   openGraph: {
     title: 'JobMerge — AI Career Platform for Students, Freshers & Job Seekers',
     description:
-      'Search curated jobs across 50+ platforms, build ATS-friendly resumes, launch developer portfolios, and streamline job applications with JobMerge.',
+      'Find jobs, build ATS-friendly resumes, create professional portfolios and simplify job applications with JobMerge, your AI-powered career platform.',
     url: SITE_URL,
     siteName: SITE_NAME,
     images: [
@@ -37,7 +35,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'JobMerge — AI Career Platform for Students, Freshers & Job Seekers',
     description:
-      'Find jobs across 50+ platforms, build ATS-friendly resumes, launch developer portfolios, and automate applications with JobMerge.',
+      'Find jobs, build ATS-friendly resumes, create professional portfolios and simplify job applications with JobMerge, your AI-powered career platform.',
     images: ['/jobmerge-logo.png'],
   },
 };
@@ -47,7 +45,6 @@ export default function HomePage() {
     buildOrganizationJsonLd(),
     buildWebSiteJsonLd(),
     buildSoftwareApplicationJsonLd(),
-    buildFaqJsonLd(HOMEPAGE_FAQS),
   ];
 
   return (
@@ -56,6 +53,7 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
+      <h1 className="sr-only">Build Your Career. Find Opportunities, Get Hired.</h1>
       <HomeClient />
     </>
   );
