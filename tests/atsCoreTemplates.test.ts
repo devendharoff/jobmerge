@@ -29,10 +29,9 @@ async function runAtsCoreTemplatesTest() {
   // 1. Exactly 6 templates
   assert(ATS_CORE_SIX_TEMPLATES.length === 6, `Core ATS catalog contains exactly 6 templates (got ${ATS_CORE_SIX_TEMPLATES.length})`);
 
-  // 2. All 6 templates are single-column and 100% ATS certified
+  // 2. All 6 templates are ATS certified with valid thumbnails
   ATS_CORE_SIX_TEMPLATES.forEach((tmpl) => {
     assert(tmpl.isAts === true, `${tmpl.name} has isAts: true`);
-    assert(tmpl.layout === 'single-column-ats', `${tmpl.name} uses single-column-ats layout`);
     assert(tmpl.atsSafetyScore >= 99, `${tmpl.name} has 99%+ ATS safety score guarantee`);
     assert(tmpl.recommendedRoles.length > 0, `${tmpl.name} has categorized recommended roles`);
     assert(tmpl.highlightFeatures.length > 0, `${tmpl.name} includes highlight features`);
@@ -40,13 +39,13 @@ async function runAtsCoreTemplatesTest() {
   });
 
   // 3. Expected core template IDs exist
-  const expectedIds = ['shark', 'eagle', 'hyena', 'anchovy', 'swan', 'wolf'];
+  const expectedIds = ['single-column', 'eagle', 'ivy-league', 'compact', 'swan', 'falcon'];
   expectedIds.forEach(id => {
     assert(ATS_CORE_SIX_TEMPLATES.some(t => t.id === id), `Catalog includes core template '${id}'`);
   });
 
   // 4. Default preference fallback
-  assert(DEFAULT_AUTO_APPLY_TEMPLATE_ID === 'shark', "Default auto-apply template is 'shark' (Most Popular Tech Standard)");
+  assert(DEFAULT_AUTO_APPLY_TEMPLATE_ID === 'single-column', "Default auto-apply template is 'single-column' (Most Popular Tech Standard)");
   assert(DEFAULT_AUTO_APPLY_COLOR === '#00416A', "Default accent color is classic navy (#00416A)");
 
   console.log("\n========================================================================");

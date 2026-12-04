@@ -63,7 +63,7 @@ export const metadata: Metadata = {
       'Search curated jobs across 50+ platforms, build ATS-friendly resumes, launch developer portfolios, and streamline job applications with JobMerge.',
     images: [
       {
-        url: '/jobmerge-logo.png',
+        url: '/jobmerge-logo.svg',
         width: 1200,
         height: 630,
         alt: 'JobMerge — AI Career Platform',
@@ -75,7 +75,7 @@ export const metadata: Metadata = {
     title: 'JobMerge — AI Career Platform for Students, Freshers & Job Seekers',
     description:
       'Find jobs across 50+ platforms, build ATS-friendly resumes, launch developer portfolios, and automate applications with JobMerge.',
-    images: ['/jobmerge-logo.png'],
+    images: ['/jobmerge-logo.svg'],
   },
   robots: {
     index: true,
@@ -90,7 +90,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: '/jobmerge-icon.svg',
-    apple: '/jobmerge-icon.png',
+    apple: '/jobmerge-icon.svg',
   },
 };
 

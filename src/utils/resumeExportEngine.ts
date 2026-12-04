@@ -1695,11 +1695,11 @@ export function generatePureVectorPdf(
 
   const archetype = template ? getTemplateArchetype(template) : 'ats-minimal';
 
-  if (['sidebar-dark', 'sidebar-light', 'sidebar-academic'].includes(archetype)) {
-    renderSidebarVectorPdf(pdf, data, userName, roleTitle, brandRgb, archetype, templateName);
-  } else if (archetype === 'modern-banner') {
+  if (archetype === 'double-column' || archetype === 'creative' || ['sidebar-dark', 'sidebar-light', 'sidebar-academic'].includes(archetype as any)) {
+    renderSidebarVectorPdf(pdf, data, userName, roleTitle, brandRgb, 'sidebar-dark', templateName);
+  } else if (archetype === 'modern-header' || archetype === 'modern-banner') {
     renderModernBannerVectorPdf(pdf, data, userName, roleTitle, brandRgb, templateName);
-  } else if (archetype === 'academic-formal') {
+  } else if (archetype === 'ivy-league' || archetype === 'classic' || archetype === 'academic-formal') {
     renderAcademicFormalVectorPdf(pdf, data, userName, roleTitle, brandRgb, templateName);
   } else if (archetype === 'table-grid') {
     renderTableGridVectorPdf(pdf, data, userName, roleTitle, brandRgb, templateName);

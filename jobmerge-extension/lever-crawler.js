@@ -27,22 +27,30 @@
   });
 
   async function autoFillLeverForm() {
+    await window.JobMergeObstructionGuard?.clearObstructions();
+    if (window.JobMergeAntiBot?.detectBotChallenge?.()) {
+      showNotification('Bot check detected — paused for manual verification', 'warn');
+      return;
+    }
     showNotification('Auto-filling Lever application form...', 'info');
+    if (window.JobMergeAntiBot?.humanDelay) await window.JobMergeAntiBot.humanDelay(1100, 2200);
 
     const nameInput = document.querySelector('input[name="name"]');
-    if (nameInput) fillInput(nameInput, `${personalInfo.firstName || 'Applicant'} ${personalInfo.lastName || 'Candidate'}`);
+    if (nameInput) await fillInput(nameInput, `${personalInfo.firstName || 'Applicant'} ${personalInfo.lastName || 'Candidate'}`);
 
     const emailInput = document.querySelector('input[name="email"]');
-    if (emailInput) fillInput(emailInput, personalInfo.email || userEmail || 'candidate@example.com');
+    if (emailInput) await fillInput(emailInput, personalInfo.email || userEmail || 'candidate@example.com');
 
     const phoneInput = document.querySelector('input[name="phone"]');
-    if (phoneInput && personalInfo.phone) fillInput(phoneInput, personalInfo.phone);
+    if (phoneInput && personalInfo.phone) await fillInput(phoneInput, personalInfo.phone);
 
     const orgInput = document.querySelector('input[name="org"]');
-    if (orgInput) fillInput(orgInput, personalInfo.company || 'Tech Solutions');
+    if (orgInput) await fillInput(orgInput, personalInfo.company || 'Tech Solutions');
 
     const linkedinInput = document.querySelector('input[name="urls[LinkedIn]"]');
-    if (linkedinInput) fillInput(linkedinInput, personalInfo.linkedIn || 'https://linkedin.com/in/candidate');
+    if (linkedinInput) await fillInput(linkedinInput, personalInfo.linkedIn || 'https://linkedin.com/in/candidate');
+
+    if (window.JobMergeAntiBot?.humanDelay) await window.JobMergeAntiBot.humanDelay(1000, 2000);
 
     const submitBtn = document.querySelector('button#btn-submit, button[type="submit"]');
     if (submitBtn) {
@@ -89,6 +97,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(syncPayload)
       }).catch(() => {
+        if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(hostUrl)) return;
         const fallback = hostUrl.includes('3000') ? 'http://localhost:3001' : 'http://localhost:3000';
         fetch(`${fallback}/api/auto-apply/sync`, {
           method: 'POST',
@@ -99,7 +108,11 @@
     }
   }
 
-  function fillInput(el, val) {
+  async function fillInput(el, val) {
+    if (window.JobMergeAntiBot?.humanType) {
+      await window.JobMergeAntiBot.humanType(el, val);
+      return;
+    }
     el.value = val;
     el.dispatchEvent(new Event('input', { bubbles: true }));
     el.dispatchEvent(new Event('change', { bubbles: true }));

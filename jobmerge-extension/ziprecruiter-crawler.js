@@ -2,10 +2,16 @@
 
 let isCrawling = false;
 let jobIndex = 0;
+let appliedCount = 0;
+let targetLimit = 15;
 let currentLimit = 30;
 let personalInfo = {};
 let apiToken = '';
 let hostUrl = 'http://localhost:3000';
+
+function isLocalHostUrl(url) {
+  return /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(url || '');
+}
 
 // Listen for stop command
 chrome.runtime.onMessage.addListener((message) => {
@@ -18,14 +24,16 @@ chrome.runtime.onMessage.addListener((message) => {
 let userEmail = '';
 
 // Load saved configuration dynamically
-chrome.storage.local.get(['isApplying', 'appLimit', 'searchKeyword', 'apiToken', 'backendUrl', 'userEmail'], (data) => {
+chrome.storage.local.get(['isApplying', 'appLimit', 'appliedCount', 'searchKeyword', 'apiToken', 'backendUrl', 'userEmail'], (data) => {
   if (data.apiToken) apiToken = data.apiToken;
   if (data.backendUrl) hostUrl = data.backendUrl;
   if (data.userEmail) userEmail = data.userEmail;
+  if (typeof data.appliedCount === 'number') appliedCount = data.appliedCount;
 
   if (data.isApplying) {
     isCrawling = true;
     currentLimit = data.appLimit || 30;
+    targetLimit = currentLimit;
     
     // Fetch profile data from Web Server using Auth Header
     fetch(`${hostUrl}/api/user/profile`, {
@@ -65,16 +73,28 @@ function showNotification(text, type = 'info') {
   }
 }
 
-function delay(ms) {
+async function delay(ms) {
+  if (window.JobMergeAntiBot?.detectBotChallenge?.()) {
+    isCrawling = false;
+    showNotification('Bot check detected — paused for manual verification', 'warn');
+    return;
+  }
+  if (window.JobMergeAntiBot?.humanDelay) {
+    await window.JobMergeAntiBot.humanDelay(Math.round(ms * 0.8), Math.round(ms * 1.45), () => isCrawling);
+    return;
+  }
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 async function startCrawler() {
+  const guard = window.JobMergeObstructionGuard;
+  guard?.startObserver();
   showNotification('Starting ZipRecruiter crawler...', 'info');
   await delay(2000);
   
   while (isCrawling) {
     try {
+      await guard?.clearObstructions();
       const jobCards = document.querySelectorAll('.job_content, .job_result, .job_card');
       if (jobCards.length === 0) {
         showNotification('No ZipRecruiter job listings found.', 'warn');
@@ -86,12 +106,12 @@ async function startCrawler() {
         showNotification('Reached the end of ZipRecruiter page.', 'info');
         const nextBtn = document.querySelector('a.next_page, a[aria-label="Next Page"]');
         if (nextBtn) {
-          nextBtn.click();
+          await (guard ? guard.safeClick(nextBtn, { shouldContinue: () => isCrawling }) : Promise.resolve(nextBtn.click()));
           jobIndex = 0;
           await delay(5000);
         } else {
+          guard?.notifyUser(`Reached end of ZipRecruiter results before target limit (${currentLimit}). Navigate to more jobs to continue.`, 'needs_user_input');
           isCrawling = false;
-          chrome.runtime.sendMessage({ action: 'STOP_BOT' });
           break;
         }
         continue;
@@ -107,7 +127,8 @@ async function startCrawler() {
       const quickApplyBtn = card.querySelector('.quick_apply, a.button-quick-apply, button.quick-apply');
       if (quickApplyBtn) {
         showNotification(`Quick Applying to "${title} | ${company}"...`, 'success');
-        quickApplyBtn.click();
+        await (guard ? guard.safeClick(quickApplyBtn, { shouldContinue: () => isCrawling }) : Promise.resolve(quickApplyBtn.click()));
+        await guard?.clearObstructions();
 
         const appRecord = {
           id: `ziprecruiter-${Date.now()}`,
@@ -150,15 +171,31 @@ async function startCrawler() {
           },
           body: JSON.stringify(syncPayload)
         }).catch(() => {
+          if (!isLocalHostUrl(hostUrl)) return;
           const fallback = hostUrl.includes('3000') ? 'http://localhost:3001' : 'http://localhost:3000';
           fetch(`${fallback}/api/auto-apply/sync`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              ...(apiToken ? { 'Authorization': `Bearer ${apiToken}` } : {})
+            },
             body: JSON.stringify(syncPayload)
           }).catch(() => {});
         });
 
-        await delay(3000);
+        if (window.JobMergeAntiBot?.enforceBatchPacing) {
+          await window.JobMergeAntiBot.enforceBatchPacing({
+            appliedCount: jobIndex + 1,
+            batchSize: 5,
+            cooldownSeconds: 240,
+            minInterAppMs: 4500,
+            maxInterAppMs: 9500,
+            shouldContinue: () => isCrawling,
+            onCooldownTick: (timeStr) => showNotification(`Rate Limit Guard: resting (${timeStr} remaining)`, 'info')
+          });
+        } else {
+          await delay(3000);
+        }
       } else {
         showNotification('Skipping (No Quick Apply)', 'info');
       }

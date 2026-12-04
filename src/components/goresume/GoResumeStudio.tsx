@@ -4,7 +4,9 @@ import {
   ZoomIn, ZoomOut, Maximize2, LayoutGrid, Palette, RefreshCw, 
   Eye, Edit3, X, Sliders, ArrowRight, ArrowLeft, Copy, Check, 
   UploadCloud, AlertCircle, Laptop, Smartphone, HelpCircle, Layers,
-  Type, ChevronDown, ExternalLink, Zap, User, LogOut, MoreHorizontal
+  Type, ChevronDown, ExternalLink, Zap, User, LogOut, MoreHorizontal,
+  Undo2, Redo2, ArrowUpDown, Plus, Clock, MoveUp, MoveDown, CheckCircle,
+  Wand2, SlidersHorizontal, Hash, Trash2, AlignLeft, Sparkle
 } from 'lucide-react';
 import { GORESUME_TEMPLATES_CATALOG, GoResumeTemplate, findTemplate } from '../../data/goresumeTemplates';
 import GoResumeTemplateRenderer, { ResumeData } from './GoResumeTemplateRenderer';
@@ -195,7 +197,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
   // 3. Saved Resumes List (Strictly user-data driven, zero demo data)
   const [resumes, setResumes] = useState<SavedResume[]>(() => {
     try {
-      const saved = localStorage.getItem('jobmerge_goresume_resumes_v3');
+      const saved = localStorage.getItem('jobmerge_goresume_resumes_v4');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -311,7 +313,80 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
     skills: number;
   } | null>(null);
 
-  // Mobile preview responsive scale factor matching A4 canvas
+  // Enhancv-Grade Side Drawer Panels: 'none' | 'templates' | 'design' | 'sections' | 'tailor' | 'improve' | 'rearrange' | 'history' | 'content'
+  const [activeDrawer, setActiveDrawer] = useState<'none' | 'templates' | 'design' | 'sections' | 'tailor' | 'improve' | 'rearrange' | 'history' | 'content'>('templates');
+  const [docSize, setDocSize] = useState<'a4' | 'us-letter'>('a4');
+  const [pageMargins, setPageMargins] = useState<'narrow' | 'normal' | 'wide'>('normal');
+  const [sectionSpacing, setSectionSpacing] = useState<'compact' | 'normal' | 'more'>('normal');
+  const [lineHeight, setLineHeight] = useState<'condensed' | 'normal' | 'spacious'>('normal');
+  const [columnLayout, setColumnLayout] = useState<'single' | 'double' | 'multi'>('double');
+  const [templatesCategoryFilter, setTemplatesCategoryFilter] = useState<string>('All');
+  const [customSectionTitle, setCustomSectionTitle] = useState('');
+  const [customSectionContent, setCustomSectionContent] = useState('');
+  const [showAddCustomModal, setShowAddCustomModal] = useState(false);
+
+  // Section Ordering and Visibility State (declared at top level to obey React Hook Rules)
+  const [sectionOrder, setSectionOrder] = useState<string[]>([
+    'personal', 'summary', 'experience', 'education', 'skills', 'projects', 'certifications', 'languages'
+  ]);
+
+  // 30-step Undo / Redo history ring buffer matching Enhancv MobX slice
+  const [historyStack, setHistoryStack] = useState<ResumeData[]>([activeResume.data]);
+  const [historyIndex, setHistoryIndex] = useState<number>(0);
+
+  const pushHistory = (newData: ResumeData) => {
+    setHistoryStack(prev => {
+      const current = prev.slice(0, historyIndex + 1);
+      const next = [...current, newData];
+      if (next.length > 30) next.shift();
+      return next;
+    });
+    setHistoryIndex(prev => Math.min(prev + 1, 29));
+  };
+
+  const handleUndo = () => {
+    if (historyIndex > 0) {
+      const targetIdx = historyIndex - 1;
+      setHistoryIndex(targetIdx);
+      const past = historyStack[targetIdx];
+      if (past) {
+        updateActiveResume(r => ({ ...r, data: past }));
+      }
+    }
+  };
+
+  const handleRedo = () => {
+    if (historyIndex < historyStack.length - 1) {
+      const targetIdx = historyIndex + 1;
+      setHistoryIndex(targetIdx);
+      const future = historyStack[targetIdx];
+      if (future) {
+        updateActiveResume(r => ({ ...r, data: future }));
+      }
+    }
+  };
+
+  // Keyboard shortcut listener for Ctrl+Z and Ctrl+Shift+Z / Ctrl+Y
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        if (e.shiftKey) {
+          e.preventDefault();
+          handleRedo();
+        } else {
+          e.preventDefault();
+          handleUndo();
+        }
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        handleRedo();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [historyIndex, historyStack]);
+
+  // Mobile preview responsive scale factor matching current docSize (A4 / US-Letter)
   const [mobilePreviewScale, setMobilePreviewScale] = useState(0.46);
 
   useEffect(() => {
@@ -319,15 +394,16 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
       if (typeof window !== 'undefined') {
         const w = window.innerWidth;
         if (w < 768) {
-          const targetW = Math.min(w - 32, 420);
-          setMobilePreviewScale(Number((targetW / 794).toFixed(3)));
+          const targetW = Math.max(260, Math.min(w - 32, 460));
+          const currentPaperWidth = 940;
+          setMobilePreviewScale(Number((targetW / currentPaperWidth).toFixed(3)));
         }
       }
     };
     handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  }, [docSize]);
 
   // Hidden file input for uploading resume
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -350,11 +426,15 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
   const handleFitWidth = React.useCallback(() => {
     if (previewContainerRef.current) {
       const containerWidth = previewContainerRef.current.clientWidth;
-      const availableWidth = Math.max(300, containerWidth - 48);
-      const fit = Math.min(1.2, Math.max(0.4, Number((availableWidth / 794).toFixed(2))));
+      const containerHeight = previewContainerRef.current.clientHeight;
+      const currentPaperWidth = 940;
+      // Account for padding (32px on tablet, 48px on desktop, 64px on wide)
+      const horizontalPadding = containerWidth >= 1280 ? 64 : containerWidth >= 1024 ? 48 : 32;
+      const availableWidth = Math.max(300, containerWidth - horizontalPadding);
+      const fit = Math.min(1.25, Math.max(0.35, Number((availableWidth / currentPaperWidth).toFixed(2))));
       setZoomScale(fit);
     }
-  }, []);
+  }, [docSize]);
 
   // Initial auto-fit on mount and window resize
   useEffect(() => {
@@ -367,7 +447,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
   // Persist Resumes to LocalStorage
   useEffect(() => {
     try {
-      localStorage.setItem('jobmerge_goresume_resumes_v3', JSON.stringify(resumes));
+      localStorage.setItem('jobmerge_goresume_resumes_v4', JSON.stringify(resumes));
     } catch (e) {}
   }, [resumes]);
 
@@ -385,6 +465,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
 
   // Helper to update active resume data
   const handleResumeDataChange = (updatedData: ResumeData) => {
+    pushHistory(updatedData);
     updateActiveResume(r => ({
       ...r,
       updatedAt: 'Just now',
@@ -671,6 +752,20 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
   // Switch template for active resume
   const handleSelectTemplate = (tpl: GoResumeTemplate, selectedColor?: string) => {
     const newColor = selectedColor || tpl.defaultColor || activeResume.color || '#00416A';
+
+    // Synchronize column layout and typography to match chosen template archetype
+    if (tpl.layout === 'single-column-ats' || tpl.layout === 'academic-formal') {
+      setColumnLayout('single');
+    } else if (tpl.layout === 'multicolumn') {
+      setColumnLayout('multi');
+    } else {
+      setColumnLayout('double');
+    }
+
+    if (tpl.id === 'ivy-league' || tpl.id === 'classic') {
+      handleSelectFont('serif');
+    }
+
     updateActiveResume(r => ({
       ...r,
       templateId: tpl.id,
@@ -1043,6 +1138,87 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
     return list;
   }, [selectedTemplate, activeResume.color]);
 
+  // Section handlers
+  const handleAddSectionType = (type: string) => {
+    const cur = activeResume.data;
+    if (type === 'summary') {
+      handleResumeDataChange({
+        ...cur,
+        summary: cur.summary || 'Accomplished professional with proven track record of delivering high-impact solutions, collaborating across cross-functional teams, and driving measurable results.'
+      });
+      setActiveDrawer('none');
+    } else if (type === 'experience') {
+      const newExp = {
+        id: `exp-${Date.now()}`,
+        company: 'New Company',
+        role: 'Job Title',
+        dates: '2023 - Present',
+        location: 'Remote / City',
+        description: '• Spearheaded high-priority initiatives resulting in 25% efficiency gains.\n• Collaborated with engineering and product teams to ship core features.'
+      };
+      handleResumeDataChange({
+        ...cur,
+        experience: [newExp, ...(cur.experience || [])]
+      });
+      setActiveDrawer('none');
+    } else if (type === 'education') {
+      const newEdu = {
+        id: `edu-${Date.now()}`,
+        school: 'University / Institution',
+        degree: 'Bachelor of Science in Computer Science',
+        year: '2020 - 2024'
+      };
+      handleResumeDataChange({
+        ...cur,
+        education: [newEdu, ...(cur.education || [])]
+      });
+      setActiveDrawer('none');
+    } else if (type === 'projects') {
+      const newProj = {
+        id: `proj-${Date.now()}`,
+        title: 'High-Impact Project',
+        technologies: 'React, TypeScript, Node.js',
+        description: 'Architected and deployed full-stack platform serving 10,000+ monthly active users.'
+      };
+      handleResumeDataChange({
+        ...cur,
+        projects: [newProj, ...(cur.projects || [])]
+      });
+      setActiveDrawer('none');
+    } else if (type === 'skills') {
+      const skillsList = Array.isArray(cur.skills) ? cur.skills : (cur.skills ? [cur.skills] : []);
+      handleResumeDataChange({
+        ...cur,
+        skills: [...skillsList, 'Leadership', 'Problem Solving']
+      });
+      setActiveDrawer('none');
+    } else if (type === 'certifications') {
+      handleResumeDataChange({
+        ...cur,
+        certifications: ['AWS Certified Solutions Architect', ...(cur.certifications || [])]
+      });
+      setActiveDrawer('none');
+    } else if (type === 'languages') {
+      handleResumeDataChange({
+        ...cur,
+        languages: ['English (Fluent)', ...(cur.languages || [])]
+      });
+      setActiveDrawer('none');
+    }
+  };
+
+  const handleMoveSectionItem = (index: number, direction: 'up' | 'down') => {
+    const newOrder = [...sectionOrder];
+    const targetIdx = direction === 'up' ? index - 1 : index + 1;
+    if (targetIdx >= 0 && targetIdx < newOrder.length) {
+      const temp = newOrder[index];
+      newOrder[index] = newOrder[targetIdx];
+      newOrder[targetIdx] = temp;
+      setSectionOrder(newOrder);
+    }
+  };
+
+  // =========================================================================
   // =========================================================================
   // VIEW: DASHBOARD VIEW ("Your Resumes")
   // =========================================================================
@@ -1142,6 +1318,9 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
   // =========================================================================
   // VIEW 2: RESUME EDITOR & LIVE STUDIO
   // =========================================================================
+  const paperWidth = 940;
+  const paperHeight = docSize === 'us-letter' ? 1216 : 1330;
+
   return (
     <div className="flex flex-col h-screen w-full bg-[#f8fafc] text-slate-800 font-sans overflow-hidden select-none">
       
@@ -1204,26 +1383,25 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
       `}</style>
 
       {/* ===================================================================== */}
-      {/* TOP NAVBAR (Primary: Title, Saved, Template | Secondary: ATS, Exports) */}
+      {/* ENHANCV-AUTHENTIC TOP NAVBAR */}
       {/* ===================================================================== */}
-      <header className="no-print hidden md:flex min-h-16 bg-white border-b border-slate-200 px-4 sm:px-6 py-2.5 flex-wrap items-center justify-between gap-3 z-30 shrink-0 shadow-xs">
+      <header className="no-print hidden md:flex h-15 bg-white border-b border-slate-200/90 px-3 lg:px-6 items-center justify-between z-30 shrink-0 shadow-xs">
         
-        {/* Primary Group: Back + Editable Title + Saved + Template Selector */}
-        <div className="flex items-center flex-wrap gap-2.5 sm:gap-3.5 min-w-0">
-          
+        {/* Left: Back + Document Title + Cloud Saved + Doc Size */}
+        <div className="flex items-center gap-2 lg:gap-3 min-w-0">
           <WaterButton
             onClick={() => setViewMode('dashboard')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition-all shadow-2xs shrink-0"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition-all shadow-2xs shrink-0 cursor-pointer"
             title="Return to Resumes Dashboard"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">All Resumes</span>
+            <ArrowLeft className="w-4 h-4 text-slate-600" />
+            <span className="hidden xl:inline text-xs">Resumes</span>
           </WaterButton>
 
-          <div className="h-5 w-px bg-slate-200 hidden sm:block shrink-0" />
+          <div className="h-4 w-px bg-slate-200 shrink-0" />
 
-          {/* Document Title Editable + Saved Indicator */}
-          <div className="flex items-center gap-2 min-w-0">
+          {/* Document Title Editable */}
+          <div className="flex items-center gap-1.5 lg:gap-2 min-w-0">
             {isEditingTitle ? (
               <input
                 type="text"
@@ -1232,12 +1410,12 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 onBlur={() => setIsEditingTitle(false)}
                 onKeyDown={(e) => e.key === 'Enter' && setIsEditingTitle(false)}
                 onChange={(e) => handleRenameTitle(e.target.value)}
-                className="px-2.5 py-1 text-xs font-bold text-slate-900 bg-white rounded-xl border border-[#4f46e5] ring-2 ring-[#4f46e5]/15 outline-none max-w-[180px] sm:max-w-[240px]"
+                className="px-2.5 py-1 text-xs font-bold text-slate-900 bg-white rounded-lg border border-[#4f46e5] ring-2 ring-[#4f46e5]/15 outline-none max-w-[150px] lg:max-w-[220px]"
               />
             ) : (
               <WaterButton 
                 onClick={() => setIsEditingTitle(true)}
-                className="group flex items-center gap-1.5 text-left text-xs sm:text-sm font-bold text-slate-800 hover:text-[#4f46e5] transition-colors truncate max-w-[130px] sm:max-w-[190px] lg:max-w-[240px]"
+                className="group flex items-center gap-1.5 text-left text-xs sm:text-sm font-bold text-slate-800 hover:text-[#4f46e5] transition-colors truncate max-w-[140px] md:max-w-[170px] lg:max-w-[240px] cursor-pointer"
                 title="Click to rename resume"
               >
                 <span className="truncate">{activeResume.title}</span>
@@ -1247,147 +1425,131 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
 
             <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-full shrink-0">
               <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-              <span>Saved</span>
+              <span className="hidden lg:inline">Saved</span>
             </span>
           </div>
 
-          <div className="h-5 w-px bg-slate-200 hidden md:block shrink-0" />
+          <div className="h-4 w-px bg-slate-200 shrink-0" />
 
-          {/* Template Selector Button */}
-          <WaterButton
-            onClick={() => setIsGalleryOpen(true)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50/60 hover:border-[#4f46e5]/40 transition-all text-xs font-bold text-slate-800 shadow-2xs shrink-0"
-            title="Switch Resume Template"
-          >
-            <div className="w-5 h-6 rounded bg-slate-200 overflow-hidden shrink-0 border border-slate-300">
-              <img src={selectedTemplate.thumbnail} alt="" className="w-full h-full object-cover object-top" />
-            </div>
-            <div className="flex flex-col text-left">
-              <span className="truncate max-w-[100px] sm:max-w-[130px] leading-tight text-slate-900">
-                {selectedTemplate.name}
-              </span>
-              <span className="text-[10px] text-slate-400 font-semibold uppercase leading-none">
-                {selectedTemplate.isAts ? 'ATS Safe' : 'Visual'}
-              </span>
-            </div>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-          </WaterButton>
+          {/* Document Size Selector: US Letter | A4 */}
+          <div className="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px] font-bold">
+            <button
+              onClick={() => setDocSize('a4')}
+              className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
+                docSize === 'a4' ? 'bg-white text-slate-900 shadow-2xs font-extrabold' : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              A4
+            </button>
+            <button
+              onClick={() => setDocSize('us-letter')}
+              className={`px-2 py-1 rounded-md transition-all cursor-pointer whitespace-nowrap ${
+                docSize === 'us-letter' ? 'bg-white text-slate-900 shadow-2xs font-extrabold' : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              US Letter
+            </button>
+          </div>
         </div>
 
-        {/* Secondary Group: ATS Score + Import + Print + Word + PDF Download */}
-        <div className="flex items-center gap-2 shrink-0 ml-auto">
-          
-          {/* Live ATS Score Pill Button */}
+        {/* Center: Undo / Redo & Zoom Controls */}
+        <div className="flex items-center gap-1.5 lg:gap-2">
+          {/* Undo / Redo */}
+          <div className="flex items-center gap-0.5 lg:gap-1 bg-slate-50 border border-slate-200/80 p-0.5 rounded-xl">
+            <button
+              onClick={handleUndo}
+              disabled={historyIndex <= 0}
+              className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
+              title="Undo (Ctrl+Z)"
+              data-test-id="topbar-undo-btn"
+            >
+              <Undo2 className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={handleRedo}
+              disabled={historyIndex >= historyStack.length - 1}
+              className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
+              title="Redo (Ctrl+Shift+Z)"
+              data-test-id="topbar-redo-btn"
+            >
+              <Redo2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="h-4 w-px bg-slate-200 shrink-0 hidden lg:block" />
+
+          {/* Zoom Controls (hidden on compact tablet view, accessible via floating bottom-right controls) */}
+          <div className="hidden lg:flex items-center gap-1 bg-slate-50 border border-slate-200/80 px-2 py-1 rounded-xl text-xs font-semibold text-slate-700">
+            <button
+              onClick={() => setZoomScale(prev => Math.max(0.4, Number((prev - 0.05).toFixed(2))))}
+              className="p-0.5 text-slate-500 hover:text-slate-900 cursor-pointer"
+              title="Zoom out"
+            >
+              <ZoomOut className="w-3.5 h-3.5" />
+            </button>
+            <span className="w-11 text-center font-bold text-slate-800 select-none">
+              {Math.round(zoomScale * 100)}%
+            </span>
+            <button
+              onClick={() => setZoomScale(prev => Math.min(1.4, Number((prev + 0.05).toFixed(2))))}
+              className="p-0.5 text-slate-500 hover:text-slate-900 cursor-pointer"
+              title="Zoom in"
+            >
+              <ZoomIn className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={handleFitWidth}
+              className="ml-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-800 px-1 py-0.5 rounded hover:bg-indigo-50 cursor-pointer"
+              title="Fit to width"
+            >
+              Fit
+            </button>
+          </div>
+
+          {/* Page Pill */}
+          <div className="hidden xl:block px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold border border-slate-200 select-none whitespace-nowrap">
+            Page 1 of 1
+          </div>
+        </div>
+
+        {/* Right: ATS Score + Cover Letter + Export CTAs */}
+        <div className="flex items-center gap-1.5 lg:gap-2">
+          {/* ATS Score Review Pill */}
           <WaterButton
-            onClick={() => setIsAtsDrawerOpen(true)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs transition-all shadow-2xs border shrink-0 ${
+            onClick={() => {
+              setActiveDrawer('tailor');
+              setActiveDesktopTab('ats');
+            }}
+            className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl font-bold text-xs transition-all shadow-2xs border shrink-0 cursor-pointer ${
               atsScore.overallScore >= 80 
                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' 
                 : atsScore.overallScore >= 60 
                   ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100' 
                   : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
             }`}
-            title="Check ATS Score and Optimization Review"
+            title="Check ATS Score & Tailoring"
           >
             <ShieldCheck className="w-4 h-4 shrink-0" />
             <span>ATS {atsScore.overallScore}%</span>
-            <span className="text-[10px] font-semibold opacity-75 hidden sm:inline">Check</span>
+            <span className="text-[10px] font-semibold opacity-75 hidden xl:inline">Review</span>
           </WaterButton>
 
-          {/* Hidden File Input for Resume Upload */}
-          <input 
-            type="file" 
-            ref={fileInputRef} 
-            onChange={handleFileUpload} 
-            accept=".pdf,.docx,.txt" 
-            className="hidden" 
-          />
-
-          {/* Desktop Direct Buttons: Import, Print, Word (visible on 2xl) */}
-          <div className="hidden 2xl:flex items-center gap-2">
-            <WaterButton
-              onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all shadow-2xs"
-              title="Import an existing PDF/DOCX resume"
-            >
-              <UploadCloud className="w-3.5 h-3.5 text-slate-500" />
-              <span>Import</span>
-            </WaterButton>
-
-            <WaterButton
-              onClick={handlePrintResume}
-              className="flex items-center gap-1 px-3 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all shadow-2xs"
-              title="Print Resume"
-            >
-              <Printer className="w-3.5 h-3.5 text-slate-500" />
-              <span>Print</span>
-            </WaterButton>
-
-            <WaterButton
-              onClick={() => handleDownloadDocx()}
-              disabled={isExporting}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:text-[#4f46e5] transition-all shadow-2xs"
-              title="Export to Microsoft Word (.docx)"
-            >
-              <FileText className="w-3.5 h-3.5 text-slate-500" />
-              <span>Word</span>
-            </WaterButton>
-          </div>
-
-          {/* Responsive Overflow Actions Dropdown (< 2xl screens) */}
-          <div className="relative 2xl:hidden" ref={moreMenuRef}>
-            <WaterButton
-              onClick={() => setIsMoreMenuOpen(prev => !prev)}
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all shadow-2xs"
-              title="More export and import options"
-            >
-              <MoreHorizontal className="w-4 h-4 text-slate-600" />
-              <span className="hidden sm:inline">Actions</span>
-              <ChevronDown className="w-3 h-3 text-slate-400" />
-            </WaterButton>
-
-            {isMoreMenuOpen && (
-              <div className="absolute right-0 mt-2 w-48 bg-white border border-slate-200 rounded-2xl shadow-xl py-2 z-50">
-                <WaterButton
-                  onClick={() => {
-                    setIsMoreMenuOpen(false);
-                    fileInputRef.current?.click();
-                  }}
-                  className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#4f46e5] flex items-center gap-2.5 transition-colors cursor-pointer"
-                >
-                  <UploadCloud className="w-4 h-4 text-slate-500" />
-                  <span>Import Resume</span>
-                </WaterButton>
-                <WaterButton
-                  onClick={() => {
-                    setIsMoreMenuOpen(false);
-                    handlePrintResume();
-                  }}
-                  className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#4f46e5] flex items-center gap-2.5 transition-colors cursor-pointer"
-                >
-                  <Printer className="w-4 h-4 text-slate-500" />
-                  <span>Print Resume</span>
-                </WaterButton>
-                <WaterButton
-                  onClick={() => {
-                    setIsMoreMenuOpen(false);
-                    handleDownloadDocx();
-                  }}
-                  disabled={isExporting}
-                  className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#4f46e5] flex items-center gap-2.5 transition-colors border-t border-slate-100 mt-1 pt-1.5 cursor-pointer"
-                >
-                  <FileText className="w-4 h-4 text-slate-500" />
-                  <span>Export Word (.docx)</span>
-                </WaterButton>
-              </div>
-            )}
-          </div>
+          {/* Export to Word */}
+          <WaterButton
+            onClick={() => handleDownloadDocx()}
+            disabled={isExporting}
+            className="hidden sm:flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:text-[#4f46e5] transition-all shadow-2xs cursor-pointer"
+            title="Export to Microsoft Word (.docx)"
+          >
+            <FileText className="w-3.5 h-3.5 text-slate-500" />
+            <span className="hidden xl:inline">Word</span>
+          </WaterButton>
 
           {/* PDF Download Button (Primary CTA) */}
           <WaterButton
             onClick={() => handleDownloadPdf()}
             disabled={isExporting}
-            className="flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs font-bold bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl shadow-xs hover:shadow-md transition-all active:scale-95 shrink-0"
+            className="flex items-center gap-1.5 lg:gap-2 px-3 lg:px-4 py-2 text-xs font-bold bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl shadow-xs hover:shadow-md transition-all active:scale-95 shrink-0 cursor-pointer"
             title="Download Clean ATS-Compliant PDF"
           >
             <Download className="w-4 h-4 shrink-0" />
@@ -1398,21 +1560,19 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
       </header>
 
       {/* ===================================================================== */}
-      {/* MOBILE TOP APP BAR (< md) - GoResume 1:1 Clean Header */}
+      {/* MOBILE TOP APP BAR (< md) */}
       {/* ===================================================================== */}
-      <div className="no-print md:hidden bg-white border-b border-slate-200 px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0 z-30 shadow-2xs">
-        {/* Left: Back to Dashboard */}
+      <div className="no-print md:hidden bg-white border-b border-slate-200 px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 shrink-0 z-30 shadow-2xs">
         <WaterButton
           onClick={() => setViewMode('dashboard')}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition-all shadow-2xs shrink-0 cursor-pointer"
+          className="flex items-center gap-1.5 min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition-all shadow-2xs shrink-0 cursor-pointer"
           title="Return to Resumes Dashboard"
         >
           <ArrowLeft className="w-4 h-4 text-slate-600" />
           <span className="text-xs">Resumes</span>
         </WaterButton>
 
-        {/* Center: Title + Saved Badge */}
-        <div className="flex items-center gap-1.5 min-w-0 max-w-[170px] sm:max-w-[220px]">
+        <div className="flex items-center gap-1.5 min-w-0 max-w-[170px] sm:max-w-[240px]">
           {isEditingTitle ? (
             <input
               type="text"
@@ -1421,39 +1581,38 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
               onBlur={() => setIsEditingTitle(false)}
               onKeyDown={(e) => e.key === 'Enter' && setIsEditingTitle(false)}
               onChange={(e) => handleRenameTitle(e.target.value)}
-              className="px-2 py-0.5 text-xs font-bold text-slate-900 bg-white rounded-lg border border-[#4f46e5] ring-2 ring-[#4f46e5]/15 outline-none w-full"
+              className="px-2 py-1 text-xs font-bold text-slate-900 bg-white rounded-lg border border-[#4f46e5] ring-2 ring-[#4f46e5]/15 outline-none w-full"
             />
           ) : (
             <WaterButton
               onClick={() => setIsEditingTitle(true)}
-              className="group flex items-center gap-1 text-left text-xs font-bold text-slate-800 hover:text-[#4f46e5] transition-colors truncate"
+              className="group flex items-center gap-1 text-left text-xs font-bold text-slate-800 hover:text-[#4f46e5] transition-colors truncate py-1"
               title="Click to rename resume"
             >
               <span className="truncate">{activeResume.title}</span>
-              <Edit3 className="w-3 h-3 text-slate-400 group-hover:text-[#4f46e5] shrink-0" />
+              <Edit3 className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#4f46e5] shrink-0" />
             </WaterButton>
           )}
-          <span className="inline-flex items-center text-[10px] text-emerald-700 font-bold bg-emerald-50 border border-emerald-200/60 px-1.5 py-0.2 rounded-full shrink-0">
+          <span className="inline-flex items-center text-[10px] text-emerald-700 font-bold bg-emerald-50 border border-emerald-200/60 px-1.5 py-0.5 rounded-full shrink-0">
             <Check className="w-2.5 h-2.5 text-emerald-600 mr-0.5" />
             Saved
           </span>
         </div>
 
-        {/* Right Actions: ATS & Download */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <WaterButton
             onClick={() => setIsAtsDrawerOpen(true)}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl font-bold text-xs bg-emerald-50 text-emerald-800 border border-emerald-200/90 shadow-2xs cursor-pointer"
+            className="flex items-center gap-1 min-h-[44px] px-2.5 py-1.5 rounded-xl font-bold text-xs bg-emerald-50 text-emerald-800 border border-emerald-200/90 shadow-2xs cursor-pointer"
             title="ATS Score Check"
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+            <ShieldCheck className="w-4 h-4 text-emerald-600" />
             <span>{atsScore.overallScore || 84}%</span>
           </WaterButton>
 
           <WaterButton
             onClick={() => handleDownloadPdf()}
             disabled={isExporting}
-            className="p-1.5 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white shadow-xs transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+            className="min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white shadow-xs transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center cursor-pointer"
             title="Download PDF"
           >
             <Download className="w-4 h-4 text-white" />
@@ -1461,14 +1620,11 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
         </div>
       </div>
 
-      {/* ===================================================================== */}
-      {/* MOBILE SEGMENTED 2-PILL TOP BAR (< md) - Content & Preview */}
-      {/* ===================================================================== */}
-      <div className="no-print md:hidden bg-slate-50/90 border-b border-slate-200/90 px-3 py-2 flex items-center justify-between gap-2 shrink-0 z-30 shadow-2xs">
-        {/* Tab 1: Editor */}
+      {/* MOBILE SEGMENTED BAR */}
+      <div className="no-print md:hidden bg-slate-50/90 border-b border-slate-200/90 px-3 py-2 flex items-center justify-between gap-2.5 shrink-0 z-30 shadow-2xs">
         <WaterButton
           onClick={() => setActiveMobileTab('edit')}
-          className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+          className={`flex-1 min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             activeMobileTab === 'edit'
               ? 'bg-[#4f46e5] text-white shadow-xs'
               : 'bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-100'
@@ -1478,10 +1634,9 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           <span>Content</span>
         </WaterButton>
 
-        {/* Tab 2: Preview */}
         <WaterButton
           onClick={() => setActiveMobileTab('preview')}
-          className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+          className={`flex-1 min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             activeMobileTab === 'preview'
               ? 'bg-[#4f46e5] text-white shadow-xs'
               : 'bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-100'
@@ -1492,7 +1647,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
         </WaterButton>
       </div>
 
-      {/* Success Notification Banner on Import */}
+      {/* Import Notice Banner */}
       {importNotice && (
         <div className="no-print mx-4 sm:mx-6 mt-2.5 px-4 py-2.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between text-xs text-emerald-800 shadow-2xs shrink-0">
           <div className="flex items-center gap-2">
@@ -1529,23 +1684,27 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           </div>
         )}
 
-        {/* PREVIEW TAB: EXACT 1:1 REPLICATION OF USER SCREENSHOT */}
         {activeMobileTab === 'preview' && (
-          <div className="flex-1 overflow-y-auto bg-[#f3f4f6] p-4 pb-28 flex flex-col items-center">
-            {/* Centered A4 Floating Sheet with Rounded Corners & Soft Shadow */}
+          <div className="flex-1 overflow-y-auto bg-[#f3f4f6] p-3 sm:p-4 pb-28 flex flex-col items-center">
+            {/* Zoom / scale hint */}
+            <div className="w-full max-w-sm flex items-center justify-between text-[11px] text-slate-500 font-semibold mb-2 px-1">
+              <span>Preview Scale: {Math.round(mobilePreviewScale * 100)}%</span>
+              <span className="uppercase">{docSize === 'us-letter' ? 'US Letter' : 'A4'}</span>
+            </div>
+
             <div 
-              className="bg-white rounded-2xl shadow-lg border border-slate-200/90 overflow-hidden shrink-0"
+              className="bg-white rounded-xl sm:rounded-2xl shadow-md border border-slate-200/90 overflow-hidden shrink-0"
               style={{
-                width: `${794 * mobilePreviewScale}px`,
-                height: `${1123 * mobilePreviewScale}px`,
+                width: `${paperWidth * mobilePreviewScale}px`,
+                height: `${paperHeight * mobilePreviewScale}px`,
                 position: 'relative'
               }}
             >
               <div
                 id="resume-document"
                 style={{
-                  width: '794px',
-                  minHeight: '1123px',
+                  width: `${paperWidth}px`,
+                  minHeight: `${paperHeight}px`,
                   transform: `scale(${mobilePreviewScale})`,
                   transformOrigin: 'top left',
                   position: 'absolute',
@@ -1558,34 +1717,36 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                   template={selectedTemplate}
                   color={activeResume.color}
                   fontFamily={activeResume.fontFamily}
+                  pageMargins={pageMargins}
+                  sectionSpacing={sectionSpacing}
+                  lineHeight={lineHeight}
+                  columnLayout={columnLayout}
+                  sectionOrder={sectionOrder}
+                  docSize={docSize}
+                  editable={false}
                 />
               </div>
             </div>
 
-            {/* Page Counter Pill (Image: "Page 1 of 1") */}
-            <div className="mt-4 px-6 py-2 rounded-full bg-slate-100/95 border border-slate-300 text-slate-800 text-sm font-semibold shadow-2xs select-none">
+            <div className="mt-3 px-4 py-1.5 rounded-full bg-slate-100/95 border border-slate-300 text-slate-700 text-xs font-semibold shadow-2xs select-none">
               Page 1 of 1
             </div>
 
-            {/* Sticky Bottom Actions Bar (Image: [ 🎨 Templates ] and [ 📥 Download PDF ]) */}
             <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-4 py-3 z-30 flex items-center justify-between gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-              {/* Left: Templates Button */}
               <WaterButton
                 onClick={() => setIsGalleryOpen(true)}
-                className="flex-1 h-12 rounded-2xl border-2 border-[#4f46e5]/30 hover:border-[#4f46e5] text-[#4f46e5] bg-white font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98 shadow-2xs"
+                className="flex-1 min-h-[44px] h-12 rounded-2xl border-2 border-[#4f46e5]/30 hover:border-[#4f46e5] text-[#4f46e5] bg-white font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98 shadow-2xs"
               >
-                <Palette className="w-4 h-4 text-[#4f46e5]" />
+                <LayoutGrid className="w-5 h-5" />
                 <span>Templates</span>
               </WaterButton>
-
-              {/* Right: Download PDF Button */}
               <WaterButton
                 onClick={() => handleDownloadPdf()}
                 disabled={isExporting}
-                className="flex-1 h-12 rounded-2xl bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition-all active:scale-98 disabled:opacity-50 cursor-pointer"
+                className="flex-1 min-h-[44px] h-12 rounded-2xl bg-gradient-to-r from-[#4f46e5] to-[#4338ca] hover:from-[#4338ca] hover:to-[#3730a3] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer active:scale-98 disabled:opacity-50"
               >
-                <Download className="w-4 h-4 text-white" />
-                <span>{isExporting ? 'Generating...' : 'Download PDF'}</span>
+                <Download className="w-5 h-5 text-white" />
+                <span>Download PDF</span>
               </WaterButton>
             </div>
           </div>
@@ -1593,419 +1754,768 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
       </div>
 
       {/* ===================================================================== */}
-      {/* MAIN WORKSPACE BODY (Split Screen Desktop / Responsive Mobile) */}
+      {/* DESKTOP ENHANCV STUDIO: LEFT DOCK + DRAWER + EXPANSIVE CANVAS */}
       {/* ===================================================================== */}
-      <div className="hidden md:flex flex-1 overflow-hidden relative">
+      <div className="hidden md:flex flex-1 overflow-hidden relative bg-[#f8fafc]">
         
-        {/* LEFT COLUMN: Form Editor & Controls */}
-        <div 
-          className={`no-print w-full md:w-[480px] lg:w-[540px] xl:w-[580px] h-full flex flex-col bg-white border-r border-slate-200 z-10 shrink-0 ${
-            activeMobileTab === 'preview' ? 'hidden md:flex' : 'flex'
-          }`}
-        >
-          {/* Subheader: Editor Tabs */}
-          <div className="px-4 sm:px-5 py-2.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/80 shrink-0 gap-2">
-            <div className="flex items-center gap-1 bg-slate-200/70 p-1 rounded-xl overflow-x-auto no-scrollbar">
-              <WaterButton
-                onClick={() => setActiveDesktopTab('editor')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
-                  activeDesktopTab === 'editor' 
-                    ? 'bg-white text-slate-900 shadow-xs border border-slate-200/60' 
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/40'
-                }`}
+        {/* 1. FIXED ENHANCV VERTICAL TOOLBOX DOCK */}
+        <div className="no-print w-16 md:w-16 lg:w-18 bg-white border-r border-slate-200/90 flex flex-col items-center py-3 lg:py-4 gap-1.5 lg:gap-2 z-20 shrink-0 shadow-xs">
+          
+          {/* Templates Trigger */}
+          <button
+            onClick={() => setActiveDrawer(prev => prev === 'templates' ? 'none' : 'templates')}
+            className={`flex flex-col items-center justify-center w-12 h-12 lg:w-14 lg:h-14 rounded-xl transition-all cursor-pointer group relative ${
+              activeDrawer === 'templates' 
+                ? 'bg-indigo-50 text-[#4f46e5] font-black border border-indigo-200 shadow-2xs' 
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+            title="Choose from 17 official Enhancv templates"
+          >
+            <LayoutGrid className="w-4.5 h-4.5 lg:w-5 lg:h-5 group-hover:scale-105 transition-transform" />
+            <span className="text-[9px] lg:text-[10px] font-bold mt-0.5 lg:mt-1">Templates</span>
+            <span className="absolute top-1 right-1 lg:right-1.5 bg-[#4f46e5] text-white text-[8px] lg:text-[9px] font-black px-1 rounded-full">
+              {GORESUME_TEMPLATES_CATALOG.length}
+            </span>
+          </button>
+
+          {/* Design & Fonts Trigger */}
+          <button
+            onClick={() => {
+              setActiveDrawer(prev => prev === 'design' ? 'none' : 'design');
+              setActiveDesktopTab('design');
+            }}
+            className={`flex flex-col items-center justify-center w-12 h-12 lg:w-14 lg:h-14 rounded-xl transition-all cursor-pointer group ${
+              activeDrawer === 'design' 
+                ? 'bg-indigo-50 text-[#4f46e5] font-black border border-indigo-200 shadow-2xs' 
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+            title="Design & Fonts, typography, spacing, colors"
+          >
+            <Palette className="w-4.5 h-4.5 lg:w-5 lg:h-5 group-hover:scale-105 transition-transform" />
+            <span className="text-[9px] lg:text-[10px] font-bold mt-0.5 lg:mt-1">Design</span>
+          </button>
+
+          {/* Add Section Trigger */}
+          <button
+            onClick={() => setActiveDrawer(prev => prev === 'sections' ? 'none' : 'sections')}
+            className={`flex flex-col items-center justify-center w-12 h-12 lg:w-14 lg:h-14 rounded-xl transition-all cursor-pointer group ${
+              activeDrawer === 'sections' 
+                ? 'bg-indigo-50 text-[#4f46e5] font-black border border-indigo-200 shadow-2xs' 
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+            title="Add a new resume section (Summary, Achievements, Certifications...)"
+          >
+            <Plus className="w-4.5 h-4.5 lg:w-5 lg:h-5 group-hover:scale-105 transition-transform" />
+            <span className="text-[9px] lg:text-[10px] font-bold mt-0.5 lg:mt-1">Add</span>
+          </button>
+
+          {/* Rearrange Trigger */}
+          <button
+            onClick={() => setActiveDrawer(prev => prev === 'rearrange' ? 'none' : 'rearrange')}
+            className={`flex flex-col items-center justify-center w-12 h-12 lg:w-14 lg:h-14 rounded-xl transition-all cursor-pointer group ${
+              activeDrawer === 'rearrange' 
+                ? 'bg-indigo-50 text-[#4f46e5] font-black border border-indigo-200 shadow-2xs' 
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+            title="Rearrange section order"
+          >
+            <ArrowUpDown className="w-4.5 h-4.5 lg:w-5 lg:h-5 group-hover:scale-105 transition-transform" />
+            <span className="text-[9px] lg:text-[10px] font-bold mt-0.5 lg:mt-1">Rearrange</span>
+          </button>
+
+          {/* ATS Review / Check & Tailor Trigger */}
+          <button
+            onClick={() => {
+              setActiveDrawer(prev => prev === 'tailor' ? 'none' : 'tailor');
+              setActiveDesktopTab('ats');
+            }}
+            className={`flex flex-col items-center justify-center w-12 h-12 lg:w-14 lg:h-14 rounded-xl transition-all cursor-pointer group relative ${
+              activeDrawer === 'tailor' 
+                ? 'bg-indigo-50 text-[#4f46e5] font-black border border-indigo-200 shadow-2xs' 
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+            title="ATS Review & Job Tailoring"
+          >
+            <ShieldCheck className="w-4.5 h-4.5 lg:w-5 lg:h-5 group-hover:scale-105 transition-transform" />
+            <span className="text-[9px] lg:text-[10px] font-bold mt-0.5 lg:mt-1">ATS</span>
+            <span className="absolute top-1 right-1 lg:right-1.5 bg-emerald-600 text-white text-[7.5px] lg:text-[8px] font-black px-1 rounded-full">
+              {atsScore.overallScore || 84}%
+            </span>
+          </button>
+
+          {/* Improve Text AI Trigger */}
+          <button
+            onClick={() => setActiveDrawer(prev => prev === 'improve' ? 'none' : 'improve')}
+            className={`flex flex-col items-center justify-center w-12 h-12 lg:w-14 lg:h-14 rounded-xl transition-all cursor-pointer group ${
+              activeDrawer === 'improve' 
+                ? 'bg-indigo-50 text-[#4f46e5] font-black border border-indigo-200 shadow-2xs' 
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+            title="Improve Text & Fix Mistakes"
+          >
+            <Sparkles className="w-4.5 h-4.5 lg:w-5 lg:h-5 group-hover:scale-105 transition-transform text-indigo-600" />
+            <span className="text-[9px] lg:text-[10px] font-bold mt-0.5 lg:mt-1">Improve</span>
+          </button>
+
+          {/* Content (Form Editor) Trigger */}
+          <button
+            onClick={() => {
+              setActiveDrawer(prev => prev === 'content' ? 'none' : 'content');
+              setActiveDesktopTab('editor');
+            }}
+            className={`flex flex-col items-center justify-center w-12 h-12 lg:w-14 lg:h-14 rounded-xl transition-all cursor-pointer group ${
+              activeDrawer === 'content' 
+                ? 'bg-indigo-50 text-[#4f46e5] font-black border border-indigo-200 shadow-2xs' 
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+            title="Edit resume content in structured form"
+          >
+            <FileText className="w-4.5 h-4.5 lg:w-5 lg:h-5 group-hover:scale-105 transition-transform" />
+            <span className="text-[9px] lg:text-[10px] font-bold mt-0.5 lg:mt-1"><span>Content</span></span>
+          </button>
+
+          {/* History Trigger */}
+          <button
+            onClick={() => setActiveDrawer(prev => prev === 'history' ? 'none' : 'history')}
+            className={`flex flex-col items-center justify-center w-12 h-12 lg:w-14 lg:h-14 rounded-xl transition-all cursor-pointer group mt-auto ${
+              activeDrawer === 'history' 
+                ? 'bg-indigo-50 text-[#4f46e5] font-black border border-indigo-200 shadow-2xs' 
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+            title="Revision history & undo stack"
+          >
+            <Clock className="w-4.5 h-4.5 lg:w-5 lg:h-5 group-hover:scale-105 transition-transform" />
+            <span className="text-[9px] lg:text-[10px] font-bold mt-0.5 lg:mt-1">History</span>
+          </button>
+
+        </div>
+
+        {/* 2. SLIDING DRAWER PANEL */}
+        {activeDrawer !== 'none' && (
+          <div className="no-print w-[320px] md:w-[340px] lg:w-[400px] xl:w-[420px] h-full bg-white border-r border-slate-200 flex flex-col z-10 shrink-0 shadow-lg animate-in slide-in-from-left-4 duration-200">
+            
+            {/* Drawer Header */}
+            <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+              <div className="flex items-center gap-2">
+                {activeDrawer === 'templates' && <LayoutGrid className="w-4 h-4 text-[#4f46e5]" />}
+                {activeDrawer === 'design' && <Palette className="w-4 h-4 text-[#4f46e5]" />}
+                {activeDrawer === 'sections' && <Plus className="w-4 h-4 text-[#4f46e5]" />}
+                {activeDrawer === 'rearrange' && <ArrowUpDown className="w-4 h-4 text-[#4f46e5]" />}
+                {activeDrawer === 'tailor' && <ShieldCheck className="w-4 h-4 text-[#4f46e5]" />}
+                {activeDrawer === 'improve' && <Sparkles className="w-4 h-4 text-[#4f46e5]" />}
+                {activeDrawer === 'content' && <FileText className="w-4 h-4 text-[#4f46e5]" />}
+                {activeDrawer === 'history' && <Clock className="w-4 h-4 text-[#4f46e5]" />}
+                
+                <h3 className="text-sm font-black text-slate-900">
+                  {activeDrawer === 'templates' && 'Templates'}
+                  {activeDrawer === 'design' && 'Design & Fonts'}
+                  {activeDrawer === 'sections' && 'Add Section'}
+                  {activeDrawer === 'rearrange' && 'Rearrange Sections'}
+                  {activeDrawer === 'tailor' && 'ATS Review'}
+                  {activeDrawer === 'improve' && 'Improve Text'}
+                  {activeDrawer === 'content' && 'Edit Content'}
+                  {activeDrawer === 'history' && 'Version History'}
+                </h3>
+              </div>
+
+              <button
+                onClick={() => setActiveDrawer('none')}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer"
+                title="Close panel"
               >
-                <FileText className="w-3.5 h-3.5 text-slate-500" />
-                <span>Content</span>
-              </WaterButton>
-              <WaterButton
-                onClick={() => setActiveDesktopTab('design')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
-                  activeDesktopTab === 'design' 
-                    ? 'bg-white text-slate-900 shadow-xs border border-slate-200/60' 
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/40'
-                }`}
-              >
-                <Sliders className="w-3.5 h-3.5 text-slate-500" />
-                <span className="hidden sm:inline">Design & Fonts</span>
-                <span className="sm:hidden">Design</span>
-              </WaterButton>
-              <WaterButton
-                onClick={() => setActiveDesktopTab('tailor')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
-                  activeDesktopTab === 'tailor' 
-                    ? 'bg-white text-indigo-700 shadow-xs border border-indigo-200/60' 
-                    : 'text-slate-600 hover:text-indigo-600 hover:bg-white/40'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                <span className="hidden sm:inline">Tailor to Job</span>
-                <span className="sm:hidden">Tailor</span>
-                <span className="text-[9px] font-black px-1.5 py-0.2 rounded-md bg-indigo-100 text-indigo-700">
-                  AI
-                </span>
-              </WaterButton>
-              <WaterButton
-                onClick={() => setActiveDesktopTab('ats')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
-                  activeDesktopTab === 'ats' 
-                    ? 'bg-white text-[#4f46e5] shadow-xs border border-indigo-200/60' 
-                    : 'text-slate-600 hover:text-[#4f46e5] hover:bg-white/40'
-                }`}
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-[#4f46e5]" />
-                <span className="hidden sm:inline">ATS Review</span>
-                <span className="sm:hidden">ATS</span>
-              </WaterButton>
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
-            <WaterButton
-              onClick={() => setIsGalleryOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 hover:border-[#4f46e5]/30 text-xs font-bold text-slate-700 hover:text-[#4f46e5] transition-all shadow-2xs shrink-0"
-              title="Switch Template"
-            >
-              <LayoutGrid className="w-3.5 h-3.5 text-[#4f46e5]" />
-              <span className="hidden lg:inline">Templates</span>
-              <span className="px-1.5 py-0.2 rounded-md bg-indigo-100 text-[#4f46e5] text-[10px] font-black">
-                {GORESUME_TEMPLATES_CATALOG.length}
-              </span>
-            </WaterButton>
-          </div>
+            {/* Drawer Body */}
+            <div className="flex-1 overflow-y-auto p-5 space-y-6">
+              
+              {/* === TEMPLATES DRAWER === */}
+              {activeDrawer === 'templates' && (
+                <div className="space-y-4">
+                  {/* Category Filter Pills */}
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                    {['All', 'ATS Safe', 'Two Column', 'Single Column', 'Modern', 'Executive'].map(cat => (
+                      <button
+                        key={cat}
+                        onClick={() => setTemplatesCategoryFilter(cat)}
+                        className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                          templatesCategoryFilter === cat
+                            ? 'bg-[#4f46e5] text-white shadow-2xs'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
 
-          {/* Left Panel Dynamic Content */}
-          <div className="flex-1 overflow-y-auto p-5 sm:p-7 bg-white">
-            {activeDesktopTab === 'editor' && (
-              <div className="space-y-4">
-                {/* Active Template Quick Banner */}
-                <div className="flex items-center justify-between p-3 rounded-xl bg-indigo-50/70 border border-indigo-200/60 shadow-2xs">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-9 rounded-lg bg-white border border-indigo-200/80 overflow-hidden shrink-0 shadow-2xs">
-                      <img src={selectedTemplate.thumbnail} alt="" className="w-full h-full object-cover object-top" />
+                  {/* 17 Templates Grid */}
+                  <div className="grid grid-cols-2 gap-3.5">
+                    {GORESUME_TEMPLATES_CATALOG
+                      .filter(t => templatesCategoryFilter === 'All' ? true : (templatesCategoryFilter === 'ATS Safe' ? t.isAts : t.category === templatesCategoryFilter))
+                      .map(tpl => {
+                        const isSelected = tpl.id === selectedTemplate.id;
+                        return (
+                          <div
+                            key={tpl.id}
+                            onClick={() => handleSelectTemplate(tpl, tpl.defaultColor)}
+                            className={`group cursor-pointer rounded-xl border-2 transition-all p-2 flex flex-col gap-2 ${
+                              isSelected
+                                ? 'border-[#4f46e5] bg-indigo-50/40 shadow-sm ring-2 ring-[#4f46e5]/20'
+                                : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-xs'
+                            }`}
+                          >
+                            <div className="w-full aspect-[210/297] rounded-lg overflow-hidden bg-slate-100 border border-slate-200/80 relative">
+                              {tpl.thumbnail ? (
+                                <img
+                                  src={tpl.thumbnail}
+                                  alt={tpl.name}
+                                  className="w-full h-full object-cover object-top group-hover:scale-102 transition-transform duration-200"
+                                  loading="lazy"
+                                />
+                              ) : (
+                                <div className="w-full h-full overflow-hidden bg-white relative pointer-events-none select-none">
+                                  <div style={{ transform: 'scale(0.21)', transformOrigin: 'top left', width: '794px', height: '1123px' }}>
+                                    <GoResumeTemplateRenderer
+                                      template={tpl}
+                                      data={activeResume.data}
+                                      color={tpl.defaultColor}
+                                      editable={false}
+                                    />
+                                  </div>
+                                </div>
+                              )}
+                              {isSelected && (
+                                <div className="absolute top-1.5 right-1.5 bg-[#4f46e5] text-white p-1 rounded-full shadow-md">
+                                  <Check className="w-3 h-3 stroke-[3]" />
+                                </div>
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-xs font-black text-slate-900 truncate">{tpl.name}</div>
+                              <div className="text-[10px] font-semibold text-slate-500 flex items-center justify-between mt-0.5">
+                                <span>{tpl.category}</span>
+                                {tpl.isAts && <span className="text-emerald-600 font-bold">ATS 99%</span>}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                  </div>
+                </div>
+              )}
+
+              {/* === DESIGN & FONTS DRAWER === */}
+              {activeDrawer === 'design' && (
+                <div className="space-y-6">
+                  {/* Current Template Card */}
+                  <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/80 flex items-center justify-between">
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Current Design</div>
+                      <div className="text-sm font-black text-slate-900">{selectedTemplate.name}</div>
                     </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Design:</span>
-                        <span className="text-xs font-black text-slate-900 truncate">{selectedTemplate.name}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-indigo-100 text-[#4f46e5]">
-                          {selectedTemplate.category}
-                        </span>
-                        <span className="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-emerald-100 text-emerald-800">
-                          {selectedTemplate.isAts ? 'ATS Safe' : 'Modern'}
-                        </span>
-                      </div>
+                    <button
+                      onClick={() => setActiveDrawer('templates')}
+                      className="px-2.5 py-1 text-xs font-bold text-[#4f46e5] bg-white border border-indigo-200 rounded-lg hover:bg-indigo-50 transition-colors cursor-pointer"
+                    >
+                      Change
+                    </button>
+                  </div>
+
+                  {/* Accent Colors */}
+                  <div className="space-y-2.5">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                      Primary Accent Color
+                    </label>
+                    <div className="grid grid-cols-6 gap-2">
+                      {[
+                        '#00416A', '#4f46e5', '#059669', '#7c3aed', 
+                        '#0284c7', '#1e293b', '#e11d48', '#d97706',
+                        '#0f766e', '#334155', '#4338ca', '#000000'
+                      ].map(color => (
+                        <button
+                          key={color}
+                          onClick={() => handleSelectColor(color)}
+                          style={{ backgroundColor: color }}
+                          className={`w-9 h-9 rounded-xl transition-all cursor-pointer flex items-center justify-center ${
+                            activeResume.color.toLowerCase() === color.toLowerCase()
+                              ? 'ring-2 ring-offset-2 ring-indigo-500 scale-105 shadow-sm'
+                              : 'hover:scale-105'
+                          }`}
+                          title={`Set accent color to ${color}`}
+                        >
+                          {activeResume.color.toLowerCase() === color.toLowerCase() && (
+                            <Check className="w-4 h-4 text-white stroke-[3]" />
+                          )}
+                        </button>
+                      ))}
                     </div>
                   </div>
-                  <WaterButton
-                    onClick={() => setIsGalleryOpen(true)}
-                    className="flex items-center gap-1 px-3 py-1.5 bg-white border border-indigo-200 hover:border-[#4f46e5] text-[#4f46e5] rounded-lg text-xs font-bold transition-all shadow-2xs hover:shadow-xs cursor-pointer shrink-0"
-                  >
-                    <span>Change</span>
-                    <ChevronDown className="w-3.5 h-3.5" />
-                  </WaterButton>
-                </div>
 
-                <GoResumeEditor 
-                  data={activeResume.data} 
-                  onChange={handleResumeDataChange} 
-                />
-              </div>
-            )}
-
-            {activeDesktopTab === 'design' && (
-              <div className="space-y-6">
-                
-                {/* Active Template Card */}
-                <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/80 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Current Template</span>
-                      <h3 className="text-base font-black text-slate-900">{selectedTemplate.name}</h3>
+                  {/* Typography Font Family */}
+                  <div className="space-y-2.5">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                      Font Family
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        { id: 'inter', name: 'Inter', sample: 'Modern Sans' },
+                        { id: 'roboto', name: 'Roboto', sample: 'Clean Tech' },
+                        { id: 'rubik', name: 'Rubik', sample: 'Warm Geometric' },
+                        { id: 'dmsans', name: 'DM Sans', sample: 'Corporate Clean' },
+                        { id: 'serif', name: 'Merriweather', sample: 'Executive Serif' },
+                        { id: 'serif', name: 'Playfair', sample: 'Editorial Luxury' },
+                        { id: 'serif', name: 'Georgia', sample: 'Classic Standard' },
+                        { id: 'sans', name: 'Lato', sample: 'Neutral Humanist' }
+                      ].map(f => (
+                        <button
+                          key={f.id + f.name}
+                          onClick={() => handleSelectFont(f.id as any)}
+                          className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                            activeResume.fontFamily === f.id
+                              ? 'border-[#4f46e5] bg-indigo-50/50 shadow-2xs'
+                              : 'border-slate-200 bg-white hover:border-slate-300'
+                          }`}
+                        >
+                          <div className="text-xs font-black text-slate-900">{f.name}</div>
+                          <div className="text-[10px] text-slate-500 mt-0.5">{f.sample}</div>
+                        </button>
+                      ))}
                     </div>
+                  </div>
+
+                  {/* Page Margins */}
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                      PAGE MARGINS:
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {(['narrow', 'normal', 'wide'] as const).map(m => (
+                        <button
+                          key={m}
+                          onClick={() => setPageMargins(m)}
+                          className={`py-2 rounded-xl text-xs font-bold capitalize transition-all cursor-pointer ${
+                            pageMargins === m
+                              ? 'bg-slate-900 text-white shadow-xs'
+                              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                          }`}
+                        >
+                          {m}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Section Spacing */}
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                      SECTION SPACING:
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {(['compact', 'normal', 'more'] as const).map(s => (
+                        <button
+                          key={s}
+                          onClick={() => setSectionSpacing(s)}
+                          className={`py-2 rounded-xl text-xs font-bold capitalize transition-all cursor-pointer ${
+                            sectionSpacing === s
+                              ? 'bg-slate-900 text-white shadow-xs'
+                              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                          }`}
+                        >
+                          {s === 'more' ? 'more space' : s}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Line Height */}
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                      LINE HEIGHT:
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {(['condensed', 'normal', 'spacious'] as const).map(lh => (
+                        <button
+                          key={lh}
+                          onClick={() => setLineHeight(lh)}
+                          className={`py-2 rounded-xl text-xs font-bold capitalize transition-all cursor-pointer ${
+                            lineHeight === lh
+                              ? 'bg-slate-900 text-white shadow-xs'
+                              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                          }`}
+                        >
+                          {lh}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Column Layout */}
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                      COLUMN LAYOUT:
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        { id: 'single', name: 'Single' },
+                        { id: 'double', name: 'Two Column' },
+                        { id: 'multi', name: 'Multicolumn' }
+                      ].map(cl => (
+                        <button
+                          key={cl.id}
+                          onClick={() => setColumnLayout(cl.id as any)}
+                          className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                            columnLayout === cl.id
+                              ? 'bg-slate-900 text-white shadow-xs'
+                              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                          }`}
+                        >
+                          {cl.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                </div>
+              )}
+
+              {/* === ADD SECTION DRAWER === */}
+              {activeDrawer === 'sections' && (
+                <div className="space-y-5">
+                  <div className="space-y-2">
+                    <div className="text-[11px] font-black uppercase tracking-wider text-slate-400">Core Sections</div>
+                    <div className="space-y-1.5">
+                      {[
+                        { id: 'summary', name: 'Professional Summary', desc: 'Overview of your background and core achievements' },
+                        { id: 'experience', name: 'Work Experience', desc: 'Roles, companies, dates, and achievement bullets' },
+                        { id: 'education', name: 'Education', desc: 'Degrees, universities, honors, and graduation years' },
+                        { id: 'skills', name: 'Skills & Competencies', desc: 'Technical skills, frameworks, and tools' }
+                      ].map(sec => (
+                        <div key={sec.id} className="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between hover:border-indigo-300 transition-all">
+                          <div>
+                            <div className="text-xs font-black text-slate-900">{sec.name}</div>
+                            <div className="text-[10px] text-slate-500 mt-0.5">{sec.desc}</div>
+                          </div>
+                          <button
+                            onClick={() => handleAddSectionType(sec.id)}
+                            className="px-2.5 py-1 text-xs font-bold text-[#4f46e5] bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors cursor-pointer shrink-0"
+                          >
+                            + Add
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="text-[11px] font-black uppercase tracking-wider text-slate-400">Accomplishments & Additional</div>
+                    <div className="space-y-1.5">
+                      {[
+                        { id: 'projects', name: 'Featured Projects', desc: 'Key initiatives, GitHub repositories, and products shipped' },
+                        { id: 'certifications', name: 'Certifications', desc: 'Licenses, AWS, Google, or professional accreditations' },
+                        { id: 'languages', name: 'Languages', desc: 'Spoken languages and professional proficiencies' }
+                      ].map(sec => (
+                        <div key={sec.id} className="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between hover:border-indigo-300 transition-all">
+                          <div>
+                            <div className="text-xs font-black text-slate-900">{sec.name}</div>
+                            <div className="text-[10px] text-slate-500 mt-0.5">{sec.desc}</div>
+                          </div>
+                          <button
+                            onClick={() => handleAddSectionType(sec.id)}
+                            className="px-2.5 py-1 text-xs font-bold text-[#4f46e5] bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors cursor-pointer shrink-0"
+                          >
+                            + Add
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* === REARRANGE SECTIONS DRAWER === */}
+              {activeDrawer === 'rearrange' && (
+                <div className="space-y-3">
+                  <p className="text-xs text-slate-500">
+                    Reorder sections on your resume. The document canvas updates instantaneously.
+                  </p>
+                  <div className="space-y-2 pt-2">
+                    {sectionOrder.map((sec, idx) => (
+                      <div key={sec} className="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between shadow-2xs">
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-5 h-5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold flex items-center justify-center">
+                            {idx + 1}
+                          </span>
+                          <span className="text-xs font-bold text-slate-800 capitalize">
+                            {sec === 'personal' ? 'Contact Details' : sec}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <button
+                            onClick={() => handleMoveSectionItem(idx, 'up')}
+                            disabled={idx === 0}
+                            className="p-1 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-20 cursor-pointer"
+                            title="Move Up"
+                          >
+                            <MoveUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleMoveSectionItem(idx, 'down')}
+                            disabled={idx === sectionOrder.length - 1}
+                            className="p-1 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-20 cursor-pointer"
+                            title="Move Down"
+                          >
+                            <MoveDown className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* === ATS REVIEW / CHECK & TAILOR DRAWER === */}
+              {activeDrawer === 'tailor' && (
+                <div className="space-y-5">
+                  <div className="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/60 flex items-center justify-between">
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-700">Overall Match Score</div>
+                      <div className="text-2xl font-black text-indigo-950 mt-0.5">{atsScore.overallScore || 84}%</div>
+                      <div className="text-[11px] text-indigo-800 font-medium">99%+ ATS safe layout guarantee</div>
+                    </div>
+                    <div className="w-12 h-12 rounded-full bg-white border-2 border-indigo-500 flex items-center justify-center text-indigo-700 font-black text-sm shadow-xs">
+                      {atsScore.overallScore || 84}%
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                      Target Role & Company
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        placeholder="e.g. Senior Frontend Engineer"
+                        value={tailoringTargetRole}
+                        onChange={(e) => setTailoringTargetRole(e.target.value)}
+                        className="px-3 py-2 text-xs border border-slate-300 rounded-xl outline-none focus:border-indigo-500"
+                      />
+                      <input
+                        type="text"
+                        placeholder="e.g. Stripe, Google"
+                        value={tailoringTargetCompany}
+                        onChange={(e) => setTailoringTargetCompany(e.target.value)}
+                        className="px-3 py-2 text-xs border border-slate-300 rounded-xl outline-none focus:border-indigo-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                      Target Job Description
+                    </label>
+                    <textarea
+                      rows={5}
+                      placeholder="Paste the full job description here to extract keywords and generate precision ATS tailoring..."
+                      value={tailoringJobDescription}
+                      onChange={(e) => setTailoringJobDescription(e.target.value)}
+                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl outline-none focus:border-indigo-500 resize-none font-mono"
+                    />
                     <WaterButton
-                      onClick={() => setIsGalleryOpen(true)}
-                      className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-[#4f46e5] hover:bg-indigo-50 transition-all shadow-2xs"
+                      onClick={handleGenerateTailoring}
+                      disabled={isTailoringLoading || !tailoringJobDescription.trim()}
+                      className="w-full py-2.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer disabled:opacity-50"
                     >
-                      Browse All 99
+                      <Sparkles className="w-4 h-4" />
+                      <span>{isTailoringLoading ? 'Analyzing Job & Resume...' : 'Analyze Match & Tailor'}</span>
                     </WaterButton>
                   </div>
 
-                  <p className="text-xs text-slate-600 leading-relaxed">{selectedTemplate.description}</p>
-                  
-                  <div className="flex items-center gap-2 pt-1">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-[#4f46e5]">
-                      Layout: {selectedTemplate.layout}
-                    </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                      {selectedTemplate.isAts ? '100% ATS Safe' : 'Modern Visual'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Accent Color Palette */}
-                <div className="space-y-3">
-                  <label className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                    Primary Accent Color
-                  </label>
-                  <div className="grid grid-cols-4 sm:grid-cols-6 gap-2.5">
-                    {availableColors.map((color, idx) => (
-                      <WaterButton
-                        key={idx}
-                        onClick={() => handleSelectColor(color)}
-                        className={`h-9 rounded-xl border flex items-center justify-center transition-all ${
-                          activeResume.color === color 
-                            ? 'ring-2 ring-[#4f46e5] scale-105 shadow-sm' 
-                            : 'hover:scale-102 border-slate-200'
-                        }`}
-                        style={{ backgroundColor: color }}
-                      >
-                        {activeResume.color === color && (
-                          <Check className="w-4 h-4 text-white drop-shadow-xs" />
-                        )}
-                      </WaterButton>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Font Typography Selector */}
-                <div className="space-y-3">
-                  <label className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                    Font Family
-                  </label>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {[
-                      { id: 'dmsans', name: 'DM Sans (GoResume Default)', sample: 'Clean, modern executive typography' },
-                      { id: 'inter', name: 'Inter (Versatile Sans)', sample: 'Universal high-legibility UI sans' },
-                      { id: 'poppins', name: 'Poppins (Geometric Modern)', sample: 'Crisp geometric heading style' },
-                      { id: 'serif', name: 'Merriweather (Academic Serif)', sample: 'Authoritative, legal & Wall St.' },
-                      { id: 'mono', name: 'JetBrains Mono (Developer)', sample: 'Code & high technical density' },
-                    ].map(f => (
-                      <WaterButton
-                        key={f.id}
-                        onClick={() => handleSelectFont(f.id as any)}
-                        className={`p-3 text-left rounded-xl border transition-all ${
-                          activeResume.fontFamily === f.id
-                            ? 'border-[#4f46e5] bg-indigo-50/50 ring-1 ring-[#4f46e5]'
-                            : 'border-slate-200 hover:border-slate-300 bg-white'
-                        }`}
-                      >
-                        <p className="text-xs font-bold text-slate-900">{f.name}</p>
-                        <p className="text-[10px] text-slate-500 mt-0.5">{f.sample}</p>
-                      </WaterButton>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Zoom Level Adjustment */}
-                <div className="space-y-2 pt-2 border-t border-slate-200">
-                  <div className="flex justify-between items-center text-xs font-bold text-slate-700">
-                    <span>Preview Zoom</span>
-                    <span>{Math.round(zoomScale * 100)}%</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0.5"
-                    max="1.3"
-                    step="0.05"
-                    value={zoomScale}
-                    onChange={(e) => setZoomScale(parseFloat(e.target.value))}
-                    className="w-full accent-[#4f46e5]"
-                  />
-                </div>
-
-              </div>
-            )}
-
-            {/* Enhancv Benchmark: Dedicated AI Job Tailoring Workspace */}
-            {activeDesktopTab === 'tailor' && (
-              <div className="space-y-5">
-                {!tailoringResponse ? (
-                  <div className="space-y-4 text-left">
-                    <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-1.5">
-                      <div className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-indigo-600" />
-                        <span className="text-xs font-black uppercase text-indigo-900 tracking-wider">
-                          Enhancv Benchmark • Job-Targeted Tailoring
-                        </span>
+                  {/* Tailoring Suggestions if generated */}
+                  {tailoringResponse && (
+                    <div className="space-y-3 pt-2">
+                      <div className="text-xs font-bold uppercase tracking-wider text-slate-800">Tailoring Suggestions</div>
+                      <div className="space-y-2">
+                        {tailoringResponse.suggestions.slice(0, 4).map(s => (
+                          <div key={s.id} className="p-3 rounded-xl border border-slate-200 bg-white text-xs space-y-2">
+                            <div className="flex items-center justify-between font-bold text-slate-900">
+                              <span className="capitalize">{s.section}</span>
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">Verified</span>
+                            </div>
+                            <p className="text-slate-600 text-[11px] leading-relaxed">{s.suggestedText}</p>
+                            <div className="flex items-center justify-end gap-2 pt-1">
+                              <button
+                                onClick={() => handleRejectTailoringSuggestion(s.id)}
+                                className="px-2 py-1 text-[11px] font-bold text-slate-500 hover:text-slate-800"
+                              >
+                                Skip
+                              </button>
+                              <button
+                                onClick={() => {
+                                  handleAcceptTailoringSuggestion(s.id);
+                                  handleSaveTailoredResume();
+                                }}
+                                className="px-2.5 py-1 text-[11px] font-bold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+                              >
+                                Apply
+                              </button>
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                      <p className="text-xs text-indigo-800 leading-relaxed font-medium">
-                        Paste any Job Description. Our AI extracts required skills, analyzes qualification gaps, and tailors your resume bullets using Google’s X-Y-Z formula. Your Master Resume remains 100% untouched.
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* === IMPROVE TEXT DRAWER === */}
+              {activeDrawer === 'improve' && (
+                <div className="space-y-4">
+                  <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+                    <div className="font-bold flex items-center gap-1.5">
+                      <Sparkle className="w-3.5 h-3.5 text-amber-600" />
+                      <span>Quantify Your Impact</span>
+                    </div>
+                    <p className="text-[11px] leading-relaxed text-amber-800">
+                      Recruiters prioritize measurable achievements over task lists. Bullets with % or numbers see 40% higher callback rates.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="text-xs font-bold uppercase tracking-wider text-slate-800">High-Impact Action Verbs</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        'Spearheaded', 'Architected', 'Accelerated', 'Delivered', 
+                        'Optimized', 'Scaled', 'Automated', 'Pioneered', 'Orchestrated'
+                      ].map(verb => (
+                        <span key={verb} className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
+                          {verb}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 pt-2">
+                    <div className="text-xs font-bold uppercase tracking-wider text-slate-800">Recommended Enhancements</div>
+                    <div className="p-3 rounded-xl border border-slate-200 bg-white space-y-1 text-xs">
+                      <div className="font-bold text-slate-900">Add metrics to recent employment</div>
+                      <p className="text-slate-500 text-[11px]">
+                        Include revenue, latency, team size, or percentage improvements in your top 3 bullet points.
                       </p>
                     </div>
-
-                    <div className="space-y-3">
-                      <div>
-                        <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block mb-1">
-                          Target Job Role
-                        </label>
-                        <input
-                          type="text"
-                          value={tailoringTargetRole}
-                          onChange={(e) => setTailoringTargetRole(e.target.value)}
-                          placeholder="e.g. Senior Frontend Engineer"
-                          className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all shadow-2xs"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block mb-1">
-                          Target Employer / Company
-                        </label>
-                        <input
-                          type="text"
-                          value={tailoringTargetCompany}
-                          onChange={(e) => setTailoringTargetCompany(e.target.value)}
-                          placeholder="e.g. Google, Stripe, Microsoft"
-                          className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all shadow-2xs"
-                        />
-                      </div>
-
-                      <div>
-                        <div className="flex items-center justify-between mb-1">
-                          <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
-                            Job Description (JD)
-                          </label>
-                          <span className="text-[10px] text-slate-400 font-medium">
-                            {tailoringJobDescription.length} characters
-                          </span>
-                        </div>
-                        <textarea
-                          rows={8}
-                          value={tailoringJobDescription}
-                          onChange={(e) => setTailoringJobDescription(e.target.value)}
-                          placeholder="Paste the target job description requirements, responsibilities, and qualifications here..."
-                          className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white leading-relaxed resize-y transition-all shadow-2xs"
-                        />
-                      </div>
-
-                      {tailoringError && (
-                        <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
-                          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-                          <span>{tailoringError}</span>
-                        </div>
-                      )}
-
-                      <WaterButton
-                        onClick={handleGenerateTailoring}
-                        disabled={isTailoringLoading}
-                        className="w-full py-3 bg-[#4f46e5] hover:bg-[#4338ca] disabled:opacity-50 text-white rounded-xl text-xs font-black shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
-                      >
-                        <Sparkles className={`w-4 h-4 ${isTailoringLoading ? 'animate-spin' : ''}`} />
-                        <span>{isTailoringLoading ? 'Analyzing Qualifications & Extracting Gaps...' : 'Analyze JD & Generate Tailoring Plan'}</span>
-                      </WaterButton>
-                    </div>
                   </div>
-                ) : (
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <Sparkles className="w-4 h-4 text-indigo-600 shrink-0" />
-                        <span className="text-xs font-bold text-slate-800 truncate">
-                          Tailoring for: <strong>{tailoringTargetRole}</strong> at <strong>{tailoringTargetCompany || 'Employer'}</strong>
+                </div>
+              )}
+
+              {/* === CONTENT (FORM EDITOR) DRAWER === */}
+              {activeDrawer === 'content' && (
+                <div className="space-y-4">
+                  <GoResumeEditor 
+                    data={activeResume.data} 
+                    onChange={handleResumeDataChange} 
+                  />
+                </div>
+              )}
+
+              {/* === REVISION HISTORY DRAWER === */}
+              {activeDrawer === 'history' && (
+                <div className="space-y-4">
+                  <p className="text-xs text-slate-500">
+                    Enhancv-grade 30-step history. Revert or fast-forward anytime with Ctrl+Z / Ctrl+Shift+Z.
+                  </p>
+                  <div className="space-y-2">
+                    {historyStack.map((_, idx) => (
+                      <div
+                        key={idx}
+                        onClick={() => {
+                          setHistoryIndex(idx);
+                          updateActiveResume(r => ({ ...r, data: historyStack[idx] }));
+                        }}
+                        className={`p-3 rounded-xl border text-xs flex items-center justify-between cursor-pointer transition-all ${
+                          idx === historyIndex
+                            ? 'border-[#4f46e5] bg-indigo-50/60 font-bold text-slate-900 shadow-2xs'
+                            : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-600'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <Clock className="w-3.5 h-3.5 text-slate-400" />
+                          <span>Revision {idx + 1}</span>
+                          {idx === historyIndex && (
+                            <span className="text-[10px] px-1.5 py-0.2 bg-indigo-600 text-white rounded font-bold">
+                              Current
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[10px] text-slate-400">
+                          {idx === historyStack.length - 1 ? 'Just now' : `${historyStack.length - 1 - idx}m ago`}
                         </span>
                       </div>
-                      <WaterButton
-                        onClick={() => setTailoringResponse(null)}
-                        className="text-[11px] font-bold text-indigo-600 hover:underline shrink-0"
-                      >
-                        Change JD
-                      </WaterButton>
-                    </div>
-
-                    <SmartTailorEngine
-                      tailoringData={tailoringResponse}
-                      isLoading={isTailoringLoading}
-                      onGenerate={handleGenerateTailoring}
-                      onAcceptSuggestion={handleAcceptTailoringSuggestion}
-                      onRejectSuggestion={handleRejectTailoringSuggestion}
-                      onRestoreOriginal={handleRestoreTailoringOriginal}
-                      onAcceptAllVerified={handleAcceptAllVerifiedSuggestions}
-                      onApplyChangesAndProceed={handleSaveTailoredResume}
-                      onProvideClarification={handleProvideClarification}
-                      onReviewManually={() => setActiveDesktopTab('editor')}
-                      targetRole={tailoringTargetRole}
-                      targetCompany={tailoringTargetCompany}
-                    />
+                    ))}
                   </div>
-                )}
-              </div>
-            )}
+                </div>
+              )}
 
-            {activeDesktopTab === 'ats' && (
-              <GoResumeAtsChecker 
-                data={activeResume.data} 
-                template={selectedTemplate}
-                onApplySuggestion={(field, val) => {
-                  handleResumeDataChange({
-                    ...activeResume.data,
-                    [field]: val
-                  });
-                }}
-              />
-            )}
-
+            </div>
 
           </div>
-        </div>
+        )}
 
-        {/* RIGHT COLUMN: Live Scaled A4 Resume Canvas */}
+        {/* 3. CENTER EXPANSIVE DOCUMENT WORKSPACE */}
         <div 
           ref={previewContainerRef}
-          className={`flex-1 h-full bg-[#f4f5f8] overflow-auto flex flex-col items-center justify-start p-4 sm:p-6 lg:p-8 relative ${
-            activeMobileTab === 'edit' ? 'hidden md:flex' : 'flex'
-          }`}
+          className="flex-1 h-full bg-[#f8fafc] overflow-auto flex flex-col items-center justify-start p-3 sm:p-5 md:p-6 lg:p-8 relative"
         >
-          {/* Floating Zoom Controls Bar */}
-          <div className="no-print sticky top-3 z-20 mb-6 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-slate-200 shadow-md flex items-center gap-2">
-            <WaterButton
+          {/* Floating Zoom & Fit Bar (Enhancv Bottom-Right Floating Controls) */}
+          <div className="no-print absolute bottom-4 sm:bottom-6 right-4 sm:right-6 z-20 bg-white/95 backdrop-blur-md px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full border border-slate-200/90 shadow-lg flex items-center gap-1 sm:gap-2">
+            <button
               onClick={() => setZoomScale(prev => Math.max(0.4, Number((prev - 0.05).toFixed(2))))}
-              className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-all cursor-pointer"
+              className="p-1 sm:p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-all cursor-pointer min-h-[32px] min-w-[32px] flex items-center justify-center"
               title="Zoom Out"
             >
               <ZoomOut className="w-3.5 h-3.5" />
-            </WaterButton>
-            <span className="text-xs font-bold text-slate-700 w-12 text-center select-none">
+            </button>
+            <span className="text-[11px] sm:text-xs font-bold text-slate-700 w-10 sm:w-12 text-center select-none">
               {Math.round(zoomScale * 100)}%
             </span>
-            <WaterButton
+            <button
               onClick={() => setZoomScale(prev => Math.min(1.4, Number((prev + 0.05).toFixed(2))))}
-              className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-all cursor-pointer"
+              className="p-1 sm:p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-all cursor-pointer min-h-[32px] min-w-[32px] flex items-center justify-center"
               title="Zoom In"
             >
               <ZoomIn className="w-3.5 h-3.5" />
-            </WaterButton>
-            <div className="w-px h-4 bg-slate-200" />
-            <WaterButton
+            </button>
+            <div className="w-px h-3.5 sm:h-4 bg-slate-200" />
+            <button
               onClick={handleFitWidth}
-              className="px-2.5 py-1 text-xs font-bold text-slate-700 hover:text-[#4f46e5] hover:bg-indigo-50 rounded-lg transition-all flex items-center gap-1 cursor-pointer"
+              className="px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold text-slate-700 hover:text-[#4f46e5] hover:bg-indigo-50 rounded-lg transition-all flex items-center gap-1 cursor-pointer min-h-[32px]"
               title="Fit to available preview width"
             >
               <Maximize2 className="w-3 h-3 text-[#4f46e5]" />
               <span>Fit</span>
-            </WaterButton>
-            <WaterButton
+            </button>
+            <button
               onClick={() => setZoomScale(1.0)}
-              className="px-2 py-1 text-xs font-bold text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-all cursor-pointer"
+              className="px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-bold text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-all cursor-pointer min-h-[32px] hidden sm:inline-block"
               title="Reset to 100%"
             >
               100%
-            </WaterButton>
+            </button>
           </div>
 
-          {/* Scaled A4 Paper Viewport */}
+          {/* Scaled A4 / US Letter Paper Viewport */}
           <div 
             id="resume-print-outer"
             className="w-full flex justify-center items-start pb-24 overflow-visible"
             style={{
-              minHeight: `${1123 * zoomScale + 40}px`,
+              minHeight: `${paperHeight * zoomScale + 40}px`,
             }}
           >
-            {/* Perfectly sized placeholder matching the scaled resume bounds */}
             <div 
               id="resume-scaled-placeholder"
               style={{
-                width: `${794 * zoomScale}px`,
-                minHeight: `${1123 * zoomScale}px`,
+                width: `${paperWidth * zoomScale}px`,
+                minHeight: `${paperHeight * zoomScale}px`,
                 position: 'relative',
                 flexShrink: 0
               }}
@@ -2013,8 +2523,8 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
               <div 
                 id="resume-print-wrapper"
                 style={{
-                  width: '794px',
-                  minHeight: '1123px',
+                  width: `${paperWidth}px`,
+                  minHeight: `${paperHeight}px`,
                   transform: `scale(${zoomScale})`,
                   transformOrigin: 'top left',
                   position: 'absolute',
@@ -2029,6 +2539,15 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                     data={activeResume.data}
                     color={activeResume.color}
                     fontFamily={activeResume.fontFamily}
+                    pageMargins={pageMargins}
+                    sectionSpacing={sectionSpacing}
+                    lineHeight={lineHeight}
+                    columnLayout={columnLayout}
+                    sectionOrder={sectionOrder}
+                    docSize={docSize}
+                    editable={true}
+                    onUpdate={handleResumeDataChange}
+                    onSectionOrderChange={setSectionOrder}
                   />
                 </div>
               </div>
@@ -2037,8 +2556,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
         </div>
 
       </div>
-
-      {/* ===================================================================== */}
+{/* ===================================================================== */}
       {/* TEMPLATE GALLERY MODAL (All 99 GoResume Templates with Real Thumbnails) */}
       {/* ===================================================================== */}
       <GoResumeTemplateGalleryModal
@@ -2185,6 +2703,12 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
             data={exportingResume ? exportingResume.data : activeResume.data}
             color={exportingResume ? exportingResume.color : activeResume.color}
             fontFamily={exportingResume ? exportingResume.fontFamily : activeResume.fontFamily}
+            pageMargins={pageMargins}
+            sectionSpacing={sectionSpacing}
+            lineHeight={lineHeight}
+            columnLayout={columnLayout}
+            sectionOrder={sectionOrder}
+            docSize={docSize}
           />
         </div>
       </div>

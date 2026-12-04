@@ -400,8 +400,17 @@
       .finally(() => clearTimeout(id));
   }
 
-  function delay(ms) {
-    if (!isCrawling) return Promise.resolve();
+  async function delay(ms) {
+    if (!isCrawling) return;
+    if (window.JobMergeAntiBot?.detectBotChallenge?.()) {
+      isPaused = true;
+      setUnstopState('needs_user_input', { log: 'Bot check detected — solve verification and click Resume.' });
+      return;
+    }
+    if (window.JobMergeAntiBot?.humanDelay) {
+      await window.JobMergeAntiBot.humanDelay(Math.round(ms * 0.8), Math.round(ms * 1.45), () => isCrawling);
+      return;
+    }
     return new Promise(resolve => {
       let timer = null;
       let checker = null;

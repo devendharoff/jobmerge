@@ -16,6 +16,8 @@ import { GORESUME_TEMPLATES_CATALOG, GoResumeTemplate } from '../data/goresumeTe
 import SupportChatWidget from './SupportChatWidget';
 import { WaterButton } from './ui/WaterButton';
 import DoodleCrewFooter from './ui/doodle-crew-footer';
+import { ColdEmailCrowdHero } from './ui/cold-email-crowd-hero';
+import RadialCardCarousel from './ui/radial-card-carousel';
 
 interface LandingPageProps {
   onNavigate: (screen: ActiveScreen, tab?: string) => void;
@@ -35,7 +37,6 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
   const [newsletterError, setNewsletterError] = useState<string | null>(null);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
-  const [selectedResumeCategory, setSelectedResumeCategory] = useState<string>('All');
 
   // Security & Compliance Modal States
   const [activeModal, setActiveModal] = useState<'privacy' | 'terms' | 'cookies' | 'contact' | 'employers' | 'security' | null>(null);
@@ -184,467 +185,33 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
 
   return (
     <div className="min-h-screen bg-[#f8f9fa] text-gray-900 font-sans selection:bg-[#4f46e5]/10 selection:text-[#4f46e5] bg-grid-pattern animate-fade-in">
-      {/* Top Navbar */}
-      <nav className="bg-white/85 backdrop-blur-xl sticky top-0 z-50 border-b border-slate-200/80 shadow-[0_2px_15px_-3px_rgba(15,23,42,0.04)] transition-all duration-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex justify-between items-center">
-          <div className="flex items-center gap-8 lg:gap-10">
-            {/* Logo */}
-            <WaterButton 
-              type="button"
-              onClick={() => onNavigate('Landing')}
-              className="flex items-center gap-2.5 cursor-pointer focus:outline-none group"
-              id="navbar-logo"
-            >
-              <img 
-                src="/jobmerge-icon.svg" 
-                alt="JobMerge Logo" 
-                className="h-8 sm:h-9 w-auto object-contain group-hover:scale-105 transition-transform" 
-              />
-              <span className="font-extrabold text-xl sm:text-2xl text-slate-900 tracking-tight font-display font-black">JobMerge</span>
-            </WaterButton>
-
-            {/* Desktop Menu Navigation */}
-            <div className="hidden md:flex items-center gap-1.5 lg:gap-2.5 text-[13px] font-semibold text-slate-600">
-              <WaterButton 
-                onClick={() => scrollToTarget(0)} 
-                className="px-3.5 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer"
-              >
-                Home
-              </WaterButton>
-              <WaterButton 
-                onClick={() => scrollToTarget('#resume-templates-showcase')} 
-                className="px-3.5 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5 group text-slate-700"
-                id="nav-resume-templates"
-              >
-                <FileText className="w-3.5 h-3.5 text-indigo-500 group-hover:text-indigo-600 transition-colors" />
-                <span>Resume</span>
-              </WaterButton>
-              <WaterButton 
-                onClick={() => onNavigate('CareerPaths')} 
-                className="px-3.5 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5 group"
-                id="nav-career-paths"
-              >
-                <Compass className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 transition-colors" />
-                <span>Career Paths</span>
-              </WaterButton>
-              <WaterButton 
-                onClick={() => onNavigate('Portfolios')} 
-                className="px-3.5 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5 group"
-                id="nav-portfolios"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-indigo-500 group-hover:rotate-12 transition-transform" />
-                <span>Portfolios</span>
-              </WaterButton>
-              <WaterButton 
-                onClick={() => handleFeatureClick('pricing-section')} 
-                className="px-3.5 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5"
-              >
-                <span>Pricing</span>
-              </WaterButton>
-            </div>
-          </div>
-
-          {/* Right Action Buttons */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            {isSignedIn ? (
-              <WaterButton 
-                onClick={() => onNavigate('Dashboard')}
-                className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white rounded-xl font-bold text-xs sm:text-[13px] shadow-sm hover:shadow-md hover:shadow-indigo-600/25 active:scale-[0.98] transition-all cursor-pointer"
-                id="btn-dashboard-nav"
-              >
-                <LayoutDashboard className="w-4 h-4" />
-                <span>Dashboard</span>
-                <ArrowRight className="w-3.5 h-3.5 opacity-80" />
-              </WaterButton>
-            ) : (
-              <>
-                <WaterButton 
-                  onClick={() => onNavigate('SignIn')}
-                  className="hidden sm:inline-flex items-center px-3.5 py-2 text-slate-600 font-bold text-[13px] hover:text-indigo-600 hover:bg-slate-50 rounded-xl transition-all cursor-pointer"
-                  id="btn-signin-nav"
-                >
-                  Sign in
-                </WaterButton>
-                <WaterButton 
-                  onClick={() => onNavigate('SignUp')}
-                  className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs sm:text-[13px] shadow-md shadow-indigo-600/20 hover:shadow-lg hover:shadow-indigo-600/30 active:scale-[0.98] transition-all cursor-pointer"
-                  id="btn-signup-nav"
-                >
-                  <span>Get Started Free</span>
-                  <ArrowRight className="w-3.5 h-3.5 opacity-85" />
-                </WaterButton>
-              </>
-            )}
-
-            {/* Mobile Nav Hamburger Toggle Button */}
-            <WaterButton
-              onClick={() => setIsMobileNavOpen(!isMobileNavOpen)}
-              className="md:hidden p-2 text-slate-700 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
-              aria-label="Toggle Menu"
-            >
-              {isMobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </WaterButton>
-          </div>
-        </div>
-
-        {/* Mobile Slide-Down Drawer & Backdrop */}
-        {isMobileNavOpen && (
-          <>
-            <div 
-              className="fixed inset-0 top-[61px] bg-slate-950/25 backdrop-blur-xs z-40 md:hidden"
-              onClick={() => setIsMobileNavOpen(false)}
-            />
-            <div className="relative z-50 md:hidden bg-white border-b border-slate-200/80 px-5 py-4 space-y-1.5 shadow-xl animate-fade-in">
-              <WaterButton 
-                onClick={() => {
-                  setIsMobileNavOpen(false);
-                  scrollToTarget(0);
-                }}
-                className="w-full text-left py-2.5 px-3 rounded-xl hover:bg-slate-50 text-sm font-semibold text-slate-700 hover:text-indigo-600 flex items-center justify-between cursor-pointer transition-colors"
-              >
-                <span className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
-                    <HomeIcon className="w-4 h-4" />
-                  </div>
-                  <span>Home</span>
-                </span>
-              </WaterButton>
-              <WaterButton 
-                onClick={() => {
-                  setIsMobileNavOpen(false);
-                  scrollToTarget('#resume-templates-showcase');
-                }}
-                className="w-full text-left py-2.5 px-3 rounded-xl hover:bg-slate-50 text-sm font-semibold text-slate-700 hover:text-indigo-600 flex items-center justify-between cursor-pointer transition-colors"
-              >
-                <span className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
-                    <FileText className="w-4 h-4" />
-                  </div>
-                  <span>Resume Templates</span>
-                </span>
-              </WaterButton>
-              <WaterButton 
-                onClick={() => { onNavigate('CareerPaths'); setIsMobileNavOpen(false); }}
-                className="w-full text-left py-2.5 px-3 rounded-xl hover:bg-slate-50 text-sm font-semibold text-slate-700 hover:text-indigo-600 flex items-center justify-between cursor-pointer transition-colors"
-                id="mobile-nav-career-paths"
-              >
-                <span className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
-                    <Compass className="w-4 h-4" />
-                  </div>
-                  <span>Career Paths</span>
-                </span>
-              </WaterButton>
-              <WaterButton 
-                onClick={() => { onNavigate('Portfolios'); setIsMobileNavOpen(false); }}
-                className="w-full text-left py-2.5 px-3 rounded-xl hover:bg-slate-50 text-sm font-semibold text-slate-700 hover:text-indigo-600 flex items-center justify-between cursor-pointer transition-colors"
-                id="mobile-nav-portfolios"
-              >
-                <span className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
-                    <Sparkles className="w-4 h-4" />
-                  </div>
-                  <span>Portfolios</span>
-                </span>
-              </WaterButton>
-              <WaterButton 
-                onClick={() => { handleFeatureClick('pricing-section'); setIsMobileNavOpen(false); }}
-                className="w-full text-left py-2.5 px-3 rounded-xl hover:bg-slate-50 text-sm font-semibold text-slate-700 hover:text-indigo-600 flex items-center justify-between cursor-pointer transition-colors"
-              >
-                <span className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600">
-                    <DollarSign className="w-4 h-4" />
-                  </div>
-                  <span>Pricing & Plans</span>
-                </span>
-              </WaterButton>
-
-              <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
-                {isSignedIn ? (
-                  <WaterButton 
-                    onClick={() => { onNavigate('Dashboard'); setIsMobileNavOpen(false); }}
-                    className="w-full py-2.5 text-center text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-colors"
-                  >
-                    <LayoutDashboard className="w-4 h-4" />
-                    <span>Go to Dashboard</span>
-                  </WaterButton>
-                ) : (
-                  <>
-                    <WaterButton 
-                      onClick={() => { onNavigate('SignIn'); setIsMobileNavOpen(false); }}
-                      className="w-full py-2.5 text-center text-sm font-bold text-slate-700 hover:text-indigo-600 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors"
-                    >
-                      Sign in
-                    </WaterButton>
-                    <WaterButton 
-                      onClick={() => { onNavigate('SignUp'); setIsMobileNavOpen(false); }}
-                      className="w-full py-2.5 text-center text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md shadow-indigo-600/20 flex items-center justify-center gap-1.5 cursor-pointer transition-all"
-                    >
-                      <span>Get Started Free</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </WaterButton>
-                  </>
-                )}
-              </div>
-            </div>
-          </>
-        )}
-      </nav>
-
-      {/* Hero Section */}
-      <section className="pt-10 pb-16 max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          {/* Left Content */}
-          <div className="lg:col-span-6 space-y-7 animate-fade-in">
-            {/* AI Agent Badge */}
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#4f46e5]/5 text-[#4f46e5] rounded-full border border-[#4f46e5]/10">
-                <Sparkles className="w-4 h-4 text-amber-500 animate-spin-slow" />
-                <span className="text-[11px] font-extrabold tracking-wide uppercase">AI Career Platform for Students &amp; Job Seekers</span>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <h1 className="text-4xl md:text-5xl lg:text-[62px] font-extrabold tracking-tight text-gray-900 leading-[1.08] font-display">
-                Build Your Career.<br />
-                Find Opportunities, <span className="text-[#4f46e5] relative inline-block">Get Hired.<span className="absolute bottom-1.5 left-0 w-full h-2.5 bg-[#4f46e5]/10 -z-10 rounded"></span></span>
-              </h1>
-              <p className="text-[15px] text-gray-500 max-w-lg leading-relaxed font-semibold">
-                Find jobs, build ATS-friendly resumes, create professional portfolios and simplify job applications with JobMerge, your AI-powered career platform.
-              </p>
-            </div>
-
-            {/* Verification Checklist */}
-            <div className="flex flex-wrap gap-x-6 gap-y-2">
-              <div className="flex items-center gap-2">
-                <div className="w-5 h-5 bg-[#4f46e5]/10 rounded-full flex items-center justify-center text-[#4f46e5]">
-                  <Check className="w-3.5 h-3.5 stroke-[3]" />
-                </div>
-                <span className="text-[13px] font-bold text-gray-700">50+ Auto-Apply Portals</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-5 h-5 bg-[#4f46e5]/10 rounded-full flex items-center justify-center text-[#4f46e5]">
-                  <Check className="w-3.5 h-3.5 stroke-[3]" />
-                </div>
-                <span className="text-[13px] font-bold text-gray-700">100% ATS-Safe Tailoring</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-5 h-5 bg-[#4f46e5]/10 rounded-full flex items-center justify-center text-[#4f46e5]">
-                  <Check className="w-3.5 h-3.5 stroke-[3]" />
-                </div>
-                <span className="text-[13px] font-bold text-gray-700">Instant JD Alignment</span>
-              </div>
-            </div>
-
-            {/* Flagship Hero CTAs */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-              <WaterButton 
-                type="button"
-                onClick={() => {
-                  try {
-                    sessionStorage.setItem('jobmerge_open_onboarding', 'true');
-                  } catch (_) {}
-                  if (isSignedIn) {
-                    onNavigate('Dashboard', 'JobStudio');
-                  } else if (onAuthRequired) {
-                    onAuthRequired(null, "Sign in to build your ATS-friendly job-ready resume with AI.");
-                  } else {
-                    onNavigate('SignUp');
-                  }
-                }}
-                className="px-6 py-4 bg-[#3f37c9] hover:bg-[#4f46e5] text-white rounded-2xl flex items-center justify-center gap-2.5 font-bold text-sm shadow-xl shadow-[#3f37c9]/25 hover:shadow-[#4f46e5]/35 active:scale-[0.98] transition-all cursor-pointer"
-                id="hero-create-resume-btn"
-              >
-                <Sparkles className="w-4 h-4 text-amber-300" />
-                <span>Create Your ATS-Friendly Job-Ready Resume</span>
-                <ArrowRight className="w-4 h-4" />
-              </WaterButton>
-              
-              <WaterButton 
-                type="button"
-                onClick={() => scrollToTarget('#resume-templates-showcase')}
-                className="px-5 py-4 bg-white hover:bg-gray-50 border border-gray-200 text-gray-800 rounded-2xl flex items-center justify-center gap-2 font-bold text-sm shadow-sm hover:border-gray-300 transition-all cursor-pointer"
-                id="hero-explore-templates-btn"
-              >
-                <FileText className="w-4 h-4 text-[#4f46e5]" />
-                <span>Explore Resume Templates</span>
-              </WaterButton>
-            </div>
-          </div>
-
-          {/* Right Dashboard Mockup Column */}
-          <div className="lg:col-span-6 space-y-6">
-            {/* Auto-Apply Sources Component */}
-            <div className="bg-[#ffffff] rounded-3xl p-6 border border-gray-200/80 shadow-lg shadow-gray-200/20">
-              <div className="flex justify-between items-center mb-5">
-                <div>
-                  <h3 className="text-sm font-extrabold text-gray-900 font-display">Auto-Apply Sources</h3>
-                  <p className="text-[11px] text-gray-400 font-medium">Supported portals for seamless 1-click browser auto-application</p>
-                </div>
-                <WaterButton onClick={() => handleFeatureClick(undefined, 'Dashboard')} className="text-[#4f46e5] text-xs font-extrabold flex items-center gap-0.5 hover:underline cursor-pointer">
-                  View portals <ArrowRight className="w-3.5 h-3.5" />
-                </WaterButton>
-              </div>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
-                {/* LinkedIn */}
-                <div className="flex flex-col items-center gap-1.5">
-                  <div className="w-14 h-14 bg-white border border-gray-200 hover:border-[#4f46e5]/40 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer">
-                    <img 
-                      alt="LinkedIn" 
-                      className="w-8 h-8 object-contain" 
-                      src="/assets/logos/job_websites/linkedin.png" 
-                      onError={(e) => { (e.target as HTMLImageElement).src = 'https://cdn.simpleicons.org/linkedin/0A66C2'; }}
-                    />
-                  </div>
-                  <span className="text-[10px] font-extrabold text-gray-500">LinkedIn</span>
-                </div>
-                {/* Indeed */}
-                <div className="flex flex-col items-center gap-1.5">
-                  <div className="w-14 h-14 bg-white border border-gray-200 hover:border-[#4f46e5]/40 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer">
-                    <img 
-                      alt="Indeed" 
-                      className="w-8 h-8 object-contain" 
-                      src="/assets/logos/job_websites/indeed.png" 
-                      onError={(e) => { (e.target as HTMLImageElement).src = 'https://cdn.simpleicons.org/indeed/003A9B'; }}
-                    />
-                  </div>
-                  <span className="text-[10px] font-extrabold text-gray-500">Indeed</span>
-                </div>
-                {/* Glassdoor */}
-                <div className="flex flex-col items-center gap-1.5">
-                  <div className="w-14 h-14 bg-white border border-gray-200 hover:border-[#4f46e5]/40 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer">
-                    <img 
-                      alt="Glassdoor" 
-                      className="w-8 h-8 object-contain" 
-                      src="/assets/logos/job_websites/glassdoor.png" 
-                      onError={(e) => { (e.target as HTMLImageElement).src = 'https://cdn.simpleicons.org/glassdoor/0CAA41'; }}
-                    />
-                  </div>
-                  <span className="text-[10px] font-extrabold text-gray-500">Glassdoor</span>
-                </div>
-                {/* ZipRecruiter */}
-                <div className="flex flex-col items-center gap-1.5">
-                  <div className="w-14 h-14 bg-white border border-gray-200 hover:border-[#4f46e5]/40 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer">
-                    <img 
-                      alt="ZipRecruiter" 
-                      className="w-8 h-8 object-contain" 
-                      src="/assets/logos/job_websites/ziprecruiter.png" 
-                      onError={(e) => { (e.target as HTMLImageElement).src = 'https://www.google.com/s2/favicons?sz=128&domain=ziprecruiter.com'; }}
-                    />
-                  </div>
-                  <span className="text-[10px] font-extrabold text-gray-500">ZipRecruiter</span>
-                </div>
-                {/* Monster */}
-                <div className="flex flex-col items-center gap-1.5">
-                  <div className="w-14 h-14 bg-white border border-gray-200 hover:border-[#4f46e5]/40 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer">
-                    <img alt="Monster" className="w-8 h-8 object-contain" src="https://cdn.simpleicons.org/monster/8A2BE2" />
-                  </div>
-                  <span className="text-[10px] font-extrabold text-gray-500">Monster</span>
-                </div>
-                {/* More */}
-                <div className="flex flex-col items-center gap-1.5">
-                  <div className="w-14 h-14 bg-indigo-50/50 border border-indigo-100 hover:border-[#4f46e5]/40 rounded-2xl flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer text-[#4f46e5] font-black text-lg">
-                    •••
-                  </div>
-                  <span className="text-[10px] font-extrabold text-gray-500">+ 50 more</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Trending & Market Insights Row */}
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-              {/* Trending Searches Component */}
-              <div className="md:col-span-6 bg-white rounded-3xl p-6 border border-gray-200/80 shadow-lg shadow-gray-200/20 flex flex-col justify-between">
-                <div>
-                  <h3 className="text-sm font-extrabold text-gray-900 font-display mb-5">Trending searches</h3>
-                  <div className="space-y-4">
-                    <div className="flex justify-between items-center text-xs font-bold text-gray-700">
-                      <span className="text-gray-800 font-extrabold">Software Engineer</span>
-                      <span className="text-green-600 flex items-center gap-0.5 font-extrabold">
-                        <ArrowRight className="w-3 h-3 -rotate-45" /> 28%
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center text-xs font-bold text-gray-700">
-                      <span className="text-gray-800 font-extrabold">Product Designer</span>
-                      <span className="text-green-600 flex items-center gap-0.5 font-extrabold">
-                        <ArrowRight className="w-3 h-3 -rotate-45" /> 21%
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center text-xs font-bold text-gray-700">
-                      <span className="text-gray-800 font-extrabold">Data Analyst</span>
-                      <span className="text-green-600 flex items-center gap-0.5 font-extrabold">
-                        <ArrowRight className="w-3 h-3 -rotate-45" /> 16%
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center text-xs font-bold text-gray-700">
-                      <span className="text-gray-800 font-extrabold">UI/UX Designer</span>
-                      <span className="text-green-600 flex items-center gap-0.5 font-extrabold">
-                        <ArrowRight className="w-3 h-3 -rotate-45" /> 14%
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center text-xs font-bold text-gray-700">
-                      <span className="text-gray-800 font-extrabold">DevOps Engineer</span>
-                      <span className="text-green-600 flex items-center gap-0.5 font-extrabold">
-                        <ArrowRight className="w-3 h-3 -rotate-45" /> 12%
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <WaterButton onClick={() => handleFeatureClick(undefined, 'Dashboard')} className="mt-6 text-[#4f46e5] text-xs font-extrabold flex items-center gap-0.5 hover:underline cursor-pointer text-left">
-                  Explore all trends <ArrowRight className="w-3.5 h-3.5" />
-                </WaterButton>
-              </div>
-
-              {/* Market Insights Component */}
-              <div className="md:col-span-6 bg-white rounded-3xl p-6 border border-gray-200/80 shadow-lg shadow-gray-200/20 flex flex-col justify-between">
-                <div>
-                  <h3 className="text-sm font-extrabold text-gray-900 font-display mb-4">Market insights</h3>
-                  <div className="space-y-1">
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Average Salary</p>
-                    <div className="flex items-end gap-1.5">
-                      <span className="text-2xl font-extrabold font-display text-gray-900 leading-none">₹16.8 LPA</span>
-                      <span className="text-xs font-bold text-green-600 flex items-center gap-0.5 leading-none mb-0.5">
-                        <ArrowRight className="w-3.5 h-3.5 -rotate-45" /> 12%
-                      </span>
-                    </div>
-                    <p className="text-[10px] text-gray-400 font-semibold">vs last month</p>
-                  </div>
-                </div>
-
-                {/* SVG Trend Graph */}
-                <div className="h-10 my-4 relative overflow-visible">
-                  <svg className="w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 30">
-                    <defs>
-                      <linearGradient id="chart-grad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#4f46e5" stopOpacity="0.18" />
-                        <stop offset="100%" stopColor="#4f46e5" stopOpacity="0" />
-                      </linearGradient>
-                    </defs>
-                    <path d="M 0 25 Q 15 20 30 22 T 60 15 T 80 18 T 100 5" fill="none" stroke="#4f46e5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                    <path d="M 0 25 Q 15 20 30 22 T 60 15 T 80 18 T 100 5 L 100 30 L 0 30 Z" fill="url(#chart-grad)" />
-                    <circle cx="100" cy="5" r="3" fill="#4f46e5" />
-                    <circle cx="80" cy="18" r="2" fill="#4f46e5" />
-                    <circle cx="60" cy="15" r="2" fill="#4f46e5" />
-                    <circle cx="30" cy="22" r="2" fill="#4f46e5" />
-                    <circle cx="0" cy="25" r="2" fill="#4f46e5" />
-                  </svg>
-                </div>
-
-                <div className="space-y-2">
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Top in-demand skills</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    <span className="px-2 py-1 bg-gray-50 border border-gray-200 rounded-lg text-[9px] font-extrabold text-gray-600">React</span>
-                    <span className="px-2 py-1 bg-gray-50 border border-gray-200 rounded-lg text-[9px] font-extrabold text-gray-600">Python</span>
-                    <span className="px-2 py-1 bg-gray-50 border border-gray-200 rounded-lg text-[9px] font-extrabold text-gray-600">AWS</span>
-                    <span className="px-2 py-1 bg-gray-50 border border-gray-200 rounded-lg text-[9px] font-extrabold text-gray-600">SQL</span>
-                    <span className="px-2 py-1 bg-gray-50 border border-gray-200 rounded-lg text-[9px] font-extrabold text-gray-600">Node.js</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Crowd Hero & Navbar */}
+      <ColdEmailCrowdHero
+        brand="JobMerge"
+        isSignedIn={isSignedIn}
+        onLogoClick={() => onNavigate('Landing')}
+        onHomeClick={() => scrollToTarget(0)}
+        onResumeClick={() => scrollToTarget('#resume-templates-showcase')}
+        onCareerPathsClick={() => onNavigate('CareerPaths')}
+        onPortfoliosClick={() => onNavigate('Portfolios')}
+        onPricingClick={() => handleFeatureClick('pricing-section')}
+        onSignInClick={() => onNavigate('SignIn')}
+        onSignUpClick={() => onNavigate('SignUp')}
+        onDashboardClick={() => onNavigate('Dashboard')}
+        onPrimaryCtaClick={() => {
+          try {
+            sessionStorage.setItem('jobmerge_open_onboarding', 'true');
+          } catch (_) {}
+          if (isSignedIn) {
+            onNavigate('Dashboard', 'JobStudio');
+          } else if (onAuthRequired) {
+            onAuthRequired(null, "Sign in to build your ATS-friendly job-ready resume with AI.");
+          } else {
+            onNavigate('SignUp');
+          }
+        }}
+        onSecondaryCtaClick={() => scrollToTarget('#resume-templates-showcase')}
+      />
 
 
 
@@ -690,157 +257,100 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
         </div>
       </section>
 
-      {/* ATS & Professional Resume Templates Showcase */}
-      <section id="resume-templates-showcase" className="py-20 bg-white border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-6 space-y-10">
-          {/* Section Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-[#4f46e5] text-xs font-black uppercase tracking-wider">
+      {/* ATS & Professional Resume Templates Showcase — 2-Column Split */}
+      <section id="resume-templates-showcase" className="py-20 lg:py-24 bg-white border-b border-gray-100 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left Column: Details & Conversion */}
+            <div className="lg:col-span-5 space-y-6">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50/90 border border-indigo-200/80 text-[#4f46e5] text-[11px] font-bold uppercase tracking-[0.14em]">
                 <Sparkles className="w-3.5 h-3.5 text-[#4f46e5]" />
-                <span>ATS-Safe & Recruiter-Certified Templates</span>
+                <span>ATS-Safe &amp; Recruiter-Certified</span>
               </div>
-              <h2 className="text-3xl md:text-4xl font-extrabold font-display text-gray-900 tracking-tight leading-tight">
-                Create Your ATS-Friendly <br className="hidden sm:inline" />
-                <span className="text-[#4f46e5]">Job-Ready Resume</span>
-              </h2>
-              <p className="text-sm text-gray-500 font-semibold leading-relaxed">
-                Choose from our library of single-column, parser-tested resume templates designed to breeze through Workday, Greenhouse, Lever, and Taleo with guaranteed 98%+ keyword parsing accuracy.
-              </p>
-            </div>
 
-            {/* Categories filter pills */}
-            <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-gray-50 border border-gray-200 rounded-2xl">
-              {['All', 'ATS Safe', 'Popular', 'Technical', 'Executive', 'Creative', 'Minimalist'].map((category) => (
+              <div className="space-y-4">
+                <h2
+                  className="text-4xl sm:text-5xl font-normal text-gray-900 tracking-tight leading-[1.08]"
+                  style={{ fontFamily: '"Source Serif 4", ui-serif, Georgia, serif' }}
+                >
+                  Create Your ATS-Friendly{' '}
+                  <em className="italic text-[#4f46e5]">Job-Ready Resume</em>
+                </h2>
+                <p className="text-base text-slate-600 font-medium leading-relaxed">
+                  Single-column, parser-tested templates engineered to breeze through Workday, Greenhouse, Lever, and Taleo with 98%+ keyword accuracy.
+                </p>
+              </div>
+
+              {/* Scannable ATS Proof Points */}
+              <ul className="space-y-3 pt-1">
+                <li className="flex items-start gap-3">
+                  <span className="mt-0.5 w-6 h-6 rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[#4f46e5] shrink-0">
+                    <Check className="w-3.5 h-3.5 stroke-[2.75]" />
+                  </span>
+                  <span className="text-sm text-slate-700 font-medium">
+                    <strong className="font-semibold text-slate-900">98%+ ATS parsing accuracy</strong> across major hiring portals
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="mt-0.5 w-6 h-6 rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[#4f46e5] shrink-0">
+                    <Check className="w-3.5 h-3.5 stroke-[2.75]" />
+                  </span>
+                  <span className="text-sm text-slate-700 font-medium">
+                    <strong className="font-semibold text-slate-900">1-click AI tailoring</strong> to match any job description
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="mt-0.5 w-6 h-6 rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[#4f46e5] shrink-0">
+                    <Check className="w-3.5 h-3.5 stroke-[2.75]" />
+                  </span>
+                  <span className="text-sm text-slate-700 font-medium">
+                    <strong className="font-semibold text-slate-900">24+ recruiter-approved layouts</strong> for technical, executive &amp; fresher roles
+                  </span>
+                </li>
+              </ul>
+
+              {/* Primary CTA */}
+              <div className="pt-2 space-y-3">
                 <WaterButton
-                  key={category}
                   type="button"
-                  onClick={() => setSelectedResumeCategory(category)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    selectedResumeCategory === category
-                      ? 'bg-[#3f37c9] text-white shadow-xs'
-                      : 'text-gray-600 hover:text-gray-900 hover:bg-white'
-                  }`}
+                  onClick={() => {
+                    if (isSignedIn) {
+                      onNavigate('Dashboard');
+                    } else if (onAuthRequired) {
+                      onAuthRequired(null, "Sign in to access all 24+ ATS and executive resume templates.");
+                    } else {
+                      onNavigate('SignUp');
+                    }
+                  }}
+                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 min-h-[46px] bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl font-bold text-sm shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 transition-all duration-200 cursor-pointer"
                 >
-                  {category}
+                  <Sparkles className="w-4 h-4 text-amber-300" />
+                  <span>Create Your ATS-Friendly Job-Ready Resume</span>
+                  <ArrowRight className="w-4 h-4" />
                 </WaterButton>
-              ))}
+                <p className="text-xs font-medium text-slate-400">
+                  Drag, scroll, or click any resume card on the right to inspect
+                </p>
+              </div>
             </div>
-          </div>
 
-          {/* Templates Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {GORESUME_TEMPLATES_CATALOG
-              .filter(template => {
-                if (selectedResumeCategory === 'All') return true;
-                if (selectedResumeCategory === 'ATS Safe') return template.isAts;
-                if (selectedResumeCategory === 'Popular') return template.isPopular;
-                return template.category === selectedResumeCategory;
-              })
-              .slice(0, 8)
-              .map((template) => (
-                <div
-                  key={template.id}
-                  className="group bg-white rounded-2xl border border-gray-200 hover:border-indigo-400 hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
-                >
-                  {/* Thumbnail Container */}
-                  <div className="relative aspect-[3/4] bg-slate-100 overflow-hidden border-b border-gray-100">
-                    <img
-                      src={template.thumbnail}
-                      alt={template.name}
-                      loading="lazy"
-                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                    />
-                    
-                    {/* ATS Badge */}
-                    <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                      {template.isAts ? (
-                        <span className="px-2.5 py-1 bg-emerald-600/90 backdrop-blur-xs text-white text-[10px] font-black uppercase rounded-lg shadow-xs flex items-center gap-1">
-                          <Check className="w-3 h-3 stroke-[3]" />
-                          100% ATS Safe
-                        </span>
-                      ) : (
-                        <span className="px-2.5 py-1 bg-indigo-600/90 backdrop-blur-xs text-white text-[10px] font-black uppercase rounded-lg shadow-xs">
-                          {template.category}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Hover Overlay with Create Button */}
-                    <div className="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-4 backdrop-blur-[2px]">
-                      <WaterButton
-                        type="button"
-                        onClick={() => {
-                          try {
-                            sessionStorage.setItem('jobmerge_selected_template_id', template.id);
-                          } catch (_) {}
-                          if (isSignedIn) {
-                            onNavigate('Dashboard', 'JobStudio');
-                          } else if (onAuthRequired) {
-                            onAuthRequired(null, `Sign in or create your free account to build your resume with the "${template.name}" template.`);
-                          } else {
-                            onNavigate('SignUp');
-                          }
-                        }}
-                        className="w-full py-3 bg-[#3f37c9] hover:bg-[#4f46e5] text-white rounded-xl font-bold text-xs shadow-xl flex items-center justify-center gap-2 transform translate-y-2 group-hover:translate-y-0 transition-all cursor-pointer"
-                      >
-                        <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                        <span>Use This Template</span>
-                      </WaterButton>
-                    </div>
-                  </div>
-
-                  {/* Card Info & CTA */}
-                  <div className="p-4 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-extrabold text-sm text-gray-900 font-display">{template.name}</h4>
-                      <span className="text-[11px] font-bold text-gray-400 capitalize">{template.layout.replace(/-/g, ' ')}</span>
-                    </div>
-                    <p className="text-xs text-gray-500 font-medium line-clamp-2 leading-relaxed">
-                      {template.description}
-                    </p>
-                    <WaterButton
-                      type="button"
-                      onClick={() => {
-                        try {
-                          sessionStorage.setItem('jobmerge_selected_template_id', template.id);
-                        } catch (_) {}
-                        if (isSignedIn) {
-                          onNavigate('Dashboard', 'JobStudio');
-                        } else if (onAuthRequired) {
-                          onAuthRequired(null, `Sign in or create your free account to build your resume with the "${template.name}" template.`);
-                        } else {
-                          onNavigate('SignUp');
-                        }
-                      }}
-                      className="w-full py-2.5 px-3 bg-indigo-50 hover:bg-[#3f37c9] text-[#4f46e5] hover:text-white rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>Create Your First Resume</span>
-                    </WaterButton>
-                  </div>
-                </div>
-              ))}
-          </div>
-
-          <div className="text-center pt-2">
-            <WaterButton
-              type="button"
-              onClick={() => {
-                if (isSignedIn) {
-                  onNavigate('Dashboard');
-                } else if (onAuthRequired) {
-                  onAuthRequired(null, "Sign in to access all 24+ ATS and executive resume templates.");
-                } else {
-                  onNavigate('SignUp');
-                }
-              }}
-              className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#3f37c9] hover:bg-[#4f46e5] text-white rounded-xl font-bold text-xs shadow-md hover:shadow-indigo-500/25 transition-all cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4 text-amber-300" />
-              <span>Create Your ATS-Friendly Job-Ready Resume</span>
-              <ArrowRight className="w-4 h-4" />
-            </WaterButton>
+            {/* Right Column: Radial 3D Resume Templates Carousel */}
+            <div className="lg:col-span-7 relative h-[460px] sm:h-[540px] lg:h-[600px] w-full">
+              <div
+                className="pointer-events-none absolute inset-6 rounded-full bg-indigo-100/45 blur-3xl"
+                aria-hidden="true"
+              />
+              <RadialCardCarousel
+                items={GORESUME_TEMPLATES_CATALOG.filter((template) => Boolean(template.thumbnail))
+                  .slice(0, 10)
+                  .map((t) => t.thumbnail)}
+                background="transparent"
+                scale={86}
+                aspect={136}
+                rounded={16}
+                speed={55}
+              />
+            </div>
           </div>
         </div>
       </section>

@@ -5,7 +5,11 @@
   // Strict origin allowlist: only run on JobMerge production domains or local dev
   const hostname = window.location.hostname;
   const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1';
-  const isJobMergeDomain = hostname === 'jobmerge.ai' || hostname.endsWith('.jobmerge.ai');
+  const isJobMergeDomain =
+    hostname === 'jobmerge.ai' ||
+    hostname.endsWith('.jobmerge.ai') ||
+    hostname === 'jobmerge.in' ||
+    hostname.endsWith('.jobmerge.in');
 
   if (!isLocalHost && !isJobMergeDomain) {
     return;
@@ -77,14 +81,28 @@
     }
 
     const token = authSyncEl?.getAttribute('data-token') || '';
-    const apiUrl = authSyncEl?.getAttribute('data-api-url') || window.location.origin || 'http://localhost:3000';
-    const geminiKey = authSyncEl?.getAttribute('data-gemini-key') || '';
+    const rawApiUrl = authSyncEl?.getAttribute('data-api-url') || window.location.origin || 'http://localhost:3000';
     const userEmail = authSyncEl?.getAttribute('data-user-email') || '';
+
+    function isTrustedBackendUrl(urlStr) {
+      try {
+        const parsed = new URL(urlStr);
+        const h = parsed.hostname.toLowerCase();
+        if (parsed.protocol === 'https:' && (h === 'jobmerge.ai' || h.endsWith('.jobmerge.ai') || h === 'jobmerge.in' || h.endsWith('.jobmerge.in'))) {
+          return true;
+        }
+        if (parsed.protocol === 'http:' && (h === 'localhost' || h === '127.0.0.1')) {
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    const apiUrl = isTrustedBackendUrl(rawApiUrl) ? rawApiUrl : window.location.origin;
 
     const saveObj = {
       apiToken: token,
       backendUrl: apiUrl,
-      geminiApiKey: geminiKey,
       userEmail: userEmail,
       resumeStrategy: candidateInfo?.resumeStrategy || 'single_master',
       targetResumeName: candidateInfo?.targetResumeName || '',
@@ -93,6 +111,7 @@
 
     try {
       if (chrome?.storage?.local) {
+        chrome.storage.local.remove('geminiApiKey');
         chrome.storage.local.set(saveObj);
       }
     } catch (err) {
@@ -268,7 +287,8 @@
   });
 
   // Relay background / content-script runtime messages back to web dashboard
-  chrome.runtime.onMessage.addListener((msg) => {
+  chrome.runtime.onMessage.addListener((msg, sender) => {
+    if (sender?.id && sender.id !== chrome.runtime.id) return;
     if (msg.action === 'JOB_APPLIED') {
       const record = msg.record || {
         id: msg.jobId || `app-${Date.now()}`,

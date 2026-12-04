@@ -39,16 +39,17 @@ export default function GoResumeTemplateGalleryModal({
     return findTemplate(stagedTemplateId || selectedTemplateId);
   }, [stagedTemplateId, selectedTemplateId]);
 
-  // Categories list matching GoResume mobile chips
+  // Categories matching Enhancv layout classifications
   const categories = [
     'All',
-    'Engineer',
-    'Fresher',
-    'Senior',
+    'ATS Safe',
+    'Two Column',
+    'Single Column',
+    'Modern',
     'Executive',
-    'Creative',
-    'Corporate',
+    'Technical',
     'Academic',
+    'Creative',
     'Minimalist'
   ];
 
@@ -71,25 +72,15 @@ export default function GoResumeTemplateGalleryModal({
 
       // 3. Category Filter
       if (activeCategory === 'All') return true;
-      if (activeCategory === 'Engineer') {
-        return template.category.toLowerCase().includes('tech') || 
-               template.category.toLowerCase().includes('engineer') || 
-               template.name.toLowerCase().includes('tech') ||
-               ['puffin', 'caddisfly', 'stonefly', 'mayfly', 'marlin', 'genet', 'shark'].includes(template.id.toLowerCase());
-      }
-      if (activeCategory === 'Fresher') {
-        return ['stonefly', 'mayfly', 'chafer', 'anchovy', 'finch', 'hyrex'].includes(template.id.toLowerCase()) || 
-               template.isAts;
-      }
-      if (activeCategory === 'Senior') {
-        return ['harvard', 'oxford', 'auckland', 'stockholm', 'cambridge', 'dublin', 'wolf'].includes(template.id.toLowerCase()) || 
-               template.category.toLowerCase().includes('executive');
-      }
-      if (activeCategory === 'Executive') return template.category.toLowerCase().includes('executive');
-      if (activeCategory === 'Creative') return template.category.toLowerCase().includes('creative');
-      if (activeCategory === 'Corporate') return template.category.toLowerCase().includes('corporate');
-      if (activeCategory === 'Academic') return template.category.toLowerCase().includes('academic');
-      if (activeCategory === 'Minimalist') return template.category.toLowerCase().includes('minimal');
+      if (activeCategory === 'ATS Safe') return template.isAts;
+      if (activeCategory === 'Two Column') return template.layout === 'two-column-sidebar' || template.category === 'Two Column';
+      if (activeCategory === 'Single Column') return template.layout === 'single-column-ats' || template.category === 'Single Column';
+      if (activeCategory === 'Modern') return template.category === 'Modern' || template.layout === 'modern-header';
+      if (activeCategory === 'Executive') return template.category === 'Executive';
+      if (activeCategory === 'Technical') return template.category === 'Technical';
+      if (activeCategory === 'Academic') return template.category === 'Academic' || template.layout === 'academic-formal';
+      if (activeCategory === 'Creative') return template.category === 'Creative' || template.layout === 'timeline';
+      if (activeCategory === 'Minimalist') return template.category === 'Minimalist';
 
       return template.category.toLowerCase() === activeCategory.toLowerCase();
     });

@@ -15,7 +15,7 @@
  */
 
 import assert from "assert";
-import { GORESUME_TEMPLATES_CATALOG, GoResumeTemplate } from "../src/data/goresumeTemplates";
+import { GORESUME_TEMPLATES_CATALOG, GoResumeTemplate, findTemplate } from "../src/data/goresumeTemplates";
 import { classifyResumeText } from "../src/utils/resumeClassifier";
 import { computeAtsScore } from "../src/components/goresume/GoResumeAtsChecker";
 import { generateResumeDocxBlob, downloadResumePdf } from "../src/utils/resumeExportEngine";
@@ -47,19 +47,19 @@ async function runTestSuite() {
   }
 
   // -------------------------------------------------------------------------
-  // GROUP 1: TEMPLATE CATALOG & RETIREMENT OF LEGACY 17 TEMPLATES
+  // GROUP 1: TEMPLATE CATALOG & ENHANCV 17 TEMPLATES
   // -------------------------------------------------------------------------
-  console.log("--- [TEST GROUP 1: 99 TEMPLATES CATALOG & RETIREMENT OF 17 LEGACY TEMPLATES] ---");
+  console.log("--- [TEST GROUP 1: 17 ENHANCV-GRADE TEMPLATES CATALOG] ---");
 
-  test("GORESUME_TEMPLATES_CATALOG contains exactly 99 verified templates", () => {
-    assert.strictEqual(GORESUME_TEMPLATES_CATALOG.length, 99);
+  test("GORESUME_TEMPLATES_CATALOG contains exactly 17 verified Enhancv templates", () => {
+    assert.strictEqual(GORESUME_TEMPLATES_CATALOG.length, 17);
   });
 
   test("Every template has valid id, name, thumbnail, and category", () => {
     GORESUME_TEMPLATES_CATALOG.forEach(t => {
       assert.ok(t.id && t.id.length > 0, `Template missing id: ${t.name}`);
       assert.ok(t.name && t.name.length > 0, `Template missing name: ${t.id}`);
-      assert.ok(t.thumbnail && t.thumbnail.startsWith("http"), `Template missing valid thumbnail: ${t.name}`);
+      assert.ok(t.thumbnail && (t.thumbnail.startsWith("/") || t.thumbnail.startsWith("data:") || t.thumbnail.startsWith("http")), `Template missing valid thumbnail: ${t.name}`);
       assert.ok(t.category, `Template missing category: ${t.name}`);
     });
   });
@@ -406,13 +406,13 @@ Experience with AWS or Docker is preferred.
       certifications: ["CKA", "AWS SAP-C02"]
     };
 
-    // Test switching across 5 diverse templates from the 99 catalog
+    // Test switching across 5 diverse templates from the 17 Enhancv catalog
     const templatesToTest = [
-      GORESUME_TEMPLATES_CATALOG.find(t => t.id === "puffin")!,
-      GORESUME_TEMPLATES_CATALOG.find(t => t.id === "auckland")!,
-      GORESUME_TEMPLATES_CATALOG.find(t => t.id === "harvard") || GORESUME_TEMPLATES_CATALOG[1],
-      GORESUME_TEMPLATES_CATALOG.find(t => t.id === "stonefly") || GORESUME_TEMPLATES_CATALOG[2],
-      GORESUME_TEMPLATES_CATALOG.find(t => t.id === "osprey") || GORESUME_TEMPLATES_CATALOG[3],
+      findTemplate("double-column"),
+      findTemplate("ivy-league"),
+      findTemplate("modern"),
+      findTemplate("timeline"),
+      findTemplate("multicolumn"),
     ];
 
     templatesToTest.forEach(tpl => {

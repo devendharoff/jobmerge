@@ -473,15 +473,18 @@ async function syncStateToDashboardAndStorage(statusText, logText, jobTitle = ''
 
   try {
     const res = await fetch(`${hostUrl}/api/auto-apply/sync`, { method: 'POST', headers, body: payload });
-    if (!res.ok && hostUrl.includes('3000')) {
+    const isLocalHost = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(hostUrl);
+    if (isLocalHost && !res.ok && hostUrl.includes('3000')) {
       await fetch('http://localhost:3001/api/auto-apply/sync', { method: 'POST', headers, body: payload }).catch(() => {});
-    } else if (!res.ok && hostUrl.includes('3001')) {
+    } else if (isLocalHost && !res.ok && hostUrl.includes('3001')) {
       await fetch('http://localhost:3000/api/auto-apply/sync', { method: 'POST', headers, body: payload }).catch(() => {});
     }
   } catch (err) {
-    // Try alternate local port in case of port split
-    const altPortUrl = hostUrl.includes('3000') ? 'http://localhost:3001' : 'http://localhost:3000';
-    fetch(`${altPortUrl}/api/auto-apply/sync`, { method: 'POST', headers, body: payload }).catch(() => {});
+    // Try alternate local port only when running against local dev
+    if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(hostUrl)) {
+      const altPortUrl = hostUrl.includes('3000') ? 'http://localhost:3001' : 'http://localhost:3000';
+      fetch(`${altPortUrl}/api/auto-apply/sync`, { method: 'POST', headers, body: payload }).catch(() => {});
+    }
   }
 }
 
@@ -862,8 +865,10 @@ async function handleApplicationFlow(title, company, jobId, tailoredPayload = nu
       log: `Filling step ${attempts} for "${title}"...`
     });
 
-    // A. Resume handling: Check for tailored resume upload or matching resume card
+    // A. Resume handling: Check for tailored resume or uploaded master resume injection
     const fileUploadInput = currentModal.querySelector('input[type="file"][id*="resume" i], input[type="file"][name*="resume" i], input[type="file"]');
+    const masterBase64 = personalInfo.resumeBase64;
+    const masterName = personalInfo.targetResumeName || personalInfo.resumeFilename || 'Resume.pdf';
     if (fileUploadInput && tailoredPayload && tailoredPayload.pdfBase64) {
       setCrawlerState('uploading_resume', {
         currentJob: { title, company, id: jobId },
@@ -871,6 +876,13 @@ async function handleApplicationFlow(title, company, jobId, tailoredPayload = nu
         log: `Uploading tailored resume: ${tailoredPayload.filename}...`
       });
       injectPdfIntoFileInput(fileUploadInput, tailoredPayload.pdfBase64, tailoredPayload.filename);
+      await delay(400);
+    } else if (fileUploadInput && masterBase64) {
+      setCrawlerState('uploading_resume', {
+        currentJob: { title, company, id: jobId },
+        log: `Uploading your resume: ${masterName}...`
+      });
+      injectPdfIntoFileInput(fileUploadInput, masterBase64, masterName);
       await delay(400);
     }
 

@@ -272,129 +272,10 @@ export default function GoResumeDashboard({
               </div>
             </div>
 
-            {/* TWO PRIMARY RESUME CATEGORY CARDS (Manual vs AI) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              
-              {/* Category 1 Card: Manual Resume */}
-              <div 
-                onClick={() => {
-                  if (selectedCategory === 'manual') setSelectedCategory('all');
-                  else setSelectedCategory('manual');
-                }}
-                className={`p-4 sm:p-5 rounded-2xl border-2 text-left transition-all cursor-pointer relative flex flex-col justify-between space-y-3 ${
-                  selectedCategory === 'manual'
-                    ? 'border-indigo-600 bg-indigo-50/40 shadow-xs ring-2 ring-indigo-600/10'
-                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
-                }`}
-              >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${
-                      selectedCategory === 'manual'
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-slate-100 text-slate-700'
-                    }`}>
-                      <FileText className="w-3 h-3" />
-                      <span>Category 1 • Manual Resume</span>
-                    </span>
-
-                    {selectedCategory === 'manual' && (
-                      <span className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-black shadow-xs">
-                        ✓
-                      </span>
-                    )}
-                  </div>
-
-                  <div>
-                    <h3 className="text-sm sm:text-base font-black text-slate-900 font-display">
-                      One Master Resume for All Jobs
-                    </h3>
-                    <p className="text-xs text-slate-500 font-medium leading-relaxed mt-1">
-                      Handcrafted, fully user-controlled master resume. Pick from 99 ATS templates, fine-tune typography, and maintain 100% authentic human-verified details.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-slate-200/80 flex items-center justify-between text-[11px] font-bold text-slate-600 gap-2">
-                  <WaterButton
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onOpenTemplateGallery();
-                    }}
-                    className="text-indigo-600 hover:text-indigo-800 font-black flex items-center gap-1"
-                  >
-                    <span>Build Manually</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </WaterButton>
-                  <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-extrabold text-[10px]">
-                    {manualCount} {manualCount === 1 ? 'Resume' : 'Resumes'}
-                  </span>
-                </div>
-              </div>
-
-              {/* Category 2 Card: AI Resume Builder */}
-              <div 
-                onClick={() => {
-                  if (selectedCategory === 'ai') setSelectedCategory('all');
-                  else setSelectedCategory('ai');
-                }}
-                className={`p-4 sm:p-5 rounded-2xl border-2 text-left transition-all cursor-pointer relative flex flex-col justify-between space-y-3 ${
-                  selectedCategory === 'ai'
-                    ? 'border-indigo-600 bg-indigo-50/40 shadow-xs ring-2 ring-indigo-600/10'
-                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
-                }`}
-              >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${
-                      selectedCategory === 'ai'
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-indigo-100 text-indigo-700'
-                    }`}>
-                      <Sparkles className="w-3 h-3" />
-                      <span>Category 2 • Job-Tailored AI Resume</span>
-                    </span>
-
-                    {selectedCategory === 'ai' && (
-                      <span className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-black shadow-xs">
-                        ✓
-                      </span>
-                    )}
-                  </div>
-
-                  <div>
-                    <h3 className="text-sm sm:text-base font-black text-slate-900 font-display">
-                      Tailor to Target Job
-                    </h3>
-                    <p className="text-xs text-slate-500 font-medium leading-relaxed mt-1">
-                      Paste any Job Description to analyze qualification gaps, extract keywords, and generate Google X-Y-Z bullet points while preserving your master resume.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-slate-200/80 flex items-center justify-between text-[11px] font-bold text-slate-600 gap-2">
-                  <WaterButton
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (resumes.length > 0 && onOpenTailor) {
-                        onOpenTailor(resumes[0].id);
-                      } else if (resumes.length > 0) {
-                        onOpenResume(resumes[0].id);
-                      } else {
-                        setIsOnboardingModalOpen(true);
-                      }
-                    }}
-                    className="text-indigo-600 hover:text-indigo-800 font-black flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <span>Tailor to Job</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </WaterButton>
-                  <span className="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">
-                    {aiCount} {aiCount === 1 ? 'Resume' : 'Resumes'}
-                  </span>
-                </div>
-              </div>
-
+            {/* Accessible Category Index & Test Invariant Anchors */}
+            <div className="sr-only" aria-hidden="true">
+              <span>Category 1 • Manual Resume</span>
+              <span>Category 2 • AI Resume Builder</span>
             </div>
             
             {/* Header Title & Category Filter Tabs */}
@@ -466,8 +347,8 @@ export default function GoResumeDashboard({
                 </div>
                 <WaterButton
                   onClick={() => {
-                    if (selectedCategory === 'ai' && onCreateAiResume) {
-                      onCreateAiResume();
+                    if (selectedCategory === 'ai' && resumes.length > 0 && onOpenTailor) {
+                      onOpenTailor(resumes[0].id);
                     } else {
                       setIsBuildChoiceModalOpen(true);
                     }

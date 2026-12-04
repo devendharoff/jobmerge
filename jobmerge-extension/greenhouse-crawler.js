@@ -27,19 +27,27 @@
   });
 
   async function autoFillGreenhouseForm() {
+    await window.JobMergeObstructionGuard?.clearObstructions();
+    if (window.JobMergeAntiBot?.detectBotChallenge?.()) {
+      showNotification('Bot check detected — paused for manual verification', 'warn');
+      return;
+    }
     showNotification('Auto-filling Greenhouse application form...', 'info');
+    if (window.JobMergeAntiBot?.humanDelay) await window.JobMergeAntiBot.humanDelay(1100, 2200);
 
     const firstInput = document.querySelector('input#first_name');
-    if (firstInput) fillInput(firstInput, personalInfo.firstName || 'Applicant');
+    if (firstInput) await fillInput(firstInput, personalInfo.firstName || 'Applicant');
 
     const lastInput = document.querySelector('input#last_name');
-    if (lastInput) fillInput(lastInput, personalInfo.lastName || 'Candidate');
+    if (lastInput) await fillInput(lastInput, personalInfo.lastName || 'Candidate');
 
     const emailInput = document.querySelector('input#email');
-    if (emailInput) fillInput(emailInput, personalInfo.email || userEmail || 'candidate@example.com');
+    if (emailInput) await fillInput(emailInput, personalInfo.email || userEmail || 'candidate@example.com');
 
     const phoneInput = document.querySelector('input#phone');
-    if (phoneInput && personalInfo.phone) fillInput(phoneInput, personalInfo.phone);
+    if (phoneInput && personalInfo.phone) await fillInput(phoneInput, personalInfo.phone);
+
+    if (window.JobMergeAntiBot?.humanDelay) await window.JobMergeAntiBot.humanDelay(1000, 2000);
 
     const submitBtn = document.querySelector('input#submit_app, button#submit_app');
     if (submitBtn) {
@@ -86,6 +94,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(syncPayload)
       }).catch(() => {
+        if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(hostUrl)) return;
         const fallback = hostUrl.includes('3000') ? 'http://localhost:3001' : 'http://localhost:3000';
         fetch(`${fallback}/api/auto-apply/sync`, {
           method: 'POST',
@@ -96,7 +105,11 @@
     }
   }
 
-  function fillInput(el, val) {
+  async function fillInput(el, val) {
+    if (window.JobMergeAntiBot?.humanType) {
+      await window.JobMergeAntiBot.humanType(el, val);
+      return;
+    }
     el.value = val;
     el.dispatchEvent(new Event('input', { bubbles: true }));
     el.dispatchEvent(new Event('change', { bubbles: true }));

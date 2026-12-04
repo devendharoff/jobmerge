@@ -1,7 +1,7 @@
 import React from 'react';
-import GoResumeStudio, { ResumeStudioProps } from './goresume/GoResumeStudio';
+import EnhancvJobMergeStudio, { EnhancvJobMergeStudioProps } from './resume-studio/EnhancvJobMergeStudio';
 
-export type { ResumeStudioProps };
+export type ResumeStudioProps = EnhancvJobMergeStudioProps;
 
 export interface ResumePageSettings {
   paperSize: 'A4' | 'LETTER';
@@ -54,5 +54,5 @@ export function getMarginsInPx(margins: ResumePageSettings['margins']) {
 }
 
 export default function ResumeStudio(props: ResumeStudioProps) {
-  return <GoResumeStudio {...props} />;
+  return <EnhancvJobMergeStudio {...props} />;
 }

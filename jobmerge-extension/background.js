@@ -49,6 +49,45 @@ if (chrome.alarms) {
 // idle -> initializing -> scanning -> evaluating -> preparing_application -> filling_form -> submitting -> verifying_result -> syncing -> completed
 // Auxiliary: paused, needs_user_input, failed, cancelled, submission_unknown
 
+const TRUSTED_BROADCAST_HOSTS = [
+  'jobmerge.ai',
+  'jobmerge.in',
+  'localhost',
+  '127.0.0.1',
+  'linkedin.com',
+  'indeed.com',
+  'ziprecruiter.com',
+  'glassdoor.com',
+  'naukri.com',
+  'unstop.com',
+  'lever.co',
+  'greenhouse.io',
+  'wellfound.com',
+  'ashbyhq.com',
+  'workatastartup.com'
+];
+
+function isTrustedBroadcastTab(tab) {
+  if (!tab?.id || !tab.url) return false;
+  try {
+    const u = new URL(tab.url);
+    const h = u.hostname.toLowerCase();
+    return TRUSTED_BROADCAST_HOSTS.some(domain => h === domain || h.endsWith(`.${domain}`));
+  } catch (_) {
+    return false;
+  }
+}
+
+function broadcastToTrustedTabs(payload) {
+  chrome.tabs.query({}, (tabs) => {
+    tabs.forEach(tab => {
+      if (isTrustedBroadcastTab(tab)) {
+        chrome.tabs.sendMessage(tab.id, payload).catch(() => {});
+      }
+    });
+  });
+}
+
 function broadcastState(state, extra = {}) {
   currentExecutionState = state;
   if (extra.currentJob !== undefined) currentJobInfo = extra.currentJob;
@@ -58,7 +97,8 @@ function broadcastState(state, extra = {}) {
     currentJob: currentJobInfo,
     appliedCount,
     failedCount,
-    skippedCount
+    skippedCount,
+    lastActivityAt: Date.now()
   });
 
   const payload = {
@@ -68,22 +108,16 @@ function broadcastState(state, extra = {}) {
     applied: appliedCount,
     failed: failedCount,
     skipped: skippedCount,
+    lastActivityAt: Date.now(),
     ...extra
   };
 
   chrome.runtime.sendMessage(payload).catch(() => {});
-
-  // Relay to all active tabs (including JobMerge dashboard)
-  chrome.tabs.query({}, (tabs) => {
-    tabs.forEach(tab => {
-      if (tab.id) {
-        chrome.tabs.sendMessage(tab.id, payload).catch(() => {});
-      }
-    });
-  });
+  broadcastToTrustedTabs(payload);
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (sender?.id && sender.id !== chrome.runtime.id) return false;
   if (message.action === 'START_BOT') {
     isBotRunning = true;
     isBotPaused = false;
@@ -125,6 +159,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       targetUrl = `https://www.naukri.com/${keywordEncoded.toLowerCase()}-jobs-in-${locationEncoded.toLowerCase()}`;
     } else if (message.portal === 'Unstop') {
       targetUrl = `https://unstop.com/jobs?searchTerm=${keywordEncoded}`;
+    } else if (message.portal === 'Wellfound') {
+      targetUrl = `https://wellfound.com/jobs`;
+    } else if (message.portal === 'Work at a Startup') {
+      targetUrl = `https://www.workatastartup.com/jobs?query=${keywordEncoded}`;
+    } else if (message.portal === 'Ashby') {
+      targetUrl = `https://www.google.com/search?q=site:jobs.ashbyhq.com+${keywordEncoded}`;
     } else if (message.portal === 'Lever' || message.portal === 'Greenhouse') {
       targetUrl = `https://www.google.com/search?q=${keywordEncoded}+careers`;
     } else {
@@ -230,18 +270,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       appliedJob: appliedRecord
     });
 
-    chrome.tabs.query({}, (tabs) => {
-      tabs.forEach(tab => {
-        if (tab.id) {
-          chrome.tabs.sendMessage(tab.id, {
-            action: 'JOB_APPLIED',
-            title: message.title,
-            company: message.company,
-            appliedCount: appliedCount,
-            record: appliedRecord
-          }).catch(() => {});
-        }
-      });
+    broadcastToTrustedTabs({
+      action: 'JOB_APPLIED',
+      title: message.title,
+      company: message.company,
+      appliedCount: appliedCount,
+      record: appliedRecord
     });
 
     if (appliedCount >= botLimit) {

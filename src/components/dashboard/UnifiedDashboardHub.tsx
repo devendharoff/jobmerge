@@ -99,24 +99,6 @@ export default function UnifiedDashboardHub({
 
   return (
     <div className="relative w-full max-w-7xl mx-auto space-y-7 animate-fade-in text-[#111827]">
-      
-      {/* Subtle Top-Right Atmospheric Lavender Swooshes */}
-      <div className="pointer-events-none fixed top-14 right-0 w-[520px] h-[340px] overflow-hidden -z-0 opacity-70 hidden md:block">
-        <svg viewBox="0 0 520 340" fill="none" className="w-full h-full">
-          <defs>
-            <linearGradient id="swoosh1" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#DDD6FE" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#EDE9FE" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id="swoosh2" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#C4B5FD" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#F5F3FF" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path d="M120 -40 C 260 60, 320 220, 560 180 L 560 -40 Z" fill="url(#swoosh1)" />
-          <path d="M220 340 C 280 180, 410 110, 560 130 L 560 340 Z" fill="url(#swoosh2)" />
-        </svg>
-      </div>
 
       {/* ===================================================================== */}
       {/* 1. OPEN WELCOME HEADER (NO BOX) */}
@@ -374,36 +356,13 @@ export default function UnifiedDashboardHub({
             </div>
           </div>
 
-          {/* 3D-Style Rocket SVG Illustration */}
-          <div className="relative z-10 shrink-0 select-none">
-            <svg width="76" height="76" viewBox="0 0 80 80" fill="none" className="drop-shadow-md">
-              <defs>
-                <linearGradient id="rocketBody" x1="20" y1="15" x2="60" y2="55" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#FFFFFF" />
-                  <stop offset="100%" stopColor="#DDD6FE" />
-                </linearGradient>
-                <linearGradient id="rocketFin" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#6366F1" />
-                  <stop offset="100%" stopColor="#4338CA" />
-                </linearGradient>
-                <linearGradient id="rocketFlame" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#FBBF24" />
-                  <stop offset="100%" stopColor="#F97316" />
-                </linearGradient>
-              </defs>
-              {/* Flame */}
-              <path d="M24 56 C18 60, 14 66, 16 68 C18 70, 24 66, 28 60 Z" fill="url(#rocketFlame)" />
-              <path d="M22 57 C19 60, 17 63, 18 64 C19 65, 22 63, 25 60 Z" fill="#FEF08A" />
-              {/* Left & Right Fins */}
-              <path d="M32 36 L20 40 L26 48 Z" fill="url(#rocketFin)" />
-              <path d="M44 48 L40 60 L32 54 Z" fill="url(#rocketFin)" />
-              {/* Main Rocket Body */}
-              <path d="M58 22 C48 22, 34 30, 26 44 L36 54 C50 46, 58 32, 58 22 Z" fill="url(#rocketBody)" stroke="#C4B5FD" strokeWidth="1.5" />
-              {/* Nose Cone Accent */}
-              <path d="M58 22 C53 22, 48 24, 44 27 L53 36 C56 32, 58 27, 58 22 Z" fill="#5538F5" />
-              {/* Window */}
-              <circle cx="42" cy="38" r="5" fill="#4338CA" stroke="#FFFFFF" strokeWidth="2" />
-              <circle cx="41" cy="37" r="1.5" fill="#A5B4FC" />
+          {/* Clean Geometric Upgrade Badge */}
+          <div className="relative z-10 shrink-0 select-none w-16 h-16 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+              <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+              <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
+              <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
             </svg>
           </div>
         </div>

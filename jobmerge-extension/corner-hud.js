@@ -455,6 +455,22 @@
           orbIcon = '☕';
           stageOrbEl.className = 'jm-stage-orb paused';
           break;
+        case 'cancelled':
+        case 'idle':
+          text = '⏹️ Automation Stopped';
+          subtext = meta.log || 'Session ended cleanly';
+          orbIcon = '⏹️';
+          stageOrbEl.className = 'jm-stage-orb paused';
+          pct = 0;
+          setTimeout(() => { container.style.display = 'none'; }, 3000);
+          break;
+        case 'failed':
+          text = '❌ Session Interrupted';
+          subtext = meta.log || 'Crawler encountered an error';
+          orbIcon = '⚠️';
+          stageOrbEl.className = 'jm-stage-orb needs-input';
+          pct = 0;
+          break;
         default:
           text = meta.log || currentJobTitle || 'Processing application...';
           subtext = currentCompany || 'JobMerge Auto-Applier';
@@ -462,6 +478,8 @@
           pct = 40;
       }
 
+      lastHudState = state;
+      lastHudActivityAt = Date.now();
       currentStatusText = text;
       textEl.textContent = text;
       subtextEl.textContent = subtext;
@@ -470,18 +488,43 @@
     }
   };
 
+  let lastHudState = 'idle';
+  let lastHudActivityAt = Date.now();
+  const STABLE_HUD_STATES = new Set(['idle', 'paused', 'cooldown', 'batch_cooldown', 'needs_user_input', 'completed', 'cancelled', 'failed']);
+
+  // Inactivity watchdog: prevents HUD from staying stuck on "Applying" if crawler hangs
+  setInterval(() => {
+    if (container.style.display === 'none') return;
+    if (STABLE_HUD_STATES.has(lastHudState)) return;
+    if (Date.now() - lastHudActivityAt > 75000) {
+      chrome.storage.local.get(['isApplying', 'isPaused', 'isCooldownActive'], (st) => {
+        if (!st.isApplying) {
+          window.JobMergeHUD.updateState('cancelled', { log: 'Session ended' });
+        } else if (!st.isPaused && !st.isCooldownActive) {
+          window.JobMergeHUD.updateState('needs_user_input', {
+            log: 'Crawler appears stalled — click Stop or Resume to continue'
+          });
+        }
+      });
+    }
+  }, 15000);
+
   // Sync initial storage
-  chrome.storage.local.get(['isApplying', 'appLimit', 'appliedCount', 'candidateInfo', 'resumeStrategy'], (data) => {
+  chrome.storage.local.get(['isApplying', 'appLimit', 'appliedCount', 'candidateInfo', 'resumeStrategy', 'currentState'], (data) => {
     if (data.isApplying) {
       container.style.display = 'block';
     }
     const strategy = data.candidateInfo?.resumeStrategy || data.resumeStrategy || 'single_master';
     window.JobMergeHUD.setStrategy(strategy);
     window.JobMergeHUD.setCounters(data.appliedCount || 0, data.appLimit || 15);
+    if (data.isApplying && data.currentState) {
+      window.JobMergeHUD.updateState(data.currentState, {});
+    }
   });
 
   // Listen to runtime state updates
-  chrome.runtime.onMessage.addListener((msg) => {
+  chrome.runtime.onMessage.addListener((msg, sender) => {
+    if (sender?.id && sender.id !== chrome.runtime.id) return;
     if (msg.action === 'STATE_MACHINE_UPDATE' || msg.action === 'STATE_TRANSITION') {
       window.JobMergeHUD.updateState(msg.state, msg);
     } else if (msg.action === 'STOP_BOT' || msg.action === 'STOP_CRAWLING' || msg.action === 'BOT_STOPPED') {

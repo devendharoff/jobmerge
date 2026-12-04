@@ -179,6 +179,19 @@ document.addEventListener('DOMContentLoaded', () => {
       if (resumeNameInput) resumeNameInput.value = filename;
 
       try {
+        // Persist raw base64 bytes so single_master mode can bypass portal preset resumes
+        let resumeBase64 = '';
+        try {
+          const buf = await file.arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          let binary = '';
+          const chunkSize = 0x8000;
+          for (let i = 0; i < bytes.length; i += chunkSize) {
+            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+          }
+          resumeBase64 = btoa(binary);
+        } catch (_) {}
+
         const text = await file.text();
         const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
         const phoneMatch = text.match(/(?:\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/);
@@ -192,6 +205,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ...currentInfo,
             targetResumeName: filename,
             resumeFilename: filename,
+            ...(resumeBase64 ? { resumeBase64 } : {}),
             email: emailMatch ? emailMatch[0] : currentInfo.email,
             phone: phoneMatch ? phoneMatch[0] : (currentInfo.phone || currentInfo.phoneNumber),
             phoneNumber: phoneMatch ? phoneMatch[0] : (currentInfo.phone || currentInfo.phoneNumber),
@@ -200,6 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           chrome.storage.local.set({
             targetResumeName: filename,
+            ...(resumeBase64 ? { resumeBase64 } : {}),
             candidateInfo: updated
           }, () => {
             if (uploadExtractNotice) {
@@ -233,14 +248,24 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       chrome.tabs.query({}, (tabs) => {
         tabs.forEach(tab => {
-          if (tab.url && (tab.url.includes('localhost') || tab.url.includes('jobmerge') || tab.url.includes('vercel.app'))) {
-            try {
+          if (!tab.url) return;
+          try {
+            const u = new URL(tab.url);
+            const h = u.hostname.toLowerCase();
+            const isTrustedDashboard =
+              h === 'localhost' ||
+              h === '127.0.0.1' ||
+              h === 'jobmerge.ai' ||
+              h.endsWith('.jobmerge.ai') ||
+              h === 'jobmerge.in' ||
+              h.endsWith('.jobmerge.in');
+            if (isTrustedDashboard) {
               chrome.tabs.sendMessage(tab.id, {
                 action: 'SYNC_CANDIDATE_TO_DASHBOARD',
                 candidateInfo
               }, () => {});
-            } catch (_) {}
-          }
+            }
+          } catch (_) {}
         });
       });
     } catch (_) {}

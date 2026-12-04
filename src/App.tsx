@@ -2434,7 +2434,7 @@ export default function App() {
             />
 
             {/* Main Workspace Content Area */}
-            <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full max-w-full flex flex-col space-y-6 lg:overflow-y-auto pb-32 sm:pb-36 md:pb-10 lg:pb-8 bg-[#FAFAFE]">
+            <main className={`flex-1 w-full max-w-full flex flex-col bg-[#FAFAFE] ${activeDashboardTab === 'JobStudio' ? 'p-0 h-[calc(100vh-56px)] lg:h-screen overflow-hidden' : 'p-4 sm:p-6 lg:p-8 space-y-6 lg:overflow-y-auto pb-32 sm:pb-36 md:pb-10 lg:pb-8'}`}>
 
             {/* Full Dashboard View */}
             {activeDashboardTab === 'Dashboard' && (

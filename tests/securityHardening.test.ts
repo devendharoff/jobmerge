@@ -151,7 +151,10 @@ async function runHardeningTests() {
 
   // 6. Middleware Rate-Limit Spoofing Defense
   console.log('\n--- [6. MIDDLEWARE SPOOFING DEFENSE] ---');
-  const middlewareCode = fs.readFileSync(path.join(process.cwd(), 'src/middleware.ts'), 'utf8');
+  const middlewarePath = fs.existsSync(path.join(process.cwd(), 'src/proxy.ts'))
+    ? path.join(process.cwd(), 'src/proxy.ts')
+    : path.join(process.cwd(), 'src/middleware.ts');
+  const middlewareCode = fs.readFileSync(middlewarePath, 'utf8');
   assert.ok(!middlewareCode.includes("authHeader.startsWith('Bearer ')\n    ? authHeader.slice(7)"), 'middleware must not key rate limits on unverified Bearer headers');
   console.log('  [PASS] Middleware rate-limit keying hardened against Bearer spoofing.');
 
