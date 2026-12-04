@@ -4,7 +4,8 @@ import {
   Check, 
   Eye, 
   Heart,
-  Lock
+  Lock,
+  Sparkles
 } from 'lucide-react';
 import { PortfolioTemplate } from '../../data/portfoliosData';
 import { WaterButton } from '../ui/WaterButton';
@@ -14,6 +15,7 @@ interface PortfolioCardProps {
   theme?: 'dark' | 'light';
   isSignedIn?: boolean;
   onOpenModal: (portfolio: PortfolioTemplate, initialTab?: 'preview' | 'prompt') => void;
+  onCustomize?: (portfolio: PortfolioTemplate) => void;
   onAuthRequired?: (message?: string) => void;
 }
 
@@ -22,6 +24,7 @@ export function PortfolioCard({
   theme = 'dark',
   isSignedIn = false, 
   onOpenModal, 
+  onCustomize,
   onAuthRequired 
 }: PortfolioCardProps) {
   const [copiedPrompt, setCopiedPrompt] = useState(false);
@@ -147,19 +150,34 @@ export function PortfolioCard({
           />
         )}
 
-        {/* Hover Action Overlay: Exactly 2 clean, balanced buttons (Preview & Prompt) */}
-        <div className="absolute inset-0 z-20 bg-slate-950/65 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3 p-4 backdrop-blur-[2px]">
+        {/* Hover Action Overlay: Preview, Customize, & Prompt */}
+        <div className="absolute inset-0 z-20 bg-slate-950/65 opacity-0 group-hover:opacity-100 transition-opacity flex flex-wrap items-center justify-center gap-2 p-4 backdrop-blur-[2px]">
           <WaterButton
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onOpenModal(portfolio, 'preview');
             }}
-            className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs shadow-lg flex items-center gap-1.5 transform translate-y-1 group-hover:translate-y-0 transition-all cursor-pointer active:scale-95"
+            className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs shadow-lg flex items-center gap-1.5 transform translate-y-1 group-hover:translate-y-0 transition-all cursor-pointer active:scale-95"
           >
             <Eye className="w-3.5 h-3.5 text-slate-700" />
             <span>Preview</span>
           </WaterButton>
+
+          {onCustomize && (
+            <WaterButton
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onCustomize(portfolio);
+              }}
+              className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-lg shadow-indigo-600/30 flex items-center gap-1.5 transform translate-y-1 group-hover:translate-y-0 transition-all cursor-pointer active:scale-95"
+            >
+              {!isSignedIn && <Lock className="w-3 h-3 text-amber-300" />}
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Customize</span>
+            </WaterButton>
+          )}
 
           <WaterButton
             type="button"

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import FeatureSeoPage from '@/components/seo/FeatureSeoPage';
+import AutoPlaySubpageShowcase from '@/components/showcase/AutoPlaySubpageShowcase';
 import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
@@ -57,6 +58,8 @@ export default function AutoApplySeoPage() {
           answer: 'Yes. Your connected JobMerge profile supplies your latest resume, GitHub, and portfolio links automatically.',
         },
       ]}
-    />
+    >
+      <AutoPlaySubpageShowcase />
+    </FeatureSeoPage>
   );
 }

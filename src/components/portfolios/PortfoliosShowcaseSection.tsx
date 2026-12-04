@@ -29,9 +29,22 @@ const FALLBACK_SHOWCASE_IMAGES: TiltedGridImage[] = [
 export function PortfoliosShowcaseSection({
   onExploreAll,
   theme = 'light',
+  isSignedIn = false,
+  onAuthRequired,
 }: PortfoliosShowcaseSectionProps) {
   const [showcaseImages, setShowcaseImages] = useState<TiltedGridImage[]>(FALLBACK_SHOWCASE_IMAGES);
   const isDark = theme === 'dark';
+
+  const handlePortfolioClick = () => {
+    if (!isSignedIn && onAuthRequired) {
+      try {
+        localStorage.setItem('jobmerge_post_signin_tab', 'Portfolios');
+      } catch {}
+      onAuthRequired('Sign in to customize portfolio templates and build yours in your dashboard.');
+      return;
+    }
+    onExploreAll();
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -64,6 +77,18 @@ export function PortfoliosShowcaseSection({
         <PlatformMarquee isDark={isDark} />
 
         {/* Curved 3D Portfolio Showcase Hero */}
+        <div
+          onClick={handlePortfolioClick}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handlePortfolioClick();
+            }
+          }}
+          className="cursor-pointer"
+        >
         <TiltedGridHero
           images={showcaseImages}
           speed={4}
@@ -113,7 +138,10 @@ export function PortfoliosShowcaseSection({
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <WaterButton
                   type="button"
-                  onClick={onExploreAll}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handlePortfolioClick();
+                  }}
                   className="inline-flex items-center gap-2 px-6 py-3 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl font-bold text-xs sm:text-sm shadow-lg shadow-indigo-500/20 transition-all cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4 text-amber-300" />
@@ -124,6 +152,7 @@ export function PortfoliosShowcaseSection({
             </div>
           </div>
         </TiltedGridHero>
+        </div>
 
         {/* Bottom Banner matching JobMerge Landing Page Design */}
         <div
@@ -163,7 +192,7 @@ export function PortfoliosShowcaseSection({
 
           <WaterButton
             type="button"
-            onClick={onExploreAll}
+            onClick={handlePortfolioClick}
             className={`w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer shrink-0 text-center shadow-xs active:scale-98 ${
               isDark
                 ? 'bg-white hover:bg-slate-200 text-slate-900'

@@ -622,9 +622,19 @@ export default function App() {
 
       syncProfile();
       setIsLoggedIn(true);
-      if (activeScreen === 'SignIn' || activeScreen === 'SignUp' || activeScreen === 'Landing' || redirectIntentScreen) {
+      let postSigninTab: string | null = null;
+      try {
+        postSigninTab = localStorage.getItem('jobmerge_post_signin_tab');
+        if (postSigninTab) localStorage.removeItem('jobmerge_post_signin_tab');
+      } catch {}
+
+      if (activeScreen === 'SignIn' || activeScreen === 'SignUp' || activeScreen === 'Landing' || redirectIntentScreen || postSigninTab) {
         setActiveScreen(redirectIntentScreen || 'Dashboard');
-        if (redirectIntentTab) setActiveDashboardTab(redirectIntentTab as any);
+        if (postSigninTab) {
+          setActiveDashboardTab(postSigninTab as any);
+        } else if (redirectIntentTab) {
+          setActiveDashboardTab(redirectIntentTab as any);
+        }
         setRedirectIntentScreen(null);
         setRedirectIntentTab(null);
       }
@@ -730,7 +740,9 @@ export default function App() {
             .order('created_at', { ascending: false });
         }
 
-        if (dataResult.error) throw dataResult.error;
+        if (dataResult.error) {
+          return;
+        }
         const data = dataResult.data;
 
         if (data && data.length > 0) {
@@ -767,7 +779,7 @@ export default function App() {
           } catch (e) {}
         }
       } catch (err) {
-        console.error("Error fetching jobs from Supabase:", err);
+        console.warn("Skipping Supabase job_posts fetch:", err);
       }
     }
     fetchJobs();

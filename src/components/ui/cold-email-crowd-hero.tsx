@@ -4,8 +4,10 @@
    person, an AI tailored line is typed, an application flies along an arc, and the
    recruiter reply comes back. Adapted for JobMerge's indigo palette & career context. */
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { animate, stagger } from "motion";
 import { ArrowRight, LayoutDashboard, Menu, Sparkles, X } from "lucide-react";
+import { UNIVERSAL_NAV_ITEMS } from "../layout/UniversalHeader";
 
 /* Open Peeps (CC0) crowd, served from a public bucket */
 const ASSET = (id: string) =>
@@ -109,8 +111,8 @@ const CSS = `
 .rch .brand{display:inline-flex;align-items:center;gap:10px;font-size:21px;font-weight:800;letter-spacing:-.025em;background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}
 .rch .brand img{width:32px;height:32px;display:block;object-fit:contain}
 .rch .links{display:flex;align-items:center;gap:28px;font-size:14px;font-weight:600;color:var(--ink2)}
-.rch .links button{background:none;border:0;padding:6px 4px;cursor:pointer;opacity:.82;transition:opacity .2s,color .2s;font:inherit}
-.rch .links button:hover{opacity:1;color:var(--route)}
+.rch .links a{background:none;border:0;padding:6px 4px;cursor:pointer;opacity:.82;transition:opacity .2s,color .2s;font:inherit}
+.rch .links a:hover{opacity:1;color:var(--route)}
 .rch .acts{display:flex;align-items:center;gap:8px}
 .rch .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;border:1px solid rgba(17,24,39,.1);background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;transition:background .2s,transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .3s}
 .rch .btn:hover{background:#fff}
@@ -120,8 +122,8 @@ const CSS = `
 .rch .btn.pri:hover{background:var(--route2);transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 16px 30px -10px rgba(var(--ac),.8)}
 .rch .mob-btn{display:none;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;border:1px solid rgba(17,24,39,.1);background:rgba(255,255,255,.8);cursor:pointer;color:var(--ink)}
 .rch .mob-menu{position:absolute;top:72px;left:16px;right:16px;z-index:30;background:#fff;border:1px solid rgba(17,24,39,.08);border-radius:18px;padding:14px;box-shadow:0 24px 48px -12px rgba(17,24,39,.18);display:flex;flex-direction:column;gap:4px}
-.rch .mob-menu button{width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:0;background:transparent;font-size:14px;font-weight:600;color:var(--ink2);cursor:pointer;display:flex;align-items:center;justify-content:space-between}
-.rch .mob-menu button:hover{background:var(--tint);color:var(--route)}
+.rch .mob-menu a,.rch .mob-menu button{width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:0;background:transparent;font-size:14px;font-weight:600;color:var(--ink2);cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+.rch .mob-menu a:hover,.rch .mob-menu button:hover{background:var(--tint);color:var(--route)}
 .rch .hero{position:relative;z-index:6;padding:96px 20px 0;text-align:center}
 .rch .kick{display:inline-flex;align-items:center;gap:10px;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--route2);background:rgba(79,70,229,.07);border:1px solid rgba(79,70,229,.14);padding:6px 14px;border-radius:999px}
 .rch .kick i{width:6px;height:6px;border-radius:50%;background:var(--route);box-shadow:0 0 0 4px rgba(var(--ac),.16)}
@@ -731,21 +733,11 @@ export function ColdEmailCrowdHero({
           </button>
 
           <nav className="links" aria-label="Primary Navigation">
-            <button type="button" onClick={onHomeClick}>
-              Home
-            </button>
-            <button type="button" onClick={onResumeClick} id="nav-resume-templates">
-              Resume
-            </button>
-            <button type="button" onClick={onCareerPathsClick} id="nav-career-paths">
-              Career Paths
-            </button>
-            <button type="button" onClick={onPortfoliosClick} id="nav-portfolios">
-              Portfolios
-            </button>
-            <button type="button" onClick={onPricingClick}>
-              Pricing
-            </button>
+            {UNIVERSAL_NAV_ITEMS.map((item) => (
+              <Link key={item.href} href={item.href}>
+                {item.label}
+              </Link>
+            ))}
           </nav>
 
           <div className="acts">
@@ -780,54 +772,15 @@ export function ColdEmailCrowdHero({
 
         {mobileMenuOpen && (
           <div className="mob-menu">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onHomeClick?.();
-              }}
-            >
-              Home
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onResumeClick?.();
-              }}
-              id="mobile-nav-resume"
-            >
-              Resume Templates
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onCareerPathsClick?.();
-              }}
-              id="mobile-nav-career-paths"
-            >
-              Career Paths
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onPortfoliosClick?.();
-              }}
-              id="mobile-nav-portfolios"
-            >
-              Portfolios
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onPricingClick?.();
-              }}
-            >
-              Pricing &amp; Plans
-            </button>
+            {UNIVERSAL_NAV_ITEMS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                {item.label}
+              </Link>
+            ))}
             {!isSignedIn && (
               <button
                 type="button"

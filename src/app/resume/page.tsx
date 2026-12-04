@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import FeatureSeoPage from '@/components/seo/FeatureSeoPage';
+import ResumeSubpageShowcase from '@/components/showcase/ResumeSubpageShowcase';
 import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
@@ -57,6 +58,8 @@ export default function ResumeSeoPage() {
           answer: 'Yes. JobMerge never sells or shares your resume or personal details with third-party advertisers or data brokers.',
         },
       ]}
-    />
+    >
+      <ResumeSubpageShowcase />
+    </FeatureSeoPage>
   );
 }

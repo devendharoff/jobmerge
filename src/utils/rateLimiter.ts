@@ -37,6 +37,10 @@ export const RATE_LIMIT_PROFILES = {
   payment: { windowMs: 10 * 60 * 1000, max: 15 },
   // Strict bot & scraping defense: 40 req / 1m
   strict: { windowMs: 60 * 1000, max: 40 },
+  // Portfolio media upload URLs (2MB images / 4MB videos): 10 req / 10m
+  mediaUpload: { windowMs: 10 * 60 * 1000, max: 10 },
+  // Portfolio save/publish actions: 20 req / 1m
+  portfolioSave: { windowMs: 60 * 1000, max: 20 },
 } as const;
 
 export type RateLimitTier = keyof typeof RATE_LIMIT_PROFILES;

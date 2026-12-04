@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import FeatureSeoPage from '@/components/seo/FeatureSeoPage';
+import PortfolioSubpageShowcase from '@/components/showcase/PortfolioSubpageShowcase';
 import { PORTFOLIO_TEMPLATES } from '@/data/portfoliosData';
 import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
@@ -60,6 +61,7 @@ export default function PortfoliosSeoPage() {
         },
       ]}
     >
+      <PortfolioSubpageShowcase />
       <section aria-label="Portfolio Templates Directory" className="space-y-6">
         <div className="flex items-end justify-between gap-4">
           <div>

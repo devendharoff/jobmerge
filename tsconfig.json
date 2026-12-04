@@ -42,6 +42,7 @@
   "exclude": [
     "node_modules",
     "PortfolioTemplates",
+    "portiflios",
     "src/components/templates"
   ]
 }

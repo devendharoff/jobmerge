@@ -1,6 +1,12 @@
+"use client";
+
 import React from 'react';
 import Link from 'next/link';
+import { motion } from 'motion/react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { SITE_NAME, SITE_URL } from '@/lib/seo';
+import UniversalHeader from '@/components/layout/UniversalHeader';
+import UniversalFooter from '@/components/layout/UniversalFooter';
 
 export interface SeoHighlight {
   title: string;
@@ -23,14 +29,6 @@ interface FeatureSeoPageProps {
   faqs: SeoFaq[];
   children?: React.ReactNode;
 }
-
-const NAV_LINKS = [
-  { href: '/job-search', label: 'Job Search' },
-  { href: '/portfolios', label: 'Portfolio Library' },
-  { href: '/resume', label: 'Resume & ATS' },
-  { href: '/readme', label: 'README Studio' },
-  { href: '/auto-apply', label: 'Auto Apply' },
-];
 
 export default function FeatureSeoPage({
   slug,
@@ -84,110 +82,115 @@ export default function FeatureSeoPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbJsonLd, faqJsonLd]) }}
       />
 
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5 font-extrabold text-lg tracking-tight text-slate-900">
-            <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-7 w-7 object-contain" />
-            <span>JobMerge</span>
-          </Link>
+      {/* Universal Header */}
+      <UniversalHeader />
 
-          <nav aria-label="Primary Features" className="hidden md:flex items-center gap-5 text-sm font-medium text-slate-600">
-            {NAV_LINKS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={
-                  item.href === slug
-                    ? 'text-indigo-600 font-semibold'
-                    : 'hover:text-slate-900 transition-colors'
-                }
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+      <main className="relative flex-1 overflow-hidden">
+        {/* Soft ambient indigo glow matching landing hero */}
+        <div
+          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[360px] rounded-full bg-indigo-100/60 blur-3xl"
+          aria-hidden="true"
+        />
 
-          <Link
-            href={ctaHref}
-            className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold hover:bg-indigo-700 transition-colors"
+        <div className="relative max-w-6xl w-full mx-auto px-4 sm:px-6 py-14 sm:py-20 space-y-16">
+          {/* Editorial Hero Section */}
+          <motion.section
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-3xl space-y-5"
           >
-            {ctaLabel}
-          </Link>
-        </div>
-      </header>
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-[0.14em] bg-indigo-50/90 text-[#4f46e5] border border-indigo-200/80">
+              <Sparkles className="w-3.5 h-3.5 text-[#4f46e5]" />
+              <span>{badge}</span>
+            </span>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-16">
-        <section className="max-w-3xl space-y-5">
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
-            {badge}
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight font-display">
-            {title}
-          </h1>
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed">{subtitle}</p>
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Link
-              href={ctaHref}
-              className="px-6 py-3 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors shadow-sm"
+            <h1
+              className="text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-slate-900 leading-[1.06]"
+              style={{ fontFamily: '"Source Serif 4", ui-serif, Georgia, serif' }}
             >
-              {ctaLabel}
-            </Link>
-            <Link
-              href="/"
-              className="px-6 py-3 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:border-slate-300 transition-colors"
-            >
-              Open Full JobMerge Workspace
-            </Link>
-          </div>
-        </section>
+              {title}
+            </h1>
 
-        <section aria-label="Key Capabilities" className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {highlights.map((item) => (
-            <article
-              key={item.title}
-              className="bg-white rounded-2xl border border-slate-200 p-6 space-y-2 shadow-2xs"
-            >
-              <h2 className="text-lg font-bold text-slate-900">{item.title}</h2>
-              <p className="text-sm text-slate-600 leading-relaxed">{item.description}</p>
-            </article>
-          ))}
-        </section>
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-medium">
+              {subtitle}
+            </p>
 
-        {children}
-
-        <section aria-label="Frequently Asked Questions" className="space-y-6">
-          <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-            Frequently Asked Questions
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {faqs.map((faq) => (
-              <div
-                key={faq.question}
-                className="bg-white rounded-2xl border border-slate-200 p-6 space-y-2"
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Link
+                href={ctaHref}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white text-sm font-bold shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 transition-all"
               >
-                <h3 className="text-base font-bold text-slate-900">{faq.question}</h3>
-                <p className="text-sm text-slate-600 leading-relaxed">{faq.answer}</p>
-              </div>
+                <span>{ctaLabel}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/"
+                className="inline-flex items-center px-6 py-3.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:border-indigo-200 hover:text-[#4f46e5] transition-colors"
+              >
+                Back to Home
+              </Link>
+            </div>
+          </motion.section>
+
+          {/* Key Capabilities */}
+          <section aria-label="Key Capabilities" className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {highlights.map((item, idx) => (
+              <motion.article
+                key={item.title}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{
+                  duration: 0.45,
+                  delay: idx * 0.08,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="bg-white rounded-2xl border border-slate-200/80 p-6 space-y-2.5 shadow-xs hover:shadow-md hover:border-indigo-200/80 transition-all"
+              >
+                <div className="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-100 text-[#4f46e5] font-bold text-xs flex items-center justify-center">
+                  0{idx + 1}
+                </div>
+                <h2 className="text-lg font-bold text-slate-900">{item.title}</h2>
+                <p className="text-sm text-slate-600 leading-relaxed">{item.description}</p>
+              </motion.article>
             ))}
-          </div>
-        </section>
+          </section>
+
+          {children}
+
+          {/* Frequently Asked Questions */}
+          <motion.section
+            aria-label="Frequently Asked Questions"
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-6"
+          >
+            <h2
+              className="text-2xl sm:text-3xl font-normal text-slate-900 tracking-tight"
+              style={{ fontFamily: '"Source Serif 4", ui-serif, Georgia, serif' }}
+            >
+              Frequently Asked <em className="italic text-[#4f46e5]">Questions</em>
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {faqs.map((faq) => (
+                <div
+                  key={faq.question}
+                  className="bg-white rounded-2xl border border-slate-200/80 p-6 space-y-2 hover:border-indigo-200/80 transition-colors"
+                >
+                  <h3 className="text-base font-bold text-slate-900">{faq.question}</h3>
+                  <p className="text-sm text-slate-600 leading-relaxed">{faq.answer}</p>
+                </div>
+              ))}
+            </div>
+          </motion.section>
+        </div>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p>&copy; {new Date().getFullYear()} JobMerge (www.jobmerge.in). All rights reserved.</p>
-          <div className="flex flex-wrap items-center gap-4">
-            {NAV_LINKS.map((item) => (
-              <Link key={item.href} href={item.href} className="hover:text-slate-900">
-                {item.label}
-              </Link>
-            ))}
-            <Link href="/contact" className="hover:text-slate-900">Contact</Link>
-            <Link href="/privacy" className="hover:text-slate-900">Privacy</Link>
-            <Link href="/terms" className="hover:text-slate-900">Terms</Link>
-          </div>
-        </div>
-      </footer>
+      {/* Universal Footer */}
+      <UniversalFooter />
     </div>
   );
 }

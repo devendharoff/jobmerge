@@ -12,6 +12,7 @@ import {
 import { fetchPortfolioTemplates } from '../../services/portfolioService';
 import { PortfolioCard } from './PortfolioCard';
 import { PortfolioPromptModal } from './PortfolioPromptModal';
+import { PortfolioCustomizerModal } from './PortfolioCustomizerModal';
 import { PlatformMarquee } from './PlatformMarquee';
 import { WaterButton } from '../ui/WaterButton';
 
@@ -36,6 +37,7 @@ export function PortfoliosManager({
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [filterMode, setFilterMode] = useState<'featured' | 'newest' | 'all'>('featured');
   const [activeModalPortfolio, setActiveModalPortfolio] = useState<PortfolioTemplate | null>(null);
+  const [customizingPortfolio, setCustomizingPortfolio] = useState<PortfolioTemplate | null>(null);
   const [modalInitialTab, setModalInitialTab] = useState<'preview' | 'prompt'>('preview');
 
   const isDark = theme === 'dark';
@@ -263,6 +265,7 @@ export function PortfoliosManager({
                 theme={theme}
                 isSignedIn={isSignedIn}
                 onOpenModal={handleOpenModal}
+                onCustomize={(p) => setCustomizingPortfolio(p)}
                 onAuthRequired={onAuthRequired}
               />
             ))}
@@ -304,6 +307,17 @@ export function PortfoliosManager({
           theme={theme}
           isSignedIn={isSignedIn}
           onClose={() => setActiveModalPortfolio(null)}
+          onAuthRequired={onAuthRequired}
+        />
+      )}
+
+      {/* Resume-to-Portfolio AI & Click-to-Swap Media Studio */}
+      {customizingPortfolio && (
+        <PortfolioCustomizerModal
+          portfolio={customizingPortfolio}
+          theme={theme}
+          isSignedIn={isSignedIn}
+          onClose={() => setCustomizingPortfolio(null)}
           onAuthRequired={onAuthRequired}
         />
       )}
