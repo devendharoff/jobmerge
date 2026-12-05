@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Sparkles, User, Mail, Lock, Eye, EyeOff, ArrowRight, Sun, Briefcase, Plus, X } from 'lucide-react';
 import { ActiveScreen } from '../types';
 import { WaterButton } from './ui/WaterButton';
@@ -59,10 +59,10 @@ export default function SignUp({ onNavigate, onSignUpSuccess }: SignUpProps) {
   return (
     <div className="min-h-screen bg-[#f8f9fa] flex font-sans animate-fade-in">
       {/* Left Column (Shared Visual Showcase) */}
-      <div className="hidden lg:flex lg:w-1/2 bg-[#3f37c9] text-white p-16 flex-col justify-between relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-1/2 bg-[#e04800] text-white p-16 flex-col justify-between relative overflow-hidden">
         {/* Ambient background glows */}
         <div className="absolute top-0 right-0 w-[450px] h-[450px] bg-white/10 rounded-full blur-[140px] -mr-40 -mt-40"></div>
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-[#4f46e5]/50 rounded-full blur-[120px] -ml-20 -mb-20"></div>
+        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-[#FF5400]/50 rounded-full blur-[120px] -ml-20 -mb-20"></div>
 
         {/* Branding header */}
         <WaterButton 
@@ -142,7 +142,7 @@ export default function SignUp({ onNavigate, onSignUpSuccess }: SignUpProps) {
             Already have an account?{' '}
             <WaterButton 
               onClick={() => onNavigate('SignIn')} 
-              className="text-[#4f46e5] font-black hover:underline cursor-pointer uppercase tracking-wider"
+              className="text-[#FF5400] font-black hover:underline cursor-pointer uppercase tracking-wider"
               id="btn-signin-redirect"
             >
               Sign in
@@ -218,7 +218,7 @@ export default function SignUp({ onNavigate, onSignUpSuccess }: SignUpProps) {
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-gray-50/50 border border-gray-100 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:bg-white transition-all shadow-inner"
+                  className="w-full pl-10 pr-4 py-2.5 bg-gray-50/50 border border-gray-100 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30 focus:bg-white transition-all shadow-inner"
                   placeholder="Devender Kumar"
                   required
                   id="signup-name-input"
@@ -236,7 +236,7 @@ export default function SignUp({ onNavigate, onSignUpSuccess }: SignUpProps) {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-gray-50/50 border border-gray-100 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:bg-white transition-all shadow-inner"
+                  className="w-full pl-10 pr-4 py-2.5 bg-gray-50/50 border border-gray-100 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30 focus:bg-white transition-all shadow-inner"
                   placeholder="name@company.com"
                   required
                   id="signup-email-input"
@@ -254,7 +254,7 @@ export default function SignUp({ onNavigate, onSignUpSuccess }: SignUpProps) {
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-10 py-2.5 bg-gray-50/50 border border-gray-100 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:bg-white transition-all shadow-inner"
+                  className="w-full pl-10 pr-10 py-2.5 bg-gray-50/50 border border-gray-100 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30 focus:bg-white transition-all shadow-inner"
                   placeholder="••••••••"
                   required
                   id="signup-password-input"
@@ -278,7 +278,7 @@ export default function SignUp({ onNavigate, onSignUpSuccess }: SignUpProps) {
                 <select 
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-gray-50/50 border border-gray-100 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:bg-white transition-all cursor-pointer shadow-sm"
+                  className="w-full pl-10 pr-4 py-2.5 bg-gray-50/50 border border-gray-100 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30 focus:bg-white transition-all cursor-pointer shadow-sm"
                   id="signup-role-select"
                 >
                   <option value="Software Engineer">Software Engineer</option>
@@ -298,14 +298,14 @@ export default function SignUp({ onNavigate, onSignUpSuccess }: SignUpProps) {
                   type="text"
                   value={skillInput}
                   onChange={(e) => setSkillInput(e.target.value)}
-                  className="flex-1 px-4 py-2 bg-gray-50/50 border border-gray-100 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:bg-white transition-all shadow-inner"
+                  className="flex-1 px-4 py-2 bg-gray-50/50 border border-gray-100 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30 focus:bg-white transition-all shadow-inner"
                   placeholder="e.g. React, Python, Figma"
                   id="signup-skill-input"
                 />
                 <WaterButton 
                   type="button"
                   onClick={handleAddSkill}
-                  className="px-3.5 py-2 bg-[#4f46e5] text-white rounded-xl hover:bg-[#3f37c9] flex items-center justify-center font-bold text-xs shadow-sm transition-all cursor-pointer"
+                  className="px-3.5 py-2 bg-[#FF5400] text-white rounded-xl hover:bg-[#e04800] flex items-center justify-center font-bold text-xs shadow-sm transition-all cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                 </WaterButton>
@@ -314,13 +314,13 @@ export default function SignUp({ onNavigate, onSignUpSuccess }: SignUpProps) {
                 {skills.map((skill) => (
                   <span 
                     key={skill}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#4f46e5]/5 border border-[#4f46e5]/10 rounded-xl text-[11px] font-bold text-[#4f46e5]"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FF5400]/5 border border-[#FF5400]/10 rounded-xl text-[11px] font-bold text-[#FF5400]"
                   >
                     {skill}
                     <WaterButton 
                       type="button" 
                       onClick={() => handleRemoveSkill(skill)}
-                      className="text-[#4f46e5] hover:text-red-500 hover:scale-115 cursor-pointer focus:outline-none transition-transform"
+                      className="text-[#FF5400] hover:text-red-500 hover:scale-115 cursor-pointer focus:outline-none transition-transform"
                     >
                       <X className="w-3.5 h-3.5" />
                     </WaterButton>
@@ -332,7 +332,7 @@ export default function SignUp({ onNavigate, onSignUpSuccess }: SignUpProps) {
             <WaterButton 
               type="submit"
               disabled={isLoading}
-              className="w-full py-3.5 bg-[#3f37c9] hover:bg-[#4f46e5] text-white rounded-xl font-bold text-xs hover:shadow-lg hover:shadow-[#4f46e5]/15 transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 active:scale-98"
+              className="w-full py-3.5 bg-[#e04800] hover:bg-[#FF5400] text-white rounded-xl font-bold text-xs hover:shadow-lg hover:shadow-[#FF5400]/15 transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 active:scale-98"
               id="signup-submit-btn"
             >
               {isLoading ? (

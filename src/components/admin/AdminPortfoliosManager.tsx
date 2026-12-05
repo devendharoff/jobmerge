@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Sparkles, Plus, Search, Filter, RefreshCw, ExternalLink, 
   Trash2, Edit3, Eye, Copy, Check, Video, Image as ImageIcon, 
@@ -30,7 +30,7 @@ const EMPTY_TEMPLATE: Partial<PortfolioTemplate> = {
   videoPreview: '',
   previewUrl: '',
   prompt: '',
-  accentColor: '#4f46e5',
+  accentColor: '#FF5400',
   tags: ['Portfolio', 'AI Prompt Ready'],
   rating: '4.9',
   reviewsCount: 15,
@@ -196,11 +196,11 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
     <div className="space-y-6 text-slate-900">
       {/* Top Header Card */}
       <div className="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xs relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-50/60 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#F9E2E1]/60 rounded-full blur-3xl pointer-events-none" />
         
         <div className="space-y-2 relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-[#4f46e5] text-xs font-bold">
-            <Sparkles className="w-3.5 h-3.5 text-[#4f46e5]" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F9E2E1] border border-[#FF5400]/25 text-[#FF5400] text-xs font-bold">
+            <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
             <span>Admin Portfolio CMS</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-display">
@@ -218,11 +218,11 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
             className="p-3 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-2xl border border-slate-200 transition-all cursor-pointer disabled:opacity-50 shadow-2xs"
             title="Refresh templates"
           >
-            <RefreshCw className={`w-4 h-4 text-[#4f46e5] ${isLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 text-[#FF5400] ${isLoading ? 'animate-spin' : ''}`} />
           </WaterButton>
           <WaterButton
             onClick={handleOpenCreateModal}
-            className="px-5 py-3 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-2xl font-bold text-xs sm:text-sm shadow-xs flex items-center gap-2 transition-all cursor-pointer active:scale-95"
+            className="px-5 py-3 bg-[#FF5400] hover:bg-[#e04800] text-white rounded-2xl font-bold text-xs sm:text-sm shadow-xs flex items-center gap-2 transition-all cursor-pointer active:scale-95"
           >
             <Plus className="w-4 h-4 stroke-[3]" />
             <span>Add New Portfolio</span>
@@ -238,7 +238,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
         </div>
         <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
           <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Active Categories</p>
-          <p className="text-2xl font-black text-[#4f46e5] mt-1 font-display">
+          <p className="text-2xl font-black text-[#FF5400] mt-1 font-display">
             {new Set(templates.map(t => t.roleCategory)).size}
           </p>
         </div>
@@ -265,7 +265,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
             placeholder="Search templates by title, role, author..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 transition-colors shadow-2xs"
+            className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#FF5400] transition-colors shadow-2xs"
           />
         </div>
 
@@ -274,7 +274,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="w-full sm:w-auto px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-indigo-500 cursor-pointer shadow-2xs"
+            className="w-full sm:w-auto px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#FF5400] cursor-pointer shadow-2xs"
           >
             <option value="All">All Categories ({templates.length})</option>
             {PORTFOLIO_ROLE_CATEGORIES.filter(c => c !== 'All').map(c => (
@@ -289,7 +289,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
       {/* Templates Table / Grid */}
       {isLoading ? (
         <div className="py-20 flex flex-col items-center justify-center gap-3 bg-white border border-slate-200/80 rounded-3xl shadow-xs">
-          <RefreshCw className="w-8 h-8 text-[#4f46e5] animate-spin" />
+          <RefreshCw className="w-8 h-8 text-[#FF5400] animate-spin" />
           <p className="text-sm font-bold text-slate-500">Loading portfolio catalog...</p>
         </div>
       ) : filteredTemplates.length === 0 ? (
@@ -303,7 +303,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
           </p>
           <WaterButton
             onClick={handleOpenCreateModal}
-            className="px-4 py-2 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
+            className="px-4 py-2 bg-[#FF5400] hover:bg-[#e04800] text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
           >
             + Create New Template
           </WaterButton>
@@ -335,7 +335,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
 
                   {/* Overlaid Badges */}
                   <div className="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
-                    <span className="px-2.5 py-0.5 rounded-full bg-white/90 backdrop-blur-md border border-slate-200 text-[10px] font-bold text-[#4f46e5] shadow-2xs">
+                    <span className="px-2.5 py-0.5 rounded-full bg-white/90 backdrop-blur-md border border-slate-200 text-[10px] font-bold text-[#FF5400] shadow-2xs">
                       {template.roleCategory}
                     </span>
                     {template.isNew && (
@@ -374,10 +374,10 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
 
                 {/* Info */}
                 <div className="space-y-1.5 text-left">
-                  <h3 className="font-extrabold text-slate-900 text-base tracking-tight line-clamp-1 group-hover:text-[#4f46e5] transition-colors">
+                  <h3 className="font-extrabold text-slate-900 text-base tracking-tight line-clamp-1 group-hover:text-[#FF5400] transition-colors">
                     {template.name}
                   </h3>
-                  <p className="text-xs text-[#4f46e5] font-bold line-clamp-1">
+                  <p className="text-xs text-[#FF5400] font-bold line-clamp-1">
                     {template.role} • {template.author}
                   </p>
                   <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
@@ -409,7 +409,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                   className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
                   title="View Prompt"
                 >
-                  <Code2 className="w-3.5 h-3.5 text-[#4f46e5]" />
+                  <Code2 className="w-3.5 h-3.5 text-[#FF5400]" />
                   <span>Prompt</span>
                 </WaterButton>
 
@@ -427,7 +427,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                   </WaterButton>
                   <WaterButton
                     onClick={() => handleOpenEditModal(template)}
-                    className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-[#4f46e5] text-[#4f46e5] hover:text-white text-xs font-bold border border-indigo-200 transition-all flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-[#F9E2E1] hover:bg-[#FF5400] text-[#FF5400] hover:text-white text-xs font-bold border border-[#FF5400]/35 transition-all flex items-center gap-1.5 cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     <span>Edit</span>
@@ -453,7 +453,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-[#4f46e5] border border-indigo-100 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-2xl bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/25 flex items-center justify-center">
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div>
@@ -484,7 +484,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                     value={editingTemplate.name || ''}
                     onChange={(e) => handleFieldChange('name', e.target.value)}
                     placeholder="e.g. Modern Minimalist Portfolio - Alex"
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 shadow-2xs"
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#FF5400] shadow-2xs"
                   />
                   {formErrors.name && <p className="text-[10px] text-rose-500 font-bold">{formErrors.name}</p>}
                 </div>
@@ -497,7 +497,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                     value={editingTemplate.role || ''}
                     onChange={(e) => handleFieldChange('role', e.target.value)}
                     placeholder="e.g. Full-Stack Developer & UI Designer"
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 shadow-2xs"
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#FF5400] shadow-2xs"
                   />
                   {formErrors.role && <p className="text-[10px] text-rose-500 font-bold">{formErrors.role}</p>}
                 </div>
@@ -510,7 +510,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                   <select
                     value={editingTemplate.roleCategory || 'Design & Creative'}
                     onChange={(e) => handleFieldChange('roleCategory', e.target.value)}
-                    className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 font-medium focus:outline-none focus:border-indigo-500 cursor-pointer shadow-2xs"
+                    className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 font-medium focus:outline-none focus:border-[#FF5400] cursor-pointer shadow-2xs"
                   >
                     {PORTFOLIO_ROLE_CATEGORIES.filter(c => c !== 'All').map(c => (
                       <option key={c} value={c}>{c}</option>
@@ -526,7 +526,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                     value={editingTemplate.author || ''}
                     onChange={(e) => handleFieldChange('author', e.target.value)}
                     placeholder="e.g. JobMerge Studio"
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 shadow-2xs"
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#FF5400] shadow-2xs"
                   />
                 </div>
 
@@ -536,13 +536,13 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                   <div className="flex items-center gap-2">
                     <input
                       type="color"
-                      value={editingTemplate.accentColor || '#4f46e5'}
+                      value={editingTemplate.accentColor || '#FF5400'}
                       onChange={(e) => handleFieldChange('accentColor', e.target.value)}
                       className="w-9 h-9 rounded-lg border border-slate-200 bg-white cursor-pointer p-0.5"
                     />
                     <input
                       type="text"
-                      value={editingTemplate.accentColor || '#4f46e5'}
+                      value={editingTemplate.accentColor || '#FF5400'}
                       onChange={(e) => handleFieldChange('accentColor', e.target.value)}
                       className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-900"
                     />
@@ -551,9 +551,9 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
               </div>
 
               {/* Preview Link (User Request Priority!) */}
-              <div className="space-y-1.5 bg-indigo-50/60 border border-indigo-100 p-4 rounded-2xl">
+              <div className="space-y-1.5 bg-[#F9E2E1]/60 border border-[#FF5400]/25 p-4 rounded-2xl">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-[#4f46e5] flex items-center gap-1.5">
+                  <label className="text-xs font-bold text-[#FF5400] flex items-center gap-1.5">
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>Live Preview Link (URL)</span>
                   </label>
@@ -562,7 +562,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                       href={editingTemplate.previewUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[11px] font-bold text-[#4f46e5] hover:text-[#4338ca] flex items-center gap-1"
+                      className="text-[11px] font-bold text-[#FF5400] hover:text-[#e04800] flex items-center gap-1"
                     >
                       <span>Test Link</span>
                       <ExternalLink className="w-3 h-3" />
@@ -574,7 +574,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                   value={editingTemplate.previewUrl || ''}
                   onChange={(e) => handleFieldChange('previewUrl', e.target.value)}
                   placeholder="https://your-portfolio-demo.vercel.app or /preview/..."
-                  className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 shadow-2xs"
+                  className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#FF5400] shadow-2xs"
                 />
                 <p className="text-[11px] text-slate-500">
                   When provided, candidates will interact directly with this live deployed URL in the preview modal or open it in a new tab.
@@ -585,7 +585,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                    <ImageIcon className="w-3.5 h-3.5 text-[#4f46e5]" />
+                    <ImageIcon className="w-3.5 h-3.5 text-[#FF5400]" />
                     <span>Thumbnail Image URL *</span>
                   </label>
                   <input
@@ -593,7 +593,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                     value={editingTemplate.thumbnail || ''}
                     onChange={(e) => handleFieldChange('thumbnail', e.target.value)}
                     placeholder="https://.../thumbnail.png or /portfolios/..."
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 shadow-2xs"
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#FF5400] shadow-2xs"
                   />
                   {formErrors.thumbnail && <p className="text-[10px] text-rose-500 font-bold">{formErrors.thumbnail}</p>}
                 </div>
@@ -608,7 +608,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                     value={editingTemplate.videoPreview || ''}
                     onChange={(e) => handleFieldChange('videoPreview', e.target.value)}
                     placeholder="https://.../preview.mp4"
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 shadow-2xs"
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#FF5400] shadow-2xs"
                   />
                 </div>
               </div>
@@ -621,7 +621,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                   value={editingTemplate.description || ''}
                   onChange={(e) => handleFieldChange('description', e.target.value)}
                   placeholder="Overview of the portfolio features, UI/UX aesthetics, and target audience..."
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 resize-none shadow-2xs"
+                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#FF5400] resize-none shadow-2xs"
                 />
               </div>
 
@@ -634,7 +634,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                     value={Array.isArray(editingTemplate.tags) ? editingTemplate.tags.join(', ') : (editingTemplate.tags || '')}
                     onChange={(e) => handleFieldChange('tags', e.target.value.split(',').map(s => s.trim()))}
                     placeholder="Portfolio, React, Responsive, AI Prompt"
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 shadow-2xs"
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#FF5400] shadow-2xs"
                   />
                 </div>
 
@@ -644,7 +644,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                       type="checkbox"
                       checked={Boolean(editingTemplate.isNew)}
                       onChange={(e) => handleFieldChange('isNew', e.target.checked)}
-                      className="w-4 h-4 rounded text-indigo-600 bg-white border-slate-300 focus:ring-0"
+                      className="w-4 h-4 rounded text-[#FF5400] bg-white border-slate-300 focus:ring-0"
                     />
                     <span>Mark as "New"</span>
                   </label>
@@ -663,7 +663,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
               {/* AI VIBE-CODING PROMPT (User Request Core!) */}
               <div className="space-y-2 pt-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-black uppercase text-[#4f46e5] tracking-wider flex items-center gap-1.5">
+                  <label className="text-xs font-black uppercase text-[#FF5400] tracking-wider flex items-center gap-1.5">
                     <Code2 className="w-4 h-4" />
                     <span>AI Generation Prompt *</span>
                   </label>
@@ -676,7 +676,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                   value={editingTemplate.prompt || ''}
                   onChange={(e) => handleFieldChange('prompt', e.target.value)}
                   placeholder="## Add Template: Portfolio Title&#10;&#10;### File 1 of 1: /components/templates/my-portfolio/HeroSection.tsx&#10;...&#10;&#10;### Design System & Vibe-Coding Prompt:&#10;Create a high-converting, modern portfolio for..."
-                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 resize-y shadow-2xs"
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#FF5400] resize-y shadow-2xs"
                 />
                 {formErrors.prompt && <p className="text-[10px] text-rose-500 font-bold">{formErrors.prompt}</p>}
                 <p className="text-[11px] text-slate-500">
@@ -696,7 +696,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                 <WaterButton
                   type="submit"
                   disabled={isSaving}
-                  className="px-6 py-2.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl text-xs font-black shadow-xs transition-all cursor-pointer flex items-center gap-2 disabled:opacity-50"
+                  className="px-6 py-2.5 bg-[#FF5400] hover:bg-[#e04800] text-white rounded-xl text-xs font-black shadow-xs transition-all cursor-pointer flex items-center gap-2 disabled:opacity-50"
                 >
                   {isSaving ? (
                     <>
@@ -723,7 +723,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
                 <h3 className="text-lg font-black text-slate-900">{viewingPromptTemplate.name}</h3>
-                <p className="text-xs text-[#4f46e5] font-bold">AI Vibe-Coding Prompt</p>
+                <p className="text-xs text-[#FF5400] font-bold">AI Vibe-Coding Prompt</p>
               </div>
               <WaterButton
                 onClick={() => setViewingPromptTemplate(null)}
@@ -743,7 +743,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
               </span>
               <WaterButton
                 onClick={() => handleCopyPrompt(viewingPromptTemplate)}
-                className="px-4 py-2 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-xs cursor-pointer"
+                className="px-4 py-2 bg-[#FF5400] hover:bg-[#e04800] text-white rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-xs cursor-pointer"
               >
                 {copiedPromptId === viewingPromptTemplate.id ? (
                   <>

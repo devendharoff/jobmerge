@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import Link from 'next/link';
 import FeatureSeoPage from '@/components/seo/FeatureSeoPage';
 import PortfolioSubpageShowcase from '@/components/showcase/PortfolioSubpageShowcase';
@@ -72,7 +72,7 @@ export default function PortfoliosSeoPage() {
               Click any template to open its live interactive preview.
             </p>
           </div>
-          <Link href="/?tab=Portfolios" className="text-sm font-semibold text-indigo-600 hover:underline">
+          <Link href="/?tab=Portfolios" className="text-sm font-semibold text-[#FF5400] hover:underline">
             Open in Studio &rarr;
           </Link>
         </div>
@@ -82,17 +82,17 @@ export default function PortfoliosSeoPage() {
             <Link
               key={template.id}
               href={`/preview/${template.slug}`}
-              className="group bg-white rounded-2xl border border-slate-200 p-5 space-y-2.5 hover:border-indigo-300 hover:shadow-md transition-all"
+              className="group bg-white rounded-2xl border border-slate-200 p-5 space-y-2.5 hover:border-[#FF5400]/50 hover:shadow-md transition-all"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
                   {template.roleCategory || template.category}
                 </span>
-                <span className="text-xs font-semibold text-indigo-600 group-hover:translate-x-0.5 transition-transform">
+                <span className="text-xs font-semibold text-[#FF5400] group-hover:translate-x-0.5 transition-transform">
                   Preview &rarr;
                 </span>
               </div>
-              <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
+              <h3 className="text-base font-bold text-slate-900 group-hover:text-[#FF5400] transition-colors">
                 {template.name}
               </h3>
               <p className="text-xs text-slate-500 font-medium">{template.role}</p>

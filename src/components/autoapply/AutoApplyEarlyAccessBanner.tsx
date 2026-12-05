@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React from 'react';
 import { Sparkles, CheckCircle2, Clock, Download, ArrowRight, ShieldCheck, Terminal } from 'lucide-react';
@@ -80,9 +80,9 @@ export default function AutoApplyEarlyAccessBanner({
   }
 
   return (
-    <div className="p-3.5 sm:p-5 rounded-2xl bg-gradient-to-r from-indigo-50/80 via-white to-purple-50/60 border border-indigo-100/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+    <div className="p-3.5 sm:p-5 rounded-2xl bg-gradient-to-r from-indigo-50/80 via-white to-purple-50/60 border border-[#FF5400]/25/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-indigo-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/20">
+        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-[#FF5400] to-indigo-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-[#FF5400]/20">
           <Sparkles className="w-5 h-5" />
         </div>
         <div>
@@ -90,7 +90,7 @@ export default function AutoApplyEarlyAccessBanner({
             <span className="text-xs font-black text-slate-900">
               Autonomous Applying • Limited Early Access Program
             </span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35">
               Private Beta
             </span>
           </div>
@@ -102,7 +102,7 @@ export default function AutoApplyEarlyAccessBanner({
 
       <WaterButton
         onClick={onOpenModal}
-        className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs shrink-0 whitespace-nowrap active:scale-98"
+        className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-[#FF5400] hover:bg-black text-white text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs shrink-0 whitespace-nowrap active:scale-98"
       >
         <span>Request Early Access</span>
         <ArrowRight className="w-3.5 h-3.5" />

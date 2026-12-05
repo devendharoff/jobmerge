@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { X, ShieldCheck, Play, FileText, CheckCircle2 } from 'lucide-react';
 import { TargetPortal, AutoApplyPersona } from './types';
 import { WaterButton } from '../ui/WaterButton';
@@ -35,7 +35,7 @@ export default function ConfirmStartModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
@@ -86,7 +86,7 @@ export default function ConfirmStartModal({
 
           <div className="flex justify-between py-1 border-b border-slate-200/60">
             <span className="font-bold text-slate-500">Application Limit:</span>
-            <span className="font-black text-indigo-600">{totalLimit} applications</span>
+            <span className="font-black text-[#FF5400]">{totalLimit} applications</span>
           </div>
 
           <div className="flex justify-between py-1 border-b border-slate-200/60">
@@ -105,12 +105,12 @@ export default function ConfirmStartModal({
         </div>
 
         {/* Zero-Hallucination Policy Callout */}
-        <div className="p-3.5 bg-indigo-50/70 border border-indigo-150 rounded-2xl text-[11px] text-indigo-950 space-y-1">
-          <p className="font-black flex items-center gap-1.5 text-indigo-900">
-            <ShieldCheck className="w-4 h-4 text-indigo-600" />
+        <div className="p-3.5 bg-[#F9E2E1]/70 border border-indigo-150 rounded-2xl text-[11px] text-indigo-950 space-y-1">
+          <p className="font-black flex items-center gap-1.5 text-black">
+            <ShieldCheck className="w-4 h-4 text-[#FF5400]" />
             <span>Zero Hallucination Policy</span>
           </p>
-          <p className="text-indigo-900/80 font-medium leading-relaxed">
+          <p className="text-black/80 font-medium leading-relaxed">
             The extension only submits verified data from your candidate profile. Any unverified screening questions or legal attestations will pause for your confirmation.
           </p>
         </div>
@@ -125,7 +125,7 @@ export default function ConfirmStartModal({
           </WaterButton>
           <WaterButton
             onClick={onConfirm}
-            className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-md flex items-center gap-2 cursor-pointer active:scale-95 transition-all"
+            className="px-6 py-2.5 rounded-xl bg-[#FF5400] hover:bg-black text-white text-xs font-black shadow-md flex items-center gap-2 cursor-pointer active:scale-95 transition-all"
           >
             <Play className="w-3.5 h-3.5 fill-white" />
             <span>Start Applications Now</span>

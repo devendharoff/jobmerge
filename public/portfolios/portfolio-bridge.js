@@ -19,7 +19,6 @@
     '.jm-edit-mode [data-jm-text],',
     '.jm-edit-mode [data-jm-link] {',
     '  pointer-events: auto !important;',
-    '  user-select: text !important;',
     '}',
     '.jm-edit-mode [data-jm-media] {',
     '  cursor: pointer !important;',
@@ -77,15 +76,14 @@
     mediaNodesMap.clear();
     linkNodesMap.clear();
 
-    // 1. Discover leaf text nodes in meaningful elements
+    // 1. Discover leaf text nodes
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
       acceptNode: function (node) {
         if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
         var parent = node.parentElement;
         if (!parent || !isVisible(parent)) return NodeFilter.FILTER_REJECT;
         if (parent.closest('script, style, noscript, svg')) return NodeFilter.FILTER_REJECT;
-        var trimmed = node.nodeValue.trim();
-        if (trimmed.length < 1) return NodeFilter.FILTER_REJECT;
+        if (node.nodeValue.trim().length < 1) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       }
     });
@@ -147,11 +145,12 @@
       });
     });
 
-    // Discover CSS background-image only on leaf/visual media blocks (not sections/wrappers with text)
+    // Leaf CSS background-image elements only (never containers with text/media inside)
     var bgIdx = 0;
     document.querySelectorAll('div, figure').forEach(function (el) {
       if (el.hasAttribute('data-jm-media') || el.hasAttribute('data-jm-text')) return;
       if (el.querySelector('[data-jm-text], img, video')) return;
+      if (el.textContent && el.textContent.trim().length > 0) return;
       var styleBg = el.style && el.style.backgroundImage ? extractBgUrl(el.style.backgroundImage) : null;
       var compBg = !styleBg ? extractBgUrl(window.getComputedStyle(el).backgroundImage) : styleBg;
       if (!compBg) return;
@@ -196,6 +195,7 @@
       });
     });
 
+    // Only apply overrides that actually exist (never touch unedited animated nodes)
     if (Object.keys(lastTextOverrides).length > 0) applyTextOverrides(lastTextOverrides);
     if (Object.keys(lastMediaOverrides).length > 0) applyMediaOverrides(lastMediaOverrides);
     if (Object.keys(lastLinkOverrides).length > 0) applyLinkOverrides(lastLinkOverrides);
@@ -258,8 +258,10 @@
     lastTextOverrides = overrides || {};
     textNodesMap.forEach(function (entry, id) {
       if (Object.prototype.hasOwnProperty.call(lastTextOverrides, id) && typeof lastTextOverrides[id] === 'string') {
-        entry.node.nodeValue = lastTextOverrides[id];
-      } else {
+        if (entry.node.nodeValue !== lastTextOverrides[id]) {
+          entry.node.nodeValue = lastTextOverrides[id];
+        }
+      } else if (entry.node.nodeValue !== entry.original) {
         entry.node.nodeValue = entry.original;
       }
     });
@@ -304,104 +306,120 @@
     });
   }
 
-  function findHitTarget(e, attr) {
-    var direct = e.target && e.target.closest ? e.target.closest('[' + attr + ']') : null;
-    if (direct) return direct;
-    if (e.target && e.target.querySelector) {
-      var childMatch = e.target.querySelector('[' + attr + ']');
-      if (childMatch) return childMatch;
-    }
-    if (typeof document.elementsFromPoint === 'function') {
-      var stack = document.elementsFromPoint(e.clientX, e.clientY);
-      for (var i = 0; i < stack.length; i++) {
-        var el = stack[i];
-        if (el.hasAttribute && el.hasAttribute(attr)) return el;
-        var nearest = el.closest ? el.closest('[' + attr + ']') : null;
-        if (nearest) return nearest;
-      }
-    }
-    return null;
+  function sendMediaClick(slotId) {
+    var entry = mediaNodesMap.get(slotId);
+    if (!entry) return;
+    var currentSrc = entry.mediaType === 'bg'
+      ? (extractBgUrl(entry.el.style.backgroundImage) || entry.originalSrc)
+      : (toAbsoluteUrl(entry.el.getAttribute('src') || entry.el.currentSrc) || entry.originalSrc);
+    window.parent.postMessage({
+      type: 'MEDIA_CLICKED',
+      slotId: slotId,
+      mediaType: entry.mediaType === 'video' ? 'video' : 'image',
+      originalSrc: entry.originalSrc,
+      currentSrc: currentSrc,
+      alt: entry.el.getAttribute('alt') || ''
+    }, '*');
+  }
+
+  function sendLinkClick(lnkId) {
+    var lnkEntry = linkNodesMap.get(lnkId);
+    if (!lnkEntry) return;
+    var txtEntryForLink = lnkEntry.textSlotId ? textNodesMap.get(lnkEntry.textSlotId) : null;
+    window.parent.postMessage({
+      type: 'LINK_CLICKED',
+      slotId: lnkId,
+      label: lnkEntry.label,
+      originalHref: lnkEntry.originalHref,
+      currentHref: lnkEntry.el.getAttribute('href') || lnkEntry.originalHref,
+      textSlotId: lnkEntry.textSlotId || null,
+      originalText: txtEntryForLink ? txtEntryForLink.original.trim() : null,
+      currentText: txtEntryForLink ? (txtEntryForLink.node.nodeValue || '').trim() : null
+    }, '*');
+  }
+
+  function sendTextClick(txtId) {
+    var txtEntry = textNodesMap.get(txtId);
+    if (!txtEntry) return;
+    window.parent.postMessage({
+      type: 'TEXT_CLICKED',
+      slotId: txtId,
+      originalText: txtEntry.original.trim(),
+      currentText: (txtEntry.node.nodeValue || '').trim()
+    }, '*');
   }
 
   document.addEventListener('click', function (e) {
     if (!editMode) return;
+    var target = e.target;
+    if (!target || !target.closest) return;
 
-    // 1. Direct <img> or <video> takes highest priority
-    var mediaTarget = findHitTarget(e, 'data-jm-media');
-    if (mediaTarget) {
-      e.preventDefault();
-      e.stopPropagation();
-      var slotId = mediaTarget.getAttribute('data-jm-media');
-      var entry = mediaNodesMap.get(slotId);
-      if (!entry) return;
-      var currentSrc = toAbsoluteUrl(entry.el.getAttribute('src') || entry.el.currentSrc) || entry.originalSrc;
-      window.parent.postMessage({
-        type: 'MEDIA_CLICKED',
-        slotId: slotId,
-        mediaType: entry.mediaType === 'video' ? 'video' : 'image',
-        originalSrc: entry.originalSrc,
-        currentSrc: currentSrc,
-        alt: entry.el.getAttribute('alt') || ''
-      }, '*');
-      return;
+    // 1. If user directly clicked an <img> or <video>, open Media Swap
+    if (target.tagName === 'IMG' || target.tagName === 'VIDEO' || target.closest('video')) {
+      var directMedia = target.closest('[data-jm-media]');
+      if (directMedia) {
+        e.preventDefault();
+        e.stopPropagation();
+        sendMediaClick(directMedia.getAttribute('data-jm-media'));
+        return;
+      }
     }
 
-    // 2. External/social links & buttons
-    var linkTarget = findHitTarget(e, 'data-jm-link');
+    // 2. If user clicked a link/button with external href, open Link/Button Editor
+    var linkTarget = target.closest('[data-jm-link]');
     if (linkTarget) {
       e.preventDefault();
       e.stopPropagation();
-      var lnkId = linkTarget.getAttribute('data-jm-link');
-      var lnkEntry = linkNodesMap.get(lnkId);
-      if (!lnkEntry) return;
-      var txtEntryForLink = lnkEntry.textSlotId ? textNodesMap.get(lnkEntry.textSlotId) : null;
-      window.parent.postMessage({
-        type: 'LINK_CLICKED',
-        slotId: lnkId,
-        label: lnkEntry.label,
-        originalHref: lnkEntry.originalHref,
-        currentHref: lnkEntry.el.getAttribute('href') || lnkEntry.originalHref,
-        textSlotId: lnkEntry.textSlotId || null,
-        originalText: txtEntryForLink ? txtEntryForLink.original.trim() : null,
-        currentText: txtEntryForLink ? (txtEntryForLink.node.nodeValue || '').trim() : null
-      }, '*');
+      sendLinkClick(linkTarget.getAttribute('data-jm-link'));
       return;
     }
 
-    // 3. Text nodes (checked BEFORE background-image containers!)
-    var textTarget = findHitTarget(e, 'data-jm-text');
+    // 3. If user clicked text directly, ALWAYS open Text Editor (never an underlying image)
+    var textTarget = target.closest('[data-jm-text]');
     if (textTarget) {
       e.preventDefault();
       e.stopPropagation();
-      var txtId = textTarget.getAttribute('data-jm-text');
-      var txtEntry = textNodesMap.get(txtId);
-      if (!txtEntry) return;
-      window.parent.postMessage({
-        type: 'TEXT_CLICKED',
-        slotId: txtId,
-        originalText: txtEntry.original.trim(),
-        currentText: (txtEntry.node.nodeValue || '').trim()
-      }, '*');
+      sendTextClick(textTarget.getAttribute('data-jm-text'));
       return;
     }
 
-    // 4. Leaf CSS background-image blocks
-    var bgTarget = findHitTarget(e, 'data-jm-bg');
+    // 4. If user clicked padding of a heading/paragraph whose child is [data-jm-text]
+    if (target.querySelector) {
+      var childText = target.querySelector('[data-jm-text]');
+      if (childText && target.tagName !== 'SECTION' && target.tagName !== 'MAIN' && target.tagName !== 'BODY') {
+        e.preventDefault();
+        e.stopPropagation();
+        sendTextClick(childText.getAttribute('data-jm-text'));
+        return;
+      }
+    }
+
+    // 5. Otherwise check leaf background image or underlying media element
+    var bgTarget = target.closest('[data-jm-bg]');
     if (bgTarget) {
       e.preventDefault();
       e.stopPropagation();
-      var bgId = bgTarget.getAttribute('data-jm-bg');
-      var bgEntry = mediaNodesMap.get(bgId);
-      if (!bgEntry) return;
-      var bgCurrent = extractBgUrl(bgEntry.el.style.backgroundImage) || bgEntry.originalSrc;
-      window.parent.postMessage({
-        type: 'MEDIA_CLICKED',
-        slotId: bgId,
-        mediaType: 'image',
-        originalSrc: bgEntry.originalSrc,
-        currentSrc: bgCurrent,
-        alt: ''
-      }, '*');
+      sendMediaClick(bgTarget.getAttribute('data-jm-bg'));
+      return;
+    }
+
+    if (typeof document.elementsFromPoint === 'function') {
+      var stack = document.elementsFromPoint(e.clientX, e.clientY);
+      for (var i = 0; i < stack.length; i++) {
+        var el = stack[i];
+        if (el.hasAttribute && el.hasAttribute('data-jm-text')) {
+          e.preventDefault();
+          e.stopPropagation();
+          sendTextClick(el.getAttribute('data-jm-text'));
+          return;
+        }
+        if (el.hasAttribute && el.hasAttribute('data-jm-media')) {
+          e.preventDefault();
+          e.stopPropagation();
+          sendMediaClick(el.getAttribute('data-jm-media'));
+          return;
+        }
+      }
     }
   }, true);
 
@@ -437,7 +455,7 @@
 
   function scheduleScan() {
     if (scanTimer) clearTimeout(scanTimer);
-    scanTimer = setTimeout(scanDom, 350);
+    scanTimer = setTimeout(scanDom, 450);
   }
 
   if (document.readyState === 'loading') {
@@ -447,16 +465,20 @@
   }
 
   window.addEventListener('load', function () {
-    setTimeout(scanDom, 400);
-    setTimeout(scanDom, 1400);
-    setTimeout(scanDom, 3000);
+    setTimeout(scanDom, 500);
+    setTimeout(scanDom, 1600);
+    setTimeout(scanDom, 3200);
   });
 
   var observer = new MutationObserver(function (mutations) {
-    var hasChildList = mutations.some(function (m) {
-      return m.type === 'childList' && (m.addedNodes.length > 0 || m.removedNodes.length > 0);
+    var hasElementAdded = mutations.some(function (m) {
+      if (m.type !== 'childList' || m.addedNodes.length === 0) return false;
+      for (var i = 0; i < m.addedNodes.length; i++) {
+        if (m.addedNodes[i].nodeType === 1) return true;
+      }
+      return false;
     });
-    if (hasChildList) scheduleScan();
+    if (hasElementAdded) scheduleScan();
   });
 
   if (document.body) {

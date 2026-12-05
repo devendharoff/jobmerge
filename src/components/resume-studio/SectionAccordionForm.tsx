@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import { Plus, Trash2, ArrowUp, ArrowDown, X, Sparkles } from 'lucide-react';
@@ -63,7 +63,7 @@ export default function SectionAccordionForm({
               type="text"
               value={doc.personal.name}
               onChange={(e) => update((p) => ({ ...p, personal: { ...p.personal, name: e.target.value } }))}
-              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
+              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF5400]/25 focus:border-[#FF5400]"
             />
           </div>
           <div>
@@ -72,7 +72,7 @@ export default function SectionAccordionForm({
               type="text"
               value={doc.personal.title}
               onChange={(e) => update((p) => ({ ...p, personal: { ...p.personal, title: e.target.value } }))}
-              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
+              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF5400]/25 focus:border-[#FF5400]"
             />
           </div>
           <div>
@@ -81,7 +81,7 @@ export default function SectionAccordionForm({
               type="email"
               value={doc.personal.email}
               onChange={(e) => update((p) => ({ ...p, personal: { ...p.personal, email: e.target.value } }))}
-              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
+              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF5400]/25 focus:border-[#FF5400]"
             />
           </div>
           <div>
@@ -91,7 +91,7 @@ export default function SectionAccordionForm({
               value={doc.personal.phone}
               onChange={(e) => update((p) => ({ ...p, personal: { ...p.personal, phone: e.target.value } }))}
               placeholder="+1 (555) 000-0000"
-              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
+              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF5400]/25 focus:border-[#FF5400]"
             />
           </div>
           <div>
@@ -101,7 +101,7 @@ export default function SectionAccordionForm({
               value={doc.personal.location}
               onChange={(e) => update((p) => ({ ...p, personal: { ...p.personal, location: e.target.value } }))}
               placeholder="City, State"
-              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
+              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF5400]/25 focus:border-[#FF5400]"
             />
           </div>
           <div>
@@ -111,7 +111,7 @@ export default function SectionAccordionForm({
               value={doc.personal.linkedin}
               onChange={(e) => update((p) => ({ ...p, personal: { ...p.personal, linkedin: e.target.value } }))}
               placeholder="linkedin.com/in/you"
-              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
+              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF5400]/25 focus:border-[#FF5400]"
             />
           </div>
           <div>
@@ -121,7 +121,7 @@ export default function SectionAccordionForm({
               value={doc.personal.github}
               onChange={(e) => update((p) => ({ ...p, personal: { ...p.personal, github: e.target.value } }))}
               placeholder="github.com/you"
-              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
+              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF5400]/25 focus:border-[#FF5400]"
             />
           </div>
           <div>
@@ -131,7 +131,7 @@ export default function SectionAccordionForm({
               value={doc.personal.photo}
               onChange={(e) => update((p) => ({ ...p, personal: { ...p.personal, photo: e.target.value } }))}
               placeholder="https://..."
-              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
+              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF5400]/25 focus:border-[#FF5400]"
             />
           </div>
         </div>
@@ -154,10 +154,10 @@ export default function SectionAccordionForm({
           value={doc.personal.summary}
           onChange={(e) => update((p) => ({ ...p, personal: { ...p.personal, summary: e.target.value } }))}
           placeholder="Write a concise 2-4 sentence summary..."
-          className="w-full px-2.5 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 leading-relaxed"
+          className="w-full px-2.5 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF5400]/25 focus:border-[#FF5400] leading-relaxed"
         />
-        <div className="flex items-start gap-1.5 text-[10px] text-indigo-700 bg-indigo-50/70 border border-indigo-100 rounded-lg p-2">
-          <Sparkles className="w-3 h-3 text-indigo-600 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-1.5 text-[10px] text-[#FF5400] bg-[#F9E2E1]/70 border border-[#FF5400]/25 rounded-lg p-2">
+          <Sparkles className="w-3 h-3 text-[#FF5400] shrink-0 mt-0.5" />
           <span>Keep under 60 words with 2+ measurable outcomes.</span>
         </div>
       </div>
@@ -175,14 +175,14 @@ export default function SectionAccordionForm({
                 <button
                   type="button"
                   onClick={() => update((p) => ({ ...p, experience: moveArr(p.experience, idx, -1) }))}
-                  className="p-1 text-slate-400 hover:text-indigo-600"
+                  className="p-1 text-slate-400 hover:text-[#FF5400]"
                 >
                   <ArrowUp className="w-3 h-3" />
                 </button>
                 <button
                   type="button"
                   onClick={() => update((p) => ({ ...p, experience: moveArr(p.experience, idx, 1) }))}
-                  className="p-1 text-slate-400 hover:text-indigo-600"
+                  className="p-1 text-slate-400 hover:text-[#FF5400]"
                 >
                   <ArrowDown className="w-3 h-3" />
                 </button>
@@ -277,7 +277,7 @@ export default function SectionAccordionForm({
               ],
             }))
           }
-          className="w-full py-1.5 rounded-lg border border-dashed border-slate-300 text-[11px] font-bold text-slate-600 hover:border-indigo-500 hover:text-indigo-600 flex items-center justify-center gap-1"
+          className="w-full py-1.5 rounded-lg border border-dashed border-slate-300 text-[11px] font-bold text-slate-600 hover:border-[#FF5400] hover:text-[#FF5400] flex items-center justify-center gap-1"
         >
           <Plus className="w-3.5 h-3.5" />
           Add Experience
@@ -352,7 +352,7 @@ export default function SectionAccordionForm({
               ],
             }))
           }
-          className="w-full py-1.5 rounded-lg border border-dashed border-slate-300 text-[11px] font-bold text-slate-600 hover:border-indigo-500 hover:text-indigo-600 flex items-center justify-center gap-1"
+          className="w-full py-1.5 rounded-lg border border-dashed border-slate-300 text-[11px] font-bold text-slate-600 hover:border-[#FF5400] hover:text-[#FF5400] flex items-center justify-center gap-1"
         >
           <Plus className="w-3.5 h-3.5" />
           Add Education
@@ -376,7 +376,7 @@ export default function SectionAccordionForm({
           <button
             type="button"
             onClick={handleAddSkill}
-            className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-bold hover:bg-indigo-700"
+            className="px-3 py-1.5 rounded-lg bg-[#FF5400] text-white text-[11px] font-bold hover:bg-black"
           >
             Add
           </button>
@@ -468,7 +468,7 @@ export default function SectionAccordionForm({
               ],
             }))
           }
-          className="w-full py-1.5 rounded-lg border border-dashed border-slate-300 text-[11px] font-bold text-slate-600 hover:border-indigo-500 hover:text-indigo-600 flex items-center justify-center gap-1"
+          className="w-full py-1.5 rounded-lg border border-dashed border-slate-300 text-[11px] font-bold text-slate-600 hover:border-[#FF5400] hover:text-[#FF5400] flex items-center justify-center gap-1"
         >
           <Plus className="w-3.5 h-3.5" />
           Add Project
@@ -526,7 +526,7 @@ export default function SectionAccordionForm({
               achievements: [...p.achievements, { id: `ach-${Date.now()}`, title: 'Key Achievement', detail: 'Impact details' }],
             }))
           }
-          className="w-full py-1.5 rounded-lg border border-dashed border-slate-300 text-[11px] font-bold text-slate-600 hover:border-indigo-500 hover:text-indigo-600 flex items-center justify-center gap-1"
+          className="w-full py-1.5 rounded-lg border border-dashed border-slate-300 text-[11px] font-bold text-slate-600 hover:border-[#FF5400] hover:text-[#FF5400] flex items-center justify-center gap-1"
         >
           <Plus className="w-3.5 h-3.5" />
           Add Achievement
@@ -581,7 +581,7 @@ export default function SectionAccordionForm({
               languages: [...p.languages, { id: `lang-${Date.now()}`, name: 'Spanish', level: 'Conversational' }],
             }))
           }
-          className="w-full py-1.5 rounded-lg border border-dashed border-slate-300 text-[11px] font-bold text-slate-600 hover:border-indigo-500 hover:text-indigo-600 flex items-center justify-center gap-1"
+          className="w-full py-1.5 rounded-lg border border-dashed border-slate-300 text-[11px] font-bold text-slate-600 hover:border-[#FF5400] hover:text-[#FF5400] flex items-center justify-center gap-1"
         >
           <Plus className="w-3.5 h-3.5" />
           Add Language
@@ -604,7 +604,7 @@ export default function SectionAccordionForm({
         <button
           type="button"
           onClick={handleAddCert}
-          className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-bold hover:bg-indigo-700"
+          className="px-3 py-1.5 rounded-lg bg-[#FF5400] text-white text-[11px] font-bold hover:bg-black"
         >
           Add
         </button>

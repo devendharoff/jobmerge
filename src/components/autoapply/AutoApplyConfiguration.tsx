@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { 
   TargetPortal, PORTAL_CONFIGS, STRATEGY_PRESETS, 
   StrategyPreset, AutoApplyPersona 
@@ -96,7 +96,7 @@ export default function AutoApplyConfiguration({
       <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="p-1 rounded-lg bg-indigo-50 text-indigo-600">
+            <span className="p-1 rounded-lg bg-[#F9E2E1] text-[#FF5400]">
               <Sparkles className="w-4 h-4" />
             </span>
             <h2 className="text-sm font-black text-slate-900 tracking-tight font-display">
@@ -109,7 +109,7 @@ export default function AutoApplyConfiguration({
 
           <WaterButton
             onClick={() => setShowPresetModal(true)}
-            className="text-xs font-black text-indigo-600 hover:text-indigo-800 transition-colors cursor-pointer flex items-center gap-1"
+            className="text-xs font-black text-[#FF5400] hover:text-black transition-colors cursor-pointer flex items-center gap-1"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Save Current as Preset</span>
@@ -125,7 +125,7 @@ export default function AutoApplyConfiguration({
                 onClick={() => onApplyPreset(preset)}
                 className={`p-3 rounded-2xl border text-left transition-all cursor-pointer relative flex flex-col justify-between space-y-2 ${
                   isSelected
-                    ? 'border-indigo-600 bg-indigo-50/50 shadow-xs ring-2 ring-indigo-600/20'
+                    ? 'border-[#FF5400] bg-[#F9E2E1]/50 shadow-xs ring-2 ring-indigo-600/20'
                     : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
                 }`}
               >
@@ -135,7 +135,7 @@ export default function AutoApplyConfiguration({
                       {preset.name}
                     </p>
                     {isSelected && (
-                      <span className="w-4 h-4 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[9px] shrink-0">
+                      <span className="w-4 h-4 rounded-full bg-[#FF5400] text-white flex items-center justify-center text-[9px] shrink-0">
                         ✓
                       </span>
                     )}
@@ -165,7 +165,7 @@ export default function AutoApplyConfiguration({
         <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-5">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div className="flex items-center gap-3">
-              <span className="w-7 h-7 rounded-full bg-indigo-50 text-indigo-600 font-black text-xs flex items-center justify-center border border-indigo-100">
+              <span className="w-7 h-7 rounded-full bg-[#F9E2E1] text-[#FF5400] font-black text-xs flex items-center justify-center border border-[#FF5400]/25">
                 1
               </span>
               <div>
@@ -186,7 +186,7 @@ export default function AutoApplyConfiguration({
             {/* Target Job Titles Tag Manager */}
             <div className="space-y-2">
               <label className="block font-black text-slate-700">Target Job Titles</label>
-              <div className="min-h-[50px] p-2 bg-slate-50 border border-slate-200 rounded-2xl flex flex-wrap items-center gap-1.5 focus-within:bg-white focus-within:border-indigo-600 transition-all">
+              <div className="min-h-[50px] p-2 bg-slate-50 border border-slate-200 rounded-2xl flex flex-wrap items-center gap-1.5 focus-within:bg-white focus-within:border-[#FF5400] transition-all">
                 {targetJobTitles.map((title) => (
                   <span 
                     key={title} 
@@ -221,7 +221,7 @@ export default function AutoApplyConfiguration({
                       key={sug}
                       type="button"
                       onClick={() => onAddJobTitle(sug)}
-                      className="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 text-[10px] font-bold transition-colors cursor-pointer"
+                      className="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-[#F9E2E1] hover:text-[#FF5400] text-slate-600 text-[10px] font-bold transition-colors cursor-pointer"
                     >
                       + {sug}
                     </WaterButton>
@@ -236,7 +236,7 @@ export default function AutoApplyConfiguration({
                 <MapPin className="w-3.5 h-3.5 text-slate-400" />
                 Target Locations
               </label>
-              <div className="min-h-[50px] p-2 bg-slate-50 border border-slate-200 rounded-2xl flex flex-wrap items-center gap-1.5 focus-within:bg-white focus-within:border-indigo-600 transition-all">
+              <div className="min-h-[50px] p-2 bg-slate-50 border border-slate-200 rounded-2xl flex flex-wrap items-center gap-1.5 focus-within:bg-white focus-within:border-[#FF5400] transition-all">
                 {targetLocations.map((loc) => (
                   <span 
                     key={loc} 
@@ -271,7 +271,7 @@ export default function AutoApplyConfiguration({
                       key={sug}
                       type="button"
                       onClick={() => onAddLocation(sug)}
-                      className="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 text-[10px] font-bold transition-colors cursor-pointer"
+                      className="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-[#F9E2E1] hover:text-[#FF5400] text-slate-600 text-[10px] font-bold transition-colors cursor-pointer"
                     >
                       + {sug}
                     </WaterButton>
@@ -286,7 +286,7 @@ export default function AutoApplyConfiguration({
         <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-5">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div className="flex items-center gap-3">
-              <span className="w-7 h-7 rounded-full bg-indigo-50 text-indigo-600 font-black text-xs flex items-center justify-center border border-indigo-100">
+              <span className="w-7 h-7 rounded-full bg-[#F9E2E1] text-[#FF5400] font-black text-xs flex items-center justify-center border border-[#FF5400]/25">
                 2
               </span>
               <div>
@@ -314,7 +314,7 @@ export default function AutoApplyConfiguration({
                     onClick={() => onSelectPortal(portalKey)}
                     className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer relative flex flex-col justify-between space-y-3 ${
                       isSelected
-                        ? 'border-indigo-600 bg-indigo-50/50 shadow-xs ring-2 ring-indigo-600/20'
+                        ? 'border-[#FF5400] bg-[#F9E2E1]/50 shadow-xs ring-2 ring-indigo-600/20'
                         : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
                     }`}
                   >
@@ -328,7 +328,7 @@ export default function AutoApplyConfiguration({
                         />
                       </div>
                       {isSelected && (
-                        <div className="w-4 h-4 bg-indigo-600 text-white rounded-full flex items-center justify-center text-[9px] font-black">
+                        <div className="w-4 h-4 bg-[#FF5400] text-white rounded-full flex items-center justify-center text-[9px] font-black">
                           ✓
                         </div>
                       )}
@@ -350,7 +350,7 @@ export default function AutoApplyConfiguration({
               <select
                 value={datePosted}
                 onChange={(e) => onChangeDatePosted(e.target.value)}
-                className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:border-indigo-600"
+                className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:border-[#FF5400]"
               >
                 <option value="Past week">Past week</option>
                 <option value="Past 24 hours">Past 24 hours</option>
@@ -364,7 +364,7 @@ export default function AutoApplyConfiguration({
               <select
                 value={totalLimit}
                 onChange={(e) => onChangeTotalLimit(parseInt(e.target.value, 10))}
-                className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:border-indigo-600"
+                className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:border-[#FF5400]"
               >
                 <option value={10}>10 jobs</option>
                 <option value={30}>30 jobs (Recommended)</option>
@@ -378,7 +378,7 @@ export default function AutoApplyConfiguration({
               <select
                 value={switchLimit}
                 onChange={(e) => onChangeSwitchLimit(parseInt(e.target.value, 10))}
-                className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:border-indigo-600"
+                className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:border-[#FF5400]"
               >
                 <option value={15}>15 per batch</option>
                 <option value={30}>30 per batch</option>
@@ -393,7 +393,7 @@ export default function AutoApplyConfiguration({
                   type="button"
                   onClick={onToggleEasyApply}
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                    easyApplyOnly ? 'bg-indigo-600' : 'bg-slate-200'
+                    easyApplyOnly ? 'bg-[#FF5400]' : 'bg-slate-200'
                   }`}
                 >
                   <span
@@ -414,7 +414,7 @@ export default function AutoApplyConfiguration({
         <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-5">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div className="flex items-center gap-3">
-              <span className="w-7 h-7 rounded-full bg-indigo-50 text-indigo-600 font-black text-xs flex items-center justify-center border border-indigo-100">
+              <span className="w-7 h-7 rounded-full bg-[#F9E2E1] text-[#FF5400] font-black text-xs flex items-center justify-center border border-[#FF5400]/25">
                 3
               </span>
               <div>
@@ -426,7 +426,7 @@ export default function AutoApplyConfiguration({
                 </p>
               </div>
             </div>
-            <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-black text-[10px] border border-indigo-200">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#F9E2E1] text-[#FF5400] font-black text-[10px] border border-[#FF5400]/35">
               Zero Hallucinations
             </span>
           </div>
@@ -493,7 +493,7 @@ export default function AutoApplyConfiguration({
                   }}
                   className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
                     isSelected
-                      ? 'border-indigo-600 bg-indigo-50/50 ring-2 ring-indigo-600/20 shadow-xs'
+                      ? 'border-[#FF5400] bg-[#F9E2E1]/50 ring-2 ring-indigo-600/20 shadow-xs'
                       : 'border-slate-200 bg-white hover:bg-slate-50'
                   }`}
                 >
@@ -509,7 +509,7 @@ export default function AutoApplyConfiguration({
 
           {/* Student/Fresher Specific Fields */}
           {(persona.candidateType === 'student_intern' || persona.candidateType === 'fresher') && (
-            <div className="p-4 bg-indigo-50/50 rounded-2xl border border-indigo-100 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div className="p-4 bg-[#F9E2E1]/50 rounded-2xl border border-[#FF5400]/25 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
                 <label className="block font-bold text-slate-700 mb-1">Graduation Year</label>
                 <select
@@ -626,7 +626,7 @@ export default function AutoApplyConfiguration({
             <WaterButton
               type="button"
               onClick={() => setShowAdvancedPersona(!showAdvancedPersona)}
-              className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors flex items-center gap-1 cursor-pointer"
+              className="text-xs font-bold text-[#FF5400] hover:text-black transition-colors flex items-center gap-1 cursor-pointer"
             >
               <span>{showAdvancedPersona ? 'Hide Advanced Work Authorization & URLs' : 'Show Advanced Work Authorization & Links'}</span>
               {showAdvancedPersona ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -686,7 +686,7 @@ export default function AutoApplyConfiguration({
         <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-5">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div className="flex items-center gap-3">
-              <span className="w-7 h-7 rounded-full bg-indigo-50 text-indigo-600 font-black text-xs flex items-center justify-center border border-indigo-100">
+              <span className="w-7 h-7 rounded-full bg-[#F9E2E1] text-[#FF5400] font-black text-xs flex items-center justify-center border border-[#FF5400]/25">
                 4
               </span>
               <div>
@@ -706,15 +706,15 @@ export default function AutoApplyConfiguration({
               onClick={() => onUpdatePersona({ resumeStrategy: 'single_master' })}
               className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer ${
                 persona.resumeStrategy !== 'tailored_per_job'
-                  ? 'border-indigo-600 bg-indigo-50/50 ring-2 ring-indigo-600/10 shadow-xs'
+                  ? 'border-[#FF5400] bg-[#F9E2E1]/50 ring-2 ring-indigo-600/10 shadow-xs'
                   : 'border-slate-200 bg-white hover:bg-slate-50'
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#FF5400] bg-[#F9E2E1] px-2 py-0.5 rounded-full">
                   Category 1: Master Resume
                 </span>
-                {persona.resumeStrategy !== 'tailored_per_job' && <span className="text-indigo-600 font-bold text-xs">✓ Selected</span>}
+                {persona.resumeStrategy !== 'tailored_per_job' && <span className="text-[#FF5400] font-bold text-xs">✓ Selected</span>}
               </div>
               <h4 className="font-black text-slate-900 text-xs">One Resume for All Jobs</h4>
               <p className="text-[10px] text-slate-500 mt-0.5 leading-relaxed">
@@ -726,15 +726,15 @@ export default function AutoApplyConfiguration({
               onClick={() => onUpdatePersona({ resumeStrategy: 'tailored_per_job' })}
               className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer ${
                 persona.resumeStrategy === 'tailored_per_job'
-                  ? 'border-indigo-600 bg-indigo-50/50 ring-2 ring-indigo-600/10 shadow-xs'
+                  ? 'border-[#FF5400] bg-[#F9E2E1]/50 ring-2 ring-indigo-600/10 shadow-xs'
                   : 'border-slate-200 bg-white hover:bg-slate-50'
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full flex items-center gap-1 font-bold">
-                  <Sparkles className="w-3 h-3 text-indigo-600" /> Category 2: Smart ATS
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#FF5400] bg-[#F9E2E1] px-2 py-0.5 rounded-full flex items-center gap-1 font-bold">
+                  <Sparkles className="w-3 h-3 text-[#FF5400]" /> Category 2: Smart ATS
                 </span>
-                {persona.resumeStrategy === 'tailored_per_job' && <span className="text-indigo-600 font-bold text-xs">✓ Selected</span>}
+                {persona.resumeStrategy === 'tailored_per_job' && <span className="text-[#FF5400] font-bold text-xs">✓ Selected</span>}
               </div>
               <h4 className="font-black text-slate-900 text-xs">Tailor Resume Per Job Description</h4>
               <p className="text-[10px] text-slate-500 mt-0.5 leading-relaxed">
@@ -768,7 +768,7 @@ export default function AutoApplyConfiguration({
                     <p className="font-extrabold text-slate-900 leading-tight">
                       {activeTemplate.name} ({activeTemplate.badge})
                     </p>
-                    <p className="text-[10px] font-bold text-indigo-600 mt-0.5">
+                    <p className="text-[10px] font-bold text-[#FF5400] mt-0.5">
                       {activeTemplate.tagline}
                     </p>
                     <p className="text-[10px] text-slate-400 mt-0.5">
@@ -786,7 +786,7 @@ export default function AutoApplyConfiguration({
                 <WaterButton
                   type="button"
                   onClick={onOpenTemplateModal}
-                  className="px-3 py-1.5 bg-white hover:bg-slate-100 text-indigo-600 border border-indigo-200 rounded-xl text-[11px] font-black cursor-pointer shadow-2xs"
+                  className="px-3 py-1.5 bg-white hover:bg-slate-100 text-[#FF5400] border border-[#FF5400]/35 rounded-xl text-[11px] font-black cursor-pointer shadow-2xs"
                 >
                   Change Style (6 Core)
                 </WaterButton>
@@ -863,7 +863,7 @@ export default function AutoApplyConfiguration({
 
         <WaterButton
           onClick={onStartAutomation}
-          className="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30 active:scale-95 transition-all cursor-pointer shrink-0"
+          className="px-6 py-3 rounded-2xl bg-[#FF5400] hover:bg-[#F9E2E1]0 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#FF5400]/30 active:scale-95 transition-all cursor-pointer shrink-0"
         >
           <span>Start Automation Now</span>
           <ArrowRight className="w-4 h-4" />
@@ -905,7 +905,7 @@ export default function AutoApplyConfiguration({
                     setCustomPresetName('');
                   }
                 }}
-                className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black"
+                className="px-5 py-2 rounded-xl bg-[#FF5400] hover:bg-black text-white text-xs font-black"
               >
                 Save
               </WaterButton>

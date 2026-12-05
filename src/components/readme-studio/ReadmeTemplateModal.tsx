@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import { Search, X, Sparkles, Code, Terminal, Briefcase, Compass, Check, Layers } from 'lucide-react';
 import { ReadmeTemplate } from '../../types/readmeStudio';
 import { README_TEMPLATES } from '../../data/readmeTemplates';
@@ -54,7 +54,7 @@ export function ReadmeTemplateModal({
         <div className="flex items-center justify-between p-6 border-b border-slate-800/80 bg-slate-900/60">
           <div>
             <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-400">
+              <span className="p-1.5 rounded-lg bg-[#F9E2E1]0/10 text-[#FF5400]">
                 <Sparkles className="w-5 h-5" />
               </span>
               <h2 className="text-xl font-bold text-white">GitHub README Template Catalog</h2>
@@ -86,14 +86,14 @@ export function ReadmeTemplateModal({
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all whitespace-nowrap ${
                     isSelected 
-                      ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/25' 
+                      ? 'bg-[#FF5400] text-white shadow-lg shadow-[#FF5400]/25' 
                       : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
                   <span>{cat.label}</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-                    isSelected ? 'bg-indigo-500 text-white' : 'bg-slate-800 text-slate-400'
+                    isSelected ? 'bg-[#F9E2E1]0 text-white' : 'bg-slate-800 text-slate-400'
                   }`}>
                     {cat.count}
                   </span>
@@ -109,7 +109,7 @@ export function ReadmeTemplateModal({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search templates (e.g. Holo, Arcade, Recruiter)..."
-              className="w-full pl-9 pr-3 py-1.5 bg-slate-900 border border-slate-700/60 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-all"
+              className="w-full pl-9 pr-3 py-1.5 bg-slate-900 border border-slate-700/60 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#FF5400] transition-all"
             />
           </div>
         </div>
@@ -127,14 +127,14 @@ export function ReadmeTemplateModal({
                 }}
                 className={`group relative flex flex-col justify-between p-4 rounded-xl border transition-all cursor-pointer ${
                   isSelected 
-                    ? 'bg-slate-800/90 border-indigo-500 shadow-xl shadow-indigo-500/10 ring-1 ring-indigo-500' 
+                    ? 'bg-slate-800/90 border-[#FF5400] shadow-xl shadow-[#FF5400]/10 ring-1 ring-[#FF5400]' 
                     : 'bg-slate-900/50 border-slate-800/80 hover:border-slate-700 hover:bg-slate-800/50'
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2">
-                      <span className="p-2 rounded-lg bg-slate-800 border border-slate-700/60 text-slate-300 group-hover:text-indigo-400 group-hover:border-indigo-500/40 transition-colors">
+                      <span className="p-2 rounded-lg bg-slate-800 border border-slate-700/60 text-slate-300 group-hover:text-[#FF5400] group-hover:border-[#FF5400]/40 transition-colors">
                         {template.category === 'creative' && <Sparkles className="w-4 h-4" />}
                         {template.category === 'technical' && <Code className="w-4 h-4" />}
                         {template.category === 'recruiter' && <Briefcase className="w-4 h-4" />}
@@ -142,7 +142,7 @@ export function ReadmeTemplateModal({
                         {template.category === 'reference' && <Terminal className="w-4 h-4" />}
                       </span>
                       <div>
-                        <h3 className="text-sm font-semibold text-white group-hover:text-indigo-300 transition-colors">
+                        <h3 className="text-sm font-semibold text-white group-hover:text-[#ffb399] transition-colors">
                           {template.label}
                         </h3>
                         <span className="text-[11px] font-mono text-slate-500 uppercase tracking-wider">
@@ -151,7 +151,7 @@ export function ReadmeTemplateModal({
                       </div>
                     </div>
                     {isSelected && (
-                      <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
+                      <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F9E2E1]0/20 text-[#FF5400] border border-[#FF5400]/30">
                         <Check className="w-3 h-3" /> Selected
                       </span>
                     )}
@@ -166,7 +166,7 @@ export function ReadmeTemplateModal({
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                     <span>{template.sections.length} Sections</span>
                   </div>
-                  <span className="text-indigo-400 font-medium group-hover:underline">
+                  <span className="text-[#FF5400] font-medium group-hover:underline">
                     {isSelected ? 'Active Skin' : 'Apply Skin →'}
                   </span>
                 </div>

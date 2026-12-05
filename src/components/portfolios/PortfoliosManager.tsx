@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+﻿import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Search, 
   ChevronDown, 
@@ -105,15 +105,15 @@ export function PortfoliosManager({
         <div className={`rounded-3xl border p-6 sm:p-8 transition-colors ${
           isDark
             ? 'bg-[#111522] border-slate-800/90'
-            : 'bg-white border-[#E8E8F3] shadow-xs'
+            : 'bg-white border-[#E0DDD7] shadow-xs'
         }`}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
             {/* Left: Title & Value Proposition */}
             <div className="lg:col-span-7 space-y-3">
               <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold text-xs transition-colors ${
                 isDark 
-                  ? 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/25' 
-                  : 'bg-[#F3F0FF] text-[#5538F5] border border-[#E4DCFC]'
+                  ? 'bg-[#F9E2E1]0/15 text-[#ffb399] border border-[#FF5400]/25' 
+                  : 'bg-[#F9E2E1] text-[#FF5400] border border-[#E4DCFC]'
               }`}>
                 <Layers className="w-3.5 h-3.5" />
                 <span>22 Handcrafted Templates</span>
@@ -144,11 +144,11 @@ export function PortfoliosManager({
                   className={`rounded-2xl border p-3 sm:p-3.5 space-y-1 transition-colors ${
                     isDark
                       ? 'bg-slate-900/70 border-slate-800'
-                      : 'bg-[#FAFAFE] border-[#E8E8F3]'
+                      : 'bg-[#EBEAE6] border-[#E0DDD7]'
                   }`}
                 >
                   <span className={`block text-[10px] font-bold tracking-wider uppercase ${
-                    isDark ? 'text-indigo-400' : 'text-[#5538F5]'
+                    isDark ? 'text-[#FF5400]' : 'text-[#FF5400]'
                   }`}>
                     {item.step}
                   </span>
@@ -307,6 +307,10 @@ export function PortfoliosManager({
           theme={theme}
           isSignedIn={isSignedIn}
           onClose={() => setActiveModalPortfolio(null)}
+          onEditTemplate={(p) => {
+            setActiveModalPortfolio(null);
+            setCustomizingPortfolio(p);
+          }}
           onAuthRequired={onAuthRequired}
         />
       )}

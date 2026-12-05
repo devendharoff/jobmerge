@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Users, ShieldCheck, Zap, Crown, Search, Filter, ArrowUpRight, 
   CheckCircle2, RefreshCw, Sparkles, TrendingUp, DollarSign, Activity,
@@ -556,13 +556,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
       {/* ========================================================================= */}
       <div className="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl p-6 sm:p-7 shadow-xs relative overflow-hidden">
         {/* Subtle decorative glow accents */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-50/60 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-80 h-80 bg-[#F9E2E1]/60 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-emerald-50/50 rounded-full blur-2xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-[#4f46e5] text-xs font-bold">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#4f46e5]" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F9E2E1] border border-[#FF5400]/25 text-[#FF5400] text-xs font-bold">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#FF5400]" />
               <span>Super Admin Operations &amp; Candidate Governance</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-display">
@@ -582,7 +582,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
               className="px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 font-bold text-xs rounded-xl border border-slate-200 transition-all cursor-pointer flex items-center gap-2 active:scale-95 disabled:opacity-50 shadow-2xs"
               title="Refresh database records directly from Supabase"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-[#4f46e5] ${isDbLoading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-[#FF5400] ${isDbLoading ? 'animate-spin' : ''}`} />
               <span>{isDbLoading ? 'Syncing...' : 'Sync Data'}</span>
             </WaterButton>
 
@@ -625,7 +625,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
         <div className="bg-white border border-slate-200/80 rounded-2xl p-5 relative overflow-hidden transition-all hover:border-slate-300 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Registered Candidates</span>
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-[#4f46e5] border border-indigo-100 flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-xl bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/25 flex items-center justify-center font-bold">
               <Users className="w-4 h-4" />
             </div>
           </div>
@@ -654,7 +654,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
             <span className="text-2xl sm:text-3xl font-black text-slate-900 font-display">
               {metrics ? metrics.paidSubscribers : users.filter(u => u.plan !== 'Free').length}
             </span>
-            <span className="inline-flex items-center text-[10px] font-black uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full">
+            <span className="inline-flex items-center text-[10px] font-black uppercase tracking-wider text-[#FF5400] bg-[#F9E2E1] border border-[#FF5400]/35 px-2 py-0.5 rounded-full">
               {metrics ? metrics.conversionRate : '0%'} Conv.
             </span>
           </div>
@@ -686,7 +686,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
         <div className="bg-white border border-slate-200/80 rounded-2xl p-5 relative overflow-hidden transition-all hover:border-slate-300 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Cloud Resumes &amp; Jobs</span>
-            <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 border border-purple-200 flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-xl bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35 flex items-center justify-center font-bold">
               <Activity className="w-4 h-4" />
             </div>
           </div>
@@ -713,7 +713,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
           onClick={() => setAdminSection('candidates')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
             adminSection === 'candidates'
-              ? 'bg-[#4f46e5] text-white shadow-xs'
+              ? 'bg-[#FF5400] text-white shadow-xs'
               : 'bg-white hover:bg-slate-50 text-slate-600 border border-slate-200/80 shadow-2xs'
           }`}
         >
@@ -733,7 +733,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
           }}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
             adminSection === 'earlyAccess'
-              ? 'bg-[#4f46e5] text-white shadow-xs'
+              ? 'bg-[#FF5400] text-white shadow-xs'
               : 'bg-white hover:bg-slate-50 text-slate-600 border border-slate-200/80 shadow-2xs'
           }`}
         >
@@ -759,7 +759,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
           }}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
             adminSection === 'notesLedger'
-              ? 'bg-[#4f46e5] text-white shadow-xs'
+              ? 'bg-[#FF5400] text-white shadow-xs'
               : 'bg-white hover:bg-slate-50 text-slate-600 border border-slate-200/80 shadow-2xs'
           }`}
         >
@@ -799,7 +799,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                   placeholder="Filter name, email, role, skill..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 transition-colors shadow-2xs"
+                  className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/10 transition-colors shadow-2xs"
                 />
                 {searchTerm && (
                   <WaterButton 
@@ -819,7 +819,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                     onClick={() => setPlanFilter(filter)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       planFilter === filter
-                        ? 'bg-white text-[#4f46e5] shadow-xs'
+                        ? 'bg-white text-[#FF5400] shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -836,7 +836,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                     onClick={() => setStatusFilter(s)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold capitalize transition-all cursor-pointer ${
                       statusFilter === s
-                        ? 'bg-white text-[#4f46e5] shadow-xs'
+                        ? 'bg-white text-[#FF5400] shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -873,10 +873,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                           className="w-9 h-9 rounded-full object-cover border border-slate-200 shadow-2xs shrink-0" 
                         />
                         <div className="min-w-0">
-                          <div className="font-extrabold text-slate-900 flex items-center gap-1.5 group-hover:text-[#4f46e5] transition-colors">
+                          <div className="font-extrabold text-slate-900 flex items-center gap-1.5 group-hover:text-[#FF5400] transition-colors">
                             <span className="truncate">{u.name}</span>
                             {u.plan === 'VIP' && <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />}
-                            {u.plan === 'Pro' && <Zap className="w-3.5 h-3.5 text-[#4f46e5] fill-[#4f46e5] shrink-0" />}
+                            {u.plan === 'Pro' && <Zap className="w-3.5 h-3.5 text-[#FF5400] fill-[#FF5400] shrink-0" />}
                           </div>
                           <div className="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5 truncate">
                             <span className="truncate">{u.email}</span>
@@ -912,8 +912,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                         </span>
                       )}
                       {u.plan === 'Pro' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 text-[#4f46e5] border border-indigo-200 rounded-full font-bold text-[10px] uppercase tracking-wider">
-                          <Zap className="w-3 h-3 fill-[#4f46e5] text-[#4f46e5]" /> Pro Plan
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35 rounded-full font-bold text-[10px] uppercase tracking-wider">
+                          <Zap className="w-3 h-3 fill-[#FF5400] text-[#FF5400]" /> Pro Plan
                         </span>
                       )}
                       {u.plan === 'Free' && (
@@ -961,7 +961,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                           className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 font-bold rounded-lg text-xs border border-slate-200 transition-all cursor-pointer flex items-center gap-1"
                           title="Open Candidate 360° Dossier"
                         >
-                          <Eye className="w-3.5 h-3.5 text-[#4f46e5]" />
+                          <Eye className="w-3.5 h-3.5 text-[#FF5400]" />
                           <span>Inspect</span>
                         </WaterButton>
 
@@ -971,8 +971,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                           onClick={() => handlePlanChange(u, 'Pro')}
                           className={`px-2 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                             u.plan === 'Pro' 
-                              ? 'bg-indigo-50 text-indigo-300 cursor-default opacity-50 border border-transparent' 
-                              : 'bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200'
+                              ? 'bg-[#F9E2E1] text-[#ffb399] cursor-default opacity-50 border border-transparent' 
+                              : 'bg-[#F9E2E1] hover:bg-[#FF5400] text-[#FF5400] hover:text-white border border-[#FF5400]/35'
                           }`}
                           title="Promote User to Pro Plan (₹499/mo)"
                         >
@@ -1024,7 +1024,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                     <td colSpan={6} className="py-16 text-center text-slate-500 font-medium">
                       {isDbLoading ? (
                         <div className="flex items-center justify-center gap-2">
-                          <RefreshCw className="w-4 h-4 animate-spin text-[#4f46e5]" />
+                          <RefreshCw className="w-4 h-4 animate-spin text-[#FF5400]" />
                           <span>Querying verified candidate records...</span>
                         </div>
                       ) : (
@@ -1065,7 +1065,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                 <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight font-display">
                   Auto-Apply Developer Cohort Applications
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-50 text-[#4f46e5] border border-indigo-100">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/25">
                   Chrome Extension Access
                 </span>
               </div>
@@ -1082,7 +1082,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                   placeholder="Search applicants, roles, purpose..."
                   value={requestSearch}
                   onChange={(e) => setRequestSearch(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 shadow-2xs"
+                  className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/10 shadow-2xs"
                 />
               </div>
 
@@ -1093,7 +1093,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                     onClick={() => setRequestFilter(filter)}
                     className={`px-3 py-1 rounded-lg text-xs font-bold capitalize transition-all cursor-pointer ${
                       requestFilter === filter
-                        ? 'bg-white text-[#4f46e5] shadow-xs'
+                        ? 'bg-white text-[#FF5400] shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -1107,7 +1107,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
               <a
                 href="/jobmerge-extension.zip"
                 download
-                className="px-3 py-2 bg-indigo-50 hover:bg-indigo-100/80 text-[#4f46e5] border border-indigo-200 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shadow-2xs"
+                className="px-3 py-2 bg-[#F9E2E1] hover:bg-[#F9E2E1]/80 text-[#FF5400] border border-[#FF5400]/35 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shadow-2xs"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Extension (.zip)</span>
@@ -1132,7 +1132,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                   <tr key={req.id} className="hover:bg-slate-50/60 transition-colors">
                     <td className="py-3.5 px-5">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-100 text-[#4f46e5] flex items-center justify-center font-bold text-xs shrink-0">
+                        <div className="w-8 h-8 rounded-xl bg-[#F9E2E1] border border-[#FF5400]/25 text-[#FF5400] flex items-center justify-center font-bold text-xs shrink-0">
                           {req.name ? req.name.charAt(0).toUpperCase() : 'C'}
                         </div>
                         <div className="min-w-0">
@@ -1265,7 +1265,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                   placeholder="Search notes or candidate emails..."
                   value={notesSearch}
                   onChange={(e) => setNotesSearch(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 shadow-2xs"
+                  className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/10 shadow-2xs"
                 />
               </div>
 
@@ -1276,7 +1276,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                     onClick={() => setNotesCategoryFilter(cat)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       notesCategoryFilter === cat
-                        ? 'bg-white text-[#4f46e5] shadow-xs'
+                        ? 'bg-white text-[#FF5400] shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -1300,7 +1300,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                       <span className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${
                         note.category === 'Compliance' ? 'bg-rose-50 text-rose-700 border border-rose-200' :
                         note.category === 'VIP Support' ? 'bg-amber-50 text-amber-700 border border-amber-200' :
-                        note.category === 'Interview' ? 'bg-indigo-50 text-[#4f46e5] border border-indigo-200' :
+                        note.category === 'Interview' ? 'bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35' :
                         'bg-slate-100 text-slate-700 border border-slate-200'
                       }`}>
                         {note.category}
@@ -1316,7 +1316,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                   </div>
 
                   <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                    <span className="font-bold text-[#4f46e5] truncate max-w-[180px]">
+                    <span className="font-bold text-[#FF5400] truncate max-w-[180px]">
                       {note.targetUserEmail}
                     </span>
                     <WaterButton
@@ -1367,7 +1367,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                       </span>
                     )}
                     {selectedUser.plan === 'Pro' && (
-                      <span className="px-2 py-0.5 bg-indigo-50 text-[#4f46e5] border border-indigo-200 rounded-full text-[10px] font-black uppercase tracking-wider">
+                      <span className="px-2 py-0.5 bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35 rounded-full text-[10px] font-black uppercase tracking-wider">
                         Pro Tier
                       </span>
                     )}
@@ -1380,7 +1380,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                   <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-2 truncate">
                     <span className="text-slate-600 font-medium">{selectedUser.email}</span>
                     <span>•</span>
-                    <span className="text-[#4f46e5] font-semibold">{selectedUser.role}</span>
+                    <span className="text-[#FF5400] font-semibold">{selectedUser.role}</span>
                   </p>
                 </div>
               </div>
@@ -1410,7 +1410,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                     onClick={() => setDossierTab(tab.id as any)}
                     className={`flex items-center gap-1.5 px-3.5 py-2 font-bold text-xs rounded-t-xl transition-all cursor-pointer border-b-2 whitespace-nowrap ${
                       active 
-                        ? 'bg-white text-[#4f46e5] border-[#4f46e5] shadow-2xs' 
+                        ? 'bg-white text-[#FF5400] border-[#FF5400] shadow-2xs' 
                         : 'text-slate-500 hover:text-slate-800 border-transparent hover:bg-slate-100/60'
                     }`}
                   >
@@ -1460,7 +1460,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                     <div className="flex flex-wrap gap-1.5">
                       {(dossierData?.profile?.skills || selectedUser.skills || []).length > 0 ? (
                         (dossierData?.profile?.skills || selectedUser.skills || []).map((s: string) => (
-                          <span key={s} className="px-2.5 py-1 bg-indigo-50 border border-indigo-100 text-[#4f46e5] text-xs font-bold rounded-lg">
+                          <span key={s} className="px-2.5 py-1 bg-[#F9E2E1] border border-[#FF5400]/25 text-[#FF5400] text-xs font-bold rounded-lg">
                             {s}
                           </span>
                         ))
@@ -1487,7 +1487,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                   <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
                     <div className="flex items-center justify-between">
                       <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                        <MessageSquare className="w-3.5 h-3.5 text-[#4f46e5]" />
+                        <MessageSquare className="w-3.5 h-3.5 text-[#FF5400]" />
                         <span>Log Internal Admin Note</span>
                       </h4>
                       <div className="flex gap-1.5">
@@ -1498,7 +1498,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                             onClick={() => setNewNoteCategory(cat)}
                             className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
                               newNoteCategory === cat 
-                                ? 'bg-[#4f46e5] text-white' 
+                                ? 'bg-[#FF5400] text-white' 
                                 : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900'
                             }`}
                           >
@@ -1513,14 +1513,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                       value={newNoteText}
                       onChange={(e) => setNewNoteText(e.target.value)}
                       placeholder="Add interviewer notes, salary expectations, verification remarks, or moderation tags..."
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 resize-none shadow-2xs"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/10 resize-none shadow-2xs"
                     />
 
                     <div className="flex justify-end">
                       <WaterButton
                         onClick={() => handleAddNote(selectedUser.email)}
                         disabled={isSubmittingNote || !newNoteText.trim()}
-                        className="px-4 py-2 bg-[#4f46e5] hover:bg-[#4338ca] disabled:opacity-50 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 cursor-pointer transition-all shadow-xs"
+                        className="px-4 py-2 bg-[#FF5400] hover:bg-[#e04800] disabled:opacity-50 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 cursor-pointer transition-all shadow-xs"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>{isSubmittingNote ? 'Saving...' : 'Save Note'}</span>
@@ -1539,7 +1539,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                         {dossierData.notes.map((note) => (
                           <div key={note.id} className="p-3.5 bg-white border border-slate-200 rounded-xl space-y-2 shadow-2xs">
                             <div className="flex items-center justify-between">
-                              <span className="px-2 py-0.5 rounded bg-indigo-50 border border-indigo-100 text-[#4f46e5] text-[10px] font-bold">
+                              <span className="px-2 py-0.5 rounded bg-[#F9E2E1] border border-[#FF5400]/25 text-[#FF5400] text-[10px] font-bold">
                                 {note.category}
                               </span>
                               <div className="flex items-center gap-3">
@@ -1596,7 +1596,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                               <td className="py-2.5 px-4 text-slate-600">{app.company}</td>
                               <td className="py-2.5 px-4 text-slate-400">{app.applied_date}</td>
                               <td className="py-2.5 px-4">
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-[#4f46e5] border border-indigo-100">
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/25">
                                   {app.status || 'Applied'}
                                 </span>
                               </td>
@@ -1644,7 +1644,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                 <div className="space-y-5">
                   {/* Plan Promotion */}
                   <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-2.5">
-                    <h3 className="text-xs font-black uppercase text-indigo-700 tracking-wider flex items-center gap-1.5">
+                    <h3 className="text-xs font-black uppercase text-[#FF5400] tracking-wider flex items-center gap-1.5">
                       <Crown className="w-4 h-4 text-amber-500" />
                       Plan Tier Assignment
                     </h3>
@@ -1665,7 +1665,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                         onClick={() => handlePlanChange(selectedUser, 'Pro')}
                         disabled={selectedUser.plan === 'Pro'}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                          selectedUser.plan === 'Pro' ? 'bg-[#4f46e5] text-white cursor-default shadow-xs' : 'bg-indigo-50 hover:bg-[#4f46e5] hover:text-white text-[#4f46e5] border border-indigo-200'
+                          selectedUser.plan === 'Pro' ? 'bg-[#FF5400] text-white cursor-default shadow-xs' : 'bg-[#F9E2E1] hover:bg-[#FF5400] hover:text-white text-[#FF5400] border border-[#FF5400]/35'
                         }`}
                       >
                         ⚡ Job Hunter Pro (₹499)

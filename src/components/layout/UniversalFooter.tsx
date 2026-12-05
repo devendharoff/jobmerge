@@ -19,15 +19,15 @@ export function UniversalFooter({
       blurb="Simplifying the job search by aggregating the world's best opportunities into one powerful interface."
       tagline="Craft your resume, ship your portfolio, and land your next role."
       preset="jobmerge"
-      palette={{ background: "#F8F7FF", ink: "#111827", accent: "#4f46e5" }}
-      className="border-t border-[#E8E8F3]"
+      palette={{ background: "#FF5400", ink: "#EBEAE6", accent: "#000000" }}
+      className="border-t border-black/10"
       columns={[
         {
           title: "Product",
           links: [
             { label: "Resume", href: "/resume" },
             { label: "Portfolio", href: "/portfolios" },
-            { label: "Rate Me", href: "/rate-me" },
+            { label: "README", href: "/readme" },
             { label: "AutoPlay", href: "/auto-apply" },
           ],
         },
@@ -35,7 +35,7 @@ export function UniversalFooter({
           title: "Explore",
           links: [
             { label: "Job Search", href: "/job-search" },
-            { label: "README Studio", href: "/readme" },
+            { label: "Home", href: "/" },
             ...(onOpenEmployers ? [{ label: "For Employers", onClick: onOpenEmployers }] : []),
             ...(onOpenSecurity ? [{ label: "Security Shield", onClick: onOpenSecurity }] : []),
           ],
@@ -64,9 +64,9 @@ export function UniversalFooter({
           href: "/portfolios",
         },
         {
-          label: "Check Resume Score",
+          label: "Build GitHub README",
           icon: "bolt",
-          href: "/rate-me",
+          href: "/readme",
         },
       ]}
     />

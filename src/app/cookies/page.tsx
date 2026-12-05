@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import type { Metadata } from 'next';
 import LegalLayout from '@/components/legal/LegalLayout';
 import { Lock, Cookie, ShieldCheck, Check, Settings2, HelpCircle } from 'lucide-react';
@@ -138,10 +138,10 @@ export default function CookiePolicyPage() {
             You can modify your browser settings to refuse or delete cookies. However, please note that disabling essential cookies will prevent you from signing in or saving resume drafts.
           </p>
           <ul className="list-disc pl-5 space-y-1 text-gray-600 text-xs sm:text-sm">
-            <li><a href="https://support.google.com/chrome/answer/95647" target="_blank" rel="noopener noreferrer" className="text-indigo-600 font-semibold hover:underline">Google Chrome Cookie Settings</a></li>
-            <li><a href="https://support.mozilla.org/en-US/kb/enhanced-tracking-protection-firefox-desktop" target="_blank" rel="noopener noreferrer" className="text-indigo-600 font-semibold hover:underline">Mozilla Firefox Cookie Settings</a></li>
-            <li><a href="https://support.apple.com/guide/safari/manage-cookies-sfri11471/mac" target="_blank" rel="noopener noreferrer" className="text-indigo-600 font-semibold hover:underline">Apple Safari Cookie Settings</a></li>
-            <li><a href="https://support.microsoft.com/en-us/microsoft-edge/delete-cookies-in-microsoft-edge-63947406-40ac-c3b8-57b9-2a946a29ae09" target="_blank" rel="noopener noreferrer" className="text-indigo-600 font-semibold hover:underline">Microsoft Edge Cookie Settings</a></li>
+            <li><a href="https://support.google.com/chrome/answer/95647" target="_blank" rel="noopener noreferrer" className="text-[#FF5400] font-semibold hover:underline">Google Chrome Cookie Settings</a></li>
+            <li><a href="https://support.mozilla.org/en-US/kb/enhanced-tracking-protection-firefox-desktop" target="_blank" rel="noopener noreferrer" className="text-[#FF5400] font-semibold hover:underline">Mozilla Firefox Cookie Settings</a></li>
+            <li><a href="https://support.apple.com/guide/safari/manage-cookies-sfri11471/mac" target="_blank" rel="noopener noreferrer" className="text-[#FF5400] font-semibold hover:underline">Apple Safari Cookie Settings</a></li>
+            <li><a href="https://support.microsoft.com/en-us/microsoft-edge/delete-cookies-in-microsoft-edge-63947406-40ac-c3b8-57b9-2a946a29ae09" target="_blank" rel="noopener noreferrer" className="text-[#FF5400] font-semibold hover:underline">Microsoft Edge Cookie Settings</a></li>
           </ul>
         </section>
 
@@ -152,8 +152,8 @@ export default function CookiePolicyPage() {
           </h2>
           <div className="p-4 bg-gray-50 border border-gray-200 rounded-xl space-y-1 text-xs">
             <p><strong>JobMerge Data Privacy Team</strong></p>
-            <p>Email: <a href="mailto:privacy@jobmerge.ai" className="text-indigo-600 hover:underline font-bold">privacy@jobmerge.ai</a></p>
-            <p>Support: <a href="mailto:support@jobmerge.ai" className="text-indigo-600 hover:underline font-bold">support@jobmerge.ai</a></p>
+            <p>Email: <a href="mailto:privacy@jobmerge.ai" className="text-[#FF5400] hover:underline font-bold">privacy@jobmerge.ai</a></p>
+            <p>Support: <a href="mailto:support@jobmerge.ai" className="text-[#FF5400] hover:underline font-bold">support@jobmerge.ai</a></p>
           </div>
         </section>
       </div>

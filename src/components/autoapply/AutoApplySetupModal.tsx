@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { 
   X, Check, Sparkles, MapPin, Briefcase, GraduationCap, 
   User, ShieldCheck, ChevronRight, ChevronLeft, ArrowRight, 
@@ -121,7 +121,7 @@ export default function AutoApplySetupModal({
         {/* Top Header */}
         <div className="px-4 py-3.5 sm:px-6 sm:py-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-slate-50 via-indigo-50/20 to-purple-50/20 shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 pr-2">
-            <div className="w-9 sm:w-10 h-9 sm:h-10 rounded-xl sm:rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/20 shrink-0">
+            <div className="w-9 sm:w-10 h-9 sm:h-10 rounded-xl sm:rounded-2xl bg-[#FF5400] text-white flex items-center justify-center shadow-md shadow-[#FF5400]/20 shrink-0">
               <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
@@ -148,12 +148,12 @@ export default function AutoApplySetupModal({
             onClick={() => setCurrentStep(1)}
             className={`py-2.5 sm:py-3 px-1.5 sm:px-3 text-center transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 border-b-2 -mb-px ${
               currentStep === 1
-                ? 'border-indigo-600 text-indigo-600 bg-white font-black'
+                ? 'border-[#FF5400] text-[#FF5400] bg-white font-black'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
             <span className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full text-[9px] sm:text-[10px] flex items-center justify-center font-bold shrink-0 ${
-              currentStep === 1 ? 'bg-indigo-600 text-white' : currentStep > 1 ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'
+              currentStep === 1 ? 'bg-[#FF5400] text-white' : currentStep > 1 ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'
             }`}>
               {currentStep > 1 ? '✓' : '1'}
             </span>
@@ -164,12 +164,12 @@ export default function AutoApplySetupModal({
             onClick={() => setCurrentStep(2)}
             className={`py-2.5 sm:py-3 px-1.5 sm:px-3 text-center transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 border-b-2 -mb-px ${
               currentStep === 2
-                ? 'border-indigo-600 text-indigo-600 bg-white font-black'
+                ? 'border-[#FF5400] text-[#FF5400] bg-white font-black'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
             <span className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full text-[9px] sm:text-[10px] flex items-center justify-center font-bold shrink-0 ${
-              currentStep === 2 ? 'bg-indigo-600 text-white' : currentStep > 2 ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'
+              currentStep === 2 ? 'bg-[#FF5400] text-white' : currentStep > 2 ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'
             }`}>
               {currentStep > 2 ? '✓' : '2'}
             </span>
@@ -180,12 +180,12 @@ export default function AutoApplySetupModal({
             onClick={() => setCurrentStep(3)}
             className={`py-2.5 sm:py-3 px-1.5 sm:px-3 text-center transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 border-b-2 -mb-px ${
               currentStep === 3
-                ? 'border-indigo-600 text-indigo-600 bg-white font-black'
+                ? 'border-[#FF5400] text-[#FF5400] bg-white font-black'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
             <span className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full text-[9px] sm:text-[10px] flex items-center justify-center font-bold shrink-0 ${
-              currentStep === 3 ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'
+              currentStep === 3 ? 'bg-[#FF5400] text-white' : 'bg-slate-200 text-slate-600'
             }`}>
               3
             </span>
@@ -215,12 +215,12 @@ export default function AutoApplySetupModal({
                         onClick={() => onSelectPortal(portalKey)}
                         className={`p-3 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center justify-between space-y-2 relative ${
                           isSelected
-                            ? 'border-indigo-600 bg-indigo-50/50 ring-2 ring-indigo-600/20 shadow-xs'
+                            ? 'border-[#FF5400] bg-[#F9E2E1]/50 ring-2 ring-indigo-600/20 shadow-xs'
                             : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
                         }`}
                       >
                         {isSelected && (
-                          <div className="absolute top-2 right-2 w-3.5 h-3.5 bg-indigo-600 text-white rounded-full flex items-center justify-center text-[8px] font-black">
+                          <div className="absolute top-2 right-2 w-3.5 h-3.5 bg-[#FF5400] text-white rounded-full flex items-center justify-center text-[8px] font-black">
                             ✓
                           </div>
                         )}
@@ -248,7 +248,7 @@ export default function AutoApplySetupModal({
                   <label className="block font-black text-slate-900">Target Roles</label>
                   <span className="text-[11px] font-bold text-slate-400">{targetJobTitles.length} added</span>
                 </div>
-                <div className="min-h-[48px] p-2 bg-slate-50 border border-slate-200 rounded-2xl flex flex-wrap items-center gap-1.5 focus-within:bg-white focus-within:border-indigo-600 transition-colors">
+                <div className="min-h-[48px] p-2 bg-slate-50 border border-slate-200 rounded-2xl flex flex-wrap items-center gap-1.5 focus-within:bg-white focus-within:border-[#FF5400] transition-colors">
                   {targetJobTitles.map(t => (
                     <span key={t} className="px-2.5 py-1 bg-white border border-slate-200 text-slate-800 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs">
                       <span>{t}</span>
@@ -278,7 +278,7 @@ export default function AutoApplySetupModal({
                         key={s}
                         type="button"
                         onClick={() => onAddJobTitle(s)}
-                        className="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 text-[10px] font-bold transition-colors cursor-pointer"
+                        className="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-[#F9E2E1] hover:text-[#FF5400] text-slate-600 text-[10px] font-bold transition-colors cursor-pointer"
                       >
                         + {s}
                       </WaterButton>
@@ -296,7 +296,7 @@ export default function AutoApplySetupModal({
                   </label>
                   <span className="text-[11px] font-bold text-slate-400">{targetLocations.length} added</span>
                 </div>
-                <div className="min-h-[48px] p-2 bg-slate-50 border border-slate-200 rounded-2xl flex flex-wrap items-center gap-1.5 focus-within:bg-white focus-within:border-indigo-600 transition-colors">
+                <div className="min-h-[48px] p-2 bg-slate-50 border border-slate-200 rounded-2xl flex flex-wrap items-center gap-1.5 focus-within:bg-white focus-within:border-[#FF5400] transition-colors">
                   {targetLocations.map(l => (
                     <span key={l} className="px-2.5 py-1 bg-white border border-slate-200 text-slate-800 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs">
                       <span>{l}</span>
@@ -326,7 +326,7 @@ export default function AutoApplySetupModal({
                         key={s}
                         type="button"
                         onClick={() => onAddLocation(s)}
-                        className="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 text-[10px] font-bold transition-colors cursor-pointer"
+                        className="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-[#F9E2E1] hover:text-[#FF5400] text-slate-600 text-[10px] font-bold transition-colors cursor-pointer"
                       >
                         + {s}
                       </WaterButton>
@@ -357,7 +357,7 @@ export default function AutoApplySetupModal({
                       type="button"
                       onClick={onToggleEasyApply}
                       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                        easyApplyOnly ? 'bg-indigo-600' : 'bg-slate-200'
+                        easyApplyOnly ? 'bg-[#FF5400]' : 'bg-slate-200'
                       }`}
                     >
                       <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
@@ -387,7 +387,7 @@ export default function AutoApplySetupModal({
                     onClick={() => onUpdatePersona({ resumeStrategy: 'single_master' })}
                     className={`p-4 rounded-2xl border-2 transition-all cursor-pointer relative ${
                       persona.resumeStrategy === 'single_master'
-                        ? 'border-indigo-600 bg-indigo-50/50 shadow-md ring-2 ring-indigo-600/10'
+                        ? 'border-[#FF5400] bg-[#F9E2E1]/50 shadow-md ring-2 ring-indigo-600/10'
                         : 'border-slate-200 bg-white hover:border-slate-300'
                     }`}
                   >
@@ -396,11 +396,11 @@ export default function AutoApplySetupModal({
                         Category 1
                       </span>
                       {persona.resumeStrategy === 'single_master' && (
-                        <CheckCircle2 className="w-5 h-5 text-indigo-600" />
+                        <CheckCircle2 className="w-5 h-5 text-[#FF5400]" />
                       )}
                     </div>
                     <div className="flex items-center gap-2 mb-1">
-                      <FileText className="w-4 h-4 text-indigo-600 shrink-0" />
+                      <FileText className="w-4 h-4 text-[#FF5400] shrink-0" />
                       <h4 className="font-black text-slate-900 text-sm">Single Master Resume</h4>
                     </div>
                     <p className="text-xs text-slate-500 leading-relaxed">
@@ -413,20 +413,20 @@ export default function AutoApplySetupModal({
                     onClick={() => onUpdatePersona({ resumeStrategy: 'tailored_per_job' })}
                     className={`p-4 rounded-2xl border-2 transition-all cursor-pointer relative ${
                       persona.resumeStrategy === 'tailored_per_job'
-                        ? 'border-indigo-600 bg-indigo-50/50 shadow-md ring-2 ring-indigo-600/10'
+                        ? 'border-[#FF5400] bg-[#F9E2E1]/50 shadow-md ring-2 ring-indigo-600/10'
                         : 'border-slate-200 bg-white hover:border-slate-300'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 flex items-center gap-1 font-bold">
-                        <Sparkles className="w-3 h-3 text-indigo-600" /> Category 2 (AI Powered)
+                      <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#F9E2E1] text-[#FF5400] flex items-center gap-1 font-bold">
+                        <Sparkles className="w-3 h-3 text-[#FF5400]" /> Category 2 (AI Powered)
                       </span>
                       {persona.resumeStrategy === 'tailored_per_job' && (
-                        <CheckCircle2 className="w-5 h-5 text-indigo-600" />
+                        <CheckCircle2 className="w-5 h-5 text-[#FF5400]" />
                       )}
                     </div>
                     <div className="flex items-center gap-2 mb-1">
-                      <Sparkles className="w-4 h-4 text-indigo-600 shrink-0" />
+                      <Sparkles className="w-4 h-4 text-[#FF5400] shrink-0" />
                       <h4 className="font-black text-slate-900 text-sm">Tailored Resume Per Job</h4>
                     </div>
                     <p className="text-xs text-slate-500 leading-relaxed">
@@ -436,9 +436,9 @@ export default function AutoApplySetupModal({
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-indigo-50/50 border border-indigo-150 space-y-4">
+              <div className="p-5 rounded-2xl bg-[#F9E2E1]/50 border border-indigo-150 space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase text-indigo-700 tracking-wider">
+                  <span className="text-[10px] font-black uppercase text-[#FF5400] tracking-wider">
                     {persona.resumeStrategy === 'tailored_per_job' ? 'Base ATS Template For Tailoring' : 'Selected ATS Template Style'}
                   </span>
                   <span className="text-[9px] font-black uppercase text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
@@ -458,7 +458,7 @@ export default function AutoApplySetupModal({
                     <p className="font-black text-slate-900 text-sm leading-tight">
                       {activeTemplate.name} ({activeTemplate.badge})
                     </p>
-                    <p className="text-xs font-bold text-indigo-600 mt-0.5">
+                    <p className="text-xs font-bold text-[#FF5400] mt-0.5">
                       {activeTemplate.tagline}
                     </p>
                     <p className="text-[11px] text-slate-400 mt-1">
@@ -477,7 +477,7 @@ export default function AutoApplySetupModal({
                   <WaterButton
                     type="button"
                     onClick={onOpenTemplateModal}
-                    className="px-3.5 py-2 bg-white hover:bg-slate-50 text-indigo-600 border border-indigo-200 rounded-xl text-xs font-black cursor-pointer shadow-2xs"
+                    className="px-3.5 py-2 bg-white hover:bg-slate-50 text-[#FF5400] border border-[#FF5400]/35 rounded-xl text-xs font-black cursor-pointer shadow-2xs"
                   >
                     Change ATS Style
                   </WaterButton>
@@ -492,7 +492,7 @@ export default function AutoApplySetupModal({
                       ? 'Base Resume for Tailoring / Fallback'
                       : 'Master Resume for All Jobs'}
                   </label>
-                  <label className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 transition-colors cursor-pointer flex items-center gap-1">
+                  <label className="text-[11px] font-bold text-[#FF5400] hover:text-black transition-colors cursor-pointer flex items-center gap-1">
                     <Upload className="w-3 h-3" />
                     <span>{isExtractingModalFile ? 'Extracting...' : 'Upload New File'}</span>
                     <input
@@ -513,7 +513,7 @@ export default function AutoApplySetupModal({
                   value={persona.targetResumeName}
                   onChange={(e) => onUpdatePersona({ targetResumeName: e.target.value, resumeFilename: e.target.value })}
                   placeholder="e.g. Candidate_Resume.pdf"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-600 text-base sm:text-xs"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900 focus:bg-white focus:outline-none focus:border-[#FF5400] text-base sm:text-xs"
                 />
 
                 {modalExtractNotice && (
@@ -584,7 +584,7 @@ export default function AutoApplySetupModal({
                         }}
                         className={`p-3 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center gap-1 ${
                           isSelected
-                            ? 'border-indigo-600 bg-indigo-50/60 shadow-xs ring-2 ring-indigo-600/20 font-black'
+                            ? 'border-[#FF5400] bg-[#F9E2E1]/60 shadow-xs ring-2 ring-indigo-600/20 font-black'
                             : 'border-slate-200 bg-white hover:bg-slate-50'
                         }`}
                       >
@@ -684,7 +684,7 @@ export default function AutoApplySetupModal({
             ) : (
               <WaterButton
                 onClick={handleFinalStart}
-                className="h-11 px-5 sm:px-7 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs sm:text-sm flex items-center gap-2 shadow-md shadow-indigo-600/30 active:scale-95 transition-all cursor-pointer"
+                className="h-11 px-5 sm:px-7 rounded-xl bg-[#FF5400] hover:bg-black text-white font-black text-xs sm:text-sm flex items-center gap-2 shadow-md shadow-[#FF5400]/30 active:scale-95 transition-all cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5 fill-white shrink-0" />
                 <span className="truncate">Confirm & Launch</span>

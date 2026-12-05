@@ -11,6 +11,14 @@
   --color-gray-150: #e2e8f0;
 }
 
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+}
+
 @layer utilities {
   .animate-spin-slow {
     animation: spin 12s linear infinite;
@@ -28,18 +36,18 @@
     animation: radar-sweep 4s linear infinite;
   }
   .bg-grid-pattern {
-    background-image: radial-gradient(rgba(79, 70, 229, 0.08) 1.2px, transparent 1.2px);
+    background-image: radial-gradient(rgba(255, 84, 0, 0.1) 1.2px, transparent 1.2px);
     background-size: 24px 24px;
   }
   .bg-dot-pattern {
-    background-image: radial-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px);
     background-size: 16px 16px;
   }
   .shadow-premium {
-    box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.02), 0 1px 3px 0 rgba(0, 0, 0, 0.01), 0 20px 40px -12px rgba(79, 70, 229, 0.06);
+    box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.03), 0 1px 3px 0 rgba(0, 0, 0, 0.02), 0 20px 40px -12px rgba(255, 84, 0, 0.08);
   }
   .shadow-glow-indigo {
-    box-shadow: 0 0 25px 3px rgba(79, 70, 229, 0.12);
+    box-shadow: 0 0 25px 3px rgba(255, 84, 0, 0.16);
   }
   .glass-panel {
     background: rgba(255, 255, 255, 0.85);
@@ -61,7 +69,7 @@
   }
   .hover-lift:hover {
     transform: translateY(-3px);
-    box-shadow: 0 14px 30px -8px rgba(79, 70, 229, 0.15);
+    box-shadow: 0 14px 30px -8px rgba(255, 84, 0, 0.18);
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;

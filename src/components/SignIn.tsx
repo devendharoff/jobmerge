@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Sparkles, Mail, Lock, Eye, EyeOff, ArrowRight, Sun } from 'lucide-react';
 import { ActiveScreen } from '../types';
 import { WaterButton } from './ui/WaterButton';
@@ -44,10 +44,10 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
   return (
     <div className="min-h-screen bg-[#f8f9fa] flex font-sans animate-fade-in">
       {/* Left Illustrative Column */}
-      <div className="hidden lg:flex lg:w-1/2 bg-[#3f37c9] text-white p-16 flex-col justify-between relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-1/2 bg-[#e04800] text-white p-16 flex-col justify-between relative overflow-hidden">
         {/* Decorative background visual ambient elements */}
         <div className="absolute top-0 right-0 w-[450px] h-[450px] bg-white/10 rounded-full blur-[140px] -mr-40 -mt-40"></div>
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-[#4f46e5]/50 rounded-full blur-[120px] -ml-20 -mb-20"></div>
+        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-[#FF5400]/50 rounded-full blur-[120px] -ml-20 -mb-20"></div>
 
         {/* Branding header */}
         <WaterButton 
@@ -120,7 +120,7 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
               Don't have an account?{' '}
               <WaterButton 
                 onClick={() => onNavigate('SignUp')} 
-                className="text-[#4f46e5] font-black hover:underline cursor-pointer uppercase tracking-wider animate-pulse"
+                className="text-[#FF5400] font-black hover:underline cursor-pointer uppercase tracking-wider animate-pulse"
                 id="btn-signup-redirect"
               >
                 Sign up free
@@ -130,7 +130,7 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
               System Administrator?{' '}
               <WaterButton 
                 onClick={() => onNavigate('AdminSignIn')} 
-                className="text-indigo-600 font-black hover:underline cursor-pointer uppercase tracking-wider"
+                className="text-[#FF5400] font-black hover:underline cursor-pointer uppercase tracking-wider"
               >
                 Admin Gateway
               </WaterButton>
@@ -206,7 +206,7 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-gray-50/50 border border-gray-100 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:bg-white transition-all shadow-inner"
+                  className="w-full pl-10 pr-4 py-2.5 bg-gray-50/50 border border-gray-100 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30 focus:bg-white transition-all shadow-inner"
                   placeholder="name@company.com"
                   required
                   id="login-email-input"
@@ -217,7 +217,7 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
             <div className="space-y-1.5">
               <div className="flex justify-between items-center">
                 <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Password</label>
-                <a href="#" className="text-[10px] font-bold text-[#4f46e5] hover:underline uppercase tracking-wider">Forgot?</a>
+                <a href="#" className="text-[10px] font-bold text-[#FF5400] hover:underline uppercase tracking-wider">Forgot?</a>
               </div>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
@@ -227,7 +227,7 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-10 py-2.5 bg-gray-50/50 border border-gray-100 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:bg-white transition-all shadow-inner"
+                  className="w-full pl-10 pr-10 py-2.5 bg-gray-50/50 border border-gray-100 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30 focus:bg-white transition-all shadow-inner"
                   placeholder="••••••••"
                   required
                   id="login-password-input"
@@ -248,7 +248,7 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
                 name="remember-me" 
                 type="checkbox" 
                 defaultChecked 
-                className="h-4 w-4 text-[#3f37c9] focus:ring-[#4f46e5]/10 border-gray-200 rounded cursor-pointer"
+                className="h-4 w-4 text-[#e04800] focus:ring-[#FF5400]/10 border-gray-200 rounded cursor-pointer"
               />
               <label htmlFor="remember-me" className="ml-2 block text-[9px] font-black text-gray-400 uppercase tracking-widest cursor-pointer">
                 Keep me signed in
@@ -258,7 +258,7 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
             <WaterButton 
               type="submit"
               disabled={isLoading}
-              className="w-full py-3.5 bg-[#3f37c9] hover:bg-[#4f46e5] text-white rounded-xl font-bold text-xs hover:shadow-lg hover:shadow-[#4f46e5]/15 transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 active:scale-98"
+              className="w-full py-3.5 bg-[#e04800] hover:bg-[#FF5400] text-white rounded-xl font-bold text-xs hover:shadow-lg hover:shadow-[#FF5400]/15 transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 active:scale-98"
               id="login-submit-btn"
             >
               {isLoading ? (
@@ -273,8 +273,8 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
           </form>
 
           {/* Quick Demo Helper */}
-          <div className="bg-[#4f46e5]/5 border border-[#4f46e5]/10 p-4 rounded-2xl flex items-start gap-3">
-            <Sun className="w-5 h-5 text-[#4f46e5] shrink-0 mt-0.5" />
+          <div className="bg-[#FF5400]/5 border border-[#FF5400]/10 p-4 rounded-2xl flex items-start gap-3">
+            <Sun className="w-5 h-5 text-[#FF5400] shrink-0 mt-0.5" />
             <div className="space-y-1 text-left">
               <p className="text-xs font-black text-gray-700 uppercase tracking-wider">Quick Demo Access</p>
               <p className="text-[10px] text-gray-500 font-bold leading-relaxed">

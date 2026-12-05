@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { 
   User, Mail, Phone, MapPin, Globe, Linkedin, Github, Briefcase, Award, 
   Sparkles, Check, Save, Plus, Trash2, ShieldCheck, Zap, CreditCard, RefreshCw, ChevronRight, Lock, Camera
@@ -132,7 +132,7 @@ export default function UserProfileManager({
       
       {/* Header Profile Card Hero */}
       <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#F9E2E1]0/10 rounded-full blur-3xl pointer-events-none"></div>
         
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative z-10">
           <div className="flex items-center gap-4 sm:gap-6">
@@ -140,13 +140,13 @@ export default function UserProfileManager({
               <img 
                 src={userProfile.avatarUrl || 'https://lh3.googleusercontent.com/aida-public/AB6AXuDygoxBzgjRmZYQ4uIK-GWpjX_FRMByJYrQaV21iuO5-rVvqyFlrzVyxl_a1Vcm27q1W7sFuhkMlLVR0tTqYVJoQ_mPM9ClMRvetN0pCsTVbfoPUpak2f47mmUgJszUtvyU7xBedtbLVrFoIn914KkawqLINIJSkVz9Ued9DSm94XU2wea25YULzaNxYy7taAF-ScbG7PpLXXO0ds-Nvkdy27DQk0fsT8Ms7bQZIsO0Q25v5WbYfdSQB_bKWY4CWlCAwVzoiGXYg3RJ'} 
                 alt={name} 
-                className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl object-cover border-2 border-indigo-400/40 shadow-2xl"
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl object-cover border-2 border-[#FF5400]/70/40 shadow-2xl"
               />
               <label 
                 title="Upload Photo (Max 3MB, JPG/PNG/WebP)"
                 className="absolute inset-0 bg-slate-900/60 rounded-3xl opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center cursor-pointer transition-all duration-200 backdrop-blur-[2px] text-white text-[11px] font-medium"
               >
-                <Camera className="w-5 h-5 mb-0.5 text-indigo-300" />
+                <Camera className="w-5 h-5 mb-0.5 text-[#ffb399]" />
                 <span>Upload</span>
                 <input 
                   type="file" 
@@ -165,16 +165,16 @@ export default function UserProfileManager({
                 <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-display text-white">{name}</h1>
                 <span className={`px-3 py-1 text-[10px] font-black rounded-full uppercase tracking-wider border ${
                   plan === 'Accelerator' 
-                    ? 'bg-purple-500/20 text-purple-200 border-purple-400/30' 
+                    ? 'bg-[#F9E2E1]0/20 text-purple-200 border-purple-400/30' 
                     : plan === 'Pro' 
-                    ? 'bg-indigo-500/20 text-indigo-200 border-indigo-400/30' 
+                    ? 'bg-[#F9E2E1]0/20 text-indigo-200 border-[#FF5400]/70/30' 
                     : 'bg-white/10 text-gray-200 border-white/20'
                 }`}>
                   {plan === 'Accelerator' ? 'VIP Accelerator' : plan === 'Pro' ? 'Job Hunter Pro' : 'Free Starter'}
                 </span>
               </div>
               <p className="text-sm font-semibold text-indigo-200 flex items-center gap-2">
-                <Briefcase className="w-4 h-4 text-indigo-400" />
+                <Briefcase className="w-4 h-4 text-[#FF5400]" />
                 <span>{role} • {location}</span>
               </p>
               <p className="text-xs text-gray-400 font-medium">{email}</p>
@@ -195,7 +195,7 @@ export default function UserProfileManager({
             <WaterButton
               onClick={handleSaveProfile}
               disabled={isSaving}
-              className="px-6 py-2.5 bg-[#4f46e5] hover:bg-[#3f37c9] text-white font-extrabold text-xs rounded-2xl shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
+              className="px-6 py-2.5 bg-[#FF5400] hover:bg-[#e04800] text-white font-extrabold text-xs rounded-2xl shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
             >
               {isSaving ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               <span>{isSaving ? 'Saving Changes...' : 'Save Profile Changes'}</span>
@@ -246,7 +246,7 @@ export default function UserProfileManager({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-gray-700">Full Name</label>
-                <div className="flex items-center gap-2.5 bg-gray-50 border border-gray-200 rounded-2xl px-3.5 py-2.5 focus-within:bg-white focus-within:border-[#4f46e5]">
+                <div className="flex items-center gap-2.5 bg-gray-50 border border-gray-200 rounded-2xl px-3.5 py-2.5 focus-within:bg-white focus-within:border-[#FF5400]">
                   <User className="w-4 h-4 text-gray-400" />
                   <input 
                     type="text" 
@@ -259,7 +259,7 @@ export default function UserProfileManager({
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-gray-700">Job Title / Target Role</label>
-                <div className="flex items-center gap-2.5 bg-gray-50 border border-gray-200 rounded-2xl px-3.5 py-2.5 focus-within:bg-white focus-within:border-[#4f46e5]">
+                <div className="flex items-center gap-2.5 bg-gray-50 border border-gray-200 rounded-2xl px-3.5 py-2.5 focus-within:bg-white focus-within:border-[#FF5400]">
                   <Briefcase className="w-4 h-4 text-gray-400" />
                   <input 
                     type="text" 
@@ -285,7 +285,7 @@ export default function UserProfileManager({
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-gray-700">Phone Number</label>
-                <div className="flex items-center gap-2.5 bg-gray-50 border border-gray-200 rounded-2xl px-3.5 py-2.5 focus-within:bg-white focus-within:border-[#4f46e5]">
+                <div className="flex items-center gap-2.5 bg-gray-50 border border-gray-200 rounded-2xl px-3.5 py-2.5 focus-within:bg-white focus-within:border-[#FF5400]">
                   <Phone className="w-4 h-4 text-gray-400" />
                   <input 
                     type="text" 
@@ -299,7 +299,7 @@ export default function UserProfileManager({
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-gray-700">Location</label>
-                <div className="flex items-center gap-2.5 bg-gray-50 border border-gray-200 rounded-2xl px-3.5 py-2.5 focus-within:bg-white focus-within:border-[#4f46e5]">
+                <div className="flex items-center gap-2.5 bg-gray-50 border border-gray-200 rounded-2xl px-3.5 py-2.5 focus-within:bg-white focus-within:border-[#FF5400]">
                   <MapPin className="w-4 h-4 text-gray-400" />
                   <input 
                     type="text" 
@@ -313,7 +313,7 @@ export default function UserProfileManager({
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-gray-700">LinkedIn Profile URL</label>
-                <div className="flex items-center gap-2.5 bg-gray-50 border border-gray-200 rounded-2xl px-3.5 py-2.5 focus-within:bg-white focus-within:border-[#4f46e5]">
+                <div className="flex items-center gap-2.5 bg-gray-50 border border-gray-200 rounded-2xl px-3.5 py-2.5 focus-within:bg-white focus-within:border-[#FF5400]">
                   <Linkedin className="w-4 h-4 text-[#0a66c2]" />
                   <input 
                     type="text" 
@@ -327,7 +327,7 @@ export default function UserProfileManager({
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-gray-700">GitHub Profile URL</label>
-                <div className="flex items-center gap-2.5 bg-gray-50 border border-gray-200 rounded-2xl px-3.5 py-2.5 focus-within:bg-white focus-within:border-[#4f46e5]">
+                <div className="flex items-center gap-2.5 bg-gray-50 border border-gray-200 rounded-2xl px-3.5 py-2.5 focus-within:bg-white focus-within:border-[#FF5400]">
                   <Github className="w-4 h-4 text-gray-800" />
                   <input 
                     type="text" 
@@ -341,8 +341,8 @@ export default function UserProfileManager({
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-gray-700">Portfolio Website</label>
-                <div className="flex items-center gap-2.5 bg-gray-50 border border-gray-200 rounded-2xl px-3.5 py-2.5 focus-within:bg-white focus-within:border-[#4f46e5]">
-                  <Globe className="w-4 h-4 text-[#4f46e5]" />
+                <div className="flex items-center gap-2.5 bg-gray-50 border border-gray-200 rounded-2xl px-3.5 py-2.5 focus-within:bg-white focus-within:border-[#FF5400]">
+                  <Globe className="w-4 h-4 text-[#FF5400]" />
                   <input 
                     type="text" 
                     value={portfolio} 
@@ -373,7 +373,7 @@ export default function UserProfileManager({
                   max={40}
                   value={experienceYears} 
                   onChange={(e) => setExperienceYears(parseInt(e.target.value, 10) || 0)} 
-                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#4f46e5] text-gray-900" 
+                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#FF5400] text-gray-900" 
                 />
               </div>
 
@@ -383,7 +383,7 @@ export default function UserProfileManager({
                   type="text" 
                   value={desiredSalary} 
                   onChange={(e) => setDesiredSalary(e.target.value)} 
-                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#4f46e5] text-gray-900" 
+                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#FF5400] text-gray-900" 
                 />
               </div>
             </div>
@@ -395,7 +395,7 @@ export default function UserProfileManager({
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
                 placeholder="Write a brief overview of your background, technical achievements, and career goals..."
-                className="w-full bg-gray-50 border border-gray-200 rounded-2xl p-4 text-xs font-semibold focus:outline-none focus:border-[#4f46e5] text-gray-900 leading-relaxed"
+                className="w-full bg-gray-50 border border-gray-200 rounded-2xl p-4 text-xs font-semibold focus:outline-none focus:border-[#FF5400] text-gray-900 leading-relaxed"
               />
             </div>
           </div>
@@ -419,11 +419,11 @@ export default function UserProfileManager({
                 placeholder="Add custom skill (e.g. Docker, GraphQL, Kubernetes)..." 
                 value={newSkillInput}
                 onChange={(e) => setNewSkillInput(e.target.value)}
-                className="flex-1 bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#4f46e5] text-gray-900"
+                className="flex-1 bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#FF5400] text-gray-900"
               />
               <WaterButton
                 type="submit"
-                className="px-5 py-2.5 bg-[#4f46e5] hover:bg-[#3f37c9] text-white font-extrabold text-xs rounded-2xl flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="px-5 py-2.5 bg-[#FF5400] hover:bg-[#e04800] text-white font-extrabold text-xs rounded-2xl flex items-center gap-1.5 cursor-pointer shadow-xs"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Skill</span>
@@ -437,13 +437,13 @@ export default function UserProfileManager({
                 {skills.map((skill) => (
                   <span 
                     key={skill}
-                    className="px-3.5 py-1.5 bg-indigo-50 border border-indigo-200 text-[#4f46e5] font-black text-xs rounded-2xl flex items-center gap-2 shadow-xs group"
+                    className="px-3.5 py-1.5 bg-[#F9E2E1] border border-[#FF5400]/35 text-[#FF5400] font-black text-xs rounded-2xl flex items-center gap-2 shadow-xs group"
                   >
                     <span>{skill}</span>
                     <WaterButton 
                       type="button" 
                       onClick={() => handleRemoveSkill(skill)}
-                      className="text-indigo-400 hover:text-red-600 transition-colors cursor-pointer"
+                      className="text-[#FF5400] hover:text-red-600 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </WaterButton>
@@ -461,7 +461,7 @@ export default function UserProfileManager({
                     key={preset}
                     type="button"
                     onClick={() => handleAddSkill(preset)}
-                    className="px-3 py-1.5 bg-gray-50 hover:bg-indigo-50 border border-gray-200 hover:border-indigo-200 text-gray-700 hover:text-[#4f46e5] font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1"
+                    className="px-3 py-1.5 bg-gray-50 hover:bg-[#F9E2E1] border border-gray-200 hover:border-[#FF5400]/35 text-gray-700 hover:text-[#FF5400] font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1"
                   >
                     <Plus className="w-3 h-3" />
                     <span>{preset}</span>
@@ -482,7 +482,7 @@ export default function UserProfileManager({
               </div>
               <WaterButton
                 onClick={onOpenPricing}
-                className="px-5 py-2.5 bg-[#4f46e5] hover:bg-[#3f37c9] text-white font-extrabold text-xs rounded-2xl shadow-md cursor-pointer flex items-center gap-2"
+                className="px-5 py-2.5 bg-[#FF5400] hover:bg-[#e04800] text-white font-extrabold text-xs rounded-2xl shadow-md cursor-pointer flex items-center gap-2"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>{plan === 'Free' ? 'Upgrade to Pro' : 'Change Plan'}</span>
@@ -493,7 +493,7 @@ export default function UserProfileManager({
             <div className="p-6 bg-gradient-to-r from-indigo-50 via-purple-50 to-indigo-100 border border-indigo-150 rounded-3xl space-y-4 shadow-xs">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-black uppercase text-indigo-700 tracking-wider">Active Plan</span>
+                  <span className="text-xs font-black uppercase text-[#FF5400] tracking-wider">Active Plan</span>
                   <h3 className="text-xl font-extrabold text-gray-900 font-display mt-0.5">
                     {plan === 'Accelerator' ? 'Career Accelerator (VIP Executive)' : plan === 'Pro' ? 'Job Hunter Pro' : 'Free Starter'}
                   </h3>
@@ -521,7 +521,7 @@ export default function UserProfileManager({
 
                 <div className="bg-white p-4 rounded-2xl border border-gray-200/80 space-y-1">
                   <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">🚀 Auto Applications</p>
-                  <p className="text-lg font-black text-indigo-700">
+                  <p className="text-lg font-black text-[#FF5400]">
                     {usage.autoAppliesUsed} / {limits.maxAutoApplies === Infinity ? '∞' : limits.maxAutoApplies}
                   </p>
                 </div>
@@ -544,7 +544,7 @@ export default function UserProfileManager({
                   <h4 className="text-xs font-bold text-gray-900">Anti-Bot Human Mode</h4>
                   <p className="text-[11px] text-gray-500 font-semibold">Introduces natural human delays during Chrome bot form auto-filling.</p>
                 </div>
-                <input type="checkbox" defaultChecked className="w-4 h-4 text-[#4f46e5] rounded border-gray-300" />
+                <input type="checkbox" defaultChecked className="w-4 h-4 text-[#FF5400] rounded border-gray-300" />
               </div>
 
               <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200/80 flex items-center justify-between">
@@ -552,7 +552,7 @@ export default function UserProfileManager({
                   <h4 className="text-xs font-bold text-gray-900">Email Alerts on New Job Matches</h4>
                   <p className="text-[11px] text-gray-500 font-semibold">Receive instant alerts when positions with over 90% match score are posted.</p>
                 </div>
-                <input type="checkbox" defaultChecked className="w-4 h-4 text-[#4f46e5] rounded border-gray-300" />
+                <input type="checkbox" defaultChecked className="w-4 h-4 text-[#FF5400] rounded border-gray-300" />
               </div>
             </div>
           </div>

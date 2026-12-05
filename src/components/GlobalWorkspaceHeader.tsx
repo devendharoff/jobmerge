@@ -123,7 +123,7 @@ export default function GlobalWorkspaceHeader({
   }, [searchQuery]);
 
   return (
-    <header className={`w-full bg-white border-b border-[#E8E8F3] px-4 sm:px-6 lg:px-8 py-3.5 shrink-0 transition-colors z-30 select-none ${className}`}>
+    <header className={`w-full bg-[#EBEAE6]/95 backdrop-blur-md border-b border-black/10 px-4 sm:px-6 lg:px-8 py-3.5 shrink-0 transition-colors z-30 select-none ${className}`}>
       <div className="flex items-center justify-between gap-4">
         
         {/* ================================================================= */}
@@ -131,7 +131,7 @@ export default function GlobalWorkspaceHeader({
         {/* ================================================================= */}
         <div className="relative flex-1 max-w-xs sm:max-w-md lg:max-w-lg" ref={searchContainerRef}>
           <div className="relative flex items-center">
-            <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#5c5652] absolute left-3.5 pointer-events-none" />
             <input
               ref={searchInputRef}
               type="text"
@@ -139,10 +139,10 @@ export default function GlobalWorkspaceHeader({
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => setIsSearchFocused(true)}
               placeholder="Search jobs, skills, or tools..."
-              className="w-full bg-white border border-[#E8E8F3] focus:border-[#5538F5] focus:ring-2 focus:ring-[#5538F5]/10 rounded-full pl-9 pr-14 py-2 text-xs sm:text-sm text-[#111827] placeholder:text-[#94A3B8] outline-none transition-all shadow-2xs"
+              className="w-full bg-white border border-black/10 focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/15 rounded-full pl-9 pr-14 py-2 text-xs sm:text-sm text-black placeholder:text-[#5c5652] outline-none transition-all shadow-2xs"
             />
             <div className="absolute right-3 flex items-center pointer-events-none">
-              <kbd className="px-1.5 py-0.5 rounded text-[10px] font-semibold text-[#64748B] bg-slate-100 border border-slate-200/80">
+              <kbd className="px-1.5 py-0.5 rounded text-[10px] font-semibold text-black bg-[#EBEAE6] border border-black/10">
                 {isMac ? '⌘K' : 'Ctrl K'}
               </kbd>
             </div>
@@ -150,8 +150,8 @@ export default function GlobalWorkspaceHeader({
 
           {/* Quick Search / Command Palette Popover */}
           {isSearchFocused && (
-            <div className="absolute top-full left-0 mt-2 w-full bg-white border border-[#E8E8F3] rounded-2xl shadow-xl p-2 z-50 animate-in fade-in zoom-in-95 duration-100">
-              <div className="px-3 py-1.5 text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider">
+            <div className="absolute top-full left-0 mt-2 w-full bg-white border border-black/10 rounded-2xl shadow-xl p-2 z-50 animate-in fade-in zoom-in-95 duration-100">
+              <div className="px-3 py-1.5 text-[10px] font-bold text-[#5c5652] uppercase tracking-wider">
                 Quick Navigation
               </div>
               <div className="space-y-0.5 max-h-64 overflow-y-auto">
@@ -165,16 +165,16 @@ export default function GlobalWorkspaceHeader({
                         setSearchQuery('');
                         if (onNavigateTab) onNavigateTab(item.id);
                       }}
-                      className="w-full px-3 py-2 text-left rounded-xl hover:bg-[#F4F0FF] hover:text-[#5538F5] flex items-center gap-3 transition-colors cursor-pointer group"
+                      className="w-full px-3 py-2 text-left rounded-xl hover:bg-[#F9E2E1] hover:text-black flex items-center gap-3 transition-colors cursor-pointer group"
                     >
-                      <div className="p-1.5 rounded-lg bg-[#F3F0FF] text-[#5538F5] group-hover:bg-[#5538F5] group-hover:text-white transition-colors">
+                      <div className="p-1.5 rounded-lg bg-[#F9E2E1] text-[#FF5400] group-hover:bg-[#FF5400] group-hover:text-white transition-colors">
                         <Icon className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#111827] group-hover:text-[#5538F5] truncate">
+                        <p className="text-xs font-bold text-black group-hover:text-[#FF5400] truncate">
                           {item.label}
                         </p>
-                        <p className="text-[11px] text-[#64748B] truncate">
+                        <p className="text-[11px] text-[#5c5652] truncate">
                           {item.desc}
                         </p>
                       </div>
@@ -192,9 +192,9 @@ export default function GlobalWorkspaceHeader({
         <div className="flex items-center gap-3 sm:gap-4 shrink-0">
           
           {/* Career Workspace Status Indicator */}
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F0FDF4] border border-[#DCFCE7] shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
-            <span className="text-xs font-semibold text-[#1E293B] hidden sm:inline">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-black/10 shadow-2xs">
+            <span className="w-2 h-2 rounded-full bg-[#FF5400]" />
+            <span className="text-xs font-semibold text-black hidden sm:inline">
               Career Workspace
             </span>
           </div>
@@ -203,36 +203,36 @@ export default function GlobalWorkspaceHeader({
           <div className="relative" ref={notificationsRef}>
             <WaterButton
               onClick={() => setIsNotificationsOpen(prev => !prev)}
-              className="p-2 text-[#64748B] hover:text-[#111827] hover:bg-[#F8F8FC] rounded-full transition-colors relative cursor-pointer"
+              className="p-2 text-black/70 hover:text-black hover:bg-white rounded-full transition-colors relative cursor-pointer"
               title="Notifications"
               aria-label="View notifications"
             >
               <Bell className="w-4 h-4 stroke-[2.2]" />
               {hasActiveNotifications && (
-                <span className="w-2 h-2 rounded-full bg-rose-500 absolute top-1.5 right-1.5 ring-2 ring-white" />
+                <span className="w-2 h-2 rounded-full bg-[#FF5400] absolute top-1.5 right-1.5 ring-2 ring-[#EBEAE6]" />
               )}
             </WaterButton>
 
             {/* Notifications Dropdown Drawer */}
             {isNotificationsOpen && (
-              <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white border border-[#E8E8F3] rounded-2xl shadow-xl p-4 z-50 animate-in fade-in zoom-in-95 duration-100 space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-                  <span className="text-xs font-bold text-[#111827]">Notifications</span>
-                  <span className="text-[10px] font-bold text-[#5538F5] bg-[#F4F0FF] px-2 py-0.5 rounded-full">New</span>
+              <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white border border-black/10 rounded-2xl shadow-xl p-4 z-50 animate-in fade-in zoom-in-95 duration-100 space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-black/10">
+                  <span className="text-xs font-bold text-black">Notifications</span>
+                  <span className="text-[10px] font-bold text-white bg-[#FF5400] px-2 py-0.5 rounded-full">New</span>
                 </div>
                 <div className="space-y-2.5">
-                  <div className="p-2.5 rounded-xl bg-[#F8F7FF] border border-[#EBE6FD] flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                  <div className="p-2.5 rounded-xl bg-[#F9E2E1]/60 border border-[#FF5400]/25 flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-[#FF5400] shrink-0 mt-0.5" />
                     <div className="text-xs">
-                      <p className="font-bold text-[#111827]">Auto Apply Active</p>
-                      <p className="text-[#64748B] text-[11px] mt-0.5">Resume ATS signatures configured and ready.</p>
+                      <p className="font-bold text-black">Auto Apply Active</p>
+                      <p className="text-[#5c5652] text-[11px] mt-0.5">Resume ATS signatures configured and ready.</p>
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
-                    <Sparkles className="w-4 h-4 text-[#5538F5] shrink-0 mt-0.5" />
+                  <div className="p-2.5 rounded-xl bg-[#EBEAE6]/60 border border-black/10 flex items-start gap-2.5">
+                    <Sparkles className="w-4 h-4 text-[#FF5400] shrink-0 mt-0.5" />
                     <div className="text-xs">
-                      <p className="font-bold text-[#111827]">99 ATS Templates Ready</p>
-                      <p className="text-[#64748B] text-[11px] mt-0.5">Explore high-converting templates in Resume Studio.</p>
+                      <p className="font-bold text-black">99 ATS Templates Ready</p>
+                      <p className="text-[#5c5652] text-[11px] mt-0.5">Explore high-converting templates in Resume Studio.</p>
                     </div>
                   </div>
                 </div>
@@ -244,33 +244,33 @@ export default function GlobalWorkspaceHeader({
           <div className="relative" ref={dropdownRef}>
             <WaterButton
               onClick={() => setIsDropdownOpen(prev => !prev)}
-              className="flex items-center gap-1.5 p-0.5 rounded-full hover:ring-2 hover:ring-[#5538F5]/20 transition-all cursor-pointer"
+              className="flex items-center gap-1.5 p-0.5 rounded-full hover:ring-2 hover:ring-[#FF5400]/30 transition-all cursor-pointer"
               title="Account Menu"
             >
               {userProfile.avatarUrl ? (
                 <img
                   src={userProfile.avatarUrl}
                   alt={userProfile.name}
-                  className="w-8 h-8 rounded-full object-cover border border-[#E8E8F3] shrink-0"
+                  className="w-8 h-8 rounded-full object-cover border border-black/10 shrink-0"
                 />
               ) : (
-                <div className="w-8 h-8 rounded-full bg-[#5538F5] text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs">
+                <div className="w-8 h-8 rounded-full bg-black text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs">
                   {userInitial}
                 </div>
               )}
-              <ChevronDown className={`w-3.5 h-3.5 text-[#64748B] transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`w-3.5 h-3.5 text-[#5c5652] transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
             </WaterButton>
 
             {/* Profile Dropdown Menu */}
             {isDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-60 bg-white border border-[#E8E8F3] rounded-2xl shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
-                <div className="px-4 py-2.5 border-b border-gray-100">
-                  <p className="text-xs font-bold text-[#111827] truncate">{userProfile.name || 'Devender'}</p>
+              <div className="absolute right-0 mt-2 w-60 bg-white border border-black/10 rounded-2xl shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
+                <div className="px-4 py-2.5 border-b border-black/10">
+                  <p className="text-xs font-bold text-black truncate">{userProfile.name || 'Devender'}</p>
                   {userProfile.email && (
-                    <p className="text-[11px] text-[#64748B] truncate mt-0.5">{userProfile.email}</p>
+                    <p className="text-[11px] text-[#5c5652] truncate mt-0.5">{userProfile.email}</p>
                   )}
                   {userProfile.role && (
-                    <p className="text-[10px] font-semibold text-[#5538F5] mt-1">{userProfile.role}</p>
+                    <p className="text-[10px] font-semibold text-[#FF5400] mt-1">{userProfile.role}</p>
                   )}
                 </div>
 
@@ -281,9 +281,9 @@ export default function GlobalWorkspaceHeader({
                         setIsDropdownOpen(false);
                         onNavigateToProfile();
                       }}
-                      className="w-full px-4 py-2 text-left text-xs font-semibold text-[#111827] hover:bg-[#F8F7FF] hover:text-[#5538F5] flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-4 py-2 text-left text-xs font-semibold text-black hover:bg-[#F9E2E1] hover:text-[#FF5400] flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
-                      <User className="w-3.5 h-3.5 text-[#64748B]" />
+                      <User className="w-3.5 h-3.5 text-[#5c5652]" />
                       <span>Profile & Settings</span>
                     </WaterButton>
                   )}
@@ -294,9 +294,9 @@ export default function GlobalWorkspaceHeader({
                         setIsDropdownOpen(false);
                         onOpenPricing();
                       }}
-                      className="w-full px-4 py-2 text-left text-xs font-semibold text-[#111827] hover:bg-[#F8F7FF] hover:text-[#5538F5] flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-4 py-2 text-left text-xs font-semibold text-black hover:bg-[#F9E2E1] hover:text-[#FF5400] flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-[#5538F5]" />
+                      <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
                       <span>Plan & Billing</span>
                     </WaterButton>
                   )}
@@ -307,9 +307,9 @@ export default function GlobalWorkspaceHeader({
                         setIsDropdownOpen(false);
                         onLogout();
                       }}
-                      className="w-full px-4 py-2 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 transition-colors border-t border-gray-100 mt-1 cursor-pointer"
+                      className="w-full px-4 py-2 text-left text-xs font-semibold text-[#FF5400] hover:bg-[#F9E2E1] flex items-center gap-2.5 transition-colors border-t border-black/10 mt-1 cursor-pointer"
                     >
-                      <LogOut className="w-3.5 h-3.5 text-rose-500" />
+                      <LogOut className="w-3.5 h-3.5 text-[#FF5400]" />
                       <span>Sign Out</span>
                     </WaterButton>
                   )}

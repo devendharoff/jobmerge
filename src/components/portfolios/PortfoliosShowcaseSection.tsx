@@ -69,7 +69,7 @@ export function PortfoliosShowcaseSection({
       className={`py-20 transition-colors duration-200 relative overflow-hidden ${
         isDark
           ? 'bg-[#0a0d14] text-white border-y border-slate-800'
-          : 'bg-[#f8f9fa] text-slate-900 border-b border-gray-100'
+          : 'bg-[#EBEAE6] text-black border-b border-black/10'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
@@ -98,39 +98,39 @@ export function PortfoliosShowcaseSection({
           axis={49}
           curve={78}
           fade={12}
-          className={`h-[580px] sm:h-[620px] w-full rounded-3xl border ${
+          className={`h-[480px] sm:h-[560px] lg:h-[620px] w-full rounded-3xl border ${
             isDark
               ? 'border-slate-800 bg-[#0d111a]'
-              : 'border-slate-200/80 bg-white shadow-sm'
+              : 'border-black/10 bg-white shadow-sm'
           }`}
         >
-          <div className="relative z-10 flex h-full flex-col items-center justify-between py-8 sm:py-10 px-6 text-center">
+          <div className="relative z-10 flex h-full flex-col items-center justify-between py-6 sm:py-10 px-4 sm:px-6 text-center">
             <div className="space-y-3 max-w-2xl">
               <div
                 className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-[0.14em] ${
                   isDark
-                    ? 'bg-slate-900/90 border border-slate-700 text-indigo-300'
-                    : 'bg-indigo-50/90 border border-indigo-200/80 text-[#4f46e5]'
+                    ? 'bg-slate-900/90 border border-slate-700 text-[#FF5400]'
+                    : 'bg-[#F9E2E1] border border-[#FF5400]/30 text-black'
                 }`}
               >
-                <Layout className="w-3.5 h-3.5" />
+                <Layout className="w-3.5 h-3.5 text-[#FF5400]" />
                 <span>AI Portfolio Prompt Library</span>
               </div>
               <h2
                 className={`text-3xl sm:text-5xl font-normal tracking-tight leading-[1.08] ${
-                  isDark ? 'text-white' : 'text-gray-900'
+                  isDark ? 'text-white' : 'text-black'
                 }`}
                 style={{ fontFamily: '"Source Serif 4", ui-serif, Georgia, serif' }}
               >
                 Curated Portfolio Templates,{' '}
-                <em className="italic text-[#4f46e5]">Vibe-Coded in Seconds</em>
+                <em className="italic text-[#FF5400]">Vibe-Coded in Seconds</em>
               </h2>
             </div>
 
             <div className="space-y-4 max-w-xl">
               <p
                 className={`text-sm font-medium leading-relaxed ${
-                  isDark ? 'text-slate-300' : 'text-slate-600'
+                  isDark ? 'text-slate-300' : 'text-[#5c5652]'
                 }`}
               >
                 Browse interactive website previews, copy production prompts, and launch your own developer or design portfolio with Cursor, Bolt, or Antigravity.
@@ -142,11 +142,13 @@ export function PortfoliosShowcaseSection({
                     e.stopPropagation();
                     handlePortfolioClick();
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl font-bold text-xs sm:text-sm shadow-lg shadow-indigo-500/20 transition-all cursor-pointer"
+                  className="group inline-flex items-center gap-2.5 pl-6 pr-2.5 py-2.5 bg-black hover:bg-[#FF5400] text-white rounded-full font-bold text-xs sm:text-sm shadow-lg transition-all cursor-pointer"
                 >
-                  <Sparkles className="w-4 h-4 text-amber-300" />
+                  <Sparkles className="w-4 h-4 text-[#FF5400] group-hover:text-white transition-colors" />
                   <span>Explore All 22 Portfolios</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span className="w-7 h-7 rounded-full bg-[#FF5400] group-hover:bg-black text-white flex items-center justify-center transition-colors">
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
                 </WaterButton>
               </div>
             </div>
@@ -154,12 +156,12 @@ export function PortfoliosShowcaseSection({
         </TiltedGridHero>
         </div>
 
-        {/* Bottom Banner matching JobMerge Landing Page Design */}
+        {/* Bottom Banner matching two26.studio editorial card */}
         <div
           className={`rounded-3xl border p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 transition-all ${
             isDark
               ? 'bg-[#121623] border-slate-800 shadow-xl'
-              : 'bg-white border-gray-200/80 shadow-md shadow-gray-200/30'
+              : 'bg-white border-black/10 shadow-sm'
           }`}
         >
           <div className="flex items-center gap-4">
@@ -167,7 +169,7 @@ export function PortfoliosShowcaseSection({
               className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border transition-colors ${
                 isDark
                   ? 'bg-slate-800/80 border-slate-700 text-slate-200'
-                  : 'bg-indigo-50 border-indigo-100 text-[#4f46e5]'
+                  : 'bg-[#F9E2E1] border-[#FF5400]/25 text-[#FF5400]'
               }`}
             >
               <Terminal className="w-6 h-6" />
@@ -175,14 +177,14 @@ export function PortfoliosShowcaseSection({
             <div>
               <h4
                 className={`text-base font-extrabold font-display ${
-                  isDark ? 'text-white' : 'text-gray-900'
+                  isDark ? 'text-white' : 'text-black'
                 }`}
               >
                 Want to build your own portfolio website?
               </h4>
               <p
                 className={`text-xs sm:text-sm font-medium ${
-                  isDark ? 'text-slate-400' : 'text-gray-500'
+                  isDark ? 'text-slate-400' : 'text-[#5c5652]'
                 }`}
               >
                 Browse all 22 portfolio templates with real interactive previews and copyable prompts.
@@ -193,10 +195,10 @@ export function PortfoliosShowcaseSection({
           <WaterButton
             type="button"
             onClick={handlePortfolioClick}
-            className={`w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer shrink-0 text-center shadow-xs active:scale-98 ${
+            className={`w-full sm:w-auto px-6 py-3 rounded-full font-bold text-xs sm:text-sm transition-all cursor-pointer shrink-0 text-center shadow-xs active:scale-98 ${
               isDark
                 ? 'bg-white hover:bg-slate-200 text-slate-900'
-                : 'bg-[#4f46e5] hover:bg-[#4338ca] text-white shadow-sm'
+                : 'bg-black hover:bg-[#FF5400] text-white shadow-sm'
             }`}
           >
             Open Full Portfolio Hub

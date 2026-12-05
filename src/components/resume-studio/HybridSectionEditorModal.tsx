@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import {
@@ -106,7 +106,7 @@ export default function HybridSectionEditorModal({
         {/* Header */}
         <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+            <div className="w-8 h-8 rounded-lg bg-[#FF5400] text-white flex items-center justify-center shadow-sm">
               {SECTION_ICONS[section]}
             </div>
             <div>
@@ -136,7 +136,7 @@ export default function HybridSectionEditorModal({
               onClick={() => onSelectSection(t.id)}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
                 section === t.id
-                  ? 'bg-indigo-600 text-white shadow-sm'
+                  ? 'bg-[#FF5400] text-white shadow-sm'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
@@ -156,7 +156,7 @@ export default function HybridSectionEditorModal({
                     type="text"
                     value={doc.personal.name}
                     onChange={(e) => update((p) => ({ ...p, personal: { ...p.personal, name: e.target.value } }))}
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30 focus:border-[#FF5400]"
                   />
                 </div>
                 <div>
@@ -165,7 +165,7 @@ export default function HybridSectionEditorModal({
                     type="text"
                     value={doc.personal.title}
                     onChange={(e) => update((p) => ({ ...p, personal: { ...p.personal, title: e.target.value } }))}
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30 focus:border-[#FF5400]"
                   />
                 </div>
                 <div>
@@ -174,7 +174,7 @@ export default function HybridSectionEditorModal({
                     type="email"
                     value={doc.personal.email}
                     onChange={(e) => update((p) => ({ ...p, personal: { ...p.personal, email: e.target.value } }))}
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30 focus:border-[#FF5400]"
                   />
                 </div>
                 <div>
@@ -183,7 +183,7 @@ export default function HybridSectionEditorModal({
                     type="text"
                     value={doc.personal.phone}
                     onChange={(e) => update((p) => ({ ...p, personal: { ...p.personal, phone: e.target.value } }))}
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30 focus:border-[#FF5400]"
                   />
                 </div>
                 <div>
@@ -192,7 +192,7 @@ export default function HybridSectionEditorModal({
                     type="text"
                     value={doc.personal.location}
                     onChange={(e) => update((p) => ({ ...p, personal: { ...p.personal, location: e.target.value } }))}
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30 focus:border-[#FF5400]"
                   />
                 </div>
                 <div>
@@ -201,7 +201,7 @@ export default function HybridSectionEditorModal({
                     type="text"
                     value={doc.personal.linkedin}
                     onChange={(e) => update((p) => ({ ...p, personal: { ...p.personal, linkedin: e.target.value } }))}
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30 focus:border-[#FF5400]"
                   />
                 </div>
                 <div>
@@ -210,7 +210,7 @@ export default function HybridSectionEditorModal({
                     type="text"
                     value={doc.personal.github}
                     onChange={(e) => update((p) => ({ ...p, personal: { ...p.personal, github: e.target.value } }))}
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30 focus:border-[#FF5400]"
                   />
                 </div>
                 <div>
@@ -220,7 +220,7 @@ export default function HybridSectionEditorModal({
                     value={doc.personal.photo}
                     onChange={(e) => update((p) => ({ ...p, personal: { ...p.personal, photo: e.target.value } }))}
                     placeholder="https://..."
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30 focus:border-[#FF5400]"
                   />
                 </div>
               </div>
@@ -240,10 +240,10 @@ export default function HybridSectionEditorModal({
                 value={doc.personal.summary}
                 onChange={(e) => update((p) => ({ ...p, personal: { ...p.personal, summary: e.target.value } }))}
                 placeholder="Write a concise 2-4 sentence summary highlighting years of experience, core domain, and measurable impact..."
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 leading-relaxed"
+                className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30 focus:border-[#FF5400] leading-relaxed"
               />
-              <div className="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-800 flex items-start gap-2">
-                <Sparkles className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
+              <div className="p-3 rounded-xl bg-[#F9E2E1]/70 border border-[#FF5400]/25 text-xs text-black flex items-start gap-2">
+                <Sparkles className="w-4 h-4 text-[#FF5400] shrink-0 mt-0.5" />
                 <span>
                   Tip: Keep your summary under 60 words and include 2+ quantifiable outcomes or domain keywords for higher ATS scores.
                 </span>
@@ -261,14 +261,14 @@ export default function HybridSectionEditorModal({
                       <button
                         type="button"
                         onClick={() => update((p) => ({ ...p, experience: moveArr(p.experience, idx, -1) }))}
-                        className="p-1 text-slate-400 hover:text-indigo-600 rounded"
+                        className="p-1 text-slate-400 hover:text-[#FF5400] rounded"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={() => update((p) => ({ ...p, experience: moveArr(p.experience, idx, 1) }))}
-                        className="p-1 text-slate-400 hover:text-indigo-600 rounded"
+                        className="p-1 text-slate-400 hover:text-[#FF5400] rounded"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
@@ -363,7 +363,7 @@ export default function HybridSectionEditorModal({
                     ],
                   }))
                 }
-                className="w-full py-2.5 rounded-xl border-2 border-dashed border-slate-300 text-xs font-bold text-slate-600 hover:border-indigo-500 hover:text-indigo-600 hover:bg-indigo-50/40 flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full py-2.5 rounded-xl border-2 border-dashed border-slate-300 text-xs font-bold text-slate-600 hover:border-[#FF5400] hover:text-[#FF5400] hover:bg-[#F9E2E1]/40 flex items-center justify-center gap-1.5 transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 Add Experience Entry
@@ -436,7 +436,7 @@ export default function HybridSectionEditorModal({
                     ],
                   }))
                 }
-                className="w-full py-2.5 rounded-xl border-2 border-dashed border-slate-300 text-xs font-bold text-slate-600 hover:border-indigo-500 hover:text-indigo-600 flex items-center justify-center gap-1.5"
+                className="w-full py-2.5 rounded-xl border-2 border-dashed border-slate-300 text-xs font-bold text-slate-600 hover:border-[#FF5400] hover:text-[#FF5400] flex items-center justify-center gap-1.5"
               >
                 <Plus className="w-4 h-4" />
                 Add Education
@@ -453,12 +453,12 @@ export default function HybridSectionEditorModal({
                   onChange={(e) => setSkillInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddSkill())}
                   placeholder="Add skills (comma-separated, e.g. React, Python, SQL)"
-                  className="flex-1 px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                  className="flex-1 px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30"
                 />
                 <button
                   type="button"
                   onClick={handleAddSkill}
-                  className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700"
+                  className="px-4 py-2 rounded-xl bg-[#FF5400] text-white text-xs font-bold hover:bg-black"
                 >
                   Add
                 </button>
@@ -548,7 +548,7 @@ export default function HybridSectionEditorModal({
                     ],
                   }))
                 }
-                className="w-full py-2.5 rounded-xl border-2 border-dashed border-slate-300 text-xs font-bold text-slate-600 hover:border-indigo-500 hover:text-indigo-600 flex items-center justify-center gap-1.5"
+                className="w-full py-2.5 rounded-xl border-2 border-dashed border-slate-300 text-xs font-bold text-slate-600 hover:border-[#FF5400] hover:text-[#FF5400] flex items-center justify-center gap-1.5"
               >
                 <Plus className="w-4 h-4" />
                 Add Project
@@ -604,7 +604,7 @@ export default function HybridSectionEditorModal({
                     achievements: [...p.achievements, { id: `ach-${Date.now()}`, title: 'Key Achievement', detail: 'Impact details' }],
                   }))
                 }
-                className="w-full py-2.5 rounded-xl border-2 border-dashed border-slate-300 text-xs font-bold text-slate-600 hover:border-indigo-500 hover:text-indigo-600 flex items-center justify-center gap-1.5"
+                className="w-full py-2.5 rounded-xl border-2 border-dashed border-slate-300 text-xs font-bold text-slate-600 hover:border-[#FF5400] hover:text-[#FF5400] flex items-center justify-center gap-1.5"
               >
                 <Plus className="w-4 h-4" />
                 Add Achievement
@@ -657,7 +657,7 @@ export default function HybridSectionEditorModal({
                     languages: [...p.languages, { id: `lang-${Date.now()}`, name: 'Spanish', level: 'Conversational' }],
                   }))
                 }
-                className="w-full py-2.5 rounded-xl border-2 border-dashed border-slate-300 text-xs font-bold text-slate-600 hover:border-indigo-500 hover:text-indigo-600 flex items-center justify-center gap-1.5"
+                className="w-full py-2.5 rounded-xl border-2 border-dashed border-slate-300 text-xs font-bold text-slate-600 hover:border-[#FF5400] hover:text-[#FF5400] flex items-center justify-center gap-1.5"
               >
                 <Plus className="w-4 h-4" />
                 Add Language
@@ -679,7 +679,7 @@ export default function HybridSectionEditorModal({
                 <button
                   type="button"
                   onClick={handleAddCert}
-                  className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700"
+                  className="px-4 py-2 rounded-xl bg-[#FF5400] text-white text-xs font-bold hover:bg-black"
                 >
                   Add
                 </button>
@@ -708,7 +708,7 @@ export default function HybridSectionEditorModal({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 shadow-sm"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FF5400] text-white text-xs font-bold hover:bg-black shadow-sm"
           >
             <Check className="w-3.5 h-3.5" />
             Done Editing

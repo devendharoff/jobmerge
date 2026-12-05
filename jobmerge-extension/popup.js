@@ -88,9 +88,9 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeResumeMode = 'pre_existing';
   let isCurrentlyRunning = false;
   let isCurrentlyPaused = false;
-  let currentApplied = 5;
-  let currentScanned = 12;
-  let currentLimit = 12;
+  let currentApplied = 0;
+  let currentScanned = 0;
+  let currentLimit = 15;
 
   // -------------------------------------------------------------
   // PLATFORM CHIPS CLICK HANDLERS (LinkedIn, Indeed, Naukri, Glassdoor, Unstop, ZipRecruiter)
@@ -428,16 +428,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // IDLE STATE
     if (!isRunning) {
-      if (heroStatusText) heroStatusText.textContent = 'Agent Running...';
-      if (activitySubtext) activitySubtext.textContent = 'Applying to selected jobs';
-      if (statusBadge) statusBadge.className = 'jm-status-pill';
-      if (statusText) statusText.textContent = 'Auto Apply';
-      setStepperState('filling');
+      if (heroStatusText) heroStatusText.textContent = 'Ready to Apply';
+      if (activitySubtext) activitySubtext.textContent = 'Select a portal & click Start Auto-Apply';
+      if (statusBadge) statusBadge.className = 'jm-status-pill idle';
+      if (statusText) statusText.textContent = 'Idle';
+      if (statStatusWord) statStatusWord.textContent = 'Idle';
 
-      if (startBtn) startBtn.style.display = 'none';
-      if (pauseBtn) pauseBtn.style.display = 'inline-flex';
-      if (stopBtn) stopBtn.style.display = 'inline-flex';
-      if (pauseBtnText) pauseBtnText.textContent = 'Pause';
+      if (startBtn) startBtn.style.display = 'inline-flex';
+      if (pauseBtn) pauseBtn.style.display = 'none';
+      if (stopBtn) stopBtn.style.display = 'none';
       return;
     }
 
@@ -564,10 +563,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (qEnglishProficiency && c.englishProficiency) qEnglishProficiency.value = c.englishProficiency;
     }
 
-    currentApplied = typeof data.appliedCount === 'number' ? data.appliedCount : 5;
-    currentLimit = typeof data.appLimit === 'number' ? data.appLimit : 12;
+    currentApplied = typeof data.appliedCount === 'number' ? data.appliedCount : 0;
+    currentLimit = typeof data.appLimit === 'number' ? data.appLimit : 15;
 
-    updateUIState(Boolean(data.isApplying), Boolean(data.isPaused), data.currentState || 'filling', {
+    updateUIState(Boolean(data.isApplying), Boolean(data.isPaused), data.currentState || 'idle', {
       applied: currentApplied,
       limit: currentLimit,
       currentJob: data.currentJob
@@ -610,25 +609,7 @@ document.addEventListener('DOMContentLoaded', () => {
         jobIndex: 0,
         visitedJobIds: []
       }, () => {
-        const keywordEncoded = encodeURIComponent(keyword || 'Software Engineer');
-        const locationEncoded = encodeURIComponent(location || 'Bengaluru, India');
-        let targetUrl = '';
-        if (portal === 'Indeed') {
-          targetUrl = `https://www.indeed.com/jobs?q=${keywordEncoded}&l=${locationEncoded}`;
-        } else if (portal === 'Naukri') {
-          targetUrl = `https://www.naukri.com/${keywordEncoded.toLowerCase()}-jobs-in-${locationEncoded.toLowerCase()}`;
-        } else if (portal === 'Unstop') {
-          targetUrl = `https://unstop.com/jobs?searchTerm=${keywordEncoded}`;
-        } else if (portal === 'Glassdoor') {
-          targetUrl = `https://www.glassdoor.com/Job/jobs.htm?sc.keyword=${keywordEncoded}&locT=C&locKeyword=${locationEncoded}`;
-        } else if (portal === 'ZipRecruiter') {
-          targetUrl = `https://www.ziprecruiter.com/jobs?search=${keywordEncoded}&location=${locationEncoded}`;
-        } else {
-          targetUrl = `https://www.linkedin.com/jobs/search/?keywords=${keywordEncoded}&location=${locationEncoded}&f_AL=true`;
-        }
-
-        chrome.tabs.create({ url: targetUrl, active: true }, () => {});
-
+        // Let background.js START_BOT open the single target tab for the selected portal
         chrome.runtime.sendMessage({
           action: 'START_BOT',
           portal,
@@ -680,7 +661,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Open Dashboard Link Handlers
   function openDashboard() {
     chrome.tabs.query({}, (tabs) => {
-      const existingTab = tabs.find(t => t.url && (t.url.includes('localhost:3000') || t.url.includes('jobmerge.com') || t.url.includes(hostUrl)));
+      const existingTab = tabs.find(t => t.url && (t.url.includes('localhost:3000') || t.url.includes('jobmerge.ai') || t.url.includes('jobmerge.in') || t.url.includes(hostUrl)));
       if (existingTab && existingTab.id) {
         chrome.tabs.update(existingTab.id, { active: true });
         chrome.windows.update(existingTab.windowId, { focused: true });

@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import Link from 'next/link';
 import { 
   ShieldCheck, 
@@ -48,8 +48,8 @@ export default function LegalLayout({
               <span className="font-extrabold text-xl tracking-tight font-display">JobMerge</span>
             </Link>
             <span className="text-gray-300 hidden sm:inline">|</span>
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
-              <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/25">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#FF5400]" />
               Verified Legal Center
             </span>
           </div>
@@ -70,35 +70,35 @@ export default function LegalLayout({
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 py-2 text-xs font-semibold">
             <Link
               href="/privacy"
-              className="px-3 py-1 rounded-lg hover:bg-white text-gray-600 hover:text-indigo-600 transition-colors whitespace-nowrap"
+              className="px-3 py-1 rounded-lg hover:bg-white text-gray-600 hover:text-[#FF5400] transition-colors whitespace-nowrap"
             >
               Privacy Policy
             </Link>
             <span className="text-gray-300">•</span>
             <Link
               href="/terms"
-              className="px-3 py-1 rounded-lg hover:bg-white text-gray-600 hover:text-indigo-600 transition-colors whitespace-nowrap"
+              className="px-3 py-1 rounded-lg hover:bg-white text-gray-600 hover:text-[#FF5400] transition-colors whitespace-nowrap"
             >
               Terms of Service
             </Link>
             <span className="text-gray-300">•</span>
             <Link
               href="/refund-policy"
-              className="px-3 py-1 rounded-lg hover:bg-white text-gray-600 hover:text-indigo-600 transition-colors whitespace-nowrap"
+              className="px-3 py-1 rounded-lg hover:bg-white text-gray-600 hover:text-[#FF5400] transition-colors whitespace-nowrap"
             >
               Refund Policy
             </Link>
             <span className="text-gray-300">•</span>
             <Link
               href="/cookies"
-              className="px-3 py-1 rounded-lg hover:bg-white text-gray-600 hover:text-indigo-600 transition-colors whitespace-nowrap"
+              className="px-3 py-1 rounded-lg hover:bg-white text-gray-600 hover:text-[#FF5400] transition-colors whitespace-nowrap"
             >
               Cookie Policy
             </Link>
             <span className="text-gray-300">•</span>
             <Link
               href="/contact"
-              className="px-3 py-1 rounded-lg hover:bg-white text-gray-600 hover:text-indigo-600 transition-colors whitespace-nowrap"
+              className="px-3 py-1 rounded-lg hover:bg-white text-gray-600 hover:text-[#FF5400] transition-colors whitespace-nowrap"
             >
               Contact Support
             </Link>
@@ -109,7 +109,7 @@ export default function LegalLayout({
       {/* Hero Banner */}
       <section className="bg-gradient-to-b from-indigo-50/50 via-white to-[#fafbfc] border-b border-gray-200/60 py-10 sm:py-14">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-indigo-100/70 text-indigo-800 mb-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[#F9E2E1]/70 text-black mb-4">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>{badge}</span>
           </div>
@@ -147,7 +147,7 @@ export default function LegalLayout({
                   <a
                     key={item.id}
                     href={`#${item.id}`}
-                    className="flex items-center gap-2 text-xs font-semibold text-gray-600 hover:text-indigo-600 py-1.5 px-2 rounded-lg hover:bg-indigo-50/50 transition-colors"
+                    className="flex items-center gap-2 text-xs font-semibold text-gray-600 hover:text-[#FF5400] py-1.5 px-2 rounded-lg hover:bg-[#F9E2E1]/50 transition-colors"
                   >
                     <span className="text-gray-400 text-[10px] w-4">{idx + 1}.</span>
                     <span className="truncate">{item.label}</span>
@@ -164,7 +164,7 @@ export default function LegalLayout({
                 </p>
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-700"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF5400] hover:text-[#FF5400]"
                 >
                   <Mail className="w-3.5 h-3.5" />
                   <span>support@jobmerge.ai</span>
@@ -191,11 +191,11 @@ export default function LegalLayout({
             </div>
 
             <div className="flex flex-wrap items-center gap-5 text-xs font-bold text-gray-500">
-              <Link href="/privacy" className="hover:text-indigo-600 transition-colors">Privacy Policy</Link>
-              <Link href="/terms" className="hover:text-indigo-600 transition-colors">Terms of Service</Link>
-              <Link href="/refund-policy" className="hover:text-indigo-600 transition-colors">Refund Policy</Link>
-              <Link href="/cookies" className="hover:text-indigo-600 transition-colors">Cookie Policy</Link>
-              <Link href="/contact" className="hover:text-indigo-600 transition-colors">Support Desk</Link>
+              <Link href="/privacy" className="hover:text-[#FF5400] transition-colors">Privacy Policy</Link>
+              <Link href="/terms" className="hover:text-[#FF5400] transition-colors">Terms of Service</Link>
+              <Link href="/refund-policy" className="hover:text-[#FF5400] transition-colors">Refund Policy</Link>
+              <Link href="/cookies" className="hover:text-[#FF5400] transition-colors">Cookie Policy</Link>
+              <Link href="/contact" className="hover:text-[#FF5400] transition-colors">Support Desk</Link>
             </div>
           </div>
 

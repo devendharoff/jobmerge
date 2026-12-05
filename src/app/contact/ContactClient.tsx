@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import LegalLayout from '@/components/legal/LegalLayout';
@@ -60,8 +60,8 @@ export default function ContactClient() {
       <div className="space-y-10">
         {/* Support Highlights */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100 space-y-1 text-center sm:text-left">
-            <div className="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center mx-auto sm:mx-0 font-bold mb-2">
+          <div className="p-4 rounded-xl bg-[#F9E2E1]/60 border border-[#FF5400]/25 space-y-1 text-center sm:text-left">
+            <div className="w-8 h-8 rounded-lg bg-[#FF5400] text-white flex items-center justify-center mx-auto sm:mx-0 font-bold mb-2">
               <Clock className="w-4 h-4" />
             </div>
             <h4 className="font-bold text-gray-900 text-xs">Fast Response SLA</h4>
@@ -76,8 +76,8 @@ export default function ContactClient() {
             <p className="text-xs text-gray-600">All submissions are TLS encrypted and spam-filtered.</p>
           </div>
 
-          <div className="p-4 rounded-xl bg-purple-50/60 border border-purple-100 space-y-1 text-center sm:text-left">
-            <div className="w-8 h-8 rounded-lg bg-purple-600 text-white flex items-center justify-center mx-auto sm:mx-0 font-bold mb-2">
+          <div className="p-4 rounded-xl bg-[#F9E2E1]/60 border border-purple-100 space-y-1 text-center sm:text-left">
+            <div className="w-8 h-8 rounded-lg bg-[#FF5400] text-white flex items-center justify-center mx-auto sm:mx-0 font-bold mb-2">
               <Mail className="w-4 h-4" />
             </div>
             <h4 className="font-bold text-gray-900 text-xs">Direct Email Desk</h4>
@@ -108,7 +108,7 @@ export default function ContactClient() {
                   setMessage('');
                   setSubject('');
                 }}
-                className="mt-4 px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs cursor-pointer transition-colors"
+                className="mt-4 px-5 py-2 bg-[#FF5400] hover:bg-black text-white rounded-xl font-bold text-xs cursor-pointer transition-colors"
               >
                 Submit Another Request
               </WaterButton>
@@ -132,7 +132,7 @@ export default function ContactClient() {
                       onClick={() => setCategory(cat.id as any)}
                       className={`p-2.5 rounded-xl border font-bold text-xs text-center transition-all cursor-pointer ${
                         category === cat.id
-                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                          ? 'bg-[#FF5400] text-white border-[#FF5400] shadow-sm'
                           : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-100'
                       }`}
                     >
@@ -153,7 +153,7 @@ export default function ContactClient() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Candidate Name"
-                    className="w-full p-2.5 sm:p-3 bg-white border border-gray-200 rounded-xl font-semibold focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    className="w-full p-2.5 sm:p-3 bg-white border border-gray-200 rounded-xl font-semibold focus:ring-2 focus:ring-[#FF5400] focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1">
@@ -166,7 +166,7 @@ export default function ContactClient() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="candidate@example.com"
-                    className="w-full p-2.5 sm:p-3 bg-white border border-gray-200 rounded-xl font-semibold focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    className="w-full p-2.5 sm:p-3 bg-white border border-gray-200 rounded-xl font-semibold focus:ring-2 focus:ring-[#FF5400] focus:outline-none"
                   />
                 </div>
               </div>
@@ -181,7 +181,7 @@ export default function ContactClient() {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="How can we assist you today?"
-                  className="w-full p-2.5 sm:p-3 bg-white border border-gray-200 rounded-xl font-semibold focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  className="w-full p-2.5 sm:p-3 bg-white border border-gray-200 rounded-xl font-semibold focus:ring-2 focus:ring-[#FF5400] focus:outline-none"
                 />
               </div>
 
@@ -195,7 +195,7 @@ export default function ContactClient() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Please provide details, relevant links, or questions..."
-                  className="w-full p-2.5 sm:p-3 bg-white border border-gray-200 rounded-xl font-semibold focus:ring-2 focus:ring-indigo-500 focus:outline-none resize-none"
+                  className="w-full p-2.5 sm:p-3 bg-white border border-gray-200 rounded-xl font-semibold focus:ring-2 focus:ring-[#FF5400] focus:outline-none resize-none"
                 />
               </div>
 
@@ -203,7 +203,7 @@ export default function ContactClient() {
                 <WaterButton
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-75 text-white rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition-all shadow-md shadow-indigo-600/10"
+                  className="px-6 py-3 bg-[#FF5400] hover:bg-black disabled:opacity-75 text-white rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition-all shadow-md shadow-[#FF5400]/10"
                 >
                   {isSubmitting ? (
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -238,7 +238,7 @@ export default function ContactClient() {
                   <span>{faq.q}</span>
                   <ChevronDown
                     className={`w-4 h-4 text-gray-400 transition-transform ${
-                      activeFaq === idx ? 'rotate-180 text-indigo-600' : ''
+                      activeFaq === idx ? 'rotate-180 text-[#FF5400]' : ''
                     }`}
                   />
                 </WaterButton>

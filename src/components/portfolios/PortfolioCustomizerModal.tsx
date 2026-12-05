@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
@@ -455,20 +455,39 @@ export function PortfolioCustomizerModal({
               <span>{isSaving ? 'Saving...' : 'Save'}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setEditMode((v) => !v)}
-              className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
-                editMode
-                  ? 'bg-indigo-600 text-white border-indigo-500'
-                  : isDark
-                  ? 'bg-slate-800 text-slate-300 border-slate-700'
-                  : 'bg-white text-slate-700 border-slate-200'
+            <div
+              className={`flex items-center gap-1 p-1 rounded-lg border ${
+                isDark ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'
               }`}
             >
-              <MousePointerClick className="w-3.5 h-3.5" />
-              <span>Click-to-Swap: {editMode ? 'ON' : 'OFF'}</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => setEditMode(false)}
+                className={`px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                  !editMode
+                    ? 'bg-[#FF5400] text-white'
+                    : isDark
+                    ? 'text-slate-400 hover:text-white'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Preview
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditMode(true)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                  editMode
+                    ? 'bg-emerald-600 text-white'
+                    : isDark
+                    ? 'text-slate-400 hover:text-white'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <MousePointerClick className="w-3.5 h-3.5" />
+                <span>Edit Template</span>
+              </button>
+            </div>
 
             <div
               className={`hidden md:flex items-center gap-1 p-1 rounded-lg border ${
@@ -478,7 +497,7 @@ export function PortfolioCustomizerModal({
               <button
                 type="button"
                 onClick={() => setViewport('desktop')}
-                className={`p-1.5 rounded ${viewport === 'desktop' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
+                className={`p-1.5 rounded ${viewport === 'desktop' ? 'bg-[#FF5400] text-white' : 'text-slate-400'}`}
                 title="Desktop"
               >
                 <Monitor className="w-3.5 h-3.5" />
@@ -486,7 +505,7 @@ export function PortfolioCustomizerModal({
               <button
                 type="button"
                 onClick={() => setViewport('tablet')}
-                className={`p-1.5 rounded ${viewport === 'tablet' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
+                className={`p-1.5 rounded ${viewport === 'tablet' ? 'bg-[#FF5400] text-white' : 'text-slate-400'}`}
                 title="Tablet"
               >
                 <Tablet className="w-3.5 h-3.5" />
@@ -494,7 +513,7 @@ export function PortfolioCustomizerModal({
               <button
                 type="button"
                 onClick={() => setViewport('mobile')}
-                className={`p-1.5 rounded ${viewport === 'mobile' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
+                className={`p-1.5 rounded ${viewport === 'mobile' ? 'bg-[#FF5400] text-white' : 'text-slate-400'}`}
                 title="Mobile"
               >
                 <Smartphone className="w-3.5 h-3.5" />
@@ -514,7 +533,8 @@ export function PortfolioCustomizerModal({
 
         {/* Main Split Body */}
         <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
-          {/* Left Editor Panel */}
+          {/* Left Editor Panel (hidden in Preview mode) */}
+          {editMode && (
           <div
             className={`w-full lg:w-[390px] shrink-0 border-b lg:border-b-0 lg:border-r flex flex-col min-h-0 ${
               isDark ? 'bg-[#0f131f] border-slate-800' : 'bg-slate-50/70 border-slate-200'
@@ -527,7 +547,7 @@ export function PortfolioCustomizerModal({
                 onClick={() => setSidebarTab('resume')}
                 className={`py-2 px-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer ${
                   sidebarTab === 'resume'
-                    ? 'bg-indigo-600 text-white'
+                    ? 'bg-[#FF5400] text-white'
                     : isDark
                     ? 'text-slate-400 hover:bg-slate-800'
                     : 'text-slate-600 hover:bg-slate-200/70'
@@ -541,7 +561,7 @@ export function PortfolioCustomizerModal({
                 onClick={() => setSidebarTab('media')}
                 className={`py-2 px-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer ${
                   sidebarTab === 'media'
-                    ? 'bg-indigo-600 text-white'
+                    ? 'bg-[#FF5400] text-white'
                     : isDark
                     ? 'text-slate-400 hover:bg-slate-800'
                     : 'text-slate-600 hover:bg-slate-200/70'
@@ -555,7 +575,7 @@ export function PortfolioCustomizerModal({
                 onClick={() => setSidebarTab('links')}
                 className={`py-2 px-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer ${
                   sidebarTab === 'links'
-                    ? 'bg-indigo-600 text-white'
+                    ? 'bg-[#FF5400] text-white'
                     : isDark
                     ? 'text-slate-400 hover:bg-slate-800'
                     : 'text-slate-600 hover:bg-slate-200/70'
@@ -569,7 +589,7 @@ export function PortfolioCustomizerModal({
                 onClick={() => setSidebarTab('publish')}
                 className={`py-2 px-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer ${
                   sidebarTab === 'publish'
-                    ? 'bg-indigo-600 text-white'
+                    ? 'bg-[#FF5400] text-white'
                     : isDark
                     ? 'text-slate-400 hover:bg-slate-800'
                     : 'text-slate-600 hover:bg-slate-200/70'
@@ -611,7 +631,7 @@ export function PortfolioCustomizerModal({
                       onChange={(e) => setResumeInput(e.target.value)}
                       rows={10}
                       placeholder="e.g. I am Alex Rivera, a Full-Stack Engineer with 4 years of experience in React, Next.js, and Node.js. Built..."
-                      className={`w-full rounded-xl border p-3 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                      className={`w-full rounded-xl border p-3 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#FF5400] ${
                         isDark
                           ? 'bg-slate-900 border-slate-700 text-slate-100 placeholder:text-slate-500'
                           : 'bg-white border-slate-300 text-slate-900 placeholder:text-slate-400'
@@ -624,7 +644,7 @@ export function PortfolioCustomizerModal({
                       type="button"
                       onClick={handleGenerateContent}
                       disabled={isGenerating}
-                      className="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
+                      className="flex-1 py-2.5 px-4 rounded-xl bg-[#FF5400] hover:bg-[#F9E2E1]0 disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
                     >
                       {isGenerating ? (
                         <>
@@ -666,7 +686,7 @@ export function PortfolioCustomizerModal({
                       <button
                         type="button"
                         onClick={() => postToIframe({ type: 'REQUEST_SLOTS' })}
-                        className="text-[11px] font-bold text-indigo-400 hover:underline cursor-pointer"
+                        className="text-[11px] font-bold text-[#FF5400] hover:underline cursor-pointer"
                       >
                         Rescan Page
                       </button>
@@ -734,13 +754,13 @@ export function PortfolioCustomizerModal({
                             }}
                             className={`flex items-center gap-3 p-2.5 rounded-xl border cursor-pointer transition-colors ${
                               isDark
-                                ? 'bg-slate-900/70 border-slate-800 hover:border-indigo-500/60'
-                                : 'bg-white border-slate-200 hover:border-indigo-400'
+                                ? 'bg-slate-900/70 border-slate-800 hover:border-[#FF5400]/60'
+                                : 'bg-white border-slate-200 hover:border-[#FF5400]/70'
                             }`}
                           >
                             <div className="w-14 h-10 rounded-lg overflow-hidden bg-slate-800 shrink-0 flex items-center justify-center">
                               {slot.mediaType === 'video' ? (
-                                <VideoIcon className="w-5 h-5 text-indigo-400" />
+                                <VideoIcon className="w-5 h-5 text-[#FF5400]" />
                               ) : (
                                 <img
                                   src={mediaOverrides[slot.id] || slot.originalSrc}
@@ -762,7 +782,7 @@ export function PortfolioCustomizerModal({
                               </div>
                               <p className="text-[11px] opacity-60 truncate">{slot.alt || slot.originalSrc}</p>
                             </div>
-                            <span className="text-[11px] font-bold text-indigo-400 shrink-0">Swap</span>
+                            <span className="text-[11px] font-bold text-[#FF5400] shrink-0">Swap</span>
                           </div>
                         );
                       })}
@@ -903,7 +923,7 @@ export function PortfolioCustomizerModal({
                           href={publishedUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1.5 rounded-lg bg-indigo-600 text-white"
+                          className="p-1.5 rounded-lg bg-[#FF5400] text-white"
                           title="Open live portfolio"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -915,6 +935,7 @@ export function PortfolioCustomizerModal({
               )}
             </div>
           </div>
+          )}
 
           {/* Right Live Preview Iframe */}
           <div className={`flex-1 flex items-center justify-center p-2 sm:p-4 overflow-hidden ${isDark ? 'bg-slate-950' : 'bg-slate-200/70'}`}>
@@ -952,9 +973,9 @@ export function PortfolioCustomizerModal({
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-extrabold flex items-center gap-2">
                 {activeSwapSlot.mediaType === 'video' ? (
-                  <VideoIcon className="w-4 h-4 text-indigo-400" />
+                  <VideoIcon className="w-4 h-4 text-[#FF5400]" />
                 ) : (
-                  <ImageIcon className="w-4 h-4 text-indigo-400" />
+                  <ImageIcon className="w-4 h-4 text-[#FF5400]" />
                 )}
                 <span>Swap {activeSwapSlot.mediaType === 'video' ? 'Video (Max 4 MB)' : 'Image (Max 2 MB)'}</span>
               </h3>
@@ -1001,14 +1022,14 @@ export function PortfolioCustomizerModal({
                   isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-slate-50 border-slate-200'
                 }`}
               >
-                <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-400">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF5400]">
                   2. Your Upload
                 </span>
-                <label className="aspect-video rounded-lg border-2 border-dashed border-indigo-500/40 hover:border-indigo-500 flex flex-col items-center justify-center gap-1.5 p-3 text-center cursor-pointer transition-colors">
+                <label className="aspect-video rounded-lg border-2 border-dashed border-[#FF5400]/40 hover:border-[#FF5400] flex flex-col items-center justify-center gap-1.5 p-3 text-center cursor-pointer transition-colors">
                   {isUploading ? (
-                    <Loader2 className="w-6 h-6 animate-spin text-indigo-400" />
+                    <Loader2 className="w-6 h-6 animate-spin text-[#FF5400]" />
                   ) : (
-                    <Upload className="w-6 h-6 text-indigo-400" />
+                    <Upload className="w-6 h-6 text-[#FF5400]" />
                   )}
                   <span className="text-xs font-bold">
                     {isUploading ? 'Uploading...' : `Upload ${activeSwapSlot.mediaType === 'video' ? 'MP4/WebM' : 'Image'}`}
@@ -1039,7 +1060,7 @@ export function PortfolioCustomizerModal({
                     type="button"
                     disabled={!customMediaUrl.trim()}
                     onClick={() => applyMediaSwap(activeSwapSlot.id, customMediaUrl.trim())}
-                    className="px-2.5 py-1.5 rounded-lg bg-indigo-600 disabled:opacity-50 text-white text-[11px] font-bold cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#FF5400] disabled:opacity-50 text-white text-[11px] font-bold cursor-pointer"
                   >
                     Swap
                   </button>

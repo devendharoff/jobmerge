@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import type { Metadata } from 'next';
 import LegalLayout from '@/components/legal/LegalLayout';
 import { FileText, ShieldAlert, Award, Cpu, Scale, AlertTriangle } from 'lucide-react';
@@ -45,8 +45,8 @@ export default function TermsOfServicePage() {
     >
       <div className="space-y-8 text-sm text-gray-700 leading-relaxed">
         {/* Callout */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-blue-50/70 border border-blue-100 flex items-start gap-4">
-          <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 font-bold">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#F9E2E1]/70 border border-[#FF5400]/25 flex items-start gap-4">
+          <div className="w-9 h-9 rounded-xl bg-[#FF5400] text-white flex items-center justify-center shrink-0 font-bold">
             <FileText className="w-5 h-5" />
           </div>
           <div>
@@ -109,7 +109,7 @@ export default function TermsOfServicePage() {
             <li><strong>Billing Cycle:</strong> Subscriptions are billed in advance on a recurring monthly or annual basis depending on your selected plan.</li>
             <li><strong>Payment Gateways:</strong> Payments are processed securely via PCI-DSS certified gateways (Razorpay and Stripe). All charges are displayed clearly prior to checkout.</li>
             <li><strong>Cancellation:</strong> You can cancel your subscription renewal at any time through your Account Settings. Upon cancellation, you retain access until the end of the current billing cycle.</li>
-            <li><strong>Refunds:</strong> Refund requests are governed by our separate <a href="/refund-policy" className="text-indigo-600 hover:underline font-bold">Refund & Cancellation Policy</a>.</li>
+            <li><strong>Refunds:</strong> Refund requests are governed by our separate <a href="/refund-policy" className="text-[#FF5400] hover:underline font-bold">Refund & Cancellation Policy</a>.</li>
           </ul>
         </section>
 
@@ -187,8 +187,8 @@ export default function TermsOfServicePage() {
           </h2>
           <div className="p-4 bg-gray-50 border border-gray-200 rounded-xl space-y-1 text-xs">
             <p><strong>JobMerge Legal Team</strong></p>
-            <p>Email: <a href="mailto:legal@jobmerge.ai" className="text-indigo-600 hover:underline font-bold">legal@jobmerge.ai</a></p>
-            <p>Support: <a href="mailto:support@jobmerge.ai" className="text-indigo-600 hover:underline font-bold">support@jobmerge.ai</a></p>
+            <p>Email: <a href="mailto:legal@jobmerge.ai" className="text-[#FF5400] hover:underline font-bold">legal@jobmerge.ai</a></p>
+            <p>Support: <a href="mailto:support@jobmerge.ai" className="text-[#FF5400] hover:underline font-bold">support@jobmerge.ai</a></p>
           </div>
         </section>
       </div>

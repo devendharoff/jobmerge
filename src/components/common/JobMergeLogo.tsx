@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 
 interface JobMergeLogoProps {
   className?: string;
@@ -43,7 +43,7 @@ export const JobMergeMark: React.FC<{ size?: number; className?: string }> = ({
       />
 
       {/* Single restrained brand accent bar */}
-      <rect x="11.5" y="10.5" width="3" height="3" fill="#4F46E5" />
+      <rect x="11.5" y="10.5" width="3" height="3" fill="#FF5400" />
     </svg>
   );
 };
@@ -81,7 +81,7 @@ export default function JobMergeLogo({
           <span className={variant === 'light' ? 'text-white' : 'text-slate-900'}>
             Job
           </span>
-          <span className={variant === 'light' ? 'text-indigo-300' : 'text-indigo-600'}>
+          <span className={variant === 'light' ? 'text-[#ffb399]' : 'text-[#FF5400]'}>
             Merge
           </span>
         </span>

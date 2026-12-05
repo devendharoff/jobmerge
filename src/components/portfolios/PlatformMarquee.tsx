@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import { SiCursor, SiStackblitz, SiVercel, SiClaude } from "react-icons/si";
@@ -40,7 +40,7 @@ const PLATFORMS: PlatformItem[] = [
           <linearGradient id="lovable-heart-grad" x1="2" y1="4" x2="22" y2="21" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#FF5E3A" />
             <stop offset="50%" stopColor="#FF2A85" />
-            <stop offset="100%" stopColor="#4F46E5" />
+            <stop offset="100%" stopColor="#FF5400" />
           </linearGradient>
         </defs>
         <path
@@ -105,7 +105,7 @@ interface PlatformMarqueeProps {
 export function PlatformMarquee({ isDark = false }: PlatformMarqueeProps) {
   const pillClasses = isDark
     ? "bg-slate-900/75 border-slate-800/90 text-slate-200 hover:border-slate-700 hover:text-white"
-    : "bg-white/95 border-[#E8E8F3] text-[#1E293B] hover:border-slate-300 hover:text-[#0F172A] shadow-2xs";
+    : "bg-white/95 border-[#E0DDD7] text-[#1E293B] hover:border-slate-300 hover:text-[#0F172A] shadow-2xs";
 
   return (
     <div

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -75,7 +75,7 @@ export default function PublicPortfolioClient({ slug }: { slug: string }) {
         <p className="text-sm text-slate-400">{error || 'This portfolio link may have been removed or unpublished.'}</p>
         <Link
           href="/portfolios"
-          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold"
+          className="px-4 py-2 rounded-xl bg-[#FF5400] hover:bg-[#F9E2E1]0 text-white text-xs font-bold"
         >
           Browse JobMerge Portfolios
         </Link>

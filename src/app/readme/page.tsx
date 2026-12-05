@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import FeatureSeoPage from '@/components/seo/FeatureSeoPage';
+import ReadmeSubpageShowcase from '@/components/showcase/ReadmeSubpageShowcase';
 import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
@@ -56,6 +57,8 @@ export default function ReadmeSeoPage() {
           answer: 'No. JobMerge README Studio generates clean, valid Markdown automatically from your inputs and selected theme.',
         },
       ]}
-    />
+    >
+      <ReadmeSubpageShowcase />
+    </FeatureSeoPage>
   );
 }

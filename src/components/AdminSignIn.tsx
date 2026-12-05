@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { ShieldCheck, Mail, Lock, Eye, EyeOff, ArrowRight, Home } from 'lucide-react';
 import { ActiveScreen } from '../types';
 import { sanitizeInput, checkRateLimit } from '../utils/security';
@@ -68,8 +68,8 @@ export default function AdminSignIn({ onNavigate, onLoginSuccess }: AdminSignInP
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex font-sans animate-fade-in relative overflow-hidden">
       {/* Decorative background visual ambient elements */}
-      <div className="absolute top-0 right-0 w-[550px] h-[550px] bg-[#4f46e5]/10 rounded-full blur-[140px] -mr-40 -mt-40 pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[450px] h-[450px] bg-indigo-500/10 rounded-full blur-[120px] -ml-20 -mb-20 pointer-events-none" />
+      <div className="absolute top-0 right-0 w-[550px] h-[550px] bg-[#FF5400]/10 rounded-full blur-[140px] -mr-40 -mt-40 pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[450px] h-[450px] bg-[#F9E2E1]0/10 rounded-full blur-[120px] -ml-20 -mb-20 pointer-events-none" />
 
       {/* Main Container */}
       <div className="w-full flex flex-col justify-between items-center p-8 md:p-16 min-h-screen relative z-10">
@@ -86,7 +86,7 @@ export default function AdminSignIn({ onNavigate, onLoginSuccess }: AdminSignInP
           
           <WaterButton 
             onClick={() => onNavigate('SignIn')}
-            className="text-xs font-black text-indigo-400 hover:text-indigo-300 hover:underline cursor-pointer uppercase tracking-wider bg-indigo-950/30 border border-indigo-900/40 px-3.5 py-2 rounded-xl transition-all"
+            className="text-xs font-black text-[#FF5400] hover:text-[#ffb399] hover:underline cursor-pointer uppercase tracking-wider bg-indigo-950/30 border border-indigo-900/40 px-3.5 py-2 rounded-xl transition-all"
           >
             Candidate Sign In →
           </WaterButton>
@@ -95,7 +95,7 @@ export default function AdminSignIn({ onNavigate, onLoginSuccess }: AdminSignInP
         {/* Main Content Area */}
         <div className="w-full max-w-md my-auto space-y-7 bg-slate-900/40 backdrop-blur-md border border-slate-800/80 p-8 rounded-3xl shadow-2xl">
           <div className="space-y-2 text-center">
-            <div className="w-12 h-12 bg-indigo-600 text-white rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-indigo-600/30 border border-indigo-500/30 mb-2">
+            <div className="w-12 h-12 bg-[#FF5400] text-white rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-[#FF5400]/30 border border-[#FF5400]/30 mb-2">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <h1 className="text-2xl font-black font-display tracking-tight text-white">
@@ -124,7 +124,7 @@ export default function AdminSignIn({ onNavigate, onLoginSuccess }: AdminSignInP
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-850 rounded-xl text-xs font-bold text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:bg-slate-950 transition-all shadow-inner"
+                  className="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-850 rounded-xl text-xs font-bold text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30 focus:bg-slate-950 transition-all shadow-inner"
                   placeholder="admin@jobmerge.ai"
                   autoComplete="username"
                   required
@@ -144,7 +144,7 @@ export default function AdminSignIn({ onNavigate, onLoginSuccess }: AdminSignInP
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-10 py-2.5 bg-slate-950 border border-slate-850 rounded-xl text-xs font-bold text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:bg-slate-950 transition-all shadow-inner"
+                  className="w-full pl-10 pr-10 py-2.5 bg-slate-950 border border-slate-850 rounded-xl text-xs font-bold text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30 focus:bg-slate-950 transition-all shadow-inner"
                   placeholder="••••••••••••"
                   autoComplete="current-password"
                   required
@@ -163,7 +163,7 @@ export default function AdminSignIn({ onNavigate, onLoginSuccess }: AdminSignInP
             <WaterButton 
               type="submit"
               disabled={isLoading}
-              className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold text-xs hover:shadow-lg hover:shadow-indigo-500/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 active:scale-98 border border-indigo-500/30 mt-3"
+              className="w-full py-3.5 bg-[#FF5400] hover:bg-[#F9E2E1]0 text-white rounded-xl font-bold text-xs hover:shadow-lg hover:shadow-[#FF5400]/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 active:scale-98 border border-[#FF5400]/30 mt-3"
             >
               {isLoading ? (
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

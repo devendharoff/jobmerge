@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+﻿import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { 
   Sparkles, Search, MapPin, SlidersHorizontal, BookOpen, Bookmark, 
   Briefcase, Award, ArrowRight, Check, CheckCircle2, DollarSign, 
@@ -93,7 +93,7 @@ function ProfileGaugeRing({ score = 84 }: { score?: number }) {
 
   let badgeText = "Excellent";
   let badgeColor = "bg-emerald-50 text-emerald-700 border-emerald-200";
-  let strokeColor = "stroke-[#4f46e5]";
+  let strokeColor = "stroke-[#FF5400]";
 
   if (score < 50) {
     badgeText = "Needs Improvement";
@@ -101,11 +101,11 @@ function ProfileGaugeRing({ score = 84 }: { score?: number }) {
     strokeColor = "stroke-amber-500";
   } else if (score < 70) {
     badgeText = "Fair";
-    badgeColor = "bg-blue-50 text-blue-700 border-blue-200";
+    badgeColor = "bg-[#F9E2E1] text-black border-[#FF5400]/35";
     strokeColor = "stroke-blue-500";
   } else if (score < 85) {
     badgeText = "Good";
-    badgeColor = "bg-indigo-50 text-indigo-700 border-indigo-200";
+    badgeColor = "bg-[#F9E2E1] text-[#FF5400] border-[#FF5400]/35";
     strokeColor = "stroke-indigo-600";
   }
 
@@ -133,19 +133,19 @@ export function getPlatformInfo(job: Job) {
   const via = (job.viaSource || job.companyAbout || '').toLowerCase();
 
   if (via.includes('linkedin') || url.includes('linkedin')) {
-    return { name: 'LinkedIn', badgeBg: 'bg-blue-50 text-blue-700 border-blue-200', btnText: 'Apply through LinkedIn' };
+    return { name: 'LinkedIn', badgeBg: 'bg-[#F9E2E1] text-black border-[#FF5400]/35', btnText: 'Apply through LinkedIn' };
   }
   if (via.includes('glassdoor') || url.includes('glassdoor')) {
     return { name: 'Glassdoor', badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200', btnText: 'Apply through Glassdoor' };
   }
   if (via.includes('unstop') || url.includes('unstop')) {
-    return { name: 'Unstop', badgeBg: 'bg-purple-50 text-purple-700 border-purple-200', btnText: 'Apply through Unstop' };
+    return { name: 'Unstop', badgeBg: 'bg-[#F9E2E1] text-black border-[#FF5400]/35', btnText: 'Apply through Unstop' };
   }
   if (via.includes('naukri') || url.includes('naukri')) {
     return { name: 'Naukri.com', badgeBg: 'bg-sky-50 text-sky-700 border-sky-200', btnText: 'Apply through Naukri.com' };
   }
   if (via.includes('indeed') || url.includes('indeed')) {
-    return { name: 'Indeed', badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200', btnText: 'Apply through Indeed' };
+    return { name: 'Indeed', badgeBg: 'bg-[#F9E2E1] text-[#FF5400] border-[#FF5400]/35', btnText: 'Apply through Indeed' };
   }
   if (via.includes('google') || url.includes('google')) {
     return { name: 'Google Jobs', badgeBg: 'bg-red-50 text-red-700 border-red-200', btnText: 'Apply through Google Jobs' };
@@ -1444,29 +1444,29 @@ export default function App() {
     switch (tab) {
       case 'JobStudio':
         return (
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-[#4f46e5] border border-indigo-200/60">
-            <Sparkles className="w-3.5 h-3.5 text-[#4f46e5]" />
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35/60">
+            <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
             <span>99 Templates</span>
           </span>
         );
       case 'AutoApply':
         return (
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-[#4f46e5] border border-indigo-200/60">
-            <Bot className="w-3.5 h-3.5 text-[#4f46e5]" />
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35/60">
+            <Bot className="w-3.5 h-3.5 text-[#FF5400]" />
             <span>Extension Ready</span>
           </span>
         );
       case 'CareerPaths':
         return (
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/60">
-            <Compass className="w-3.5 h-3.5 text-blue-600" />
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#F9E2E1] text-black border border-[#FF5400]/35/60">
+            <Compass className="w-3.5 h-3.5 text-[#FF5400]" />
             <span>Learning Trees</span>
           </span>
         );
       case 'Portfolios':
         return (
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/60">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35/60">
+            <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
             <span>22 Agent Prompts</span>
           </span>
         );
@@ -1565,7 +1565,7 @@ export default function App() {
             <nav className="hidden md:flex items-center gap-6 text-xs font-bold text-slate-600">
               <WaterButton 
                 onClick={() => setActiveScreen('Landing')}
-                className="hover:text-indigo-600 transition-colors cursor-pointer"
+                className="hover:text-[#FF5400] transition-colors cursor-pointer"
               >
                 Home
               </WaterButton>
@@ -1576,32 +1576,32 @@ export default function App() {
                     document.getElementById('resume-templates-showcase')?.scrollIntoView({ behavior: 'smooth' });
                   }, 100);
                 }}
-                className="hover:text-indigo-600 transition-colors cursor-pointer flex items-center gap-1.5"
+                className="hover:text-[#FF5400] transition-colors cursor-pointer flex items-center gap-1.5"
               >
-                <FileText className="w-3.5 h-3.5 text-indigo-500" />
+                <FileText className="w-3.5 h-3.5 text-[#FF5400]" />
                 <span>Resume</span>
               </WaterButton>
               <WaterButton 
                 onClick={() => setActiveScreen('CareerPaths')}
-                className="text-[#4f46e5] font-black px-2.5 py-1 bg-indigo-50 rounded-lg cursor-pointer flex items-center gap-1.5"
+                className="text-[#FF5400] font-black px-2.5 py-1 bg-[#F9E2E1] rounded-lg cursor-pointer flex items-center gap-1.5"
               >
                 <span>Career Paths</span>
               </WaterButton>
               <WaterButton 
                 onClick={() => setActiveScreen('Portfolios')}
-                className="hover:text-indigo-600 transition-colors cursor-pointer flex items-center gap-1"
+                className="hover:text-[#FF5400] transition-colors cursor-pointer flex items-center gap-1"
               >
-                <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+                <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
                 <span>Portfolios</span>
-                <span className="text-[10px] font-black bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full uppercase">New</span>
+                <span className="text-[10px] font-black bg-[#F9E2E1] text-[#FF5400] px-1.5 py-0.5 rounded-full uppercase">New</span>
               </WaterButton>
               <WaterButton 
                 onClick={() => setActiveScreen('ReadmeStudio')}
-                className="hover:text-indigo-600 transition-colors cursor-pointer flex items-center gap-1"
+                className="hover:text-[#FF5400] transition-colors cursor-pointer flex items-center gap-1"
               >
-                <Code2 className="w-3.5 h-3.5 text-indigo-500" />
+                <Code2 className="w-3.5 h-3.5 text-[#FF5400]" />
                 <span>README Studio</span>
-                <span className="text-[10px] font-black bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full uppercase">Skins</span>
+                <span className="text-[10px] font-black bg-[#F9E2E1] text-[#FF5400] px-1.5 py-0.5 rounded-full uppercase">Skins</span>
               </WaterButton>
               <WaterButton 
                 onClick={() => {
@@ -1610,7 +1610,7 @@ export default function App() {
                     document.getElementById('pricing-section')?.scrollIntoView({ behavior: 'smooth' });
                   }, 100);
                 }}
-                className="hover:text-indigo-600 transition-colors cursor-pointer"
+                className="hover:text-[#FF5400] transition-colors cursor-pointer"
               >
                 Pricing
               </WaterButton>
@@ -1625,7 +1625,7 @@ export default function App() {
                       setActiveScreen('Dashboard');
                       setActiveDashboardTab('CareerPaths');
                     }}
-                    className="px-3.5 py-1.5 text-xs font-bold text-gray-700 hover:text-indigo-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors cursor-pointer"
+                    className="px-3.5 py-1.5 text-xs font-bold text-gray-700 hover:text-[#FF5400] bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors cursor-pointer"
                   >
                     Dashboard
                   </WaterButton>
@@ -1645,7 +1645,7 @@ export default function App() {
                   </WaterButton>
                   <WaterButton
                     onClick={() => setActiveScreen('SignUp')}
-                    className="px-4 py-2 bg-[#3f37c9] hover:bg-[#4f46e5] text-white rounded-xl font-bold text-xs shadow-xs hover:shadow-indigo-500/20 transition-all cursor-pointer"
+                    className="px-4 py-2 bg-[#e04800] hover:bg-[#FF5400] text-white rounded-xl font-bold text-xs shadow-xs hover:shadow-[#FF5400]/20 transition-all cursor-pointer"
                   >
                     Get Started Free
                   </WaterButton>
@@ -1692,7 +1692,7 @@ export default function App() {
               <WaterButton 
                 onClick={() => setActiveScreen('Landing')}
                 className={`transition-colors cursor-pointer ${
-                  portfolioTheme === 'dark' ? 'hover:text-indigo-400' : 'hover:text-indigo-600'
+                  portfolioTheme === 'dark' ? 'hover:text-[#FF5400]' : 'hover:text-[#FF5400]'
                 }`}
               >
                 Home
@@ -1705,16 +1705,16 @@ export default function App() {
                   }, 100);
                 }}
                 className={`transition-colors cursor-pointer flex items-center gap-1.5 ${
-                  portfolioTheme === 'dark' ? 'hover:text-indigo-400' : 'hover:text-indigo-600'
+                  portfolioTheme === 'dark' ? 'hover:text-[#FF5400]' : 'hover:text-[#FF5400]'
                 }`}
               >
-                <FileText className="w-3.5 h-3.5 text-indigo-400" />
+                <FileText className="w-3.5 h-3.5 text-[#FF5400]" />
                 <span>Resume</span>
               </WaterButton>
               <WaterButton 
                 onClick={() => setActiveScreen('CareerPaths')}
                 className={`transition-colors cursor-pointer flex items-center gap-1.5 ${
-                  portfolioTheme === 'dark' ? 'hover:text-indigo-400' : 'hover:text-indigo-600'
+                  portfolioTheme === 'dark' ? 'hover:text-[#FF5400]' : 'hover:text-[#FF5400]'
                 }`}
               >
                 <span>Career Paths</span>
@@ -1723,23 +1723,23 @@ export default function App() {
                 onClick={() => setActiveScreen('Portfolios')}
                 className={`font-black px-2.5 py-1 rounded-lg cursor-pointer flex items-center gap-1.5 transition-colors ${
                   portfolioTheme === 'dark'
-                    ? 'text-indigo-300 bg-indigo-500/20 border border-indigo-500/30'
-                    : 'text-[#4f46e5] bg-indigo-50 border border-indigo-100'
+                    ? 'text-[#ffb399] bg-[#F9E2E1]0/20 border border-[#FF5400]/30'
+                    : 'text-[#FF5400] bg-[#F9E2E1] border border-[#FF5400]/25'
                 }`}
               >
-                <Sparkles className={`w-3.5 h-3.5 ${portfolioTheme === 'dark' ? 'text-indigo-400' : 'text-[#4f46e5]'}`} />
+                <Sparkles className={`w-3.5 h-3.5 ${portfolioTheme === 'dark' ? 'text-[#FF5400]' : 'text-[#FF5400]'}`} />
                 <span>Portfolios</span>
-                <span className="text-[10px] font-black bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full uppercase">New</span>
+                <span className="text-[10px] font-black bg-[#F9E2E1] text-[#FF5400] px-1.5 py-0.5 rounded-full uppercase">New</span>
               </WaterButton>
               <WaterButton 
                 onClick={() => setActiveScreen('ReadmeStudio')}
                 className={`transition-colors cursor-pointer flex items-center gap-1.5 ${
-                  portfolioTheme === 'dark' ? 'hover:text-indigo-400' : 'hover:text-indigo-600'
+                  portfolioTheme === 'dark' ? 'hover:text-[#FF5400]' : 'hover:text-[#FF5400]'
                 }`}
               >
-                <Code2 className="w-3.5 h-3.5 text-indigo-500" />
+                <Code2 className="w-3.5 h-3.5 text-[#FF5400]" />
                 <span>README Studio</span>
-                <span className="text-[10px] font-black bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full uppercase">Skins</span>
+                <span className="text-[10px] font-black bg-[#F9E2E1] text-[#FF5400] px-1.5 py-0.5 rounded-full uppercase">Skins</span>
               </WaterButton>
               <WaterButton 
                 onClick={() => {
@@ -1749,7 +1749,7 @@ export default function App() {
                   }, 100);
                 }}
                 className={`transition-colors cursor-pointer ${
-                  portfolioTheme === 'dark' ? 'hover:text-indigo-400' : 'hover:text-indigo-600'
+                  portfolioTheme === 'dark' ? 'hover:text-[#FF5400]' : 'hover:text-[#FF5400]'
                 }`}
               >
                 Pricing
@@ -1792,7 +1792,7 @@ export default function App() {
                     className={`px-3.5 py-1.5 text-xs font-bold rounded-xl transition-colors cursor-pointer ${
                       portfolioTheme === 'dark'
                         ? 'text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700'
-                        : 'text-gray-700 hover:text-indigo-600 bg-gray-100 hover:bg-gray-200'
+                        : 'text-gray-700 hover:text-[#FF5400] bg-gray-100 hover:bg-gray-200'
                     }`}
                   >
                     Dashboard
@@ -1819,7 +1819,7 @@ export default function App() {
                   </WaterButton>
                   <WaterButton
                     onClick={() => setActiveScreen('SignUp')}
-                    className="px-4 py-2 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl font-bold text-xs shadow-xs hover:shadow-indigo-500/20 transition-all cursor-pointer"
+                    className="px-4 py-2 bg-[#FF5400] hover:bg-[#e04800] text-white rounded-xl font-bold text-xs shadow-xs hover:shadow-[#FF5400]/20 transition-all cursor-pointer"
                   >
                     Get Started Free
                   </WaterButton>
@@ -1880,7 +1880,7 @@ export default function App() {
           <div className="w-full max-w-md flex flex-col items-center justify-center min-h-[480px]">
             {!isLoaded ? (
               <div className="flex flex-col items-center gap-3 py-16">
-                <div className="w-10 h-10 border-3 border-indigo-200 border-t-indigo-600 rounded-full animate-spin" />
+                <div className="w-10 h-10 border-3 border-[#FF5400]/35 border-t-indigo-600 rounded-full animate-spin" />
                 <span className="text-xs font-bold text-gray-500 font-display">Connecting to secure sign in...</span>
               </div>
             ) : (
@@ -1906,7 +1906,7 @@ export default function App() {
           <div className="w-full max-w-md flex flex-col items-center justify-center min-h-[480px]">
             {!isLoaded ? (
               <div className="flex flex-col items-center gap-3 py-16">
-                <div className="w-10 h-10 border-3 border-indigo-200 border-t-indigo-600 rounded-full animate-spin" />
+                <div className="w-10 h-10 border-3 border-[#FF5400]/35 border-t-indigo-600 rounded-full animate-spin" />
                 <span className="text-xs font-bold text-gray-500 font-display">Initializing registration form...</span>
               </div>
             ) : (
@@ -1987,71 +1987,71 @@ export default function App() {
           </header>
 
           {/* Mobile App-Style Bottom Navigation Bar */}
-          <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-[#E8E8F3] z-40 px-2 h-16 pb-[env(safe-area-inset-bottom,0px)] flex justify-around items-center shadow-lg select-none">
+          <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-[#E0DDD7] z-40 px-2 h-16 pb-[env(safe-area-inset-bottom,0px)] flex justify-around items-center shadow-lg select-none">
             <WaterButton
               onClick={() => { setActiveDashboardTab('Dashboard'); setIsMobileMenuOpen(false); }}
               className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
-                activeDashboardTab === 'Dashboard' ? 'text-[#5538F5] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
+                activeDashboardTab === 'Dashboard' ? 'text-[#FF5400] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
               }`}
             >
               <Home className="w-5 h-5 shrink-0" />
               <span className="text-[10px] tracking-tight mt-0.5">Dashboard</span>
-              {activeDashboardTab === 'Dashboard' && <span className="w-1 h-1 rounded-full bg-[#5538F5] mt-0.5" />}
+              {activeDashboardTab === 'Dashboard' && <span className="w-1 h-1 rounded-full bg-[#FF5400] mt-0.5" />}
             </WaterButton>
 
             <WaterButton
               onClick={() => { setActiveDashboardTab('JobStudio'); setIsMobileMenuOpen(false); }}
               className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
-                activeDashboardTab === 'JobStudio' ? 'text-[#5538F5] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
+                activeDashboardTab === 'JobStudio' ? 'text-[#FF5400] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
               }`}
             >
               <FileText className="w-5 h-5 shrink-0" />
               <span className="text-[10px] tracking-tight mt-0.5">Resume</span>
-              {activeDashboardTab === 'JobStudio' && <span className="w-1 h-1 rounded-full bg-[#5538F5] mt-0.5" />}
+              {activeDashboardTab === 'JobStudio' && <span className="w-1 h-1 rounded-full bg-[#FF5400] mt-0.5" />}
             </WaterButton>
 
             <WaterButton
               onClick={() => { setActiveDashboardTab('AutoApply'); setIsMobileMenuOpen(false); }}
               className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
-                activeDashboardTab === 'AutoApply' ? 'text-[#5538F5] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
+                activeDashboardTab === 'AutoApply' ? 'text-[#FF5400] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
               }`}
             >
               <Zap className="w-5 h-5 shrink-0" />
               <span className="text-[10px] tracking-tight mt-0.5">Auto Apply</span>
-              {activeDashboardTab === 'AutoApply' && <span className="w-1 h-1 rounded-full bg-[#5538F5] mt-0.5" />}
+              {activeDashboardTab === 'AutoApply' && <span className="w-1 h-1 rounded-full bg-[#FF5400] mt-0.5" />}
             </WaterButton>
 
             <WaterButton
               onClick={() => { setActiveDashboardTab('CareerPaths'); setIsMobileMenuOpen(false); }}
               className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
-                activeDashboardTab === 'CareerPaths' ? 'text-[#5538F5] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
+                activeDashboardTab === 'CareerPaths' ? 'text-[#FF5400] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
               }`}
             >
               <Compass className="w-5 h-5 shrink-0" />
               <span className="text-[10px] tracking-tight mt-0.5">Roadmaps</span>
-              {activeDashboardTab === 'CareerPaths' && <span className="w-1 h-1 rounded-full bg-[#5538F5] mt-0.5" />}
+              {activeDashboardTab === 'CareerPaths' && <span className="w-1 h-1 rounded-full bg-[#FF5400] mt-0.5" />}
             </WaterButton>
 
             <WaterButton
               onClick={() => { setActiveDashboardTab('Portfolios'); setIsMobileMenuOpen(false); }}
               className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
-                activeDashboardTab === 'Portfolios' ? 'text-[#5538F5] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
+                activeDashboardTab === 'Portfolios' ? 'text-[#FF5400] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
               }`}
             >
               <Star className="w-5 h-5 shrink-0" />
               <span className="text-[10px] tracking-tight mt-0.5">Portfolios</span>
-              {activeDashboardTab === 'Portfolios' && <span className="w-1 h-1 rounded-full bg-[#5538F5] mt-0.5" />}
+              {activeDashboardTab === 'Portfolios' && <span className="w-1 h-1 rounded-full bg-[#FF5400] mt-0.5" />}
             </WaterButton>
 
             <WaterButton
               onClick={() => { setActiveDashboardTab('ReadmeStudio'); setIsMobileMenuOpen(false); }}
               className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer min-h-[46px] ${
-                activeDashboardTab === 'ReadmeStudio' ? 'text-[#5538F5] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
+                activeDashboardTab === 'ReadmeStudio' ? 'text-[#FF5400] font-bold' : 'text-[#64748B] hover:text-[#111827] font-medium'
               }`}
             >
               <Code2 className="w-5 h-5 shrink-0" />
               <span className="text-[10px] tracking-tight mt-0.5">README</span>
-              {activeDashboardTab === 'ReadmeStudio' && <span className="w-1 h-1 rounded-full bg-[#5538F5] mt-0.5" />}
+              {activeDashboardTab === 'ReadmeStudio' && <span className="w-1 h-1 rounded-full bg-[#FF5400] mt-0.5" />}
             </WaterButton>
           </nav>
 
@@ -2064,7 +2064,7 @@ export default function App() {
           )}
 
           {/* Main Navigation Sidebar (Left Column - Mobile Drawer / Desktop Dock) */}
-          <aside className={`bg-white border-r border-[#E8E8F3] flex flex-col justify-between shrink-0 select-none shadow-xs transition-all duration-300 ease-in-out ${
+          <aside className={`bg-white border-r border-black/10 flex flex-col justify-between shrink-0 select-none shadow-xs transition-all duration-300 ease-in-out ${
             isMobileMenuOpen 
               ? 'fixed inset-y-0 left-0 z-50 w-72 p-5 animate-slide-in'
               : 'hidden lg:flex lg:h-screen lg:fixed lg:top-0 lg:bottom-0 lg:left-0 z-30 ' + (isSidebarCollapsed ? 'lg:w-20 items-center py-5 px-2.5' : 'lg:w-64 p-5')
@@ -2076,7 +2076,7 @@ export default function App() {
                   {/* Top Logo Icon (Click expands full sidebar) */}
                   <WaterButton 
                     onClick={() => setIsSidebarCollapsed(false)}
-                    className="w-10 h-10 rounded-2xl flex items-center justify-center hover:scale-105 transition-transform cursor-pointer hover:bg-[#F3F0FF]"
+                    className="w-10 h-10 rounded-2xl flex items-center justify-center hover:scale-105 transition-transform cursor-pointer hover:bg-[#F9E2E1]"
                     title="Expand Full Sidebar"
                   >
                     <img src="/jobmerge-icon.svg" alt="JobMerge Logo" className="h-8 w-8 object-contain" />
@@ -2088,7 +2088,7 @@ export default function App() {
                       onClick={() => setActiveDashboardTab('Dashboard')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
                         activeDashboardTab === 'Dashboard'
-                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs'
+                          ? 'bg-[#FF5400] text-white shadow-2xs'
                           : 'text-[#64748B] hover:text-[#111827] hover:bg-slate-50'
                       }`}
                       title="Dashboard"
@@ -2100,7 +2100,7 @@ export default function App() {
                       onClick={() => setActiveDashboardTab('JobStudio')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
                         activeDashboardTab === 'JobStudio'
-                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs'
+                          ? 'bg-[#FF5400] text-white shadow-2xs'
                           : 'text-[#64748B] hover:text-[#111827] hover:bg-slate-50'
                       }`}
                       title="Resume Studio"
@@ -2112,7 +2112,7 @@ export default function App() {
                       onClick={() => setActiveDashboardTab('AutoApply')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
                         activeDashboardTab === 'AutoApply'
-                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs'
+                          ? 'bg-[#FF5400] text-white shadow-2xs'
                           : 'text-[#64748B] hover:text-[#111827] hover:bg-slate-50'
                       }`}
                       title="Auto Apply"
@@ -2124,7 +2124,7 @@ export default function App() {
                       onClick={() => setActiveDashboardTab('CareerPaths')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
                         activeDashboardTab === 'CareerPaths'
-                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs'
+                          ? 'bg-[#FF5400] text-white shadow-2xs'
                           : 'text-[#64748B] hover:text-[#111827] hover:bg-slate-50'
                       }`}
                       title="Career Roadmaps"
@@ -2136,7 +2136,7 @@ export default function App() {
                       onClick={() => setActiveDashboardTab('Portfolios')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
                         activeDashboardTab === 'Portfolios'
-                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs'
+                          ? 'bg-[#FF5400] text-white shadow-2xs'
                           : 'text-[#64748B] hover:text-[#111827] hover:bg-slate-50'
                       }`}
                       title="Portfolio Studio"
@@ -2148,7 +2148,7 @@ export default function App() {
                       onClick={() => setActiveDashboardTab('ReadmeStudio')}
                       className={`p-2.5 rounded-2xl transition-all cursor-pointer relative ${
                         activeDashboardTab === 'ReadmeStudio'
-                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs'
+                          ? 'bg-[#FF5400] text-white shadow-2xs'
                           : 'text-[#64748B] hover:text-[#111827] hover:bg-slate-50'
                       }`}
                       title="README Studio"
@@ -2169,7 +2169,7 @@ export default function App() {
                 </div>
 
                 {/* Bottom Dock Controls */}
-                <div className="flex flex-col items-center space-y-3 w-full pt-4 border-t border-[#E8E8F3]">
+                <div className="flex flex-col items-center space-y-3 w-full pt-4 border-t border-[#E0DDD7]">
                   <WaterButton
                     onClick={() => setActiveDashboardTab('Profile')}
                     className="p-2 text-[#64748B] hover:text-[#111827] hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
@@ -2191,7 +2191,7 @@ export default function App() {
                     className="cursor-pointer relative mt-1"
                     title={`${userProfile.name || 'Devender'} - ${userProfile.role || 'Software Engineer'}`}
                   >
-                    <div className="w-8 h-8 rounded-full bg-[#5538F5] text-white font-bold text-xs flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-full bg-black text-white font-bold text-xs flex items-center justify-center">
                       {(userProfile.name || 'D').charAt(0).toUpperCase()}
                     </div>
                     <span className="w-2.5 h-2.5 rounded-full bg-[#22C55E] border-2 border-white absolute bottom-0 right-0" />
@@ -2200,7 +2200,7 @@ export default function App() {
                   {/* Expand Sidebar Button (>>) */}
                   <WaterButton
                     onClick={() => setIsSidebarCollapsed(false)}
-                    className="w-8 h-8 mt-2 bg-slate-100 hover:bg-[#5538F5] text-[#64748B] hover:text-white rounded-full flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
+                    className="w-8 h-8 mt-2 bg-slate-100 hover:bg-[#FF5400] text-black/60 hover:text-white rounded-full flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
                     title="Expand Full Sidebar"
                   >
                     <ChevronsRight className="w-4 h-4" />
@@ -2257,7 +2257,7 @@ export default function App() {
                       onClick={() => { setActiveDashboardTab('Dashboard'); setIsMobileMenuOpen(false); }}
                       className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                         activeDashboardTab === 'Dashboard'
-                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs font-bold'
+                          ? 'bg-[#FF5400] text-white shadow-2xs font-bold'
                           : 'text-[#475569] hover:text-[#111827] hover:bg-[#F8F8FC]'
                       }`}
                     >
@@ -2270,7 +2270,7 @@ export default function App() {
                       onClick={() => { setActiveDashboardTab('JobStudio'); setIsMobileMenuOpen(false); }}
                       className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                         activeDashboardTab === 'JobStudio'
-                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs font-bold'
+                          ? 'bg-[#FF5400] text-white shadow-2xs font-bold'
                           : 'text-[#475569] hover:text-[#111827] hover:bg-[#F8F8FC]'
                       }`}
                     >
@@ -2283,7 +2283,7 @@ export default function App() {
                       onClick={() => { setActiveDashboardTab('AutoApply'); setIsMobileMenuOpen(false); }}
                       className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                         activeDashboardTab === 'AutoApply'
-                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs font-bold'
+                          ? 'bg-[#FF5400] text-white shadow-2xs font-bold'
                           : 'text-[#475569] hover:text-[#111827] hover:bg-[#F8F8FC]'
                       }`}
                     >
@@ -2296,7 +2296,7 @@ export default function App() {
                       onClick={() => { setActiveDashboardTab('CareerPaths'); setIsMobileMenuOpen(false); }}
                       className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                         activeDashboardTab === 'CareerPaths'
-                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs font-bold'
+                          ? 'bg-[#FF5400] text-white shadow-2xs font-bold'
                           : 'text-[#475569] hover:text-[#111827] hover:bg-[#F8F8FC]'
                       }`}
                     >
@@ -2309,7 +2309,7 @@ export default function App() {
                       onClick={() => { setActiveDashboardTab('Portfolios'); setIsMobileMenuOpen(false); }}
                       className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                         activeDashboardTab === 'Portfolios'
-                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs font-bold'
+                          ? 'bg-[#FF5400] text-white shadow-2xs font-bold'
                           : 'text-[#475569] hover:text-[#111827] hover:bg-[#F8F8FC]'
                       }`}
                     >
@@ -2322,7 +2322,7 @@ export default function App() {
                       onClick={() => { setActiveDashboardTab('ReadmeStudio'); setIsMobileMenuOpen(false); }}
                       className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                         activeDashboardTab === 'ReadmeStudio'
-                          ? 'bg-[#F0EEFF] text-[#5538F5] shadow-2xs font-bold'
+                          ? 'bg-[#FF5400] text-white shadow-2xs font-bold'
                           : 'text-[#475569] hover:text-[#111827] hover:bg-[#F8F8FC]'
                       }`}
                     >
@@ -2334,7 +2334,7 @@ export default function App() {
                     {isAdminUser && (
                       <WaterButton
                         onClick={() => { setActiveScreen('AdminDashboard'); setIsMobileMenuOpen(false); }}
-                        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-slate-700 hover:text-indigo-600 hover:bg-amber-50/60 transition-all cursor-pointer"
+                        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-slate-700 hover:text-[#FF5400] hover:bg-amber-50/60 transition-all cursor-pointer"
                       >
                         <div className="flex items-center gap-3">
                           <ShieldCheck className="w-4.5 h-4.5 text-amber-500" />
@@ -2347,14 +2347,14 @@ export default function App() {
                 </div>
 
                 {/* Bottom Section: Settings + Help & Support + User Profile Card */}
-                <div className="pt-4 border-t border-[#E8E8F3] space-y-1">
+                <div className="pt-4 border-t border-[#E0DDD7] space-y-1">
                   
                   {/* Settings */}
                   <WaterButton
                     onClick={() => { setActiveDashboardTab('Profile'); setIsMobileMenuOpen(false); }}
                     className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                       activeDashboardTab === 'Profile'
-                        ? 'bg-[#F0EEFF] text-[#5538F5] font-bold'
+                        ? 'bg-[#FF5400] text-white font-bold'
                         : 'text-[#475569] hover:text-[#111827] hover:bg-[#F8F8FC]'
                     }`}
                   >
@@ -2374,17 +2374,17 @@ export default function App() {
                   {/* Go Premium Sidebar Card */}
                   <div
                     onClick={() => { setIsOnboardingPlanSelection(false); setShowPricingModal(true); setIsMobileMenuOpen(false); }}
-                    className="mt-3 p-4 rounded-2xl bg-gradient-to-br from-[#F6F3FF] to-[#EDE8FE] border border-[#E4DCFC] text-center relative cursor-pointer group hover:border-[#5538F5]/35 transition-all"
+                    className="mt-3 p-4 rounded-2xl bg-gradient-to-br from-[#F9E2E1] to-[#F9E2E1] border border-[#FF5400]/30 text-center relative cursor-pointer group hover:border-[#FF5400]/35 transition-all"
                   >
-                    <div className="w-8 h-8 mx-auto mb-2 rounded-xl bg-white/80 border border-[#E4DCFC] flex items-center justify-center shadow-2xs">
-                      <Sparkles className="w-4 h-4 text-[#5538F5]" />
+                    <div className="w-8 h-8 mx-auto mb-2 rounded-xl bg-white/80 border border-[#FF5400]/25 flex items-center justify-center shadow-2xs">
+                      <Sparkles className="w-4 h-4 text-[#FF5400]" />
                     </div>
                     <p className="text-xs font-bold text-[#111827]">Go Premium</p>
                     <p className="text-[11px] text-[#64748B] mt-0.5 leading-snug">
                       Unlock more powerful features
                     </p>
                     <div className="mt-2.5 flex justify-end">
-                      <span className="w-6 h-6 rounded-full bg-[#E5DEFF] text-[#5538F5] group-hover:bg-[#5538F5] group-hover:text-white flex items-center justify-center transition-colors">
+                      <span className="w-6 h-6 rounded-full bg-[#E5DEFF] text-[#FF5400] group-hover:bg-[#FF5400] group-hover:text-white flex items-center justify-center transition-colors">
                         <ArrowRight className="w-3 h-3" />
                       </span>
                     </div>
@@ -2393,18 +2393,18 @@ export default function App() {
                   {/* User Profile Card */}
                   <div 
                     onClick={() => { setActiveDashboardTab('Profile'); setIsMobileMenuOpen(false); }}
-                    className="mt-2 p-2.5 rounded-2xl border border-[#E8E8F3] bg-white hover:bg-slate-50 transition-colors flex items-center justify-between cursor-pointer group"
+                    className="mt-2 p-2.5 rounded-2xl border border-[#E0DDD7] bg-white hover:bg-slate-50 transition-colors flex items-center justify-between cursor-pointer group"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="relative shrink-0">
                         {userProfile.avatarUrl ? (
                           <img 
                             alt={userProfile.name} 
-                            className="w-8 h-8 rounded-full object-cover border border-[#E8E8F3]"
+                            className="w-8 h-8 rounded-full object-cover border border-[#E0DDD7]"
                             src={userProfile.avatarUrl} 
                           />
                         ) : (
-                          <div className="w-8 h-8 rounded-full bg-[#5538F5] text-white font-bold text-xs flex items-center justify-center">
+                          <div className="w-8 h-8 rounded-full bg-black text-white font-bold text-xs flex items-center justify-center">
                             {(userProfile.name || 'D').charAt(0).toUpperCase()}
                           </div>
                         )}
@@ -2446,7 +2446,7 @@ export default function App() {
             />
 
             {/* Main Workspace Content Area */}
-            <main className={`flex-1 w-full max-w-full flex flex-col bg-[#FAFAFE] ${activeDashboardTab === 'JobStudio' ? 'p-0 h-[calc(100vh-56px)] lg:h-screen overflow-hidden' : 'p-4 sm:p-6 lg:p-8 space-y-6 lg:overflow-y-auto pb-32 sm:pb-36 md:pb-10 lg:pb-8'}`}>
+            <main className={`flex-1 w-full max-w-full flex flex-col bg-[#EBEAE6] ${activeDashboardTab === 'JobStudio' ? 'p-0 h-[calc(100vh-56px)] lg:h-screen overflow-hidden' : 'p-4 sm:p-6 lg:p-8 space-y-6 lg:overflow-y-auto pb-32 sm:pb-36 md:pb-10 lg:pb-8'}`}>
 
             {/* Full Dashboard View */}
             {activeDashboardTab === 'Dashboard' && (
@@ -2642,7 +2642,7 @@ export default function App() {
                     </p>
                     <WaterButton 
                       onClick={() => setActiveDashboardTab('FindJobs')}
-                      className="px-5 py-2.5 bg-[#4f46e5] text-white rounded-xl font-bold text-xs hover:bg-[#3f37c9] shadow-md transition-all cursor-pointer"
+                      className="px-5 py-2.5 bg-[#FF5400] text-white rounded-xl font-bold text-xs hover:bg-[#e04800] shadow-md transition-all cursor-pointer"
                     >
                       Find Jobs Now
                     </WaterButton>
@@ -2668,11 +2668,11 @@ export default function App() {
                           <div className="flex-1 min-w-0">
                             <h3 className="text-sm font-extrabold text-gray-900 truncate">{job.title}</h3>
                             <p className="text-xs font-semibold text-gray-400 truncate">{job.company} • {job.location}</p>
-                            <p className="text-xs font-bold text-[#4f46e5] mt-1">{job.salaryRange}</p>
+                            <p className="text-xs font-bold text-[#FF5400] mt-1">{job.salaryRange}</p>
                           </div>
                           <WaterButton
                             onClick={(e) => handleToggleBookmark(job.id, e)}
-                            className="p-1.5 rounded-xl border border-[#4f46e5]/25 text-[#4f46e5] bg-[#4f46e5]/5 hover:bg-red-50 hover:border-red-100 hover:text-red-600 transition-all cursor-pointer"
+                            className="p-1.5 rounded-xl border border-[#FF5400]/25 text-[#FF5400] bg-[#FF5400]/5 hover:bg-red-50 hover:border-red-100 hover:text-red-600 transition-all cursor-pointer"
                             title="Remove bookmark"
                           >
                             <Bookmark className="w-4 h-4 fill-current" />
@@ -2682,7 +2682,7 @@ export default function App() {
                         <div className="flex items-center justify-between pt-3 border-t border-gray-100 text-xs font-bold">
                           <WaterButton
                             onClick={() => handleViewJob(job)}
-                            className="text-[#4f46e5] hover:underline cursor-pointer"
+                            className="text-[#FF5400] hover:underline cursor-pointer"
                           >
                             View details
                           </WaterButton>
@@ -2694,7 +2694,7 @@ export default function App() {
                           ) : (
                             <WaterButton
                               onClick={() => handleApplyJob(job)}
-                              className="px-4 py-2 bg-[#4f46e5] text-white hover:bg-[#3f37c9] rounded-xl font-bold text-xs transition-all cursor-pointer shadow-sm shadow-[#4f46e5]/10"
+                              className="px-4 py-2 bg-[#FF5400] text-white hover:bg-[#e04800] rounded-xl font-bold text-xs transition-all cursor-pointer shadow-sm shadow-[#FF5400]/10"
                             >
                               Apply Now
                             </WaterButton>
@@ -2719,7 +2719,7 @@ export default function App() {
           <div className="lg:hidden w-full bg-white border-b border-slate-200/80 px-4 py-3 sticky top-0 z-40 shadow-2xs flex flex-col gap-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[#4f46e5]">
+                <div className="w-8 h-8 rounded-xl bg-[#F9E2E1] border border-[#FF5400]/25 flex items-center justify-center text-[#FF5400]">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <div>
@@ -2756,7 +2756,7 @@ export default function App() {
                 onClick={() => setAdminTab('users')}
                 className={`py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                   adminTab === 'users'
-                    ? 'bg-white text-[#4f46e5] shadow-xs'
+                    ? 'bg-white text-[#FF5400] shadow-xs'
                     : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
@@ -2768,7 +2768,7 @@ export default function App() {
                 onClick={() => setAdminTab('portfolios')}
                 className={`py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                   adminTab === 'portfolios'
-                    ? 'bg-white text-[#4f46e5] shadow-xs'
+                    ? 'bg-white text-[#FF5400] shadow-xs'
                     : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
@@ -2783,7 +2783,7 @@ export default function App() {
             <div className="space-y-6 text-left">
               {/* Logo Header */}
               <div className="flex items-center gap-2.5 px-1">
-                <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[#4f46e5]">
+                <div className="w-9 h-9 rounded-xl bg-[#F9E2E1] border border-[#FF5400]/25 flex items-center justify-center text-[#FF5400]">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div>
@@ -2800,7 +2800,7 @@ export default function App() {
                   onClick={() => setAdminTab('users')}
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     adminTab === 'users'
-                      ? 'bg-indigo-50 text-[#4f46e5] font-extrabold border border-indigo-100 shadow-2xs'
+                      ? 'bg-[#F9E2E1] text-[#FF5400] font-extrabold border border-[#FF5400]/25 shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                   }`}
                 >
@@ -2809,7 +2809,7 @@ export default function App() {
                     <span>Users &amp; Candidates</span>
                   </div>
                   <span className={`text-[10px] px-2 py-0.5 rounded-full font-black ${
-                    adminTab === 'users' ? 'bg-[#4f46e5] text-white' : 'bg-slate-100 text-slate-500'
+                    adminTab === 'users' ? 'bg-[#FF5400] text-white' : 'bg-slate-100 text-slate-500'
                   }`}>
                     Live
                   </span>
@@ -2819,7 +2819,7 @@ export default function App() {
                   onClick={() => setAdminTab('portfolios')}
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     adminTab === 'portfolios'
-                      ? 'bg-indigo-50 text-[#4f46e5] font-extrabold border border-indigo-100 shadow-2xs'
+                      ? 'bg-[#F9E2E1] text-[#FF5400] font-extrabold border border-[#FF5400]/25 shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                   }`}
                 >
@@ -2884,7 +2884,7 @@ export default function App() {
                 </WaterButton>
                 <WaterButton
                   onClick={() => setActiveScreen('Landing')}
-                  className="text-xs font-bold text-[#4f46e5] hover:text-[#4338ca] bg-indigo-50 hover:bg-indigo-100/70 border border-indigo-100 px-3 py-1.5 rounded-xl transition-all cursor-pointer"
+                  className="text-xs font-bold text-[#FF5400] hover:text-[#e04800] bg-[#F9E2E1] hover:bg-[#F9E2E1]/70 border border-[#FF5400]/25 px-3 py-1.5 rounded-xl transition-all cursor-pointer"
                 >
                   Landing Page
                 </WaterButton>
@@ -2947,14 +2947,14 @@ export default function App() {
                       key={opt.id} 
                       className={`p-3 border rounded-xl flex items-center gap-3.5 text-xs font-bold cursor-pointer transition-all ${
                         selectedDatePosted === opt.id 
-                          ? 'border-[#4f46e5] bg-[#4f46e5]/5 text-[#4f46e5]' 
+                          ? 'border-[#FF5400] bg-[#FF5400]/5 text-[#FF5400]' 
                           : 'border-gray-200 text-gray-600 hover:bg-gray-50'
                       }`}
                     >
                       <input 
                         type="radio" 
                         name="drawer-date-posted" 
-                        className="text-[#4f46e5] focus:ring-[#4f46e5] rounded-full border-gray-300 w-4 h-4"
+                        className="text-[#FF5400] focus:ring-[#FF5400] rounded-full border-gray-300 w-4 h-4"
                         checked={selectedDatePosted === opt.id}
                         onChange={() => setSelectedDatePosted(opt.id)}
                       />
@@ -2977,14 +2977,14 @@ export default function App() {
                         key={type} 
                         className={`p-3 border rounded-xl flex items-center justify-between text-xs font-bold cursor-pointer transition-all ${
                           isChecked 
-                            ? 'border-[#4f46e5] bg-[#4f46e5]/5 text-[#4f46e5]' 
+                            ? 'border-[#FF5400] bg-[#FF5400]/5 text-[#FF5400]' 
                             : 'border-gray-200 text-gray-600 hover:bg-gray-50'
                         }`}
                       >
                         <div className="flex items-center gap-3.5">
                           <input 
                             type="checkbox" 
-                            className="text-[#4f46e5] focus:ring-[#4f46e5] rounded border-gray-300 w-4 h-4"
+                            className="text-[#FF5400] focus:ring-[#FF5400] rounded border-gray-300 w-4 h-4"
                             checked={isChecked}
                             onChange={(e) => {
                               if (e.target.checked) {
@@ -3016,14 +3016,14 @@ export default function App() {
                         key={level} 
                         className={`p-3 border rounded-xl flex items-center justify-between text-xs font-bold cursor-pointer transition-all ${
                           isChecked 
-                            ? 'border-[#4f46e5] bg-[#4f46e5]/5 text-[#4f46e5]' 
+                            ? 'border-[#FF5400] bg-[#FF5400]/5 text-[#FF5400]' 
                             : 'border-gray-200 text-gray-600 hover:bg-gray-50'
                         }`}
                       >
                         <div className="flex items-center gap-3.5">
                           <input 
                             type="checkbox" 
-                            className="text-[#4f46e5] focus:ring-[#4f46e5] rounded border-gray-300 w-4 h-4"
+                            className="text-[#FF5400] focus:ring-[#FF5400] rounded border-gray-300 w-4 h-4"
                             checked={isChecked}
                             onChange={(e) => {
                               if (e.target.checked) {
@@ -3055,14 +3055,14 @@ export default function App() {
                         key={type} 
                         className={`p-3 border rounded-xl flex items-center justify-between text-xs font-bold cursor-pointer transition-all ${
                           isChecked 
-                            ? 'border-[#4f46e5] bg-[#4f46e5]/5 text-[#4f46e5]' 
+                            ? 'border-[#FF5400] bg-[#FF5400]/5 text-[#FF5400]' 
                             : 'border-gray-200 text-gray-600 hover:bg-gray-50'
                         }`}
                       >
                         <div className="flex items-center gap-3.5">
                           <input 
                             type="checkbox" 
-                            className="text-[#4f46e5] focus:ring-[#4f46e5] rounded border-gray-300 w-4 h-4"
+                            className="text-[#FF5400] focus:ring-[#FF5400] rounded border-gray-300 w-4 h-4"
                             checked={isChecked}
                             onChange={(e) => {
                               if (e.target.checked) {
@@ -3096,14 +3096,14 @@ export default function App() {
                       key={opt.id} 
                       className={`p-3 border rounded-xl flex items-center gap-3.5 text-xs font-bold cursor-pointer transition-all ${
                         selectedSalaryRange === opt.id 
-                          ? 'border-[#4f46e5] bg-[#4f46e5]/5 text-[#4f46e5]' 
+                          ? 'border-[#FF5400] bg-[#FF5400]/5 text-[#FF5400]' 
                           : 'border-gray-200 text-gray-600 hover:bg-gray-50'
                       }`}
                     >
                       <input 
                         type="radio" 
                         name="drawer-salary" 
-                        className="text-[#4f46e5] focus:ring-[#4f46e5] rounded-full border-gray-300 w-4 h-4"
+                        className="text-[#FF5400] focus:ring-[#FF5400] rounded-full border-gray-300 w-4 h-4"
                         checked={selectedSalaryRange === opt.id}
                         onChange={() => setSelectedSalaryRange(opt.id)}
                       />
@@ -3146,14 +3146,14 @@ export default function App() {
                           key={companyName} 
                           className={`p-2.5 border rounded-xl flex items-center justify-between text-xs font-bold cursor-pointer transition-all truncate ${
                             isChecked 
-                              ? 'border-[#4f46e5] bg-[#4f46e5]/5 text-[#4f46e5]' 
+                              ? 'border-[#FF5400] bg-[#FF5400]/5 text-[#FF5400]' 
                               : 'border-gray-200 text-gray-600 hover:bg-gray-50'
                           }`}
                         >
                           <div className="flex items-center gap-2 max-w-[120px] truncate">
                             <input 
                               type="checkbox" 
-                              className="text-[#4f46e5] focus:ring-[#4f46e5] rounded border-gray-300 w-3.5 h-3.5"
+                              className="text-[#FF5400] focus:ring-[#FF5400] rounded border-gray-300 w-3.5 h-3.5"
                               checked={isChecked}
                               onChange={(e) => {
                                 if (e.target.checked) {
@@ -3192,7 +3192,7 @@ export default function App() {
               
               <WaterButton 
                 onClick={() => setIsAllFiltersOpen(false)}
-                className="px-6 py-2.5 bg-[#4f46e5] hover:bg-[#4338ca] active:scale-98 text-white text-xs font-black rounded-xl cursor-pointer shadow-premium"
+                className="px-6 py-2.5 bg-[#FF5400] hover:bg-[#e04800] active:scale-98 text-white text-xs font-black rounded-xl cursor-pointer shadow-premium"
               >
                 Show {filteredJobs.length} Results
               </WaterButton>
@@ -3225,7 +3225,7 @@ export default function App() {
                 </div>
                 <div className="min-w-0">
                   <h3 className="text-base font-extrabold text-gray-900 leading-tight truncate">{selectedJobDetailModal.title}</h3>
-                  <p className="text-xs font-semibold text-[#4f46e5] mt-0.5">{selectedJobDetailModal.company} • <span className="text-gray-400">{selectedJobDetailModal.location}</span></p>
+                  <p className="text-xs font-semibold text-[#FF5400] mt-0.5">{selectedJobDetailModal.company} • <span className="text-gray-400">{selectedJobDetailModal.location}</span></p>
                 </div>
               </div>
 
@@ -3251,7 +3251,7 @@ export default function App() {
                 </div>
                 <div>
                   <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Workplace</p>
-                  <p className="text-xs font-extrabold text-[#4f46e5] mt-1">{selectedJobDetailModal.workType}</p>
+                  <p className="text-xs font-extrabold text-[#FF5400] mt-1">{selectedJobDetailModal.workType}</p>
                 </div>
                 <div>
                   <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Contract Type</p>
@@ -3261,13 +3261,13 @@ export default function App() {
 
               {/* Gemini Alignment Explanation */}
               {selectedJobDetailModal.aiMatchPercent && (
-                <div className="bg-[#4f46e5]/5 border border-[#4f46e5]/10 p-4.5 rounded-2xl space-y-2 relative overflow-hidden">
+                <div className="bg-[#FF5400]/5 border border-[#FF5400]/10 p-4.5 rounded-2xl space-y-2 relative overflow-hidden">
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 bg-[#4f46e5]/10 text-[#4f46e5] text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1.5 bg-[#FF5400]/10 text-[#FF5400] text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
                       <Sparkles className="w-3.5 h-3.5" />
                       Gemini Match Alignment: {selectedJobDetailModal.aiMatchPercent}%
                     </span>
-                    <span className="text-[10px] text-[#4f46e5] font-bold flex items-center gap-1">
+                    <span className="text-[10px] text-[#FF5400] font-bold flex items-center gap-1">
                       <Award className="w-3.5 h-3.5" /> Verified fit
                     </span>
                   </div>
@@ -3288,10 +3288,10 @@ export default function App() {
                       </span>
                       <div>
                         <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Application Destination</p>
-                        <p className="text-xs font-extrabold text-gray-900">You will be redirected to apply on <b className="text-[#4f46e5]">{platform.name}</b></p>
+                        <p className="text-xs font-extrabold text-gray-900">You will be redirected to apply on <b className="text-[#FF5400]">{platform.name}</b></p>
                       </div>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-[#4f46e5] uppercase tracking-wider bg-[#4f46e5]/5 border border-[#4f46e5]/10 px-3 py-1.5 rounded-xl shrink-0 self-start sm:self-auto">
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-[#FF5400] uppercase tracking-wider bg-[#FF5400]/5 border border-[#FF5400]/10 px-3 py-1.5 rounded-xl shrink-0 self-start sm:self-auto">
                       <ExternalLink className="w-3.5 h-3.5" /> Direct Application Link
                     </span>
                   </div>
@@ -3316,7 +3316,7 @@ export default function App() {
                 <ul className="space-y-2">
                   {selectedJobDetailModal.requirements.map((req, idx) => (
                     <li key={idx} className="flex gap-2.5 items-start">
-                      <div className="w-1.5 h-1.5 rounded-full bg-[#4f46e5] shrink-0 mt-1.5"></div>
+                      <div className="w-1.5 h-1.5 rounded-full bg-[#FF5400] shrink-0 mt-1.5"></div>
                       <span className="text-xs text-gray-600 font-semibold leading-relaxed">{req}</span>
                     </li>
                   ))}
@@ -3358,7 +3358,7 @@ export default function App() {
                   onClick={(e) => handleToggleBookmark(selectedJobDetailModal.id, e)}
                   className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     savedJobIds.includes(selectedJobDetailModal.id)
-                      ? 'bg-[#4f46e5]/10 border border-[#4f46e5]/30 text-[#4f46e5]'
+                      ? 'bg-[#FF5400]/10 border border-[#FF5400]/30 text-[#FF5400]'
                       : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'
                   }`}
                 >
@@ -3370,7 +3370,7 @@ export default function App() {
                     setSelectedJobForCoverLetter(selectedJobDetailModal);
                     setShowCoverLetterModal(true);
                   }}
-                  className="px-3.5 py-2.5 bg-indigo-50 border border-indigo-150 hover:bg-indigo-100 text-[#4f46e5] text-xs font-extrabold rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
+                  className="px-3.5 py-2.5 bg-[#F9E2E1] border border-indigo-150 hover:bg-[#F9E2E1] text-[#FF5400] text-xs font-extrabold rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span>AI Cover Letter</span>
@@ -3387,7 +3387,7 @@ export default function App() {
                     handleApplyJob(selectedJobDetailModal);
                     setSelectedJobDetailModal(null);
                   }}
-                  className="px-6 py-2.5 bg-[#4f46e5] text-white hover:bg-[#3f37c9] rounded-xl text-xs font-extrabold shadow-md flex items-center gap-2 cursor-pointer active:scale-98"
+                  className="px-6 py-2.5 bg-[#FF5400] text-white hover:bg-[#e04800] rounded-xl text-xs font-extrabold shadow-md flex items-center gap-2 cursor-pointer active:scale-98"
                 >
                   <span>{getPlatformInfo(selectedJobDetailModal).btnText}</span> <ExternalLink className="w-3.5 h-3.5" />
                 </WaterButton>
@@ -3448,7 +3448,7 @@ export default function App() {
                   <div className={`w-12 h-12 rounded-xl flex items-center justify-center border transition-colors ${
                     isDarkModal 
                       ? 'bg-slate-800/90 border-slate-700 shadow-xs' 
-                      : 'bg-indigo-50/80 border-indigo-100 shadow-xs'
+                      : 'bg-[#F9E2E1]/80 border-[#FF5400]/25 shadow-xs'
                   }`}>
                     <img src="/jobmerge-icon.svg" alt="JobMerge" className="w-7 h-7 object-contain" />
                   </div>
@@ -3478,7 +3478,7 @@ export default function App() {
                   <>
                     <div className="flex items-start gap-2.5">
                       <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
-                        isDarkModal ? 'bg-indigo-500/20 text-indigo-400' : 'bg-indigo-100 text-indigo-700'
+                        isDarkModal ? 'bg-[#F9E2E1]0/20 text-[#FF5400]' : 'bg-[#F9E2E1] text-[#FF5400]'
                       }`}>
                         <Check className="w-3 h-3 stroke-[2.5]" />
                       </div>
@@ -3494,7 +3494,7 @@ export default function App() {
 
                     <div className="flex items-start gap-2.5">
                       <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
-                        isDarkModal ? 'bg-indigo-500/20 text-indigo-400' : 'bg-indigo-100 text-indigo-700'
+                        isDarkModal ? 'bg-[#F9E2E1]0/20 text-[#FF5400]' : 'bg-[#F9E2E1] text-[#FF5400]'
                       }`}>
                         <Check className="w-3 h-3 stroke-[2.5]" />
                       </div>
@@ -3510,7 +3510,7 @@ export default function App() {
 
                     <div className="flex items-start gap-2.5">
                       <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
-                        isDarkModal ? 'bg-indigo-500/20 text-indigo-400' : 'bg-indigo-100 text-indigo-700'
+                        isDarkModal ? 'bg-[#F9E2E1]0/20 text-[#FF5400]' : 'bg-[#F9E2E1] text-[#FF5400]'
                       }`}>
                         <Check className="w-3 h-3 stroke-[2.5]" />
                       </div>
@@ -3528,7 +3528,7 @@ export default function App() {
                   <>
                     <div className="flex items-start gap-2.5">
                       <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
-                        isDarkModal ? 'bg-indigo-500/20 text-indigo-400' : 'bg-indigo-100 text-indigo-700'
+                        isDarkModal ? 'bg-[#F9E2E1]0/20 text-[#FF5400]' : 'bg-[#F9E2E1] text-[#FF5400]'
                       }`}>
                         <Check className="w-3 h-3 stroke-[2.5]" />
                       </div>
@@ -3544,7 +3544,7 @@ export default function App() {
 
                     <div className="flex items-start gap-2.5">
                       <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
-                        isDarkModal ? 'bg-indigo-500/20 text-indigo-400' : 'bg-indigo-100 text-indigo-700'
+                        isDarkModal ? 'bg-[#F9E2E1]0/20 text-[#FF5400]' : 'bg-[#F9E2E1] text-[#FF5400]'
                       }`}>
                         <Check className="w-3 h-3 stroke-[2.5]" />
                       </div>
@@ -3560,7 +3560,7 @@ export default function App() {
 
                     <div className="flex items-start gap-2.5">
                       <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
-                        isDarkModal ? 'bg-indigo-500/20 text-indigo-400' : 'bg-indigo-100 text-indigo-700'
+                        isDarkModal ? 'bg-[#F9E2E1]0/20 text-[#FF5400]' : 'bg-[#F9E2E1] text-[#FF5400]'
                       }`}>
                         <Check className="w-3 h-3 stroke-[2.5]" />
                       </div>
@@ -3640,12 +3640,12 @@ export default function App() {
           onClick={() => setShowHelpModal(false)}
         >
           <div 
-            className="bg-white rounded-3xl border border-[#E8E8F3] max-w-md w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150"
+            className="bg-white rounded-3xl border border-[#E0DDD7] max-w-md w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-[#F3F0FF] text-[#5538F5] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center">
                   <HelpCircle className="w-4.5 h-4.5" />
                 </div>
                 <div>
@@ -3662,10 +3662,10 @@ export default function App() {
             </div>
 
             <div className="space-y-3 text-xs text-[#475569]">
-              <div className="p-3.5 rounded-2xl bg-[#F8F7FF] border border-[#EBE6FD] space-y-1">
+              <div className="p-3.5 rounded-2xl bg-[#F9E2E1] border border-[#EBE6FD] space-y-1">
                 <p className="font-bold text-[#111827]">Direct Email Assistance</p>
                 <p className="text-[11px] text-[#64748B]">Questions about resumes, auto-apply, or portfolios?</p>
-                <a href="mailto:support@jobmerge.com" className="text-[#5538F5] font-semibold hover:underline block pt-1">
+                <a href="mailto:support@jobmerge.com" className="text-[#FF5400] font-semibold hover:underline block pt-1">
                   support@jobmerge.com
                 </a>
               </div>
@@ -3682,7 +3682,7 @@ export default function App() {
 
             <WaterButton
               onClick={() => setShowHelpModal(false)}
-              className="w-full py-2.5 bg-[#5538F5] hover:bg-[#472ce3] text-white rounded-xl text-xs font-semibold transition-all cursor-pointer shadow-xs"
+              className="w-full py-2.5 bg-[#FF5400] hover:bg-[#e04800] text-white rounded-xl text-xs font-semibold transition-all cursor-pointer shadow-xs"
             >
               Got it, thanks!
             </WaterButton>

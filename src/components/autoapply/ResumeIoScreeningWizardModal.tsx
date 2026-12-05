@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import { 
   X, Check, Sparkles, ChevronDown, ChevronUp, AlertCircle, 
   ShieldCheck, Globe, DollarSign, Calendar, User, Briefcase, 
@@ -119,13 +119,13 @@ export default function ResumeIoScreeningWizardModal({
         <div className="px-4 py-3.5 sm:px-7 sm:py-5 border-b border-slate-200 bg-white flex items-center justify-between shrink-0">
           <div className="space-y-0.5 sm:space-y-1 min-w-0 pr-2">
             <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-indigo-50 text-[#4f46e5] shrink-0">
+              <span className="p-1.5 rounded-lg bg-[#F9E2E1] text-[#FF5400] shrink-0">
                 <ShieldCheck className="w-4 h-4" />
               </span>
               <h2 className="text-base sm:text-xl font-bold text-slate-900 tracking-tight truncate">
                 Screening Questions
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-100 text-indigo-700 hidden sm:inline shrink-0">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#F9E2E1] text-[#FF5400] hidden sm:inline shrink-0">
                 Resume.io Architecture
               </span>
             </div>
@@ -146,7 +146,7 @@ export default function ResumeIoScreeningWizardModal({
         {/* Progress Tracker Bar */}
         <div className="w-full bg-slate-100 h-1.5 shrink-0">
           <div 
-            className="bg-[#4f46e5] h-full transition-all duration-300" 
+            className="bg-[#FF5400] h-full transition-all duration-300" 
             style={{ width: `${Math.max(15, progressPercent)}%` }} 
           />
         </div>
@@ -160,7 +160,7 @@ export default function ResumeIoScreeningWizardModal({
           <section className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-4 sm:p-5 space-y-3.5 sm:space-y-4 shadow-2xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <User className="w-4 h-4 text-[#4f46e5]" />
+                <User className="w-4 h-4 text-[#FF5400]" />
                 <h3 className="text-sm font-bold text-slate-900">1. Contact & Identification</h3>
               </div>
               <span className="text-[11px] font-semibold text-slate-400">Required</span>
@@ -178,7 +178,7 @@ export default function ResumeIoScreeningWizardModal({
                     value={persona.firstName}
                     onChange={(e) => onUpdatePersona({ firstName: e.target.value })}
                     placeholder="e.g. Devender"
-                    className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 transition-all shadow-2xs"
+                    className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/10 transition-all shadow-2xs"
                   />
                 </div>
                 <div>
@@ -190,7 +190,7 @@ export default function ResumeIoScreeningWizardModal({
                     value={persona.lastName}
                     onChange={(e) => onUpdatePersona({ lastName: e.target.value })}
                     placeholder="e.g. Singh"
-                    className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 transition-all shadow-2xs"
+                    className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/10 transition-all shadow-2xs"
                   />
                 </div>
               </div>
@@ -206,7 +206,7 @@ export default function ResumeIoScreeningWizardModal({
                     value={persona.email || ''}
                     onChange={(e) => onUpdatePersona({ email: e.target.value })}
                     placeholder="candidate@example.com"
-                    className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 transition-all shadow-2xs"
+                    className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/10 transition-all shadow-2xs"
                   />
                 </div>
                 <div className="min-w-0">
@@ -217,7 +217,7 @@ export default function ResumeIoScreeningWizardModal({
                     <select
                       value={persona.phoneCountryCode || '+91'}
                       onChange={(e) => onUpdatePersona({ phoneCountryCode: e.target.value })}
-                      className="h-11 px-2 sm:px-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#4f46e5] shadow-2xs shrink-0"
+                      className="h-11 px-2 sm:px-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#FF5400] shadow-2xs shrink-0"
                     >
                       <option value="+91">🇮🇳 +91</option>
                       <option value="+1">🇺🇸 +1</option>
@@ -231,7 +231,7 @@ export default function ResumeIoScreeningWizardModal({
                       value={persona.phoneNumber}
                       onChange={(e) => onUpdatePersona({ phoneNumber: e.target.value })}
                       placeholder="e.g. 9876500000"
-                      className="flex-1 min-w-0 w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-base sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 transition-all shadow-2xs"
+                      className="flex-1 min-w-0 w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-base sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/10 transition-all shadow-2xs"
                     />
                   </div>
                 </div>
@@ -248,7 +248,7 @@ export default function ResumeIoScreeningWizardModal({
                     value={persona.currentCity}
                     onChange={(e) => onUpdatePersona({ currentCity: e.target.value })}
                     placeholder="e.g. Bengaluru, Karnataka"
-                    className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 transition-all shadow-2xs"
+                    className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/10 transition-all shadow-2xs"
                   />
                 </div>
                 <div>
@@ -260,7 +260,7 @@ export default function ResumeIoScreeningWizardModal({
                     value={persona.postalCode}
                     onChange={(e) => onUpdatePersona({ postalCode: e.target.value })}
                     placeholder="e.g. 560001"
-                    className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 transition-all shadow-2xs"
+                    className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/10 transition-all shadow-2xs"
                   />
                 </div>
               </div>
@@ -276,7 +276,7 @@ export default function ResumeIoScreeningWizardModal({
                     value={persona.jobTitle || 'Software Engineer'}
                     onChange={(e) => onUpdatePersona({ jobTitle: e.target.value })}
                     placeholder="e.g. Senior Frontend Engineer"
-                    className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 transition-all shadow-2xs"
+                    className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/10 transition-all shadow-2xs"
                   />
                 </div>
                 <div>
@@ -288,7 +288,7 @@ export default function ResumeIoScreeningWizardModal({
                     value={persona.linkedinUrl}
                     onChange={(e) => onUpdatePersona({ linkedinUrl: e.target.value })}
                     placeholder="linkedin.com/in/username"
-                    className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 transition-all shadow-2xs"
+                    className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/10 transition-all shadow-2xs"
                   />
                 </div>
               </div>
@@ -299,7 +299,7 @@ export default function ResumeIoScreeningWizardModal({
           <section className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4 shadow-2xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <Briefcase className="w-4 h-4 text-[#4f46e5]" />
+                <Briefcase className="w-4 h-4 text-[#FF5400]" />
                 <h3 className="text-sm font-bold text-slate-900">2. Professional Summary</h3>
               </div>
               <span className="text-[11px] font-semibold text-slate-500">
@@ -313,7 +313,7 @@ export default function ResumeIoScreeningWizardModal({
                 value={persona.summary || ''}
                 onChange={(e) => onUpdatePersona({ summary: e.target.value })}
                 placeholder="High-impact engineer with experience delivering scalable applications, driving performance, and optimizing system architectures..."
-                className="w-full p-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 transition-all shadow-2xs leading-relaxed"
+                className="w-full p-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/10 transition-all shadow-2xs leading-relaxed"
               />
               <div className="flex items-center justify-between mt-1 text-[11px] text-slate-400">
                 <span>{(persona.summary || '').length} characters</span>
@@ -326,7 +326,7 @@ export default function ResumeIoScreeningWizardModal({
           <section className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4 shadow-2xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <Globe className="w-4 h-4 text-[#4f46e5]" />
+                <Globe className="w-4 h-4 text-[#FF5400]" />
                 <h3 className="text-sm font-bold text-slate-900">3. Work Authorization & Languages</h3>
               </div>
               <span className="text-[11px] font-semibold text-slate-400">Required</span>
@@ -348,7 +348,7 @@ export default function ResumeIoScreeningWizardModal({
                         onClick={() => handleToggleLanguage(lang)}
                         className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
                           isSelected
-                            ? 'bg-[#4f46e5] text-white border-[#4f46e5] shadow-2xs'
+                            ? 'bg-[#FF5400] text-white border-[#FF5400] shadow-2xs'
                             : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
                         }`}
                       >
@@ -363,7 +363,7 @@ export default function ResumeIoScreeningWizardModal({
                     onChange={(e) => setCustomLanguage(e.target.value)}
                     onKeyDown={handleAddCustomLanguage}
                     placeholder="+ Add language (Enter)"
-                    className="h-8 px-3 text-xs bg-slate-50 border border-slate-200 rounded-full focus:outline-none focus:border-[#4f46e5]"
+                    className="h-8 px-3 text-xs bg-slate-50 border border-slate-200 rounded-full focus:outline-none focus:border-[#FF5400]"
                   />
                 </div>
               </div>
@@ -398,7 +398,7 @@ export default function ResumeIoScreeningWizardModal({
                     onChange={(e) => setCustomCountry(e.target.value)}
                     onKeyDown={handleAddCustomCountry}
                     placeholder="+ Add country (Enter)"
-                    className="h-8 px-3 text-xs bg-slate-50 border border-slate-200 rounded-full focus:outline-none focus:border-[#4f46e5]"
+                    className="h-8 px-3 text-xs bg-slate-50 border border-slate-200 rounded-full focus:outline-none focus:border-[#FF5400]"
                   />
                 </div>
               </div>
@@ -415,7 +415,7 @@ export default function ResumeIoScreeningWizardModal({
                       name="visaRequired"
                       checked={persona.requireVisa === 'Yes' || persona.visaRequired === 'yes'}
                       onChange={() => onUpdatePersona({ requireVisa: 'Yes', visaRequired: 'yes' })}
-                      className="w-4 h-4 text-[#4f46e5] focus:ring-[#4f46e5]"
+                      className="w-4 h-4 text-[#FF5400] focus:ring-[#FF5400]"
                     />
                     <span>Yes, I require sponsorship</span>
                   </label>
@@ -426,7 +426,7 @@ export default function ResumeIoScreeningWizardModal({
                       name="visaRequired"
                       checked={persona.requireVisa === 'No' || persona.visaRequired === 'no'}
                       onChange={() => onUpdatePersona({ requireVisa: 'No', visaRequired: 'no' })}
-                      className="w-4 h-4 text-[#4f46e5] focus:ring-[#4f46e5]"
+                      className="w-4 h-4 text-[#FF5400] focus:ring-[#FF5400]"
                     />
                     <span>No, I am authorized without sponsorship</span>
                   </label>
@@ -446,7 +446,7 @@ export default function ResumeIoScreeningWizardModal({
           <section className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 space-y-3.5 sm:space-y-4 shadow-2xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <DollarSign className="w-4 h-4 text-[#4f46e5]" />
+                <DollarSign className="w-4 h-4 text-[#FF5400]" />
                 <h3 className="text-sm font-bold text-slate-900">4. Compensation & Availability</h3>
               </div>
               <span className="text-[11px] font-semibold text-slate-400">Required</span>
@@ -462,7 +462,7 @@ export default function ResumeIoScreeningWizardModal({
                   <select
                     value={persona.desiredSalaryCurrency || 'INR'}
                     onChange={(e) => onUpdatePersona({ desiredSalaryCurrency: e.target.value })}
-                    className="h-11 px-2.5 sm:px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-xs font-bold text-slate-800 focus:outline-none focus:border-[#4f46e5] shadow-2xs shrink-0 w-24"
+                    className="h-11 px-2.5 sm:px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-xs font-bold text-slate-800 focus:outline-none focus:border-[#FF5400] shadow-2xs shrink-0 w-24"
                   >
                     <option value="INR">₹ INR</option>
                     <option value="USD">$ USD</option>
@@ -475,7 +475,7 @@ export default function ResumeIoScreeningWizardModal({
                     value={persona.desiredSalary}
                     onChange={(e) => onUpdatePersona({ desiredSalary: e.target.value })}
                     placeholder="e.g. 15,00,000 or 120,000"
-                    className="flex-1 min-w-0 w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-base sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 transition-all shadow-2xs"
+                    className="flex-1 min-w-0 w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-base sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/10 transition-all shadow-2xs"
                   />
                 </div>
               </div>
@@ -488,7 +488,7 @@ export default function ResumeIoScreeningWizardModal({
                 <select
                   value={persona.noticePeriod || '30'}
                   onChange={(e) => onUpdatePersona({ noticePeriod: e.target.value })}
-                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-base sm:text-sm font-medium text-slate-900 focus:outline-none focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/10 shadow-2xs"
+                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-base sm:text-sm font-medium text-slate-900 focus:outline-none focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/10 shadow-2xs"
                 >
                   <option value="0">Immediate Joiner (0 days)</option>
                   <option value="15">15 Days</option>
@@ -552,7 +552,7 @@ export default function ResumeIoScreeningWizardModal({
                       value={persona.currentCtc || ''}
                       onChange={(e) => onUpdatePersona({ currentCtc: e.target.value })}
                       placeholder="e.g. 10,00,000"
-                      className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] shadow-2xs"
+                      className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] shadow-2xs"
                     />
                   </div>
                   <div>
@@ -563,7 +563,7 @@ export default function ResumeIoScreeningWizardModal({
                       type="date"
                       value={persona.birthday || ''}
                       onChange={(e) => onUpdatePersona({ birthday: e.target.value })}
-                      className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:border-[#4f46e5] shadow-2xs"
+                      className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:border-[#FF5400] shadow-2xs"
                     />
                   </div>
                 </div>
@@ -577,7 +577,7 @@ export default function ResumeIoScreeningWizardModal({
                     <select
                       value={persona.gender || 'prefer_not_to_say'}
                       onChange={(e) => onUpdatePersona({ gender: e.target.value })}
-                      className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:border-[#4f46e5] shadow-2xs"
+                      className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:border-[#FF5400] shadow-2xs"
                     >
                       <option value="male">Male</option>
                       <option value="female">Female</option>
@@ -592,7 +592,7 @@ export default function ResumeIoScreeningWizardModal({
                     <select
                       value={persona.ethnicity || 'prefer_not_to_say'}
                       onChange={(e) => onUpdatePersona({ ethnicity: e.target.value })}
-                      className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:border-[#4f46e5] shadow-2xs"
+                      className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:border-[#FF5400] shadow-2xs"
                     >
                       <option value="asian">Asian / South Asian</option>
                       <option value="black_or_african_american">Black / African American</option>
@@ -617,7 +617,7 @@ export default function ResumeIoScreeningWizardModal({
                         name="disability"
                         checked={persona.disability === 'yes'}
                         onChange={() => onUpdatePersona({ disability: 'yes' })}
-                        className="text-[#4f46e5] focus:ring-[#4f46e5]"
+                        className="text-[#FF5400] focus:ring-[#FF5400]"
                       />
                       <span>Yes, I have a disability</span>
                     </label>
@@ -627,7 +627,7 @@ export default function ResumeIoScreeningWizardModal({
                         name="disability"
                         checked={persona.disability === 'no'}
                         onChange={() => onUpdatePersona({ disability: 'no' })}
-                        className="text-[#4f46e5] focus:ring-[#4f46e5]"
+                        className="text-[#FF5400] focus:ring-[#FF5400]"
                       />
                       <span>No, I don't have a disability</span>
                     </label>
@@ -637,7 +637,7 @@ export default function ResumeIoScreeningWizardModal({
                         name="disability"
                         checked={persona.disability === 'no-comment' || !persona.disability}
                         onChange={() => onUpdatePersona({ disability: 'no-comment' })}
-                        className="text-[#4f46e5] focus:ring-[#4f46e5]"
+                        className="text-[#FF5400] focus:ring-[#FF5400]"
                       />
                       <span>Prefer not to answer</span>
                     </label>
@@ -653,7 +653,7 @@ export default function ResumeIoScreeningWizardModal({
                     <select
                       value={persona.drivingLicense || 'Yes'}
                       onChange={(e) => onUpdatePersona({ drivingLicense: e.target.value })}
-                      className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:border-[#4f46e5] shadow-2xs"
+                      className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:border-[#FF5400] shadow-2xs"
                     >
                       <option value="Yes">Yes, Valid License</option>
                       <option value="No">No License</option>
@@ -668,7 +668,7 @@ export default function ResumeIoScreeningWizardModal({
                     <select
                       value={persona.isVeteran || 'No'}
                       onChange={(e) => onUpdatePersona({ isVeteran: e.target.value })}
-                      className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:border-[#4f46e5] shadow-2xs"
+                      className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:border-[#FF5400] shadow-2xs"
                     >
                       <option value="No">Not a Veteran</option>
                       <option value="Yes">Protected Veteran</option>
@@ -701,7 +701,7 @@ export default function ResumeIoScreeningWizardModal({
 
             <WaterButton
               onClick={handleSaveAndProceed}
-              className="flex-1 sm:flex-initial h-11 sm:h-12 px-5 sm:px-6 bg-[#4f46e5] hover:bg-[#4338ca] active:scale-95 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 sm:flex-initial h-11 sm:h-12 px-5 sm:px-6 bg-[#FF5400] hover:bg-[#e04800] active:scale-95 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Continue to Pre-Flight</span>
               <ArrowRight className="w-4 h-4 stroke-[2.5] shrink-0" />

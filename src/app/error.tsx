@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect } from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
@@ -40,7 +40,7 @@ export default function Error({
           <button
             type="button"
             onClick={() => reset()}
-            className="flex-1 py-3 px-4 bg-[#4f46e5] hover:bg-[#3f37c9] text-white text-xs font-black rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
+            className="flex-1 py-3 px-4 bg-[#FF5400] hover:bg-[#e04800] text-white text-xs font-black rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
           >
             <RefreshCw className="w-4 h-4" />
             <span>Try Again</span>

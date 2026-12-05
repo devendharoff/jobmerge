@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+﻿import React, { useState, useRef, useEffect } from 'react';
 import { 
   Play, Pause, Square, Terminal, Sparkles, CheckCircle2, 
   AlertCircle, Clock, ExternalLink, ChevronRight, Activity, 
@@ -151,7 +151,7 @@ export default function AutoApplyLiveActivity({
             ) : (
               <WaterButton
                 onClick={onStart}
-                className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
+                className="px-6 py-2.5 rounded-xl bg-[#FF5400] hover:bg-black text-white font-black text-xs flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5 fill-white" />
                 <span>Start Automation</span>
@@ -178,7 +178,7 @@ export default function AutoApplyLiveActivity({
                   key={stg.id}
                   className={`p-3 rounded-2xl border text-center transition-all ${
                     isCurrent
-                      ? 'bg-indigo-50 border-indigo-500 text-indigo-900 ring-2 ring-indigo-500/20 font-black'
+                      ? 'bg-[#F9E2E1] border-[#FF5400] text-black ring-2 ring-[#FF5400]/20 font-black'
                       : isPast
                       ? 'bg-emerald-50/60 border-emerald-200 text-emerald-800 font-bold'
                       : 'bg-slate-50 border-slate-200 text-slate-400 font-medium'
@@ -190,7 +190,7 @@ export default function AutoApplyLiveActivity({
                         ✓
                       </span>
                     ) : isCurrent ? (
-                      <span className="w-4 h-4 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px] animate-pulse">
+                      <span className="w-4 h-4 rounded-full bg-[#FF5400] text-white flex items-center justify-center text-[10px] animate-pulse">
                         ●
                       </span>
                     ) : (
@@ -208,9 +208,9 @@ export default function AutoApplyLiveActivity({
 
         {/* ACTIVE JOB SPOTLIGHT CONTAINER */}
         {currentJob && (
-          <div className="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-150 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-4 rounded-2xl bg-[#F9E2E1]/60 border border-indigo-150 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white border border-indigo-200 p-2 flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="w-10 h-10 rounded-xl bg-white border border-[#FF5400]/35 p-2 flex items-center justify-center shrink-0 shadow-2xs">
                 <img 
                   src={portalConfig.logo} 
                   alt={targetPortal}
@@ -219,7 +219,7 @@ export default function AutoApplyLiveActivity({
                 />
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">
+                <span className="text-[10px] font-black uppercase text-[#FF5400] tracking-wider">
                   Active Opportunity Being Evaluated
                 </span>
                 <p className="text-sm font-black text-slate-900">
@@ -236,7 +236,7 @@ export default function AutoApplyLiveActivity({
                 href={currentJob.url}
                 target="_blank"
                 rel="noreferrer"
-                className="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-indigo-200 text-indigo-600 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shrink-0"
+                className="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-[#FF5400]/35 text-[#FF5400] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shrink-0"
               >
                 <span>View on {targetPortal}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -251,7 +251,7 @@ export default function AutoApplyLiveActivity({
       <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-xl bg-indigo-50 text-indigo-600">
+            <span className="p-1.5 rounded-xl bg-[#F9E2E1] text-[#FF5400]">
               <Activity className="w-4 h-4" />
             </span>
             <h3 className="text-sm font-black text-slate-900 tracking-tight font-display">
@@ -274,7 +274,7 @@ export default function AutoApplyLiveActivity({
             liveFeed.map((item, idx) => (
               <div 
                 key={item.id || idx}
-                className="p-3.5 rounded-2xl bg-slate-50 hover:bg-indigo-50/30 border border-slate-100 transition-all flex items-center justify-between gap-4 text-xs"
+                className="p-3.5 rounded-2xl bg-slate-50 hover:bg-[#F9E2E1]/30 border border-slate-100 transition-all flex items-center justify-between gap-4 text-xs"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="text-[10px] font-bold text-slate-400 shrink-0 w-16">
@@ -305,7 +305,7 @@ export default function AutoApplyLiveActivity({
                     item.status === 'Success'
                       ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                       : item.status === 'Processing'
-                      ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                      ? 'bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35'
                       : 'bg-amber-50 text-amber-700 border border-amber-200'
                   }`}>
                     {item.status}

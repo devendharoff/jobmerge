@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+﻿import React, { useState, useRef, useEffect } from 'react';
 import { 
   Copy, 
   Check, 
@@ -81,9 +81,16 @@ export function PortfolioCard({
     setTimeout(() => setCopiedPrompt(false), 2200);
   };
 
+  const previewUrl = portfolio.previewUrl || `/portfolios/${portfolio.slug}/index.html`;
+
+  const handleOpenPreviewNewTab = (e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    window.open(previewUrl, '_blank', 'noopener,noreferrer');
+  };
+
   return (
     <div
-      onClick={() => onOpenModal(portfolio, 'preview')}
+      onClick={handleOpenPreviewNewTab}
       onMouseEnter={handleMouseEnter}
       className={`group flex flex-col rounded-2xl transition-all duration-300 overflow-hidden cursor-pointer hover:-translate-y-1 select-none border ${
         isDark
@@ -150,18 +157,15 @@ export function PortfolioCard({
           />
         )}
 
-        {/* Hover Action Overlay: Preview, Customize, & Prompt */}
+        {/* Hover Action Overlay: Preview (New Tab), Customize, & Prompt */}
         <div className="absolute inset-0 z-20 bg-slate-950/65 opacity-0 group-hover:opacity-100 transition-opacity flex flex-wrap items-center justify-center gap-2 p-4 backdrop-blur-[2px]">
           <WaterButton
             type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenModal(portfolio, 'preview');
-            }}
+            onClick={handleOpenPreviewNewTab}
             className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs shadow-lg flex items-center gap-1.5 transform translate-y-1 group-hover:translate-y-0 transition-all cursor-pointer active:scale-95"
           >
             <Eye className="w-3.5 h-3.5 text-slate-700" />
-            <span>Preview</span>
+            <span>Preview ↗</span>
           </WaterButton>
 
           {onCustomize && (
@@ -171,7 +175,7 @@ export function PortfolioCard({
                 e.stopPropagation();
                 onCustomize(portfolio);
               }}
-              className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-lg shadow-indigo-600/30 flex items-center gap-1.5 transform translate-y-1 group-hover:translate-y-0 transition-all cursor-pointer active:scale-95"
+              className="px-3.5 py-2 rounded-xl bg-[#FF5400] hover:bg-[#F9E2E1]0 text-white font-bold text-xs shadow-lg shadow-[#FF5400]/30 flex items-center gap-1.5 transform translate-y-1 group-hover:translate-y-0 transition-all cursor-pointer active:scale-95"
             >
               {!isSignedIn && <Lock className="w-3 h-3 text-amber-300" />}
               <Sparkles className="w-3.5 h-3.5" />

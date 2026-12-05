@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { 
   X, Check, Sparkles, MapPin, Briefcase, GraduationCap, 
   User, ShieldCheck, ChevronRight, Layers, Sliders, ArrowRight, FileText
@@ -108,7 +108,7 @@ export default function AutoApplyConfigDrawer({
             onClick={() => setActiveStep('job')}
             className={`py-3 px-2 text-center border-b-2 transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               activeStep === 'job' 
-                ? 'border-indigo-600 text-indigo-600 bg-indigo-50/20 font-black' 
+                ? 'border-[#FF5400] text-[#FF5400] bg-[#F9E2E1]/20 font-black' 
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -120,7 +120,7 @@ export default function AutoApplyConfigDrawer({
             onClick={() => setActiveStep('resume')}
             className={`py-3 px-2 text-center border-b-2 transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               activeStep === 'resume' 
-                ? 'border-indigo-600 text-indigo-600 bg-indigo-50/20 font-black' 
+                ? 'border-[#FF5400] text-[#FF5400] bg-[#F9E2E1]/20 font-black' 
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -132,7 +132,7 @@ export default function AutoApplyConfigDrawer({
             onClick={() => setActiveStep('profile')}
             className={`py-3 px-2 text-center border-b-2 transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               activeStep === 'profile' 
-                ? 'border-indigo-600 text-indigo-600 bg-indigo-50/20 font-black' 
+                ? 'border-[#FF5400] text-[#FF5400] bg-[#F9E2E1]/20 font-black' 
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -161,7 +161,7 @@ export default function AutoApplyConfigDrawer({
                         onClick={() => onSelectPortal(p)}
                         className={`p-3 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center gap-1.5 ${
                           isSelected
-                            ? 'border-indigo-600 bg-indigo-50/60 shadow-xs ring-2 ring-indigo-600/20 font-black'
+                            ? 'border-[#FF5400] bg-[#F9E2E1]/60 shadow-xs ring-2 ring-indigo-600/20 font-black'
                             : 'border-slate-200 bg-white hover:bg-slate-50'
                         }`}
                       >
@@ -183,7 +183,7 @@ export default function AutoApplyConfigDrawer({
               {/* Target Job Titles */}
               <div className="space-y-2">
                 <label className="block font-black text-slate-800">Target Roles</label>
-                <div className="min-h-[46px] p-2 bg-slate-50 border border-slate-200 rounded-2xl flex flex-wrap items-center gap-1.5 focus-within:bg-white focus-within:border-indigo-600">
+                <div className="min-h-[46px] p-2 bg-slate-50 border border-slate-200 rounded-2xl flex flex-wrap items-center gap-1.5 focus-within:bg-white focus-within:border-[#FF5400]">
                   {targetJobTitles.map(t => (
                     <span key={t} className="px-2.5 py-1 bg-white border border-slate-200 text-slate-800 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs">
                       <span>{t}</span>
@@ -213,7 +213,7 @@ export default function AutoApplyConfigDrawer({
                         key={s}
                         type="button"
                         onClick={() => onAddJobTitle(s)}
-                        className="text-[10px] font-bold text-indigo-600 hover:underline cursor-pointer"
+                        className="text-[10px] font-bold text-[#FF5400] hover:underline cursor-pointer"
                       >
                         + {s}
                       </WaterButton>
@@ -228,7 +228,7 @@ export default function AutoApplyConfigDrawer({
                   <MapPin className="w-3.5 h-3.5 text-slate-400" />
                   Target Locations
                 </label>
-                <div className="min-h-[46px] p-2 bg-slate-50 border border-slate-200 rounded-2xl flex flex-wrap items-center gap-1.5 focus-within:bg-white focus-within:border-indigo-600">
+                <div className="min-h-[46px] p-2 bg-slate-50 border border-slate-200 rounded-2xl flex flex-wrap items-center gap-1.5 focus-within:bg-white focus-within:border-[#FF5400]">
                   {targetLocations.map(l => (
                     <span key={l} className="px-2.5 py-1 bg-white border border-slate-200 text-slate-800 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs">
                       <span>{l}</span>
@@ -258,7 +258,7 @@ export default function AutoApplyConfigDrawer({
                         key={s}
                         type="button"
                         onClick={() => onAddLocation(s)}
-                        className="text-[10px] font-bold text-indigo-600 hover:underline cursor-pointer"
+                        className="text-[10px] font-bold text-[#FF5400] hover:underline cursor-pointer"
                       >
                         + {s}
                       </WaterButton>
@@ -289,7 +289,7 @@ export default function AutoApplyConfigDrawer({
                       type="button"
                       onClick={onToggleEasyApply}
                       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                        easyApplyOnly ? 'bg-indigo-600' : 'bg-slate-200'
+                        easyApplyOnly ? 'bg-[#FF5400]' : 'bg-slate-200'
                       }`}
                     >
                       <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
@@ -308,9 +308,9 @@ export default function AutoApplyConfigDrawer({
           {/* STEP 2: RESUME SELECTION */}
           {activeStep === 'resume' && (
             <div className="space-y-5 animate-fade-in">
-              <div className="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-150 space-y-3">
+              <div className="p-4 rounded-2xl bg-[#F9E2E1]/50 border border-indigo-150 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase text-indigo-700 tracking-wider">
+                  <span className="text-[10px] font-black uppercase text-[#FF5400] tracking-wider">
                     Auto-Apply ATS Resume Template
                   </span>
                   <span className="text-[9px] font-black uppercase text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
@@ -330,7 +330,7 @@ export default function AutoApplyConfigDrawer({
                     <p className="font-black text-slate-900 text-sm leading-tight">
                       {activeTemplate.name}
                     </p>
-                    <p className="text-[11px] font-bold text-indigo-600 mt-0.5">
+                    <p className="text-[11px] font-bold text-[#FF5400] mt-0.5">
                       {activeTemplate.tagline}
                     </p>
                     <p className="text-[10px] text-slate-400 mt-0.5">
@@ -347,7 +347,7 @@ export default function AutoApplyConfigDrawer({
                   <WaterButton
                     type="button"
                     onClick={onOpenTemplateModal}
-                    className="px-3 py-1.5 bg-white hover:bg-slate-50 text-indigo-600 border border-indigo-200 rounded-xl text-xs font-bold cursor-pointer"
+                    className="px-3 py-1.5 bg-white hover:bg-slate-50 text-[#FF5400] border border-[#FF5400]/35 rounded-xl text-xs font-bold cursor-pointer"
                   >
                     Change ATS Style
                   </WaterButton>
@@ -423,7 +423,7 @@ export default function AutoApplyConfigDrawer({
                         }}
                         className={`p-3 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center gap-1 ${
                           isSelected
-                            ? 'border-indigo-600 bg-indigo-50/60 shadow-xs ring-2 ring-indigo-600/20 font-black'
+                            ? 'border-[#FF5400] bg-[#F9E2E1]/60 shadow-xs ring-2 ring-indigo-600/20 font-black'
                             : 'border-slate-200 bg-white hover:bg-slate-50'
                         }`}
                       >
@@ -509,7 +509,7 @@ export default function AutoApplyConfigDrawer({
                   onClose();
                   onSaveAndStart();
                 }}
-                className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs flex items-center gap-1.5 shadow-md shadow-indigo-600/20 active:scale-95 transition-all cursor-pointer"
+                className="px-6 py-2.5 rounded-xl bg-[#FF5400] hover:bg-black text-white font-black text-xs flex items-center gap-1.5 shadow-md shadow-[#FF5400]/20 active:scale-95 transition-all cursor-pointer"
               >
                 <span>Save & Start</span>
                 <ArrowRight className="w-4 h-4" />

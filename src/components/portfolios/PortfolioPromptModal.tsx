@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import { 
   X, 
   Copy, 
@@ -24,6 +24,7 @@ interface PortfolioPromptModalProps {
   theme?: 'dark' | 'light';
   isSignedIn?: boolean;
   onClose: () => void;
+  onEditTemplate?: (portfolio: PortfolioTemplate) => void;
   onAuthRequired?: (message?: string) => void;
 }
 
@@ -33,6 +34,7 @@ export function PortfolioPromptModal({
   theme = 'dark',
   isSignedIn = false,
   onClose,
+  onEditTemplate,
   onAuthRequired 
 }: PortfolioPromptModalProps) {
   const [activeTab, setActiveTab] = useState<'preview' | 'prompt'>(initialTab);
@@ -173,12 +175,12 @@ export function PortfolioPromptModal({
             >
               ← Back
             </WaterButton>
-            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-black text-sm shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#FF5400] flex items-center justify-center text-white font-black text-sm shrink-0">
               {portfolio.author.charAt(0)}
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className={`text-[11px] font-bold ${isDark ? 'text-indigo-400' : 'text-indigo-600'}`}>
+                <span className={`text-[11px] font-bold ${isDark ? 'text-[#FF5400]' : 'text-[#FF5400]'}`}>
                   {portfolio.roleCategory || 'Portfolio'}
                 </span>
                 <span className={isDark ? 'text-slate-600' : 'text-slate-300'}>•</span>
@@ -205,7 +207,7 @@ export function PortfolioPromptModal({
                 onClick={() => handleTabChange('preview')}
                 className={`px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
                   activeTab === 'preview' 
-                    ? 'bg-indigo-600 text-white font-bold shadow-2xs' 
+                    ? 'bg-[#FF5400] text-white font-bold shadow-2xs' 
                     : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -218,7 +220,7 @@ export function PortfolioPromptModal({
                 onClick={() => handleTabChange('prompt')}
                 className={`px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
                   activeTab === 'prompt' 
-                    ? 'bg-indigo-600 text-white font-bold shadow-2xs' 
+                    ? 'bg-[#FF5400] text-white font-bold shadow-2xs' 
                     : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -296,7 +298,7 @@ export function PortfolioPromptModal({
               }`}
               title="Open Live Website in New Window"
             >
-              <ExternalLink className="w-3.5 h-3.5 text-indigo-400" />
+              <ExternalLink className="w-3.5 h-3.5 text-[#FF5400]" />
               <span className="hidden sm:inline">Open in New Tab</span>
             </a>
 
@@ -324,13 +326,24 @@ export function PortfolioPromptModal({
               )}
             </WaterButton>
 
+            {onEditTemplate && (
+              <WaterButton
+                type="button"
+                onClick={() => onEditTemplate(portfolio)}
+                className="px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-sm active:scale-95 bg-emerald-600 hover:bg-emerald-500 text-white"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Edit This Template</span>
+              </WaterButton>
+            )}
+
             <WaterButton
               type="button"
               onClick={handleCopyPrompt}
               className={`px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-sm active:scale-95 ${
                 copiedPrompt
                   ? 'bg-emerald-600 text-white'
-                  : 'bg-indigo-600 hover:bg-indigo-500 text-white hover:shadow-indigo-500/20'
+                  : 'bg-[#FF5400] hover:bg-[#F9E2E1]0 text-white hover:shadow-[#FF5400]/20'
               }`}
             >
               {copiedPrompt ? (
@@ -371,7 +384,7 @@ export function PortfolioPromptModal({
               {/* Timeout or Error Fallback Banner */}
               {(iframeTimedOut || iframeError) && (
                 <div className={`w-full max-w-4xl mx-auto my-2 px-4 py-2.5 rounded-xl border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs z-20 shadow-md ${
-                  isDark ? 'bg-indigo-950/80 border-indigo-800/80 text-indigo-200' : 'bg-indigo-50 border-indigo-200 text-indigo-900'
+                  isDark ? 'bg-indigo-950/80 border-indigo-800/80 text-indigo-200' : 'bg-[#F9E2E1] border-[#FF5400]/35 text-black'
                 }`}>
                   <div className="flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
@@ -384,7 +397,7 @@ export function PortfolioPromptModal({
                       href={previewUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                      className="px-3 py-1 bg-[#FF5400] hover:bg-[#F9E2E1]0 text-white rounded-lg font-bold flex items-center gap-1 transition-colors cursor-pointer"
                     >
                       <span>Open Live Site ↗</span>
                     </a>
@@ -407,14 +420,14 @@ export function PortfolioPromptModal({
                   <div className={`absolute inset-0 flex flex-col items-center justify-center gap-3 z-10 ${
                     isDark ? 'bg-[#0a0d14]' : 'bg-white'
                   }`}>
-                    <div className="w-10 h-10 border-3 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin" />
+                    <div className="w-10 h-10 border-3 border-[#FF5400]/20 border-t-indigo-500 rounded-full animate-spin" />
                     <span className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                       Loading interactive preview for {portfolio.name}...
                     </span>
                     <WaterButton
                       type="button"
                       onClick={() => setIframeTimedOut(true)}
-                      className="text-[11px] text-indigo-500 hover:underline mt-2 font-medium cursor-pointer"
+                      className="text-[11px] text-[#FF5400] hover:underline mt-2 font-medium cursor-pointer"
                     >
                       Taking too long? Show instant preview
                     </WaterButton>
@@ -450,7 +463,7 @@ export function PortfolioPromptModal({
                         href={previewUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold text-xs shadow-lg flex items-center gap-1.5 transition-all cursor-pointer"
+                        className="px-4 py-2 bg-[#FF5400] hover:bg-[#F9E2E1]0 text-white rounded-xl font-bold text-xs shadow-lg flex items-center gap-1.5 transition-all cursor-pointer"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span>Launch Fullscreen Preview ↗</span>
@@ -481,7 +494,7 @@ export function PortfolioPromptModal({
                   : 'text-slate-600 bg-white/90 border-slate-200 shadow-2xs'
               }`}>
                 <div className="flex items-center gap-2 truncate">
-                  <Terminal className="w-4 h-4 text-indigo-500 shrink-0" />
+                  <Terminal className="w-4 h-4 text-[#FF5400] shrink-0" />
                   <span className={`font-bold truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>
                     AI Agent Prompt (Ready for Cursor, Bolt.new, Claude, Antigravity)
                   </span>
@@ -497,7 +510,7 @@ export function PortfolioPromptModal({
                   <WaterButton
                     type="button"
                     onClick={handleCopyPrompt}
-                    className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer shrink-0"
+                    className="px-3.5 py-1.5 bg-[#FF5400] hover:bg-[#F9E2E1]0 text-white rounded-lg font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer shrink-0"
                   >
                     {copiedPrompt ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedPrompt ? 'Prompt Copied!' : isSignedIn ? 'Copy Full Prompt' : 'Sign In to Copy Prompt'}</span>
@@ -527,10 +540,10 @@ export function PortfolioPromptModal({
               type="button"
               onClick={() => handleTabChange('prompt')}
               className={`hover:underline transition-colors cursor-pointer font-bold flex items-center gap-1 ${
-                isDark ? 'text-indigo-400' : 'text-indigo-600'
+                isDark ? 'text-[#FF5400]' : 'text-[#FF5400]'
               }`}
             >
-              <Terminal className="w-3 h-3 text-indigo-400" />
+              <Terminal className="w-3 h-3 text-[#FF5400]" />
               <span>View AI Prompt</span>
             </WaterButton>
           </div>

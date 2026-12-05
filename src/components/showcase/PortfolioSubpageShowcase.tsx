@@ -52,34 +52,36 @@ export default function PortfolioSubpageShowcase() {
         axis={49}
         curve={78}
         fade={12}
-        className="h-[540px] sm:h-[580px] w-full rounded-3xl border border-slate-200/80 bg-white shadow-sm"
+        className="h-[480px] sm:h-[560px] lg:h-[600px] w-full rounded-3xl border border-black/10 bg-white shadow-sm"
       >
-        <div className="relative z-10 flex h-full flex-col items-center justify-between py-8 sm:py-10 px-6 text-center">
+        <div className="relative z-10 flex h-full flex-col items-center justify-between py-6 sm:py-10 px-4 sm:px-6 text-center">
           <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50/90 border border-indigo-200/80 text-[#4f46e5] text-[11px] font-bold uppercase tracking-[0.14em]">
-              <Layout className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F9E2E1] border border-[#FF5400]/30 text-black text-[11px] font-bold uppercase tracking-[0.14em]">
+              <Layout className="w-3.5 h-3.5 text-[#FF5400]" />
               <span>Curated Portfolio Showcase</span>
             </div>
             <h2
-              className="text-3xl sm:text-4xl font-normal text-slate-900 tracking-tight leading-[1.08]"
+              className="text-3xl sm:text-4xl font-normal text-black tracking-tight leading-[1.08]"
               style={{ fontFamily: '"Source Serif 4", ui-serif, Georgia, serif' }}
             >
               Interactive Websites,{" "}
-              <em className="italic text-[#4f46e5]">Vibe-Coded in Seconds</em>
+              <em className="italic text-[#FF5400]">Vibe-Coded in Seconds</em>
             </h2>
           </div>
 
           <div className="space-y-4 max-w-xl">
-            <p className="text-sm font-medium text-slate-600 leading-relaxed">
+            <p className="text-sm font-medium text-[#5c5652] leading-relaxed">
               Preview live portfolio layouts, copy production prompts, and ship with Cursor, Bolt, or Antigravity.
             </p>
             <Link
               href="/?tab=Portfolios"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white text-sm font-bold shadow-lg shadow-indigo-500/20 transition-all"
+              className="group inline-flex items-center gap-2.5 pl-6 pr-2.5 py-2.5 rounded-full bg-black hover:bg-[#FF5400] text-white text-sm font-bold shadow-lg transition-all"
             >
-              <Sparkles className="w-4 h-4 text-amber-300" />
+              <Sparkles className="w-4 h-4 text-[#FF5400] group-hover:text-white transition-colors" />
               <span>Explore All Portfolios</span>
-              <ArrowRight className="w-4 h-4" />
+              <span className="w-7 h-7 rounded-full bg-[#FF5400] group-hover:bg-black text-white flex items-center justify-center transition-colors">
+                <ArrowRight className="w-3.5 h-3.5" />
+              </span>
             </Link>
           </div>
         </div>

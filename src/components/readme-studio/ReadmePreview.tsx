@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { 
   Eye, 
   Code2, 
@@ -96,7 +96,7 @@ export function ReadmePreview({ profile, template, theme }: ReadmePreviewProps) 
               onClick={() => setActiveTab('preview')}
               className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'preview'
-                  ? 'bg-indigo-600 text-white shadow-sm'
+                  ? 'bg-[#FF5400] text-white shadow-sm'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -107,7 +107,7 @@ export function ReadmePreview({ profile, template, theme }: ReadmePreviewProps) 
               onClick={() => setActiveTab('markdown')}
               className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'markdown'
-                  ? 'bg-indigo-600 text-white shadow-sm'
+                  ? 'bg-[#FF5400] text-white shadow-sm'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -153,7 +153,7 @@ export function ReadmePreview({ profile, template, theme }: ReadmePreviewProps) 
               <span>Lines: {markdownContent.split('\n').length} | Characters: {markdownContent.length}</span>
               <span>Markdown GFM formatted</span>
             </div>
-            <pre className="p-5 rounded-xl bg-[#090d13] border border-slate-800/80 text-slate-300 leading-relaxed overflow-x-auto whitespace-pre-wrap selection:bg-indigo-500 selection:text-white">
+            <pre className="p-5 rounded-xl bg-[#090d13] border border-slate-800/80 text-slate-300 leading-relaxed overflow-x-auto whitespace-pre-wrap selection:bg-[#F9E2E1]0 selection:text-white">
               <code>{markdownContent}</code>
             </pre>
           </div>
@@ -427,7 +427,7 @@ export function ReadmePreview({ profile, template, theme }: ReadmePreviewProps) 
                     >
                       <div>
                         <div className="flex items-start justify-between gap-2">
-                          <h4 className="text-sm font-semibold text-white group-hover:text-indigo-300 transition-colors flex items-center gap-1.5">
+                          <h4 className="text-sm font-semibold text-white group-hover:text-[#ffb399] transition-colors flex items-center gap-1.5">
                             <BookOpen className="w-3.5 h-3.5 text-slate-400" />
                             <span>{proj.name}</span>
                           </h4>

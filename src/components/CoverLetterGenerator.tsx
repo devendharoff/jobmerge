@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { 
   FileText, Sparkles, Copy, Check, Download, RefreshCw, X, Sliders, Edit3, MessageSquare
 } from 'lucide-react';
@@ -169,7 +169,7 @@ ${candidateName}`;
         {/* Header */}
         <div className="p-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-[#4f46e5] rounded-2xl flex items-center justify-center text-white shadow-md">
+            <div className="w-10 h-10 bg-[#FF5400] rounded-2xl flex items-center justify-center text-white shadow-md">
               <Sparkles className="w-5 h-5 animate-pulse" />
             </div>
             <div>
@@ -197,7 +197,7 @@ ${candidateName}`;
                   onClick={() => handleToneChange(t)}
                   className={`px-3 py-1 text-xs font-extrabold rounded-xl transition-all cursor-pointer ${
                     tone === t
-                      ? 'bg-[#4f46e5] text-white shadow-xs'
+                      ? 'bg-[#FF5400] text-white shadow-xs'
                       : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                   }`}
                 >
@@ -221,7 +221,7 @@ ${candidateName}`;
             <WaterButton
               onClick={() => generateLetter(tone)}
               disabled={isGenerating}
-              className="px-3.5 py-1.5 bg-[#4f46e5] hover:bg-[#3f37c9] text-white font-bold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-xs cursor-pointer disabled:opacity-50"
+              className="px-3.5 py-1.5 bg-[#FF5400] hover:bg-[#e04800] text-white font-bold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-xs cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isGenerating ? 'animate-spin' : ''}`} />
               <span>Generate AI</span>
@@ -230,8 +230,8 @@ ${candidateName}`;
         </div>
 
         {/* Custom AI Prompt Bar */}
-        <div className="px-4 py-2 bg-indigo-50/50 border-b border-indigo-100/60 flex items-center gap-2">
-          <MessageSquare className="w-4 h-4 text-[#4f46e5] shrink-0" />
+        <div className="px-4 py-2 bg-[#F9E2E1]/50 border-b border-[#FF5400]/25/60 flex items-center gap-2">
+          <MessageSquare className="w-4 h-4 text-[#FF5400] shrink-0" />
           <input
             type="text"
             value={customPrompt}
@@ -259,21 +259,21 @@ ${candidateName}`;
         <div className="p-6 flex-1 overflow-y-auto bg-slate-50">
           {isGenerating ? (
             <div className="py-20 flex flex-col items-center justify-center space-y-3">
-              <div className="w-10 h-10 border-4 border-[#4f46e5]/20 border-t-[#4f46e5] rounded-full animate-spin"></div>
+              <div className="w-10 h-10 border-4 border-[#FF5400]/20 border-t-[#FF5400] rounded-full animate-spin"></div>
               <p className="text-xs font-extrabold text-gray-500 uppercase tracking-wider">Synthesizing Cover Letter with Gemini AI...</p>
             </div>
           ) : isEditingInline ? (
             <textarea
               value={coverLetterText}
               onChange={(e) => setCoverLetterText(e.target.value)}
-              className="w-full h-full min-h-[320px] bg-white border-2 border-indigo-300 rounded-2xl p-6 shadow-sm font-mono text-xs text-gray-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#4f46e5]"
+              className="w-full h-full min-h-[320px] bg-white border-2 border-[#FF5400]/50 rounded-2xl p-6 shadow-sm font-mono text-xs text-gray-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#FF5400]"
             />
           ) : (
             <div 
               contentEditable
               suppressContentEditableWarning
               onBlur={(e) => setCoverLetterText(e.currentTarget.innerText)}
-              className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm font-mono text-xs text-gray-800 leading-relaxed whitespace-pre-wrap selection:bg-indigo-100 focus:outline-none focus:border-indigo-400"
+              className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm font-mono text-xs text-gray-800 leading-relaxed whitespace-pre-wrap selection:bg-[#F9E2E1] focus:outline-none focus:border-[#FF5400]/70"
             >
               {coverLetterText}
             </div>
@@ -298,7 +298,7 @@ ${candidateName}`;
 
             <WaterButton
               onClick={handleDownload}
-              className="px-4 py-2 bg-[#4f46e5] hover:bg-[#3f37c9] text-white font-extrabold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-md active:scale-98 cursor-pointer"
+              className="px-4 py-2 bg-[#FF5400] hover:bg-[#e04800] text-white font-extrabold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-md active:scale-98 cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>Download (.txt)</span>

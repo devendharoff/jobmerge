@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
@@ -55,7 +55,7 @@ type StudioTab = 'TEMPLATES' | 'DESIGN' | 'SECTIONS' | 'ATS';
 const STORAGE_KEY = 'jobmerge_enhancv_studio_v2';
 
 const ACCENT_SWATCHES = [
-  '#4F46E5',
+  '#FF5400',
   '#204050',
   '#0F6060',
   '#385D8A',
@@ -401,7 +401,7 @@ export default function EnhancvJobMergeStudio({
               value={doc.title}
               onChange={(e) => setDoc((prev) => ({ ...prev, title: e.target.value }))}
               aria-label="Resume title"
-              className="text-sm font-bold text-slate-900 bg-transparent border border-transparent hover:border-slate-200 focus:border-indigo-400 focus:bg-white rounded-lg px-2 py-1 outline-none truncate max-w-[140px] sm:max-w-[220px]"
+              className="text-sm font-bold text-slate-900 bg-transparent border border-transparent hover:border-slate-200 focus:border-[#FF5400]/70 focus:bg-white rounded-lg px-2 py-1 outline-none truncate max-w-[140px] sm:max-w-[220px]"
             />
             <span className="hidden lg:inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
               <Check className="w-3 h-3" />
@@ -420,7 +420,7 @@ export default function EnhancvJobMergeStudio({
                   onClick={() => handleTabClick(tab.id)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                     isActive
-                      ? 'bg-white text-indigo-600 shadow-xs'
+                      ? 'bg-white text-[#FF5400] shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -471,7 +471,7 @@ export default function EnhancvJobMergeStudio({
                         commitDoc(buildDocFromUserProfile(userProfile, activeTemplate));
                         setMoreOpen(false);
                       }}
-                      className="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2"
+                      className="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-[#F9E2E1] hover:text-[#FF5400] flex items-center gap-2"
                     >
                       <UserCheck className="w-3.5 h-3.5" />
                       Sync from Profile
@@ -513,7 +513,7 @@ export default function EnhancvJobMergeStudio({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 shadow-sm transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl bg-[#FF5400] text-white text-xs font-bold hover:bg-black shadow-sm transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Download PDF</span>
@@ -532,7 +532,7 @@ export default function EnhancvJobMergeStudio({
                 onClick={() => handleTabClick(tab.id)}
                 className={`flex-1 min-w-[76px] inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-[11px] font-semibold transition-all ${
                   isActive
-                    ? 'bg-indigo-600 text-white shadow-xs'
+                    ? 'bg-[#FF5400] text-white shadow-xs'
                     : 'bg-slate-100 text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -567,7 +567,7 @@ export default function EnhancvJobMergeStudio({
                   {activeTab === 'SECTIONS' && 'Sections & Layout'}
                   {activeTab === 'ATS' && 'ATS Readiness Check'}
                 </h2>
-                <p className="text-[11px] text-indigo-600 font-semibold mt-0.5">{activeTemplate.name}</p>
+                <p className="text-[11px] text-[#FF5400] font-semibold mt-0.5">{activeTemplate.name}</p>
               </div>
               <button
                 type="button"
@@ -590,7 +590,7 @@ export default function EnhancvJobMergeStudio({
                       value={templateSearch}
                       onChange={(e) => setTemplateSearch(e.target.value)}
                       placeholder="Search 37 templates..."
-                      className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                      className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30"
                     />
                   </div>
                   <div className="flex gap-1 bg-slate-100 p-1 rounded-xl">
@@ -607,7 +607,7 @@ export default function EnhancvJobMergeStudio({
                         onClick={() => setTemplateSource(tab.id)}
                         className={`flex-1 py-1 rounded-lg text-[11px] font-bold transition-colors ${
                           templateSource === tab.id
-                            ? 'bg-white text-indigo-600 shadow-xs'
+                            ? 'bg-white text-[#FF5400] shadow-xs'
                             : 'text-slate-600 hover:text-slate-900'
                         }`}
                       >
@@ -626,8 +626,8 @@ export default function EnhancvJobMergeStudio({
                           onClick={() => handleSelectTemplate(tpl)}
                           className={`group text-left rounded-xl border overflow-hidden transition-all ${
                             isActive
-                              ? 'border-indigo-600 ring-2 ring-indigo-500/20 bg-indigo-50/30'
-                              : 'border-slate-200 hover:border-indigo-300 bg-white'
+                              ? 'border-[#FF5400] ring-2 ring-[#FF5400]/20 bg-[#F9E2E1]/30'
+                              : 'border-slate-200 hover:border-[#FF5400]/50 bg-white'
                           }`}
                         >
                           <div className="aspect-[3/4] bg-slate-100 relative overflow-hidden">
@@ -699,7 +699,7 @@ export default function EnhancvJobMergeStudio({
                   <div>
                     <div className="flex justify-between text-xs font-bold text-slate-700 mb-1">
                       <span>Font Size</span>
-                      <span className="text-indigo-600">{doc.style.fontSize}px</span>
+                      <span className="text-[#FF5400]">{doc.style.fontSize}px</span>
                     </div>
                     <input
                       type="range"
@@ -720,7 +720,7 @@ export default function EnhancvJobMergeStudio({
                   <div>
                     <div className="flex justify-between text-xs font-bold text-slate-700 mb-1">
                       <span>Line Height</span>
-                      <span className="text-indigo-600">{doc.style.lineHeight}</span>
+                      <span className="text-[#FF5400]">{doc.style.lineHeight}</span>
                     </div>
                     <input
                       type="range"
@@ -741,7 +741,7 @@ export default function EnhancvJobMergeStudio({
                   <div>
                     <div className="flex justify-between text-xs font-bold text-slate-700 mb-1">
                       <span>Page Margins</span>
-                      <span className="text-indigo-600">{doc.style.margin}px</span>
+                      <span className="text-[#FF5400]">{doc.style.margin}px</span>
                     </div>
                     <input
                       type="range"
@@ -801,8 +801,8 @@ export default function EnhancvJobMergeStudio({
                   <div
                     className={`rounded-xl border transition-colors ${
                       expandedSection === 'personal'
-                        ? 'border-indigo-300 bg-indigo-50/30 shadow-xs'
-                        : 'border-indigo-200 bg-indigo-50/40'
+                        ? 'border-[#FF5400]/50 bg-[#F9E2E1]/30 shadow-xs'
+                        : 'border-[#FF5400]/35 bg-[#F9E2E1]/40'
                     }`}
                   >
                     <button
@@ -810,10 +810,10 @@ export default function EnhancvJobMergeStudio({
                       onClick={() =>
                         setExpandedSection((prev) => (prev === 'personal' ? null : 'personal'))
                       }
-                      className="w-full flex items-center justify-between px-3 py-2.5 text-xs font-bold text-indigo-900"
+                      className="w-full flex items-center justify-between px-3 py-2.5 text-xs font-bold text-black"
                     >
                       <span>Header &amp; Contact Details</span>
-                      <span className="inline-flex items-center gap-1 text-indigo-600">
+                      <span className="inline-flex items-center gap-1 text-[#FF5400]">
                         <span>{expandedSection === 'personal' ? 'Minimize' : 'Edit'}</span>
                         {expandedSection === 'personal' ? (
                           <ChevronUp className="w-3.5 h-3.5" />
@@ -823,7 +823,7 @@ export default function EnhancvJobMergeStudio({
                       </span>
                     </button>
                     {expandedSection === 'personal' && (
-                      <div className="px-2.5 pb-3 border-t border-indigo-100">
+                      <div className="px-2.5 pb-3 border-t border-[#FF5400]/25">
                         <SectionAccordionForm section="personal" doc={doc} onChange={commitDoc} />
                       </div>
                     )}
@@ -842,7 +842,7 @@ export default function EnhancvJobMergeStudio({
                             key={sec}
                             className={`rounded-xl border transition-colors ${
                               isOpen
-                                ? 'border-indigo-300 bg-indigo-50/20 shadow-xs'
+                                ? 'border-[#FF5400]/50 bg-[#F9E2E1]/20 shadow-xs'
                                 : 'border-slate-200 bg-white'
                             }`}
                           >
@@ -862,7 +862,7 @@ export default function EnhancvJobMergeStudio({
                                 <button
                                   type="button"
                                   onClick={() => moveLayoutSection(col, idx, -1)}
-                                  className="p-1 text-slate-400 hover:text-indigo-600"
+                                  className="p-1 text-slate-400 hover:text-[#FF5400]"
                                   title="Move up"
                                 >
                                   <ArrowUp className="w-3 h-3" />
@@ -870,7 +870,7 @@ export default function EnhancvJobMergeStudio({
                                 <button
                                   type="button"
                                   onClick={() => moveLayoutSection(col, idx, 1)}
-                                  className="p-1 text-slate-400 hover:text-indigo-600"
+                                  className="p-1 text-slate-400 hover:text-[#FF5400]"
                                   title="Move down"
                                 >
                                   <ArrowDown className="w-3 h-3" />
@@ -878,7 +878,7 @@ export default function EnhancvJobMergeStudio({
                                 <button
                                   type="button"
                                   onClick={() => swapLayoutColumn(col, idx)}
-                                  className="p-1 text-slate-400 hover:text-indigo-600"
+                                  className="p-1 text-slate-400 hover:text-[#FF5400]"
                                   title="Swap column"
                                 >
                                   <ArrowLeftRight className="w-3 h-3" />
@@ -890,8 +890,8 @@ export default function EnhancvJobMergeStudio({
                                   }
                                   className={`ml-1 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[11px] font-bold transition-colors ${
                                     isOpen
-                                      ? 'bg-indigo-600 text-white'
-                                      : 'text-indigo-600 hover:bg-indigo-50'
+                                      ? 'bg-[#FF5400] text-white'
+                                      : 'text-[#FF5400] hover:bg-[#F9E2E1]'
                                   }`}
                                   title={isOpen ? `Minimize ${SECTION_LABELS[sec]}` : `Edit ${SECTION_LABELS[sec]}`}
                                 >
@@ -928,7 +928,7 @@ export default function EnhancvJobMergeStudio({
                             key={sec}
                             className={`rounded-xl border transition-colors ${
                               isOpen
-                                ? 'border-indigo-300 bg-indigo-50/20 shadow-xs'
+                                ? 'border-[#FF5400]/50 bg-[#F9E2E1]/20 shadow-xs'
                                 : 'border-slate-200 bg-slate-50'
                             }`}
                           >
@@ -949,8 +949,8 @@ export default function EnhancvJobMergeStudio({
                                 }
                                 className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[11px] font-bold transition-colors ${
                                   isOpen
-                                    ? 'bg-indigo-600 text-white'
-                                    : 'text-indigo-600 hover:bg-indigo-50'
+                                    ? 'bg-[#FF5400] text-white'
+                                    : 'text-[#FF5400] hover:bg-[#F9E2E1]'
                                 }`}
                               >
                                 <span>{isOpen ? 'Done' : 'Edit'}</span>
@@ -977,16 +977,16 @@ export default function EnhancvJobMergeStudio({
               {/* ATS CHECK */}
               {activeTab === 'ATS' && (
                 <div className="space-y-4">
-                  <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 flex items-center justify-between">
+                  <div className="p-4 rounded-2xl bg-[#F9E2E1]/70 border border-[#FF5400]/25 flex items-center justify-between">
                     <div>
-                      <div className="text-xs font-bold text-indigo-900">ATS Readiness Score</div>
-                      <div className="text-[11px] text-indigo-700 mt-0.5">
+                      <div className="text-xs font-bold text-black">ATS Readiness Score</div>
+                      <div className="text-[11px] text-[#FF5400] mt-0.5">
                         {atsReport.score >= 80
                           ? 'Strong parser & recruiter alignment'
                           : 'Complete remaining checks to boost score'}
                       </div>
                     </div>
-                    <div className="text-2xl font-extrabold text-indigo-600">{atsReport.score}%</div>
+                    <div className="text-2xl font-extrabold text-[#FF5400]">{atsReport.score}%</div>
                   </div>
                   <div className="space-y-2">
                     {atsReport.checks.map((c, idx) => (
@@ -1101,7 +1101,7 @@ export default function EnhancvJobMergeStudio({
             <button
               type="button"
               onClick={() => setManualZoom(false)}
-              className="px-2 text-[11px] font-bold text-slate-700 hover:text-indigo-600"
+              className="px-2 text-[11px] font-bold text-slate-700 hover:text-[#FF5400]"
               title="Auto-fit zoom"
             >
               {Math.round(zoom * 100)}%

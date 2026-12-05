@@ -558,23 +558,23 @@
 
       <!-- Agent Running Text & Progress Bar -->
       <div class="jm-agent-meta">
-        <div class="jm-agent-heading" id="heroStatusText">Agent Running...</div>
-        <div class="jm-agent-subtext" id="activitySubtext">Applying to selected jobs</div>
+        <div class="jm-agent-heading" id="heroStatusText">Ready to Apply</div>
+        <div class="jm-agent-subtext" id="activitySubtext">Pick a portal &amp; click Start Auto-Apply</div>
 
         <div class="jm-progress-line-row">
           <div class="jm-bar-track">
             <div class="jm-bar-fill" id="progressBarFill"></div>
           </div>
-          <div class="jm-count-ratio" id="progressRatioText">5 / 12</div>
+          <div class="jm-count-ratio" id="progressRatioText">0 / 15</div>
         </div>
       </div>
 
     </div>
 
-    <!-- Actions Row: [ || Pause ]   [ ▢ Stop ] -->
+    <!-- Actions Row -->
     <div class="jm-actions-row">
       <!-- Start Button (visible when idle) -->
-      <button class="jm-btn start" id="startBtn" style="display: none;">
+      <button class="jm-btn start" id="startBtn" style="display: inline-flex;">
         <svg viewBox="0 0 24 24" fill="currentColor">
           <polygon points="5 3 19 12 5 21 5 3"/>
         </svg>
@@ -582,7 +582,7 @@
       </button>
 
       <!-- Pause Button -->
-      <button class="jm-btn pause" id="pauseBtn">
+      <button class="jm-btn pause" id="pauseBtn" style="display: none;">
         <span id="pauseIcon">
           <svg viewBox="0 0 24 24" fill="currentColor">
             <rect x="6" y="5" width="3.5" height="14" rx="1.5"/>
@@ -593,7 +593,7 @@
       </button>
 
       <!-- Stop Button -->
-      <button class="jm-btn stop" id="stopBtn">
+      <button class="jm-btn stop" id="stopBtn" style="display: none;">
         <svg viewBox="0 0 24 24" fill="currentColor">
           <rect x="6" y="6" width="12" height="12" rx="2"/>
         </svg>

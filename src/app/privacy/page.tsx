@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import type { Metadata } from 'next';
 import LegalLayout from '@/components/legal/LegalLayout';
 import { Shield, Lock, Eye, UserCheck, Database, CreditCard, Bell, HelpCircle } from 'lucide-react';
@@ -44,13 +44,13 @@ export default function PrivacyPolicyPage() {
     >
       <div className="space-y-8 text-sm text-gray-700 leading-relaxed">
         {/* Intro Highlight Box */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-indigo-50/70 border border-indigo-100 flex items-start gap-4">
-          <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 font-bold">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#F9E2E1]/70 border border-[#FF5400]/25 flex items-start gap-4">
+          <div className="w-9 h-9 rounded-xl bg-[#FF5400] text-white flex items-center justify-center shrink-0 font-bold">
             <Shield className="w-5 h-5" />
           </div>
           <div>
             <h4 className="font-extrabold text-indigo-950 text-sm mb-1">Our Core Privacy Promise</h4>
-            <p className="text-xs sm:text-sm text-indigo-900/80 leading-relaxed">
+            <p className="text-xs sm:text-sm text-black/80 leading-relaxed">
               JobMerge does not sell, broker, or monetize your resume, contact information, or application history to data brokers or advertising networks. Your professional profile and personal data belong exclusively to you.
             </p>
           </div>
@@ -205,8 +205,8 @@ export default function PrivacyPolicyPage() {
           </p>
           <div className="p-4 bg-gray-50 border border-gray-200 rounded-xl space-y-1 text-xs">
             <p><strong>JobMerge Inc. — Privacy & Compliance Office</strong></p>
-            <p>Email: <a href="mailto:privacy@jobmerge.ai" className="text-indigo-600 hover:underline font-bold">privacy@jobmerge.ai</a></p>
-            <p>Support Desk: <a href="mailto:support@jobmerge.ai" className="text-indigo-600 hover:underline font-bold">support@jobmerge.ai</a></p>
+            <p>Email: <a href="mailto:privacy@jobmerge.ai" className="text-[#FF5400] hover:underline font-bold">privacy@jobmerge.ai</a></p>
+            <p>Support Desk: <a href="mailto:support@jobmerge.ai" className="text-[#FF5400] hover:underline font-bold">support@jobmerge.ai</a></p>
             <p>Response SLA: Within 24-48 business hours</p>
           </div>
         </section>

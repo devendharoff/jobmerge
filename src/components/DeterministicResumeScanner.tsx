@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import {
   Upload, FileText, CheckCircle2, AlertTriangle, AlertCircle, Info,
   Code, Eye, RefreshCw, ShieldCheck, Layers, Copy, Check, Hash, Bug, RotateCcw
@@ -201,8 +201,8 @@ export default function DeterministicResumeScanner({
       <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 md:p-8 text-white shadow-xl relative overflow-hidden border border-indigo-900/40">
         <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-indigo-500/20 text-indigo-300 text-xs font-bold rounded-full border border-indigo-400/30 mb-3">
-              <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#F9E2E1]0/20 text-[#ffb399] text-xs font-bold rounded-full border border-[#FF5400]/70/30 mb-3">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#FF5400]" />
               100% Fact-Based Deterministic Engine • Zero Generative AI / No LLM
             </div>
             <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight font-display">
@@ -280,13 +280,13 @@ export default function DeterministicResumeScanner({
 
       {/* Upload Box */}
       {!extractedResume && (
-        <div className="bg-white rounded-3xl border-2 border-dashed border-gray-200 p-8 md:p-12 text-center shadow-sm hover:border-[#4f46e5]/40 transition-all">
+        <div className="bg-white rounded-3xl border-2 border-dashed border-gray-200 p-8 md:p-12 text-center shadow-sm hover:border-[#FF5400]/40 transition-all">
           <div
             onDragOver={(e) => e.preventDefault()}
             onDrop={handleDrop}
             className="flex flex-col items-center justify-center space-y-4 cursor-pointer"
           >
-            <div className="w-16 h-16 bg-indigo-50 text-[#4f46e5] rounded-3xl flex items-center justify-center shadow-inner">
+            <div className="w-16 h-16 bg-[#F9E2E1] text-[#FF5400] rounded-3xl flex items-center justify-center shadow-inner">
               <Upload className="w-8 h-8" />
             </div>
 
@@ -299,7 +299,7 @@ export default function DeterministicResumeScanner({
               </p>
             </div>
 
-            <label className="cursor-pointer px-6 py-2.5 bg-[#4f46e5] hover:bg-[#3f37c9] text-white font-bold text-xs rounded-2xl shadow-md transition-all">
+            <label className="cursor-pointer px-6 py-2.5 bg-[#FF5400] hover:bg-[#e04800] text-white font-bold text-xs rounded-2xl shadow-md transition-all">
               Browse Document
               <input
                 type="file"
@@ -320,19 +320,19 @@ export default function DeterministicResumeScanner({
 
           {/* Step 6: Live Stepper & Observable Progress */}
           {isParsing && (
-            <div className="mt-8 p-6 bg-indigo-50/70 rounded-3xl border border-indigo-100 max-w-lg mx-auto space-y-5">
+            <div className="mt-8 p-6 bg-[#F9E2E1]/70 rounded-3xl border border-[#FF5400]/25 max-w-lg mx-auto space-y-5">
               <div className="flex justify-between items-center text-xs font-extrabold text-gray-800">
                 <span className="flex items-center gap-2">
-                  <RefreshCw className="w-4 h-4 text-[#4f46e5] animate-spin shrink-0" />
+                  <RefreshCw className="w-4 h-4 text-[#FF5400] animate-spin shrink-0" />
                   {currentStep}
                 </span>
-                <span className="text-[#4f46e5] font-black text-sm">{progress}%</span>
+                <span className="text-[#FF5400] font-black text-sm">{progress}%</span>
               </div>
 
               {/* Progress Bar */}
-              <div className="w-full bg-indigo-100 rounded-full h-2.5 overflow-hidden">
+              <div className="w-full bg-[#F9E2E1] rounded-full h-2.5 overflow-hidden">
                 <div
-                  className="bg-[#4f46e5] h-full transition-all duration-300 rounded-full"
+                  className="bg-[#FF5400] h-full transition-all duration-300 rounded-full"
                   style={{ width: `${progress}%` }}
                 ></div>
               </div>
@@ -343,19 +343,19 @@ export default function DeterministicResumeScanner({
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>File validated & uploaded ✓</span>
                 </div>
-                <div className={`flex items-center gap-2 text-xs font-bold ${progress >= 35 ? 'text-emerald-700' : progress >= 10 ? 'text-indigo-600 animate-pulse' : 'text-gray-400'}`}>
+                <div className={`flex items-center gap-2 text-xs font-bold ${progress >= 35 ? 'text-emerald-700' : progress >= 10 ? 'text-[#FF5400] animate-pulse' : 'text-gray-400'}`}>
                   {progress >= 35 ? <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> : <span className="w-4 text-center">→</span>}
                   <span>Raw text extraction</span>
                 </div>
-                <div className={`flex items-center gap-2 text-xs font-bold ${progress >= 50 ? 'text-emerald-700' : progress >= 35 ? 'text-indigo-600 animate-pulse' : 'text-gray-400'}`}>
+                <div className={`flex items-center gap-2 text-xs font-bold ${progress >= 50 ? 'text-emerald-700' : progress >= 35 ? 'text-[#FF5400] animate-pulse' : 'text-gray-400'}`}>
                   {progress >= 50 ? <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> : <span className="w-4 text-center">→</span>}
                   <span>Detecting sections</span>
                 </div>
-                <div className={`flex items-center gap-2 text-xs font-bold ${progress >= 75 ? 'text-emerald-700' : progress >= 50 ? 'text-indigo-600 animate-pulse' : 'text-gray-400'}`}>
+                <div className={`flex items-center gap-2 text-xs font-bold ${progress >= 75 ? 'text-emerald-700' : progress >= 50 ? 'text-[#FF5400] animate-pulse' : 'text-gray-400'}`}>
                   {progress >= 75 ? <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> : <span className="w-4 text-center">→</span>}
                   <span>Extracting experience & education</span>
                 </div>
-                <div className={`flex items-center gap-2 text-xs font-bold ${progress >= 90 ? 'text-emerald-700' : progress >= 75 ? 'text-indigo-600 animate-pulse' : 'text-gray-400'}`}>
+                <div className={`flex items-center gap-2 text-xs font-bold ${progress >= 90 ? 'text-emerald-700' : progress >= 75 ? 'text-[#FF5400] animate-pulse' : 'text-gray-400'}`}>
                   {progress >= 90 ? <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> : <span className="w-4 text-center">→</span>}
                   <span>Validating facts & dates</span>
                 </div>
@@ -363,7 +363,7 @@ export default function DeterministicResumeScanner({
 
               {/* Step 7: Progressive Raw Text Stream Box */}
               {rawText && (
-                <div className="mt-4 p-4 bg-white rounded-2xl border border-indigo-200 text-left space-y-2">
+                <div className="mt-4 p-4 bg-white rounded-2xl border border-[#FF5400]/35 text-left space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-black text-emerald-700 uppercase tracking-wider flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
@@ -414,7 +414,7 @@ export default function DeterministicResumeScanner({
           <div className="bg-white rounded-3xl border border-gray-200/80 p-6 shadow-sm flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-[#4f46e5]" />
+                <FileText className="w-5 h-5 text-[#FF5400]" />
                 <h2 className="text-lg font-extrabold text-gray-900 font-display">
                   {extractedResume.metadata.file_name}
                 </h2>
@@ -493,7 +493,7 @@ export default function DeterministicResumeScanner({
                     : "text-gray-500 hover:text-gray-900"
                 }`}
               >
-                <Layers className="w-4 h-4 text-[#4f46e5]" />
+                <Layers className="w-4 h-4 text-[#FF5400]" />
                 Structured Facts
               </WaterButton>
               <WaterButton
@@ -526,7 +526,7 @@ export default function DeterministicResumeScanner({
                     : "text-gray-500 hover:text-gray-900"
                 }`}
               >
-                <Code className="w-4 h-4 text-indigo-600" />
+                <Code className="w-4 h-4 text-[#FF5400]" />
                 Zod Schema JSON
               </WaterButton>
             </div>
@@ -556,7 +556,7 @@ export default function DeterministicResumeScanner({
                     <div className="flex items-center justify-between text-sm font-extrabold text-gray-900">
                       <span>{extractedResume.personal.name.value || "Not Found"}</span>
                       {extractedResume.personal.name.source && (
-                        <span className="text-[10px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-bold">
+                        <span className="text-[10px] bg-[#F9E2E1] text-[#FF5400] px-2 py-0.5 rounded font-bold">
                           Page {extractedResume.personal.name.source.page}
                         </span>
                       )}
@@ -590,7 +590,7 @@ export default function DeterministicResumeScanner({
 
                   <div>
                     <label className="text-[10px] font-black text-gray-400 uppercase">Professional Links</label>
-                    <div className="space-y-1 text-xs font-mono font-semibold text-indigo-600 truncate">
+                    <div className="space-y-1 text-xs font-mono font-semibold text-[#FF5400] truncate">
                       {extractedResume.personal.linkedin.value && <div>LinkedIn: {extractedResume.personal.linkedin.value}</div>}
                       {extractedResume.personal.github.value && <div>GitHub: {extractedResume.personal.github.value}</div>}
                       {extractedResume.personal.portfolio.value && <div>Portfolio: {extractedResume.personal.portfolio.value}</div>}
@@ -649,7 +649,7 @@ export default function DeterministicResumeScanner({
                           <div className="flex flex-wrap justify-between items-start">
                             <div>
                               <h4 className="text-sm font-extrabold text-gray-900">{exp.title.raw}</h4>
-                              <p className="text-xs font-bold text-indigo-600">{exp.company.raw}</p>
+                              <p className="text-xs font-bold text-[#FF5400]">{exp.company.raw}</p>
                             </div>
                             <span className="text-xs font-mono font-extrabold bg-white border border-gray-200 px-2.5 py-1 rounded-lg text-gray-700">
                               {exp.date.raw || "Dates Not Specified"}
@@ -745,7 +745,7 @@ export default function DeterministicResumeScanner({
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {extractedResume.certifications.map((c, idx) => (
-                        <span key={`cert_${idx}`} className="px-3 py-1.5 bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-bold rounded-xl">
+                        <span key={`cert_${idx}`} className="px-3 py-1.5 bg-[#F9E2E1] border border-[#FF5400]/35 text-black text-xs font-bold rounded-xl">
                           📜 {c.name}
                         </span>
                       ))}
@@ -788,7 +788,7 @@ export default function DeterministicResumeScanner({
                   Extracted Plain Text Stream ({extractedResume.raw.full_text.length} Characters)
                 </span>
               </div>
-              <pre className="whitespace-pre-wrap selection:bg-indigo-500/30 overflow-x-auto">
+              <pre className="whitespace-pre-wrap selection:bg-[#F9E2E1]0/30 overflow-x-auto">
                 {extractedResume.raw.full_text}
               </pre>
             </div>
@@ -806,7 +806,7 @@ export default function DeterministicResumeScanner({
               <div className="space-y-6">
                 {extractedResume.raw.pages.map((p) => (
                   <div key={p.page} className="space-y-3">
-                    <h4 className="text-xs font-black bg-indigo-50 text-indigo-800 px-3 py-1 rounded-xl inline-block">
+                    <h4 className="text-xs font-black bg-[#F9E2E1] text-black px-3 py-1 rounded-xl inline-block">
                       Page {p.page} ({p.blocks.length} Text Blocks)
                     </h4>
                     <div className="grid grid-cols-1 gap-2 font-mono text-xs">
@@ -827,7 +827,7 @@ export default function DeterministicResumeScanner({
 
           {/* TAB 4: CANONICAL ZOD JSON */}
           {activeTab === "json" && (
-            <div className="bg-slate-900 rounded-3xl p-6 text-indigo-300 font-mono text-xs leading-relaxed shadow-xl border border-slate-800">
+            <div className="bg-slate-900 rounded-3xl p-6 text-[#ffb399] font-mono text-xs leading-relaxed shadow-xl border border-slate-800">
               <pre className="whitespace-pre-wrap overflow-x-auto">
                 {JSON.stringify(extractedResume, null, 2)}
               </pre>

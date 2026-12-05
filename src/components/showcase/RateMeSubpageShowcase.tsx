@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -18,7 +18,7 @@ export default function RateMeSubpageShowcase() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         {/* Left: Explanation */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200/80 text-[#4f46e5] text-[11px] font-bold uppercase tracking-[0.14em]">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F9E2E1] border border-[#FF5400]/35/80 text-[#FF5400] text-[11px] font-bold uppercase tracking-[0.14em]">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Live Score Breakdown</span>
           </div>
@@ -28,7 +28,7 @@ export default function RateMeSubpageShowcase() {
             style={{ fontFamily: '"Source Serif 4", ui-serif, Georgia, serif' }}
           >
             Know What Recruiters See{" "}
-            <em className="italic text-[#4f46e5]">Before You Apply</em>
+            <em className="italic text-[#FF5400]">Before You Apply</em>
           </h2>
 
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
@@ -37,7 +37,7 @@ export default function RateMeSubpageShowcase() {
 
           <Link
             href="/?tab=ResumeScoreChecker"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white text-sm font-bold shadow-md shadow-indigo-500/20 transition-all"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FF5400] hover:bg-[#e04800] text-white text-sm font-bold shadow-md shadow-[#FF5400]/20 transition-all"
           >
             <span>Check Your Score Free</span>
             <ArrowRight className="w-4 h-4" />
@@ -51,7 +51,7 @@ export default function RateMeSubpageShowcase() {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/50 via-white to-slate-50 p-6 sm:p-8 space-y-6"
+            className="rounded-2xl border border-[#FF5400]/25 bg-gradient-to-br from-indigo-50/50 via-white to-slate-50 p-6 sm:p-8 space-y-6"
           >
             <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-200/80">
               <div>
@@ -62,7 +62,7 @@ export default function RateMeSubpageShowcase() {
                   Senior Frontend Engineer
                 </h3>
               </div>
-              <div className="flex items-center gap-3 px-4 py-2 rounded-2xl bg-[#4f46e5] text-white shadow-md shadow-indigo-500/25">
+              <div className="flex items-center gap-3 px-4 py-2 rounded-2xl bg-[#FF5400] text-white shadow-md shadow-[#FF5400]/25">
                 <span className="text-2xl font-extrabold tracking-tight">94</span>
                 <span className="text-xs font-medium text-indigo-100">/ 100 ATS</span>
               </div>
@@ -73,7 +73,7 @@ export default function RateMeSubpageShowcase() {
                 <div key={m.label} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
                     <span>{m.label}</span>
-                    <span className="text-[#4f46e5] font-bold">{m.score}%</span>
+                    <span className="text-[#FF5400] font-bold">{m.score}%</span>
                   </div>
                   <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
                     <motion.div
@@ -85,7 +85,7 @@ export default function RateMeSubpageShowcase() {
                         delay: 0.15 + idx * 0.1,
                         ease: [0.22, 1, 0.36, 1],
                       }}
-                      className="h-full rounded-full bg-gradient-to-r from-[#4f46e5] to-indigo-400"
+                      className="h-full rounded-full bg-gradient-to-r from-[#FF5400] to-indigo-400"
                     />
                   </div>
                 </div>

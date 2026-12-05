@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { 
   Sparkles, CheckCircle2, ArrowRight, ArrowLeft, X, Briefcase, 
   GraduationCap, Award, UploadCloud, FileText, ChevronRight,
@@ -38,7 +38,7 @@ const EXPERIENCE_LEVELS = [
     subtitle: 'Starting career foundations with 0 to 2 years experience',
     years: '0–2 yrs',
     icon: Briefcase,
-    badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200'
+    badgeColor: 'bg-[#F9E2E1] text-[#FF5400] border-[#FF5400]/35'
   },
   {
     id: 'mid',
@@ -46,7 +46,7 @@ const EXPERIENCE_LEVELS = [
     subtitle: 'Leading features, shipping production code, and deliverables',
     years: '3–5 yrs',
     icon: Zap,
-    badgeColor: 'bg-purple-50 text-purple-700 border-purple-200'
+    badgeColor: 'bg-[#F9E2E1] text-black border-[#FF5400]/35'
   },
   {
     id: 'senior',
@@ -135,12 +135,12 @@ export default function EnhancvOnboardingModal({
         {/* Header & Stepper */}
         <div className="px-6 sm:px-8 pt-6 pb-4 border-b border-slate-100 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 text-[#4f46e5] flex items-center justify-center font-bold">
-              <Sparkles className="w-4 h-4 text-[#4f46e5]" />
+            <div className="w-9 h-9 rounded-xl bg-[#F9E2E1] border border-[#FF5400]/25 text-[#FF5400] flex items-center justify-center font-bold">
+              <Sparkles className="w-4 h-4 text-[#FF5400]" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#FF5400] bg-[#F9E2E1] px-2 py-0.5 rounded-full">
                   Step {currentStep} of 3
                 </span>
                 <span className="text-[11px] font-semibold text-slate-400">
@@ -166,7 +166,7 @@ export default function EnhancvOnboardingModal({
         {/* Stepper Progress Bar */}
         <div className="w-full bg-slate-100 h-1">
           <div 
-            className="bg-[#4f46e5] h-full transition-all duration-300"
+            className="bg-[#FF5400] h-full transition-all duration-300"
             style={{ width: `${(currentStep / 3) * 100}%` }}
           />
         </div>
@@ -191,13 +191,13 @@ export default function EnhancvOnboardingModal({
                       onClick={() => setSelectedExpLevel(level.id)}
                       className={`p-3.5 sm:p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 ${
                         isSelected
-                          ? 'border-indigo-600 bg-indigo-50/40 shadow-xs ring-2 ring-indigo-600/10'
+                          ? 'border-[#FF5400] bg-[#F9E2E1]/40 shadow-xs ring-2 ring-indigo-600/10'
                           : 'border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50/50'
                       }`}
                     >
                       <div className="flex items-center gap-3.5">
                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                          isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
+                          isSelected ? 'bg-[#FF5400] text-white' : 'bg-slate-100 text-slate-600'
                         }`}>
                           <Icon className="w-5 h-5" />
                         </div>
@@ -218,7 +218,7 @@ export default function EnhancvOnboardingModal({
 
                       <div className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
                         isSelected 
-                          ? 'border-indigo-600 bg-indigo-600 text-white' 
+                          ? 'border-[#FF5400] bg-[#FF5400] text-white' 
                           : 'border-slate-300 bg-white'
                       }`}>
                         {isSelected && <CheckCircle2 className="w-3.5 h-3.5 stroke-[3]" />}
@@ -244,7 +244,7 @@ export default function EnhancvOnboardingModal({
                   value={targetRole}
                   onChange={(e) => setTargetRole(e.target.value)}
                   placeholder="e.g. Senior Full Stack Engineer, Product Lead"
-                  className="w-full h-11 px-4 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#4f46e5] focus:bg-white transition-all shadow-2xs"
+                  className="w-full h-11 px-4 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#FF5400] focus:bg-white transition-all shadow-2xs"
                 />
 
                 {/* Popular Role Quick Chips */}
@@ -257,7 +257,7 @@ export default function EnhancvOnboardingModal({
                       onClick={() => setTargetRole(r)}
                       className={`text-[11px] px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
                         targetRole === r
-                          ? 'bg-indigo-600 text-white'
+                          ? 'bg-[#FF5400] text-white'
                           : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                       }`}
                     >
@@ -280,7 +280,7 @@ export default function EnhancvOnboardingModal({
                   value={targetCompany}
                   onChange={(e) => setTargetCompany(e.target.value)}
                   placeholder="e.g. Google, Microsoft, Fintech, Healthcare SaaS"
-                  className="w-full h-11 px-4 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#4f46e5] focus:bg-white transition-all shadow-2xs"
+                  className="w-full h-11 px-4 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#FF5400] focus:bg-white transition-all shadow-2xs"
                 />
               </div>
 
@@ -298,14 +298,14 @@ export default function EnhancvOnboardingModal({
                         onClick={() => setSelectedGoal(goal.id)}
                         className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer text-left flex flex-col justify-between ${
                           isSelected
-                            ? 'border-indigo-600 bg-indigo-50/40 shadow-xs ring-2 ring-indigo-600/10'
+                            ? 'border-[#FF5400] bg-[#F9E2E1]/40 shadow-xs ring-2 ring-indigo-600/10'
                             : 'border-slate-200 hover:border-slate-300 bg-white'
                         }`}
                       >
                         <div className="flex items-start justify-between">
                           <span className="text-xl mb-1">{goal.icon}</span>
                           {isSelected && (
-                            <span className="w-4 h-4 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px] font-black">
+                            <span className="w-4 h-4 rounded-full bg-[#FF5400] text-white flex items-center justify-center text-[10px] font-black">
                               ✓
                             </span>
                           )}
@@ -330,9 +330,9 @@ export default function EnhancvOnboardingModal({
           {/* STEP 3: Choose Workflow Method */}
           {currentStep === 3 && (
             <div className="space-y-4">
-              <div className="p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-100 flex items-center justify-between text-xs text-indigo-900">
+              <div className="p-3.5 rounded-2xl bg-[#F9E2E1]/80 border border-[#FF5400]/25 flex items-center justify-between text-xs text-black">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#4f46e5] shrink-0" />
+                  <Sparkles className="w-4 h-4 text-[#FF5400] shrink-0" />
                   <span>
                     Ready to build for <strong>{currentContext.targetRole}</strong> ({currentContext.experienceLevel})
                   </span>
@@ -340,7 +340,7 @@ export default function EnhancvOnboardingModal({
                 <WaterButton
                   type="button"
                   onClick={() => setCurrentStep(2)}
-                  className="text-[11px] font-bold text-indigo-600 hover:underline"
+                  className="text-[11px] font-bold text-[#FF5400] hover:underline"
                 >
                   Edit
                 </WaterButton>
@@ -351,18 +351,18 @@ export default function EnhancvOnboardingModal({
                 {/* Method 1: Start with Verified 99 Templates (Recommended) */}
                 <div
                   onClick={() => onStartManualBuilder(currentContext)}
-                  className="p-4 sm:p-5 rounded-2xl border-2 border-indigo-600 bg-gradient-to-r from-indigo-50/70 to-white hover:from-indigo-100/70 transition-all cursor-pointer shadow-xs group flex items-center justify-between gap-4"
+                  className="p-4 sm:p-5 rounded-2xl border-2 border-[#FF5400] bg-gradient-to-r from-indigo-50/70 to-white hover:from-indigo-100/70 transition-all cursor-pointer shadow-xs group flex items-center justify-between gap-4"
                 >
                   <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+                    <div className="w-11 h-11 rounded-2xl bg-[#FF5400] text-white flex items-center justify-center shrink-0 shadow-md shadow-[#FF5400]/20 group-hover:scale-105 transition-transform">
                       <LayoutGrid className="w-6 h-6" />
                     </div>
                     <div className="text-left">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-extrabold text-slate-900 group-hover:text-indigo-600 transition-colors">
+                        <span className="text-sm font-extrabold text-slate-900 group-hover:text-[#FF5400] transition-colors">
                           Start from a Verified Template (Recommended)
                         </span>
-                        <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-indigo-600 text-white">
+                        <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-[#FF5400] text-white">
                           99 ATS Templates
                         </span>
                       </div>
@@ -371,7 +371,7 @@ export default function EnhancvOnboardingModal({
                       </p>
                     </div>
                   </div>
-                  <ArrowRight className="w-5 h-5 text-indigo-600 shrink-0 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="w-5 h-5 text-[#FF5400] shrink-0 group-hover:translate-x-1 transition-transform" />
                 </div>
 
                 {/* Method 2: Upload Existing Resume */}
@@ -460,7 +460,7 @@ export default function EnhancvOnboardingModal({
             <WaterButton
               type="button"
               onClick={() => setCurrentStep((prev) => (prev + 1) as any)}
-              className="px-5 py-2.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+              className="px-5 py-2.5 bg-[#FF5400] hover:bg-[#e04800] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
             >
               <span>Continue</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -469,7 +469,7 @@ export default function EnhancvOnboardingModal({
             <WaterButton
               type="button"
               onClick={() => onStartManualBuilder(currentContext)}
-              className="px-5 py-2.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+              className="px-5 py-2.5 bg-[#FF5400] hover:bg-[#e04800] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
             >
               <LayoutGrid className="w-3.5 h-3.5" />
               <span>Start in Studio</span>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { 
   User, Briefcase, GraduationCap, Code, FolderGit2, Award, 
   Plus, Trash2, ChevronDown, ChevronUp, Sparkles, AlertCircle, 
@@ -303,7 +303,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
           className="w-full p-4.5 sm:p-5 flex items-center justify-between hover:bg-slate-50/80 transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-3.5">
-            <div className="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center shrink-0">
               <User className="w-4.5 h-4.5" />
             </div>
             <div>
@@ -318,7 +318,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
           <div className="p-5 sm:p-6 border-t border-slate-100 space-y-4 sm:space-y-5 bg-slate-50/40">
             {/* Profile Photo Upload Banner */}
             <div className="flex items-center gap-4 p-4 rounded-xl bg-white border border-slate-200/90 shadow-2xs">
-              <div className="relative w-16 h-16 rounded-full overflow-hidden bg-slate-100 border-2 border-indigo-200 shrink-0 flex items-center justify-center">
+              <div className="relative w-16 h-16 rounded-full overflow-hidden bg-slate-100 border-2 border-[#FF5400]/35 shrink-0 flex items-center justify-center">
                 {data.personal.photoUrl ? (
                   <img src={data.personal.photoUrl} alt="Profile" className="w-full h-full object-cover" />
                 ) : (
@@ -328,7 +328,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
               <div className="flex-1 space-y-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-slate-800">Profile Picture / Headshot</span>
-                  <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">
+                  <span className="text-[10px] font-bold text-[#FF5400] bg-[#F9E2E1] px-2 py-0.5 rounded-full border border-[#FF5400]/35">
                     34 Templates Supported
                   </span>
                 </div>
@@ -336,7 +336,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   Upload a clean JPG, PNG, or WebP photo. Automatically displayed on photo-enabled templates (Puffin, Lemur, Finch, Stork, Auckland, etc.).
                 </p>
                 <div className="flex items-center gap-2 pt-1">
-                  <label className="flex items-center gap-1.5 px-3 py-1 bg-indigo-50 hover:bg-indigo-100 text-[#4f46e5] rounded-lg text-xs font-bold cursor-pointer transition-all border border-indigo-200">
+                  <label className="flex items-center gap-1.5 px-3 py-1 bg-[#F9E2E1] hover:bg-[#F9E2E1] text-[#FF5400] rounded-lg text-xs font-bold cursor-pointer transition-all border border-[#FF5400]/35">
                     <Upload className="w-3.5 h-3.5" />
                     <span>{data.personal.photoUrl ? 'Change Photo' : 'Upload Photo'}</span>
                     <input 
@@ -380,7 +380,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   value={data.personal.name}
                   onChange={e => updatePersonal('name', e.target.value)}
                   placeholder="e.g. Alex Morgan"
-                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/15 outline-none transition-all placeholder:text-slate-400"
+                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/15 outline-none transition-all placeholder:text-slate-400"
                 />
               </div>
 
@@ -391,7 +391,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   value={data.personal.title}
                   onChange={e => updatePersonal('title', e.target.value)}
                   placeholder="e.g. Senior Full-Stack Engineer"
-                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/15 outline-none transition-all placeholder:text-slate-400"
+                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/15 outline-none transition-all placeholder:text-slate-400"
                 />
               </div>
 
@@ -402,7 +402,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   value={data.personal.email}
                   onChange={e => updatePersonal('email', e.target.value)}
                   placeholder="e.g. name@gmail.com"
-                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/15 outline-none transition-all placeholder:text-slate-400"
+                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/15 outline-none transition-all placeholder:text-slate-400"
                 />
               </div>
 
@@ -413,7 +413,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   value={data.personal.phone}
                   onChange={e => updatePersonal('phone', e.target.value)}
                   placeholder="e.g. +91 98765 00000"
-                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/15 outline-none transition-all placeholder:text-slate-400"
+                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/15 outline-none transition-all placeholder:text-slate-400"
                 />
               </div>
 
@@ -424,7 +424,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   value={data.personal.location}
                   onChange={e => updatePersonal('location', e.target.value)}
                   placeholder="e.g. Bengaluru, India"
-                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/15 outline-none transition-all placeholder:text-slate-400"
+                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/15 outline-none transition-all placeholder:text-slate-400"
                 />
               </div>
 
@@ -435,7 +435,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   value={data.personal.linkedin || ''}
                   onChange={e => updatePersonal('linkedin', e.target.value)}
                   placeholder="e.g. linkedin.com/in/username"
-                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/15 outline-none transition-all placeholder:text-slate-400"
+                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/15 outline-none transition-all placeholder:text-slate-400"
                 />
               </div>
 
@@ -446,7 +446,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   value={data.personal.github || ''}
                   onChange={e => updatePersonal('github', e.target.value)}
                   placeholder="e.g. github.com/username"
-                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/15 outline-none transition-all placeholder:text-slate-400"
+                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/15 outline-none transition-all placeholder:text-slate-400"
                 />
               </div>
 
@@ -457,7 +457,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   value={data.personal.portfolio || ''}
                   onChange={e => updatePersonal('portfolio', e.target.value)}
                   placeholder="e.g. yourname.dev"
-                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/15 outline-none transition-all placeholder:text-slate-400"
+                  className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/15 outline-none transition-all placeholder:text-slate-400"
                 />
               </div>
             </div>
@@ -473,7 +473,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
           className="w-full p-4.5 sm:p-5 flex items-center justify-between hover:bg-slate-50/80 transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-3.5">
-            <div className="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center shrink-0">
               <Sparkles className="w-4.5 h-4.5" />
             </div>
             <div>
@@ -492,7 +492,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                 type="button"
                 onClick={handleGenerateSummary}
                 disabled={isEnhancingSummary}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-xl shadow-xs transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FF5400] hover:bg-[#e04800] text-white text-xs font-bold rounded-xl shadow-xs transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
               >
                 {isEnhancingSummary ? (
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -508,22 +508,22 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
               value={data.summary}
               onChange={e => updateSummary(e.target.value)}
               placeholder="e.g. Versatile Software Engineer with experience designing, building, and deploying fault-tolerant distributed web applications..."
-              className="w-full p-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/15 outline-none transition-all leading-relaxed placeholder:text-slate-400"
+              className="w-full p-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/15 outline-none transition-all leading-relaxed placeholder:text-slate-400"
             />
             
             <div className="flex justify-between items-center text-xs text-slate-500 font-semibold">
               <span>{data.summary?.length || 0} characters</span>
-              <span className="text-[#4f46e5]">Tip: Aim for 250-450 characters for peak ATS score.</span>
+              <span className="text-[#FF5400]">Tip: Aim for 250-450 characters for peak ATS score.</span>
             </div>
 
             {/* Grounded Summary Variants Selector */}
             {summaryVariants && (
-              <div className="p-4 rounded-xl bg-white border border-indigo-200 shadow-2xs space-y-3 mt-2 animate-in fade-in duration-150">
+              <div className="p-4 rounded-xl bg-white border border-[#FF5400]/35 shadow-2xs space-y-3 mt-2 animate-in fade-in duration-150">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-indigo-600" />
+                    <Sparkles className="w-4 h-4 text-[#FF5400]" />
                     <span className="text-xs font-bold text-slate-900">Grounded AI Summary Variants</span>
-                    <span className="text-[10px] bg-indigo-50 text-[#4f46e5] font-bold px-2 py-0.5 rounded-full border border-indigo-200">Zero Hallucinations</span>
+                    <span className="text-[10px] bg-[#F9E2E1] text-[#FF5400] font-bold px-2 py-0.5 rounded-full border border-[#FF5400]/35">Zero Hallucinations</span>
                   </div>
                   <WaterButton
                     type="button"
@@ -538,10 +538,10 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   {summaryVariants.map(v => (
                     <div
                       key={v.id}
-                      className="p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all flex flex-col justify-between space-y-2.5"
+                      className="p-3.5 rounded-xl border border-slate-200 hover:border-[#FF5400]/50 hover:bg-[#F9E2E1]/20 transition-all flex flex-col justify-between space-y-2.5"
                     >
                       <div>
-                        <span className="text-xs font-bold text-indigo-900 block mb-1">{v.title}</span>
+                        <span className="text-xs font-bold text-black block mb-1">{v.title}</span>
                         <p className="text-xs text-slate-700 leading-relaxed font-medium">{v.text}</p>
                       </div>
                       <WaterButton
@@ -550,7 +550,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                           updateSummary(v.text);
                           setSummaryVariants(null);
                         }}
-                        className="w-full py-1.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-lg shadow-xs transition-all active:scale-95 flex items-center justify-center gap-1 cursor-pointer"
+                        className="w-full py-1.5 bg-[#FF5400] hover:bg-[#e04800] text-white text-xs font-bold rounded-lg shadow-xs transition-all active:scale-95 flex items-center justify-center gap-1 cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Apply This Option</span>
@@ -572,7 +572,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
           className="w-full p-4.5 sm:p-5 flex items-center justify-between hover:bg-slate-50/80 transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-3.5">
-            <div className="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center shrink-0">
               <Briefcase className="w-4.5 h-4.5" />
             </div>
             <div>
@@ -588,7 +588,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
             <WaterButton
               type="button"
               onClick={addExperience}
-              className="w-full h-11 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-sm rounded-xl border border-indigo-200 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full h-11 bg-[#F9E2E1] hover:bg-[#F9E2E1] text-[#FF5400] font-bold text-sm rounded-xl border border-[#FF5400]/35 flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add Work Experience</span>
@@ -617,7 +617,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                         value={exp.role}
                         onChange={e => updateExperience(idx, 'role', e.target.value)}
                         placeholder="e.g. Lead Frontend Architect"
-                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] outline-none"
+                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] outline-none"
                       />
                     </div>
 
@@ -628,7 +628,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                         value={exp.company}
                         onChange={e => updateExperience(idx, 'company', e.target.value)}
                         placeholder="e.g. Stripe, Airbnb"
-                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] outline-none"
+                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] outline-none"
                       />
                     </div>
 
@@ -639,7 +639,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                         value={exp.dates}
                         onChange={e => updateExperience(idx, 'dates', e.target.value)}
                         placeholder="Jan 2022 - Present"
-                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] outline-none"
+                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] outline-none"
                       />
                     </div>
 
@@ -650,7 +650,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                         value={exp.location || ''}
                         onChange={e => updateExperience(idx, 'location', e.target.value)}
                         placeholder="Hyderabad, Telangana"
-                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] outline-none"
+                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] outline-none"
                       />
                     </div>
                   </div>
@@ -662,13 +662,13 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                         type="button"
                         onClick={() => handleEnhanceExp(idx)}
                         disabled={enhancingExpIdx === idx || !exp.description?.trim()}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-[#4f46e5] text-xs font-bold rounded-lg border border-indigo-200 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#F9E2E1] hover:bg-[#F9E2E1] text-[#FF5400] text-xs font-bold rounded-lg border border-[#FF5400]/35 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
                         title="Enhance bullet points into Google XYZ action verbs"
                       >
                         {enhancingExpIdx === idx ? (
-                          <RefreshCw className="w-3 h-3 animate-spin text-[#4f46e5]" />
+                          <RefreshCw className="w-3 h-3 animate-spin text-[#FF5400]" />
                         ) : (
-                          <Sparkles className="w-3 h-3 text-[#4f46e5]" />
+                          <Sparkles className="w-3 h-3 text-[#FF5400]" />
                         )}
                         <span>Enhance Bullets</span>
                       </WaterButton>
@@ -679,20 +679,20 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                       value={exp.description}
                       onChange={e => updateExperience(idx, 'description', e.target.value)}
                       placeholder="• Engineered resilient frontend architectures using Next.js&#10;• Implemented comprehensive unit testing to safeguard application stability"
-                      className="w-full p-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] outline-none leading-relaxed"
+                      className="w-full p-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] outline-none leading-relaxed"
                     />
 
                     {/* Enhanced Bullets Diff Card */}
                     {enhancedExpResult?.idx === idx && (
-                      <div className="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-2 mt-2 animate-in fade-in duration-150">
+                      <div className="p-3 bg-[#F9E2E1]/70 rounded-xl border border-[#FF5400]/35 space-y-2 mt-2 animate-in fade-in duration-150">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-indigo-900 flex items-center gap-1">
-                            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                          <span className="text-xs font-bold text-black flex items-center gap-1">
+                            <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
                             <span>Grounded AI Enhancement</span>
                           </span>
-                          <span className="text-[10px] text-indigo-700 font-bold bg-indigo-100/70 px-1.5 py-0.2 rounded-full">Zero Hallucinations</span>
+                          <span className="text-[10px] text-[#FF5400] font-bold bg-[#F9E2E1]/70 px-1.5 py-0.2 rounded-full">Zero Hallucinations</span>
                         </div>
-                        <div className="p-2.5 bg-white rounded-lg border border-indigo-100 text-xs font-medium text-slate-800 whitespace-pre-line leading-relaxed shadow-2xs">
+                        <div className="p-2.5 bg-white rounded-lg border border-[#FF5400]/25 text-xs font-medium text-slate-800 whitespace-pre-line leading-relaxed shadow-2xs">
                           {enhancedExpResult.appliedText}
                         </div>
                         <div className="flex items-center justify-end gap-2 pt-1">
@@ -709,7 +709,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                               updateExperience(idx, 'description', enhancedExpResult.appliedText);
                               setEnhancedExpResult(null);
                             }}
-                            className="px-3.5 py-1.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-lg shadow-xs active:scale-95 cursor-pointer"
+                            className="px-3.5 py-1.5 bg-[#FF5400] hover:bg-[#e04800] text-white text-xs font-bold rounded-lg shadow-xs active:scale-95 cursor-pointer"
                           >
                             Apply to Role
                           </WaterButton>
@@ -732,7 +732,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
           className="w-full p-4.5 sm:p-5 flex items-center justify-between hover:bg-slate-50/80 transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-3.5">
-            <div className="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center shrink-0">
               <Code className="w-4.5 h-4.5" />
             </div>
             <div>
@@ -757,12 +757,12 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                   }
                 }}
                 placeholder="Type a skill and press Enter (e.g. React, Docker, CI/CD)..."
-                className="flex-1 h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/15 outline-none"
+                className="flex-1 h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/15 outline-none"
               />
               <WaterButton
                 type="button"
                 onClick={() => addSkill(newSkillInput)}
-                className="px-5 h-11 bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold text-sm rounded-xl shadow-xs transition-colors cursor-pointer shrink-0"
+                className="px-5 h-11 bg-[#FF5400] hover:bg-[#e04800] text-white font-bold text-sm rounded-xl shadow-xs transition-colors cursor-pointer shrink-0"
               >
                 Add
               </WaterButton>
@@ -776,13 +776,13 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                 currentSkillsList.map((skill, sIdx) => (
                   <span
                     key={sIdx}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35 text-xs font-semibold"
                   >
                     <span>{skill}</span>
                     <WaterButton
                       type="button"
                       onClick={() => removeSkill(skill)}
-                      className="hover:text-indigo-900 text-indigo-500 cursor-pointer"
+                      className="hover:text-black text-[#FF5400] cursor-pointer"
                     >
                       ×
                     </WaterButton>
@@ -803,7 +803,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                       key={sug}
                       type="button"
                       onClick={() => addSkill(sug)}
-                      className="px-3 py-1 rounded-lg bg-white hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 text-xs font-medium text-slate-700 transition-colors cursor-pointer"
+                      className="px-3 py-1 rounded-lg bg-white hover:bg-[#F9E2E1] hover:text-[#FF5400] border border-slate-200 text-xs font-medium text-slate-700 transition-colors cursor-pointer"
                     >
                       + {sug}
                     </WaterButton>
@@ -823,7 +823,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
           className="w-full p-4.5 sm:p-5 flex items-center justify-between hover:bg-slate-50/80 transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-3.5">
-            <div className="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center shrink-0">
               <GraduationCap className="w-4.5 h-4.5" />
             </div>
             <div>
@@ -839,7 +839,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
             <WaterButton
               type="button"
               onClick={addEducation}
-              className="w-full h-11 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-sm rounded-xl border border-indigo-200 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full h-11 bg-[#F9E2E1] hover:bg-[#F9E2E1] text-[#FF5400] font-bold text-sm rounded-xl border border-[#FF5400]/35 flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add Education Degree</span>
@@ -867,7 +867,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                         value={edu.degree}
                         onChange={e => updateEducation(idx, 'degree', e.target.value)}
                         placeholder="B.S. in Computer Science"
-                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] outline-none"
+                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] outline-none"
                       />
                     </div>
 
@@ -878,7 +878,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                         value={edu.school}
                         onChange={e => updateEducation(idx, 'school', e.target.value)}
                         placeholder="Indian Institute of Technology (IIT) Delhi"
-                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] outline-none"
+                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] outline-none"
                       />
                     </div>
 
@@ -889,7 +889,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                         value={edu.year}
                         onChange={e => updateEducation(idx, 'year', e.target.value)}
                         placeholder="2018 - 2022"
-                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] outline-none"
+                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] outline-none"
                       />
                     </div>
 
@@ -900,7 +900,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                         value={edu.gpa || ''}
                         onChange={e => updateEducation(idx, 'gpa', e.target.value)}
                         placeholder="3.8 / 4.0"
-                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] outline-none"
+                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] outline-none"
                       />
                     </div>
                   </div>
@@ -919,7 +919,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
           className="w-full p-4.5 sm:p-5 flex items-center justify-between hover:bg-slate-50/80 transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-3.5">
-            <div className="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center shrink-0">
               <FolderGit2 className="w-4.5 h-4.5" />
             </div>
             <div>
@@ -935,7 +935,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
             <WaterButton
               type="button"
               onClick={addProject}
-              className="w-full h-11 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-sm rounded-xl border border-indigo-200 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full h-11 bg-[#F9E2E1] hover:bg-[#F9E2E1] text-[#FF5400] font-bold text-sm rounded-xl border border-[#FF5400]/35 flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add Project</span>
@@ -963,7 +963,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                         value={proj.title}
                         onChange={e => updateProject(idx, 'title', e.target.value)}
                         placeholder="Cloud Data Streamer"
-                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] outline-none"
+                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] outline-none"
                       />
                     </div>
 
@@ -974,7 +974,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                         value={proj.url || ''}
                         onChange={e => updateProject(idx, 'url', e.target.value)}
                         placeholder="https://github.com/..."
-                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] outline-none"
+                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] outline-none"
                       />
                     </div>
                   </div>
@@ -986,7 +986,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                       value={proj.technologies || ''}
                       onChange={e => updateProject(idx, 'technologies', e.target.value)}
                       placeholder="React, TypeScript, Golang, Redis"
-                      className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] outline-none"
+                      className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] outline-none"
                     />
                   </div>
 
@@ -997,13 +997,13 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                         type="button"
                         onClick={() => handleStructureProj(idx)}
                         disabled={structuringProjIdx === idx || !proj.description?.trim()}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-[#4f46e5] text-xs font-bold rounded-lg border border-indigo-200 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#F9E2E1] hover:bg-[#F9E2E1] text-[#FF5400] text-xs font-bold rounded-lg border border-[#FF5400]/35 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
                         title="Structure into Problem, Implementation, and Outcome"
                       >
                         {structuringProjIdx === idx ? (
-                          <RefreshCw className="w-3 h-3 animate-spin text-[#4f46e5]" />
+                          <RefreshCw className="w-3 h-3 animate-spin text-[#FF5400]" />
                         ) : (
-                          <Sparkles className="w-3 h-3 text-[#4f46e5]" />
+                          <Sparkles className="w-3 h-3 text-[#FF5400]" />
                         )}
                         <span>Structure with AI</span>
                       </WaterButton>
@@ -1014,20 +1014,20 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                       value={proj.description}
                       onChange={e => updateProject(idx, 'description', e.target.value)}
                       placeholder="High-throughput event streaming platform that handles requests with high uptime and resilient caching."
-                      className="w-full p-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] outline-none leading-relaxed"
+                      className="w-full p-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] outline-none leading-relaxed"
                     />
 
                     {/* Structured Project Diff Card */}
                     {structuredProjResult?.idx === idx && (
-                      <div className="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-2 mt-2 animate-in fade-in duration-150">
+                      <div className="p-3 bg-[#F9E2E1]/70 rounded-xl border border-[#FF5400]/35 space-y-2 mt-2 animate-in fade-in duration-150">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-indigo-900 flex items-center gap-1">
-                            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                          <span className="text-xs font-bold text-black flex items-center gap-1">
+                            <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
                             <span>Structured Project Overview</span>
                           </span>
-                          <span className="text-[10px] text-indigo-700 font-bold bg-indigo-100/70 px-1.5 py-0.2 rounded-full">Grounded & Verified</span>
+                          <span className="text-[10px] text-[#FF5400] font-bold bg-[#F9E2E1]/70 px-1.5 py-0.2 rounded-full">Grounded & Verified</span>
                         </div>
-                        <div className="p-2.5 bg-white rounded-lg border border-indigo-100 text-xs font-medium text-slate-800 whitespace-pre-line leading-relaxed shadow-2xs">
+                        <div className="p-2.5 bg-white rounded-lg border border-[#FF5400]/25 text-xs font-medium text-slate-800 whitespace-pre-line leading-relaxed shadow-2xs">
                           {structuredProjResult.formattedDescription}
                         </div>
                         <div className="flex items-center justify-end gap-2 pt-1">
@@ -1044,7 +1044,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                               updateProject(idx, 'description', structuredProjResult.formattedDescription);
                               setStructuredProjResult(null);
                             }}
-                            className="px-3.5 py-1.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-lg shadow-xs active:scale-95 cursor-pointer"
+                            className="px-3.5 py-1.5 bg-[#FF5400] hover:bg-[#e04800] text-white text-xs font-bold rounded-lg shadow-xs active:scale-95 cursor-pointer"
                           >
                             Apply to Project
                           </WaterButton>
@@ -1067,7 +1067,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
           className="w-full p-4.5 sm:p-5 flex items-center justify-between hover:bg-slate-50/80 transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-3.5">
-            <div className="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center shrink-0">
               <Award className="w-4.5 h-4.5" />
             </div>
             <div>
@@ -1083,7 +1083,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
             <WaterButton
               type="button"
               onClick={addCertification}
-              className="w-full h-11 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-sm rounded-xl border border-indigo-200 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full h-11 bg-[#F9E2E1] hover:bg-[#F9E2E1] text-[#FF5400] font-bold text-sm rounded-xl border border-[#FF5400]/35 flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add Certification</span>
@@ -1097,7 +1097,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                     value={cert}
                     onChange={e => updateCertification(idx, e.target.value)}
                     placeholder="e.g. AWS Certified Solutions Architect"
-                    className="flex-1 h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#4f46e5] outline-none"
+                    className="flex-1 h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-900 focus:border-[#FF5400] outline-none"
                   />
                   <WaterButton
                     type="button"

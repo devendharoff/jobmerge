@@ -477,7 +477,7 @@ export default function RadialCardCarousel(props: RadialCardCarouselProps) {
                       pointerEvents: "none",
                       backgroundColor: "#ffffff",
                       boxShadow:
-                        "0 18px 40px -12px rgba(79, 70, 229, 0.18), 0 0 0 1px rgba(17, 24, 39, 0.08)",
+                        "0 18px 40px -12px rgba(255, 84, 0, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.08)",
                     }}
                   />
                 </div>

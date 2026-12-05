@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import {
   skillLogos,
   iconsByCategory,
@@ -83,7 +83,7 @@ export default function SkillsGrid({
               className="w-6 h-6 shrink-0 object-contain"
             />
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-slate-900 truncate group-hover:text-indigo-600 transition-colors">
+              <div className="text-xs font-semibold text-slate-900 truncate group-hover:text-[#FF5400] transition-colors">
                 {skill.name}
               </div>
               <div className="text-[11px] text-slate-500 truncate">

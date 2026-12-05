@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { 
   X, ExternalLink, Calendar, MapPin, Building, Briefcase, 
   FileText, CheckCircle2, AlertTriangle, ShieldCheck, Copy
@@ -40,7 +40,7 @@ export default function ApplicationDetailDrawer({
               />
             </div>
             <div className="min-w-0">
-              <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">
+              <span className="text-[10px] font-black uppercase text-[#FF5400] tracking-wider">
                 Application Detail
               </span>
               <h3 className="text-base sm:text-lg font-black text-slate-900 font-display leading-tight truncate">
@@ -70,9 +70,9 @@ export default function ApplicationDetailDrawer({
               <p className="font-extrabold text-slate-900 flex items-center gap-1.5">
                 <span className={`w-2 h-2 rounded-full ${
                   application.status === 'Applied' ? 'bg-emerald-500' :
-                  application.status === 'Processing' ? 'bg-indigo-500 animate-pulse' :
+                  application.status === 'Processing' ? 'bg-[#F9E2E1]0 animate-pulse' :
                   application.status === 'In Review' ? 'bg-amber-500' :
-                  application.status === 'Interview' ? 'bg-indigo-500' : 'bg-rose-500'
+                  application.status === 'Interview' ? 'bg-[#F9E2E1]0' : 'bg-rose-500'
                 }`} />
                 <span>{application.status}</span>
               </p>
@@ -177,7 +177,7 @@ export default function ApplicationDetailDrawer({
               href={application.jobLink}
               target="_blank"
               rel="noreferrer"
-              className="flex-1 h-11 sm:h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors"
+              className="flex-1 h-11 sm:h-10 px-4 rounded-xl bg-[#FF5400] hover:bg-black text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors"
             >
               <span className="truncate">View Job on {application.platform}</span>
               <ExternalLink className="w-3.5 h-3.5 shrink-0" />

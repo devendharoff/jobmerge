@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import type { Metadata } from 'next';
 import LegalLayout from '@/components/legal/LegalLayout';
 import { RefreshCw, CheckCircle2, CreditCard, Clock, AlertCircle, HelpCircle } from 'lucide-react';
@@ -62,7 +62,7 @@ export default function RefundPolicyPage() {
             JobMerge offers a 7-day money-back guarantee on all new first-time subscription purchases. If for any reason our platform has not provided the value you anticipated:
           </p>
           <ul className="list-disc pl-5 space-y-1.5 text-gray-600 text-xs sm:text-sm">
-            <li>Submit a request via our Contact form or email <a href="mailto:support@jobmerge.ai" className="text-indigo-600 font-bold underline">support@jobmerge.ai</a> within 7 calendar days of your payment date.</li>
+            <li>Submit a request via our Contact form or email <a href="mailto:support@jobmerge.ai" className="text-[#FF5400] font-bold underline">support@jobmerge.ai</a> within 7 calendar days of your payment date.</li>
             <li>Include your registered email address and the payment transaction reference provided by Razorpay / Stripe.</li>
             <li>Our billing team will review and process your refund within 24 to 48 hours without friction.</li>
           </ul>
@@ -86,7 +86,7 @@ export default function RefundPolicyPage() {
             <div className="p-4 bg-gray-50 border border-gray-200/80 rounded-xl space-y-2">
               <span className="font-bold text-gray-900 text-sm block">Option B: Email Support</span>
               <p className="text-xs text-gray-600 leading-relaxed">
-                Send an email from your registered account to <a href="mailto:billing@jobmerge.ai" className="text-indigo-600 font-bold">billing@jobmerge.ai</a> with the subject line <em>"Cancel Subscription"</em>.
+                Send an email from your registered account to <a href="mailto:billing@jobmerge.ai" className="text-[#FF5400] font-bold">billing@jobmerge.ai</a> with the subject line <em>"Cancel Subscription"</em>.
               </p>
             </div>
           </div>
@@ -102,7 +102,7 @@ export default function RefundPolicyPage() {
           </h2>
           <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
             <div className="flex items-center gap-2 font-bold text-slate-800 text-xs sm:text-sm">
-              <Clock className="w-4 h-4 text-indigo-600" />
+              <Clock className="w-4 h-4 text-[#FF5400]" />
               <span>Standard Banking Timelines: 5 to 7 Business Days</span>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
@@ -136,7 +136,7 @@ export default function RefundPolicyPage() {
             5. Billing Disputes & Inquiries
           </h2>
           <p>
-            If you notice any unexpected charges or billing discrepancies on your bank statement, please contact us at <a href="mailto:billing@jobmerge.ai" className="text-indigo-600 font-bold underline">billing@jobmerge.ai</a> before initiating a formal bank chargeback. Our support team can resolve genuine billing misunderstandings within a few hours.
+            If you notice any unexpected charges or billing discrepancies on your bank statement, please contact us at <a href="mailto:billing@jobmerge.ai" className="text-[#FF5400] font-bold underline">billing@jobmerge.ai</a> before initiating a formal bank chargeback. Our support team can resolve genuine billing misunderstandings within a few hours.
           </p>
         </section>
 
@@ -147,8 +147,8 @@ export default function RefundPolicyPage() {
           </h2>
           <div className="p-4 bg-gray-50 border border-gray-200 rounded-xl space-y-1 text-xs">
             <p><strong>JobMerge Billing Department</strong></p>
-            <p>Direct Inquiries: <a href="mailto:billing@jobmerge.ai" className="text-indigo-600 hover:underline font-bold">billing@jobmerge.ai</a></p>
-            <p>Customer Support: <a href="mailto:support@jobmerge.ai" className="text-indigo-600 hover:underline font-bold">support@jobmerge.ai</a></p>
+            <p>Direct Inquiries: <a href="mailto:billing@jobmerge.ai" className="text-[#FF5400] hover:underline font-bold">billing@jobmerge.ai</a></p>
+            <p>Customer Support: <a href="mailto:support@jobmerge.ai" className="text-[#FF5400] hover:underline font-bold">support@jobmerge.ai</a></p>
             <p>Response SLA: Under 24 hours</p>
           </div>
         </section>

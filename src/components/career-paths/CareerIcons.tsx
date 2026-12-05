@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { 
   Cpu, Layers, Shield, TrendingUp, Cloud, Terminal, Smartphone, 
   Link as LinkIcon, Radio, Palette, Compass, Gamepad2, CheckCircle, 
@@ -91,31 +91,31 @@ export function getStageTheme(stageNumber?: number, isSpecialization?: boolean):
   switch (stageNumber) {
     case 1: // Blue
       return {
-        badgeBg: 'bg-blue-500 text-white',
-        badgeText: 'text-blue-700',
-        cardBorder: 'border-blue-200',
-        cardBg: 'bg-blue-50/40',
-        iconBg: 'bg-blue-100',
-        iconColor: 'text-blue-600',
+        badgeBg: 'bg-[#F9E2E1]0 text-white',
+        badgeText: 'text-black',
+        cardBorder: 'border-[#FF5400]/35',
+        cardBg: 'bg-[#F9E2E1]/40',
+        iconBg: 'bg-[#F9E2E1]',
+        iconColor: 'text-[#FF5400]',
         connectorColor: '#3b82f6',
-        topicBorder: 'border-blue-200 hover:border-blue-400',
-        topicBg: 'bg-white hover:bg-blue-50/20',
-        topicIconBg: 'bg-blue-50',
-        topicIconColor: 'text-blue-600'
+        topicBorder: 'border-[#FF5400]/35 hover:border-blue-400',
+        topicBg: 'bg-white hover:bg-[#F9E2E1]/20',
+        topicIconBg: 'bg-[#F9E2E1]',
+        topicIconColor: 'text-[#FF5400]'
       };
     case 2: // Purple
       return {
-        badgeBg: 'bg-purple-500 text-white',
-        badgeText: 'text-purple-700',
-        cardBorder: 'border-purple-200',
-        cardBg: 'bg-purple-50/40',
-        iconBg: 'bg-purple-100',
-        iconColor: 'text-purple-600',
+        badgeBg: 'bg-[#F9E2E1]0 text-white',
+        badgeText: 'text-black',
+        cardBorder: 'border-[#FF5400]/35',
+        cardBg: 'bg-[#F9E2E1]/40',
+        iconBg: 'bg-[#F9E2E1]',
+        iconColor: 'text-[#FF5400]',
         connectorColor: '#8b5cf6',
-        topicBorder: 'border-purple-200 hover:border-purple-400',
-        topicBg: 'bg-white hover:bg-purple-50/20',
-        topicIconBg: 'bg-purple-50',
-        topicIconColor: 'text-purple-600'
+        topicBorder: 'border-[#FF5400]/35 hover:border-purple-400',
+        topicBg: 'bg-white hover:bg-[#F9E2E1]/20',
+        topicIconBg: 'bg-[#F9E2E1]',
+        topicIconColor: 'text-[#FF5400]'
       };
     case 3: // Emerald / Green
       return {
@@ -175,17 +175,17 @@ export function getStageTheme(stageNumber?: number, isSpecialization?: boolean):
       };
     default:
       return {
-        badgeBg: 'bg-indigo-500 text-white',
-        badgeText: 'text-indigo-700',
-        cardBorder: 'border-indigo-200',
-        cardBg: 'bg-indigo-50/40',
-        iconBg: 'bg-indigo-100',
-        iconColor: 'text-indigo-600',
-        connectorColor: '#6366f1',
-        topicBorder: 'border-indigo-200 hover:border-indigo-400',
-        topicBg: 'bg-white hover:bg-indigo-50/20',
-        topicIconBg: 'bg-indigo-50',
-        topicIconColor: 'text-indigo-600'
+        badgeBg: 'bg-[#F9E2E1]0 text-white',
+        badgeText: 'text-[#FF5400]',
+        cardBorder: 'border-[#FF5400]/35',
+        cardBg: 'bg-[#F9E2E1]/40',
+        iconBg: 'bg-[#F9E2E1]',
+        iconColor: 'text-[#FF5400]',
+        connectorColor: '#FF5400',
+        topicBorder: 'border-[#FF5400]/35 hover:border-[#FF5400]/70',
+        topicBg: 'bg-white hover:bg-[#F9E2E1]/20',
+        topicIconBg: 'bg-[#F9E2E1]',
+        topicIconColor: 'text-[#FF5400]'
       };
   }
 }

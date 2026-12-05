@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { 
   X, Check, Sparkles, MapPin, Briefcase, User, ShieldCheck, 
   ArrowRight, FileText, Play, Layers, Sliders, CheckCircle2, 
@@ -87,7 +87,7 @@ export default function AutoApplyPreflightDrawer({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">
+                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35 shrink-0">
                   Pre-Flight
                 </span>
                 <span className="text-slate-300">•</span>
@@ -130,12 +130,12 @@ export default function AutoApplyPreflightDrawer({
           <div className="p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-3 sm:space-y-4">
             <div className="flex items-center justify-between pb-2.5 sm:pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <Briefcase className="w-4 h-4 text-indigo-600" />
+                <Briefcase className="w-4 h-4 text-[#FF5400]" />
                 <h3 className="font-black text-slate-900 text-xs sm:text-sm font-display">Targeting & Platform</h3>
               </div>
               <WaterButton
                 onClick={onEditPreferences}
-                className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer transition-colors"
+                className="text-[11px] font-bold text-[#FF5400] hover:text-black flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <Edit3 className="w-3 h-3" />
                 <span>Edit</span>
@@ -146,7 +146,7 @@ export default function AutoApplyPreflightDrawer({
               <div className="p-2.5 sm:p-3 rounded-xl bg-slate-50 border border-slate-100 min-w-0">
                 <span className="text-[9px] sm:text-[10px] font-bold uppercase text-slate-400 block mb-0.5">Target Portal</span>
                 <span className="font-extrabold text-slate-900 text-xs flex items-center gap-1.5 truncate">
-                  <span className="w-2 h-2 rounded-full bg-indigo-600 shrink-0" />
+                  <span className="w-2 h-2 rounded-full bg-[#FF5400] shrink-0" />
                   <span className="truncate">{portalConfig.name}</span>
                 </span>
               </div>
@@ -165,7 +165,7 @@ export default function AutoApplyPreflightDrawer({
                 {targetJobTitles.map(title => (
                   <span 
                     key={title}
-                    className="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-[11px] border border-indigo-100"
+                    className="px-2.5 py-1 rounded-lg bg-[#F9E2E1] text-[#FF5400] font-bold text-[11px] border border-[#FF5400]/25"
                   >
                     {title}
                   </span>
@@ -211,7 +211,7 @@ export default function AutoApplyPreflightDrawer({
               </div>
               <WaterButton
                 onClick={onEditScreening}
-                className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer transition-colors"
+                className="text-[11px] font-bold text-[#FF5400] hover:text-black flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <Edit3 className="w-3 h-3" />
                 <span>Edit</span>
@@ -289,7 +289,7 @@ export default function AutoApplyPreflightDrawer({
           <div className="p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-3">
             <div className="flex items-center justify-between pb-2.5 sm:pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <FileText className="w-4 h-4 text-indigo-600" />
+                <FileText className="w-4 h-4 text-[#FF5400]" />
                 <h3 className="font-black text-slate-900 text-xs sm:text-sm font-display">ATS Resume Attachment</h3>
               </div>
               <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
@@ -297,9 +297,9 @@ export default function AutoApplyPreflightDrawer({
               </span>
             </div>
 
-            <div className="flex items-center gap-3 p-2.5 sm:p-3 rounded-xl bg-indigo-50/40 border border-indigo-100">
-              <div className="w-8 sm:w-9 h-8 sm:h-9 rounded-lg bg-white border border-indigo-200 flex items-center justify-center shrink-0 shadow-2xs">
-                <FileText className="w-4 h-4 text-indigo-600" />
+            <div className="flex items-center gap-3 p-2.5 sm:p-3 rounded-xl bg-[#F9E2E1]/40 border border-[#FF5400]/25">
+              <div className="w-8 sm:w-9 h-8 sm:h-9 rounded-lg bg-white border border-[#FF5400]/35 flex items-center justify-center shrink-0 shadow-2xs">
+                <FileText className="w-4 h-4 text-[#FF5400]" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-extrabold text-slate-900 text-xs truncate">
@@ -350,7 +350,7 @@ export default function AutoApplyPreflightDrawer({
         <div className="p-4 sm:p-5 md:p-6 border-t border-slate-200 bg-white shrink-0 space-y-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <WaterButton
             onClick={handleLaunch}
-            className="w-full h-12 md:h-13 py-3 px-6 rounded-xl sm:rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm md:text-base flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/25 transition-all cursor-pointer"
+            className="w-full h-12 md:h-13 py-3 px-6 rounded-xl sm:rounded-2xl bg-[#FF5400] hover:bg-black active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm md:text-base flex items-center justify-center gap-2 shadow-lg shadow-[#FF5400]/25 transition-all cursor-pointer"
           >
             <Play className="w-4 h-4 md:w-5 md:h-5 fill-white shrink-0" />
             <span className="truncate">Start Auto-Applying Across Portals</span>

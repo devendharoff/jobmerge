@@ -1,4 +1,4 @@
-import { UserProfile, JobApplication } from '../../types';
+﻿import { UserProfile, JobApplication } from '../../types';
 
 export type TargetPortal = 
   | 'LinkedIn' 
@@ -26,8 +26,8 @@ export const PORTAL_CONFIGS: Record<TargetPortal, PortalConfig> = {
   LinkedIn: { 
     name: 'LinkedIn', 
     badge: 'Easy Apply', 
-    color: 'text-blue-600 border-blue-200', 
-    bg: 'bg-blue-50', 
+    color: 'text-[#FF5400] border-[#FF5400]/35', 
+    bg: 'bg-[#F9E2E1]', 
     logo: '/assets/logos/job_websites/linkedin.png', 
     fallbackLogo: 'https://cdn.simpleicons.org/linkedin/0A66C2',
     domain: 'linkedin.com',
@@ -36,8 +36,8 @@ export const PORTAL_CONFIGS: Record<TargetPortal, PortalConfig> = {
   Indeed: { 
     name: 'Indeed', 
     badge: 'Easy Apply', 
-    color: 'text-indigo-600 border-indigo-200', 
-    bg: 'bg-indigo-50', 
+    color: 'text-[#FF5400] border-[#FF5400]/35', 
+    bg: 'bg-[#F9E2E1]', 
     logo: '/assets/logos/job_websites/indeed.png', 
     fallbackLogo: 'https://cdn.simpleicons.org/indeed/2164F3',
     domain: 'indeed.com',
@@ -76,8 +76,8 @@ export const PORTAL_CONFIGS: Record<TargetPortal, PortalConfig> = {
   Unstop: { 
     name: 'Unstop', 
     badge: 'Campus Drive', 
-    color: 'text-indigo-600 border-indigo-200', 
-    bg: 'bg-indigo-50', 
+    color: 'text-[#FF5400] border-[#FF5400]/35', 
+    bg: 'bg-[#F9E2E1]', 
     logo: 'https://www.google.com/s2/favicons?sz=128&domain=unstop.com', 
     fallbackLogo: 'https://unstop.com/favicon.ico',
     domain: 'unstop.com',

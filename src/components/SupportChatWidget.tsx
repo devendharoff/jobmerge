@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
@@ -165,7 +165,7 @@ export default function SupportChatWidget() {
         <WaterButton
           type="button"
           onClick={() => setIsOpen(true)}
-          className="group relative flex items-center gap-2.5 px-4 py-3 bg-[#353df6] hover:bg-[#252ccb] text-white rounded-full shadow-2xl hover:shadow-indigo-500/30 hover:scale-105 active:scale-95 transition-all cursor-pointer font-bold text-xs"
+          className="group relative flex items-center gap-2.5 px-4 py-3 bg-[#353df6] hover:bg-[#252ccb] text-white rounded-full shadow-2xl hover:shadow-[#FF5400]/30 hover:scale-105 active:scale-95 transition-all cursor-pointer font-bold text-xs"
           aria-label="Open Customer Support Chat"
         >
           <span className="relative flex h-2.5 w-2.5">
@@ -181,7 +181,7 @@ export default function SupportChatWidget() {
       {isOpen && (
         <div className="w-[360px] sm:w-[400px] h-[520px] bg-white rounded-2xl shadow-2xl border border-gray-200/90 flex flex-col overflow-hidden animate-fade-in font-sans">
           {/* Header */}
-          <div className="bg-gradient-to-r from-[#353df6] to-indigo-700 text-white p-4 flex items-center justify-between shadow-xs">
+          <div className="bg-gradient-to-r from-[#353df6] to-black text-white p-4 flex items-center justify-between shadow-xs">
             <div className="flex items-center gap-3">
               <div className="relative">
                 <div className="w-9 h-9 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
@@ -216,7 +216,7 @@ export default function SupportChatWidget() {
                 key={q.key}
                 type="button"
                 onClick={() => handleQuickPrompt(q.key)}
-                className="px-2.5 py-1 bg-white hover:bg-indigo-50 hover:text-indigo-600 text-gray-700 border border-gray-200 rounded-lg text-[11px] font-bold whitespace-nowrap shadow-2xs transition-colors cursor-pointer"
+                className="px-2.5 py-1 bg-white hover:bg-[#F9E2E1] hover:text-[#FF5400] text-gray-700 border border-gray-200 rounded-lg text-[11px] font-bold whitespace-nowrap shadow-2xs transition-colors cursor-pointer"
               >
                 {q.label}
               </WaterButton>
@@ -231,7 +231,7 @@ export default function SupportChatWidget() {
                 className={`flex gap-2.5 ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 {m.sender === 'bot' && (
-                  <div className="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5 font-bold">
+                  <div className="w-7 h-7 rounded-lg bg-[#F9E2E1] border border-[#FF5400]/25 text-[#FF5400] flex items-center justify-center shrink-0 mt-0.5 font-bold">
                     <Bot className="w-3.5 h-3.5" />
                   </div>
                 )}
@@ -247,7 +247,7 @@ export default function SupportChatWidget() {
                     <div className="mt-2.5 pt-2 border-t border-gray-100">
                       <Link
                         href={m.actionLink.url}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-800 underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FF5400] hover:text-black underline"
                       >
                         <span>{m.actionLink.label}</span>
                         <ChevronRight className="w-3 h-3" />
@@ -263,7 +263,7 @@ export default function SupportChatWidget() {
                   </span>
                 </div>
                 {m.sender === 'user' && (
-                  <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5 font-bold">
+                  <div className="w-7 h-7 rounded-lg bg-[#FF5400] text-white flex items-center justify-center shrink-0 mt-0.5 font-bold">
                     <User className="w-3.5 h-3.5" />
                   </div>
                 )}
@@ -272,13 +272,13 @@ export default function SupportChatWidget() {
 
             {isTyping && (
               <div className="flex gap-2.5 items-center">
-                <div className="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 font-bold">
+                <div className="w-7 h-7 rounded-lg bg-[#F9E2E1] border border-[#FF5400]/25 text-[#FF5400] flex items-center justify-center shrink-0 font-bold">
                   <Bot className="w-3.5 h-3.5" />
                 </div>
                 <div className="bg-white border border-gray-200/80 rounded-2xl p-3 shadow-2xs flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
-                  <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
-                  <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce"></span>
+                  <span className="w-1.5 h-1.5 bg-[#F9E2E1]0 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                  <span className="w-1.5 h-1.5 bg-[#F9E2E1]0 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                  <span className="w-1.5 h-1.5 bg-[#F9E2E1]0 rounded-full animate-bounce"></span>
                 </div>
               </div>
             )}
@@ -292,7 +292,7 @@ export default function SupportChatWidget() {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="Ask a question..."
-              className="flex-1 bg-gray-50 border border-gray-200/80 rounded-xl px-3.5 py-2 text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="flex-1 bg-gray-50 border border-gray-200/80 rounded-xl px-3.5 py-2 text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#FF5400]"
             />
             <WaterButton
               type="submit"

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import { 
   Search, Filter, Download, ExternalLink, MoreVertical, 
   ChevronLeft, ChevronRight, CheckCircle2, Clock, AlertCircle, FileText
@@ -105,7 +105,7 @@ export default function AutoApplyHistory({
                 setCurrentPage(1);
               }}
               placeholder="Search by role or company..."
-              className="pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-indigo-500 w-52 sm:w-64 font-medium text-slate-900"
+              className="pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[#FF5400] w-52 sm:w-64 font-medium text-slate-900"
             />
           </div>
 
@@ -137,7 +137,7 @@ export default function AutoApplyHistory({
             }}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
               activeFilter === tab.label
-                ? 'bg-indigo-600 text-white shadow-xs'
+                ? 'bg-[#FF5400] text-white shadow-xs'
                 : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
             }`}
           >
@@ -200,7 +200,7 @@ export default function AutoApplyHistory({
                             onError={(e) => { (e.target as HTMLImageElement).src = 'https://cdn.simpleicons.org/google'; }}
                           />
                         </div>
-                        <span className="font-black text-slate-900 group-hover:text-indigo-600 transition-colors">
+                        <span className="font-black text-slate-900 group-hover:text-[#FF5400] transition-colors">
                           {companyName}
                         </span>
                       </div>
@@ -235,18 +235,18 @@ export default function AutoApplyHistory({
                         app.status === 'Applied'
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                           : app.status === 'Processing'
-                          ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                          ? 'bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35'
                           : app.status === 'In Review'
                           ? 'bg-amber-50 text-amber-700 border border-amber-200'
                           : app.status === 'Interview'
-                          ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                          ? 'bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35'
                           : 'bg-rose-50 text-rose-700 border border-rose-200'
                       }`}>
                         <span className={`w-1.5 h-1.5 rounded-full ${
                           app.status === 'Applied' ? 'bg-emerald-500' :
-                          app.status === 'Processing' ? 'bg-indigo-500 animate-pulse' :
+                          app.status === 'Processing' ? 'bg-[#F9E2E1]0 animate-pulse' :
                           app.status === 'In Review' ? 'bg-amber-500' :
-                          app.status === 'Interview' ? 'bg-indigo-500' : 'bg-rose-500'
+                          app.status === 'Interview' ? 'bg-[#F9E2E1]0' : 'bg-rose-500'
                         }`} />
                         <span>{app.status}</span>
                       </span>

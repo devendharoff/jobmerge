@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { 
   Play, Pause, Square, Settings, Radio, Sparkles, CheckCircle2, 
   Layers, Sliders, Activity, Clock, ShieldCheck, ArrowRight, ExternalLink
@@ -51,7 +51,7 @@ export default function AutoApplyHeader({
       <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-white via-slate-50/70 to-indigo-50/30 border border-slate-200/80 shadow-xs p-5 sm:p-6 md:p-8">
         
         {/* Subtle Decorative Backdrop Elements */}
-        <div className="absolute -top-12 -right-12 w-80 h-80 rounded-full bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-transparent blur-2xl pointer-events-none" />
+        <div className="absolute -top-12 -right-12 w-80 h-80 rounded-full bg-gradient-to-br from-[#FF5400]/10 via-purple-500/5 to-transparent blur-2xl pointer-events-none" />
         <div className="absolute top-1/2 right-12 -translate-y-1/2 hidden xl:flex items-center gap-4 opacity-80 pointer-events-none">
           <div className="w-12 h-12 rounded-2xl bg-white shadow-md border border-slate-100 p-2 flex items-center justify-center transform -rotate-6">
             <img 
@@ -83,7 +83,7 @@ export default function AutoApplyHeader({
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
           <div className="space-y-1 sm:space-y-1.5 max-w-2xl">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">
+              <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35">
                 Auto Apply
               </span>
               <span className="text-slate-300">•</span>
@@ -102,7 +102,7 @@ export default function AutoApplyHeader({
             </div>
 
             <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 tracking-tight font-display">
-              Automate your <span className="text-indigo-600 bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">job applications.</span>
+              Automate your <span className="text-[#FF5400] bg-gradient-to-r from-[#FF5400] to-purple-600 bg-clip-text text-transparent">job applications.</span>
             </h1>
             <p className="text-xs sm:text-sm font-medium text-slate-500 leading-relaxed">
               Set your preferences, run automation, and track your progress — all in one place.
@@ -114,7 +114,7 @@ export default function AutoApplyHeader({
             {!isBotRunning ? (
               <WaterButton
                 onClick={onStart}
-                className="w-full sm:w-auto min-h-[44px] px-5 sm:px-6 py-2.5 sm:py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-indigo-600/20 active:scale-98 transition-all cursor-pointer"
+                className="w-full sm:w-auto min-h-[44px] px-5 sm:px-6 py-2.5 sm:py-3 rounded-2xl bg-[#FF5400] hover:bg-black text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-[#FF5400]/20 active:scale-98 transition-all cursor-pointer"
               >
                 <span>Configure & Start</span>
                 <ArrowRight className="w-4 h-4" />
@@ -166,13 +166,13 @@ export default function AutoApplyHeader({
           >
             <div className={`w-7 h-7 rounded-full font-black text-xs flex items-center justify-center shrink-0 shadow-xs transition-transform group-hover:scale-105 ${
               currentTab === 'configuration'
-                ? 'bg-indigo-600 text-white'
-                : 'bg-slate-100 text-slate-700 border border-slate-200 group-hover:border-indigo-400'
+                ? 'bg-[#FF5400] text-white'
+                : 'bg-slate-100 text-slate-700 border border-slate-200 group-hover:border-[#FF5400]/70'
             }`}>
               1
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">Set Preferences</p>
+              <p className="text-xs font-bold text-slate-900 group-hover:text-[#FF5400] transition-colors">Set Preferences</p>
               <p className="text-[11px] text-slate-400 font-medium">Roles, locations &amp; limits</p>
             </div>
           </div>
@@ -181,11 +181,11 @@ export default function AutoApplyHeader({
             onClick={() => onOpenTemplateModal ? onOpenTemplateModal() : onSelectTab('overview')}
             className="flex items-start gap-3 cursor-pointer group"
           >
-            <div className="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 border border-slate-200 group-hover:border-indigo-400 group-hover:scale-105 transition-all">
+            <div className="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 border border-slate-200 group-hover:border-[#FF5400]/70 group-hover:scale-105 transition-all">
               2
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">Select Resume</p>
+              <p className="text-xs font-bold text-slate-900 group-hover:text-[#FF5400] transition-colors">Select Resume</p>
               <p className="text-[11px] text-slate-400 font-medium">ATS Style &amp; strategy</p>
             </div>
           </div>
@@ -194,11 +194,11 @@ export default function AutoApplyHeader({
             onClick={() => onOpenScreeningModal ? onOpenScreeningModal() : onSelectTab('configuration')}
             className="flex items-start gap-3 cursor-pointer group"
           >
-            <div className="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 border border-slate-200 group-hover:border-indigo-400 group-hover:scale-105 transition-all">
+            <div className="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 border border-slate-200 group-hover:border-[#FF5400]/70 group-hover:scale-105 transition-all">
               3
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">Screening Questions</p>
+              <p className="text-xs font-bold text-slate-900 group-hover:text-[#FF5400] transition-colors">Screening Questions</p>
               <p className="text-[11px] text-slate-400 font-medium">Eligibility &amp; answers</p>
             </div>
           </div>
@@ -210,12 +210,12 @@ export default function AutoApplyHeader({
             <div className={`w-7 h-7 rounded-full font-bold text-xs flex items-center justify-center shrink-0 transition-all group-hover:scale-105 ${
               isBotRunning 
                 ? 'bg-emerald-500 text-white shadow-xs animate-pulse' 
-                : 'bg-indigo-600 text-white shadow-xs'
+                : 'bg-[#FF5400] text-white shadow-xs'
             }`}>
               4
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
+              <p className="text-xs font-bold text-slate-900 group-hover:text-[#FF5400] transition-colors">
                 {isBotRunning ? 'Running Automation' : 'Review & Launch'}
               </p>
               <p className="text-[11px] text-slate-400 font-medium">
@@ -233,7 +233,7 @@ export default function AutoApplyHeader({
             onClick={() => onSelectTab('overview')}
             className={`px-3.5 sm:px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-2 border-b-2 -mb-px shrink-0 whitespace-nowrap ${
               currentTab === 'overview'
-                ? 'border-indigo-600 text-indigo-600 bg-white/70'
+                ? 'border-[#FF5400] text-[#FF5400] bg-white/70'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -245,7 +245,7 @@ export default function AutoApplyHeader({
             onClick={() => onSelectTab('configuration')}
             className={`px-3.5 sm:px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-2 border-b-2 -mb-px shrink-0 whitespace-nowrap ${
               currentTab === 'configuration'
-                ? 'border-indigo-600 text-indigo-600 bg-white/70'
+                ? 'border-[#FF5400] text-[#FF5400] bg-white/70'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -257,7 +257,7 @@ export default function AutoApplyHeader({
             onClick={() => onSelectTab('live')}
             className={`px-3.5 sm:px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-2 border-b-2 -mb-px shrink-0 whitespace-nowrap ${
               currentTab === 'live'
-                ? 'border-indigo-600 text-indigo-600 bg-white/70'
+                ? 'border-[#FF5400] text-[#FF5400] bg-white/70'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -272,7 +272,7 @@ export default function AutoApplyHeader({
             onClick={() => onSelectTab('history')}
             className={`px-3.5 sm:px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-2 border-b-2 -mb-px shrink-0 whitespace-nowrap ${
               currentTab === 'history'
-                ? 'border-indigo-600 text-indigo-600 bg-white/70'
+                ? 'border-[#FF5400] text-[#FF5400] bg-white/70'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >

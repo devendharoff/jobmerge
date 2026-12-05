@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import { 
   Play, Pause, Square, Sparkles, Clock, MoreVertical, ChevronRight, 
   Send, Eye, FileText, Mail, Briefcase, MapPin, BarChart2, Layers, 
@@ -157,7 +157,7 @@ export default function AutoApplyOverview({
                   />
                   <defs>
                     <linearGradient id="gradient-purple" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#6366f1" />
+                      <stop offset="0%" stopColor="#FF5400" />
                       <stop offset="100%" stopColor="#a855f7" />
                     </linearGradient>
                   </defs>
@@ -170,7 +170,7 @@ export default function AutoApplyOverview({
                   <span className="text-[10px] font-bold text-slate-400 mt-0.5">
                     / {totalLimit}
                   </span>
-                  <span className="text-[8px] font-black uppercase text-indigo-600 tracking-wider">
+                  <span className="text-[8px] font-black uppercase text-[#FF5400] tracking-wider">
                     applied
                   </span>
                 </div>
@@ -193,7 +193,7 @@ export default function AutoApplyOverview({
             {/* Active Job Spotlight Card */}
             <div 
               onClick={onNavigateToLive}
-              className="p-3.5 rounded-2xl bg-slate-50 hover:bg-indigo-50/50 border border-slate-200/80 hover:border-indigo-200 transition-all cursor-pointer flex items-center justify-between gap-3 group"
+              className="p-3.5 rounded-2xl bg-slate-50 hover:bg-[#F9E2E1]/50 border border-slate-200/80 hover:border-[#FF5400]/35 transition-all cursor-pointer flex items-center justify-between gap-3 group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 p-2 shrink-0 shadow-2xs flex items-center justify-center">
@@ -217,7 +217,7 @@ export default function AutoApplyOverview({
                 </div>
               </div>
 
-              <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all shrink-0" />
+              <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#FF5400] group-hover:translate-x-0.5 transition-all shrink-0" />
             </div>
           </div>
 
@@ -244,7 +244,7 @@ export default function AutoApplyOverview({
             ) : (
               <WaterButton
                 onClick={onStart}
-                className="py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-indigo-200"
+                className="py-2.5 px-3 rounded-xl bg-[#F9E2E1] hover:bg-[#F9E2E1] text-[#FF5400] text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-[#FF5400]/35"
               >
                 <Play className="w-3.5 h-3.5 fill-indigo-600" />
                 <span>Start</span>
@@ -266,7 +266,7 @@ export default function AutoApplyOverview({
 
             <WaterButton
               onClick={onNavigateToLive}
-              className="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm shadow-indigo-600/20 active:scale-95 transition-all cursor-pointer"
+              className="py-2.5 px-3 rounded-xl bg-[#FF5400] hover:bg-black text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm shadow-[#FF5400]/20 active:scale-95 transition-all cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5 text-indigo-200" />
               <span>View Live</span>
@@ -292,9 +292,9 @@ export default function AutoApplyOverview({
 
             {/* 4 Metrics 2x2 Grid */}
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="p-3 bg-indigo-50/50 rounded-2xl border border-indigo-100/70 space-y-1">
+              <div className="p-3 bg-[#F9E2E1]/50 rounded-2xl border border-[#FF5400]/25/70 space-y-1">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                  <div className="w-6 h-6 rounded-lg bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center">
                     <Send className="w-3 h-3" />
                   </div>
                   <span className="text-xl font-black text-slate-900 font-display">{effectiveApplied || 12}</span>
@@ -302,9 +302,9 @@ export default function AutoApplyOverview({
                 <p className="text-[11px] font-bold text-slate-500">Applications Sent</p>
               </div>
 
-              <div className="p-3 bg-blue-50/50 rounded-2xl border border-blue-100/70 space-y-1">
+              <div className="p-3 bg-[#F9E2E1]/50 rounded-2xl border border-[#FF5400]/25/70 space-y-1">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+                  <div className="w-6 h-6 rounded-lg bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center">
                     <Eye className="w-3 h-3" />
                   </div>
                   <span className="text-xl font-black text-slate-900 font-display">{counts.viewed}</span>
@@ -347,7 +347,7 @@ export default function AutoApplyOverview({
               ].map((bar, i) => (
                 <div key={i} className="flex-1 flex flex-col items-center gap-1 h-full justify-end group">
                   <div 
-                    className="w-full bg-indigo-200 group-hover:bg-indigo-600 rounded-t-md transition-all duration-300"
+                    className="w-full bg-indigo-200 group-hover:bg-[#FF5400] rounded-t-md transition-all duration-300"
                     style={{ height: bar.height }}
                   />
                   <span className="text-[9px] font-bold text-slate-400">{bar.time}</span>
@@ -364,7 +364,7 @@ export default function AutoApplyOverview({
               <h2 className="text-base font-black text-slate-900 tracking-tight font-display">Live Activity</h2>
               <WaterButton
                 onClick={onNavigateToLive}
-                className="text-xs font-black text-indigo-600 hover:text-indigo-800 transition-colors cursor-pointer"
+                className="text-xs font-black text-[#FF5400] hover:text-black transition-colors cursor-pointer"
               >
                 View All
               </WaterButton>
@@ -413,7 +413,7 @@ export default function AutoApplyOverview({
                       item.status === 'Success'
                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                         : item.status === 'Processing'
-                        ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                        ? 'bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35'
                         : 'bg-amber-50 text-amber-700 border border-amber-200'
                     }`}>
                       {item.status}
@@ -427,7 +427,7 @@ export default function AutoApplyOverview({
           <div className="pt-2 border-t border-slate-100 text-center">
             <WaterButton
               onClick={onNavigateToLive}
-              className="text-[11px] font-bold text-slate-500 hover:text-indigo-600 transition-colors inline-flex items-center gap-1 cursor-pointer"
+              className="text-[11px] font-bold text-slate-500 hover:text-[#FF5400] transition-colors inline-flex items-center gap-1 cursor-pointer"
             >
               <span>See full real-time event log</span>
               <ChevronRight className="w-3 h-3" />
@@ -452,7 +452,7 @@ export default function AutoApplyOverview({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 text-xs flex-1 max-w-4xl">
           {/* Target Roles */}
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center shrink-0">
               <Briefcase className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -465,7 +465,7 @@ export default function AutoApplyOverview({
 
           {/* Location */}
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center shrink-0">
               <MapPin className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -495,7 +495,7 @@ export default function AutoApplyOverview({
 
           {/* Platforms */}
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center shrink-0">
               <Layers className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -545,7 +545,7 @@ export default function AutoApplyOverview({
                 onClick={() => setHistoryFilter(tab.label)}
                 className={`px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
                   historyFilter === tab.label
-                    ? 'bg-indigo-600 text-white shadow-xs'
+                    ? 'bg-[#FF5400] text-white shadow-xs'
                     : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
                 }`}
               >
@@ -568,7 +568,7 @@ export default function AutoApplyOverview({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search applications..."
-                className="pl-8 pr-3 py-2 sm:py-1.5 text-base sm:text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-indigo-500 w-full sm:w-56 font-medium text-slate-900"
+                className="pl-8 pr-3 py-2 sm:py-1.5 text-base sm:text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[#FF5400] w-full sm:w-56 font-medium text-slate-900"
               />
             </div>
 
@@ -628,18 +628,18 @@ export default function AutoApplyOverview({
                       app.status === 'Applied'
                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                         : app.status === 'Processing'
-                        ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                        ? 'bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35'
                         : app.status === 'In Review'
                         ? 'bg-amber-50 text-amber-700 border border-amber-200'
                         : app.status === 'Interview'
-                        ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                        ? 'bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35'
                         : 'bg-rose-50 text-rose-700 border border-rose-200'
                     }`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${
                         app.status === 'Applied' ? 'bg-emerald-500' :
-                        app.status === 'Processing' ? 'bg-indigo-500 animate-pulse' :
+                        app.status === 'Processing' ? 'bg-[#F9E2E1]0 animate-pulse' :
                         app.status === 'In Review' ? 'bg-amber-500' :
-                        app.status === 'Interview' ? 'bg-indigo-500' : 'bg-rose-500'
+                        app.status === 'Interview' ? 'bg-[#F9E2E1]0' : 'bg-rose-500'
                       }`} />
                       <span>{app.status}</span>
                     </span>
@@ -694,7 +694,7 @@ export default function AutoApplyOverview({
                     onClick={() => onSelectApplication(app)}
                     className="hover:bg-slate-50/80 transition-colors cursor-pointer group"
                   >
-                    <td className="py-3.5 font-black text-slate-900 group-hover:text-indigo-600 transition-colors">
+                    <td className="py-3.5 font-black text-slate-900 group-hover:text-[#FF5400] transition-colors">
                       {app.title}
                     </td>
 
@@ -736,18 +736,18 @@ export default function AutoApplyOverview({
                         app.status === 'Applied'
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                           : app.status === 'Processing'
-                          ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                          ? 'bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35'
                           : app.status === 'In Review'
                           ? 'bg-amber-50 text-amber-700 border border-amber-200'
                           : app.status === 'Interview'
-                          ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                          ? 'bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35'
                           : 'bg-rose-50 text-rose-700 border border-rose-200'
                       }`}>
                         <span className={`w-1.5 h-1.5 rounded-full ${
                           app.status === 'Applied' ? 'bg-emerald-500' :
-                          app.status === 'Processing' ? 'bg-indigo-500 animate-pulse' :
+                          app.status === 'Processing' ? 'bg-[#F9E2E1]0 animate-pulse' :
                           app.status === 'In Review' ? 'bg-amber-500' :
-                          app.status === 'Interview' ? 'bg-indigo-500' : 'bg-rose-500'
+                          app.status === 'Interview' ? 'bg-[#F9E2E1]0' : 'bg-rose-500'
                         }`} />
                         <span>{app.status}</span>
                       </span>

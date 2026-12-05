@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { 
   TrendingUp, TrendingDown, Sparkles, Check, Plus, 
   Briefcase, ArrowRight, DollarSign, Award, ArrowUpRight 
@@ -84,7 +84,7 @@ export default function SalaryInsights({
           <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight font-display">Salary & Market Insights</h1>
           <p className="text-sm font-semibold text-gray-400 mt-1">Analyze salary structures, market demands, and trending technical stacks.</p>
         </div>
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#4f46e5]/5 text-[#4f46e5] text-xs font-bold rounded-lg border border-[#4f46e5]/10">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FF5400]/5 text-[#FF5400] text-xs font-bold rounded-lg border border-[#FF5400]/10">
           <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
           Updated daily
         </div>
@@ -108,7 +108,7 @@ export default function SalaryInsights({
                   }}
                   className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer ${
                     isSelected 
-                      ? 'bg-[#3f37c9] border-[#3f37c9] text-white shadow-lg shadow-[#4f46e5]/15' 
+                      ? 'bg-[#e04800] border-[#e04800] text-white shadow-lg shadow-[#FF5400]/15' 
                       : 'bg-white border-gray-100 hover:border-gray-200 text-gray-800 shadow-sm'
                   }`}
                   id={`role-btn-${insight.role.toLowerCase().replace(/\s+/g, '-')}`}
@@ -156,7 +156,7 @@ export default function SalaryInsights({
               <div className="flex gap-4">
                 <div className="bg-gray-50/50 border border-gray-100 p-3 rounded-2xl text-center min-w-[100px] shadow-inner">
                   <p className="text-[9px] font-black text-gray-400 uppercase tracking-wider">Market Demand</p>
-                  <p className="text-sm font-black text-[#3f37c9] font-display mt-1">{activeInsight.demandLevel}</p>
+                  <p className="text-sm font-black text-[#e04800] font-display mt-1">{activeInsight.demandLevel}</p>
                 </div>
                 <div className="bg-gray-50/50 border border-gray-100 p-3 rounded-2xl text-center min-w-[100px] shadow-inner">
                   <p className="text-[9px] font-black text-gray-400 uppercase tracking-wider">Active Openings</p>
@@ -209,8 +209,8 @@ export default function SalaryInsights({
                     {/* Gradient under the curve */}
                     <defs>
                       <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#4f46e5" stopOpacity="0.22" />
-                        <stop offset="100%" stopColor="#4f46e5" stopOpacity="0.00" />
+                        <stop offset="0%" stopColor="#FF5400" stopOpacity="0.22" />
+                        <stop offset="100%" stopColor="#FF5400" stopOpacity="0.00" />
                       </linearGradient>
                     </defs>
                     <path 
@@ -222,7 +222,7 @@ export default function SalaryInsights({
                     <path 
                       d={curveD} 
                       fill="none" 
-                      stroke="#4f46e5" 
+                      stroke="#FF5400" 
                       strokeWidth="3.2" 
                       strokeLinecap="round" 
                       strokeLinejoin="round" 
@@ -238,7 +238,7 @@ export default function SalaryInsights({
                             cy={p.y} 
                             r={isHovered ? 6.5 : 4} 
                             fill={isHovered ? '#ffffff' : '#ffffff'} 
-                            stroke="#4f46e5" 
+                            stroke="#FF5400" 
                             strokeWidth={isHovered ? 4 : 2.5} 
                             className="transition-all duration-150 cursor-pointer"
                             onMouseEnter={() => setHoveredPointIndex(idx)}
@@ -302,7 +302,7 @@ export default function SalaryInsights({
                       ) : (
                         <WaterButton
                           onClick={() => handleAddSkillToProfile(skill)}
-                          className="flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-[#4f46e5] hover:text-white bg-[#4f46e5]/5 hover:bg-[#4f46e5] px-2.5 py-1 rounded-lg transition-colors cursor-pointer border border-[#4f46e5]/10"
+                          className="flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-[#FF5400] hover:text-white bg-[#FF5400]/5 hover:bg-[#FF5400] px-2.5 py-1 rounded-lg transition-colors cursor-pointer border border-[#FF5400]/10"
                         >
                           <Plus className="w-3 h-3 stroke-[3]" />
                           Add to Profile
@@ -342,13 +342,13 @@ export default function SalaryInsights({
                 </div>
                 {/* Job Info */}
                 <div className="flex-1 min-w-0 space-y-1">
-                  <h4 className="text-sm font-bold text-gray-900 group-hover:text-[#4f46e5] transition-colors truncate">{job.title}</h4>
+                  <h4 className="text-sm font-bold text-gray-900 group-hover:text-[#FF5400] transition-colors truncate">{job.title}</h4>
                   <p className="text-xs font-semibold text-gray-400 truncate">{job.company} • {job.location}</p>
-                  <p className="text-xs font-bold text-[#4f46e5] pt-0.5">{job.salaryRange}</p>
+                  <p className="text-xs font-bold text-[#FF5400] pt-0.5">{job.salaryRange}</p>
                 </div>
                 <WaterButton
                   onClick={() => onViewJob(job)}
-                  className="w-8 h-8 rounded-lg bg-gray-50 hover:bg-[#4f46e5]/10 text-gray-450 hover:text-[#4f46e5] flex items-center justify-center transition-all cursor-pointer group-hover:translate-x-0.5"
+                  className="w-8 h-8 rounded-lg bg-gray-50 hover:bg-[#FF5400]/10 text-gray-450 hover:text-[#FF5400] flex items-center justify-center transition-all cursor-pointer group-hover:translate-x-0.5"
                 >
                   <ArrowUpRight className="w-4 h-4" />
                 </WaterButton>

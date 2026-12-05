@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { 
   Sparkles, Check, X, Edit3, ArrowRight, RotateCcw, AlertTriangle, 
   HelpCircle, ShieldCheck, CheckCircle2, ChevronRight, Info, Eye, Briefcase, FileText, LayoutList
@@ -82,11 +82,11 @@ export default function SmartTailorEngine({
       {/* Top Banner */}
       <div className="bg-slate-900 text-white px-6 py-4 flex flex-wrap justify-between items-center gap-4 border-b border-slate-800">
         <div>
-          <span className="text-[10px] font-black tracking-widest uppercase text-indigo-400 block">Category 2 • ATS Optimization & Tailoring Plan</span>
+          <span className="text-[10px] font-black tracking-widest uppercase text-[#FF5400] block">Category 2 • ATS Optimization & Tailoring Plan</span>
           <h2 className="text-sm font-extrabold text-white flex items-center gap-2 mt-0.5">
             <span className="text-white">{targetCompany || 'Target Employer'}</span>
             <span className="text-slate-500">•</span>
-            <span className="text-indigo-300">{targetRole || 'Target Role'}</span>
+            <span className="text-[#ffb399]">{targetRole || 'Target Role'}</span>
             {tailoringData?.careerStage && (
               <span className="text-[10px] bg-slate-800 text-slate-300 font-bold px-2 py-0.5 rounded-full border border-slate-700 ml-2">
                 Stage: {tailoringData.careerStage.replace('_', ' ')}
@@ -99,7 +99,7 @@ export default function SmartTailorEngine({
           <WaterButton
             onClick={onGenerate}
             disabled={isLoading}
-            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer"
+            className="px-4 py-2 bg-[#FF5400] hover:bg-[#F9E2E1]0 disabled:bg-slate-700 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer"
           >
             <Sparkles className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             {isLoading ? 'Analyzing Qualifications...' : 'Regenerate Optimization Plan'}
@@ -124,8 +124,8 @@ export default function SmartTailorEngine({
           onClick={() => setActivePlanPhase('diagnostic')}
           className={`px-3 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
             activePlanPhase === 'diagnostic'
-              ? 'bg-indigo-600 text-white shadow-xs'
-              : 'text-slate-600 hover:text-indigo-700 hover:bg-indigo-50'
+              ? 'bg-[#FF5400] text-white shadow-xs'
+              : 'text-slate-600 hover:text-[#FF5400] hover:bg-[#F9E2E1]'
           }`}
         >
           1. Gap Diagnostic
@@ -134,8 +134,8 @@ export default function SmartTailorEngine({
           onClick={() => setActivePlanPhase('keywords')}
           className={`px-3 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
             activePlanPhase === 'keywords'
-              ? 'bg-indigo-600 text-white shadow-xs'
-              : 'text-slate-600 hover:text-indigo-700 hover:bg-indigo-50'
+              ? 'bg-[#FF5400] text-white shadow-xs'
+              : 'text-slate-600 hover:text-[#FF5400] hover:bg-[#F9E2E1]'
           }`}
         >
           2. Keyword Strategy
@@ -144,8 +144,8 @@ export default function SmartTailorEngine({
           onClick={() => setActivePlanPhase('actions')}
           className={`px-3 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
             activePlanPhase === 'actions'
-              ? 'bg-indigo-600 text-white shadow-xs'
-              : 'text-slate-600 hover:text-indigo-700 hover:bg-indigo-50'
+              ? 'bg-[#FF5400] text-white shadow-xs'
+              : 'text-slate-600 hover:text-[#FF5400] hover:bg-[#F9E2E1]'
           }`}
         >
           3. Action Steps ({suggestions.length})
@@ -170,7 +170,7 @@ export default function SmartTailorEngine({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-extrabold uppercase text-slate-500 tracking-wider flex items-center gap-1.5">
-                <span className="w-4 h-4 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px]">1</span>
+                <span className="w-4 h-4 rounded-full bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center text-[10px]">1</span>
                 <span>Phase 1: Gap Analysis & Diagnostic</span>
               </h3>
             </div>
@@ -198,7 +198,7 @@ export default function SmartTailorEngine({
 
               <div className="border-r border-gray-100 pr-3">
                 <span className="text-[10px] font-extrabold uppercase text-gray-400 tracking-wider block mb-1">Content Clarity</span>
-                <p className="font-extrabold text-indigo-700 text-sm">
+                <p className="font-extrabold text-[#FF5400] text-sm">
                   {tailoringData.suggestions.length} Targeted Refinements
                 </p>
                 <p className="text-[10px] text-gray-500 mt-0.5">
@@ -222,7 +222,7 @@ export default function SmartTailorEngine({
         {(activePlanPhase === 'all' || activePlanPhase === 'keywords') && requirements.length > 0 && (
           <div className="space-y-3">
             <h3 className="text-xs font-extrabold uppercase text-slate-500 tracking-wider flex items-center gap-1.5">
-              <span className="w-4 h-4 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px]">2</span>
+              <span className="w-4 h-4 rounded-full bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center text-[10px]">2</span>
               <span>Phase 2: Strategic Keyword & Placement Plan</span>
             </h3>
 
@@ -258,7 +258,7 @@ export default function SmartTailorEngine({
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-extrabold uppercase text-slate-500 tracking-wider flex items-center gap-1.5">
-                <span className="w-4 h-4 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px]">3</span>
+                <span className="w-4 h-4 rounded-full bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center text-[10px]">3</span>
                 <span>Phase 3: Itemized Optimization Steps</span>
               </h3>
             </div>
@@ -283,7 +283,7 @@ export default function SmartTailorEngine({
                 {verifiedCount > 0 && (
                   <WaterButton
                     onClick={onAcceptAllVerified}
-                    className="px-3.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold rounded-xl transition cursor-pointer"
+                    className="px-3.5 py-1.5 bg-[#F9E2E1] hover:bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35 text-xs font-extrabold rounded-xl transition cursor-pointer"
                   >
                     Accept All Verified ({verifiedCount})
                   </WaterButton>
@@ -294,7 +294,7 @@ export default function SmartTailorEngine({
             {/* Suggestion Cards Stack */}
             {filteredSuggestions.length === 0 ? (
               <div className="bg-white border border-gray-200/80 rounded-3xl p-10 text-center space-y-3">
-                <Sparkles className="w-8 h-8 text-indigo-500 mx-auto" />
+                <Sparkles className="w-8 h-8 text-[#FF5400] mx-auto" />
                 <h3 className="font-extrabold text-slate-800 text-sm">No optimization steps in this section</h3>
                 <p className="text-xs text-gray-500 max-w-md mx-auto">
                   Your resume content in this section is already well-aligned or has no pending improvements.
@@ -321,17 +321,17 @@ export default function SmartTailorEngine({
                       isRejected ? 'bg-red-400' :
                       sug.verificationStatus === 'needs_clarification' ? 'bg-amber-400' :
                       sug.verificationStatus === 'unsupported' ? 'bg-red-500' :
-                      'bg-indigo-600'
+                      'bg-[#FF5400]'
                     }`} />
 
                     {/* Header row */}
                     <div className="flex flex-wrap justify-between items-start gap-2 pt-1">
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[10px] font-black uppercase text-white bg-indigo-600 px-2 py-0.5 rounded-full tracking-wider">
+                          <span className="text-[10px] font-black uppercase text-white bg-[#FF5400] px-2 py-0.5 rounded-full tracking-wider">
                             Step {idx + 1}
                           </span>
-                          <span className="text-[10px] font-black uppercase text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200 tracking-wider">
+                          <span className="text-[10px] font-black uppercase text-[#FF5400] bg-[#F9E2E1] px-2 py-0.5 rounded-full border border-[#FF5400]/35 tracking-wider">
                             {sug.section}
                           </span>
                           {sug.verificationStatus === 'verified' && (
@@ -390,7 +390,7 @@ export default function SmartTailorEngine({
                               className={`px-3.5 py-1.5 border rounded-xl text-xs font-extrabold transition cursor-pointer ${
                                 sug.verificationStatus === 'unsupported'
                                   ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
-                                  : 'bg-indigo-600 hover:bg-indigo-700 text-white border-transparent'
+                                  : 'bg-[#FF5400] hover:bg-black text-white border-transparent'
                               }`}
                             >
                               Accept Step
@@ -412,9 +412,9 @@ export default function SmartTailorEngine({
 
                       {/* Right Column: Suggested Rewrite */}
                       <div className={`p-4 rounded-xl border space-y-2 text-xs ${
-                        isAccepted ? 'bg-emerald-50/20 border-emerald-200' : 'bg-indigo-50/20 border-indigo-100'
+                        isAccepted ? 'bg-emerald-50/20 border-emerald-200' : 'bg-[#F9E2E1]/20 border-[#FF5400]/25'
                       }`}>
-                        <p className="text-[10px] font-black text-indigo-600 uppercase tracking-widest">
+                        <p className="text-[10px] font-black text-[#FF5400] uppercase tracking-widest">
                           Suggested Rewrite
                         </p>
                         
@@ -424,7 +424,7 @@ export default function SmartTailorEngine({
                               value={editingText}
                               onChange={(e) => setEditingText(e.target.value)}
                               rows={3}
-                              className="w-full text-xs font-medium text-slate-800 bg-white border border-indigo-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                              className="w-full text-xs font-medium text-slate-800 bg-white border border-[#FF5400]/50 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-[#FF5400]"
                             />
                             <div className="flex justify-end gap-2">
                               <WaterButton
@@ -435,7 +435,7 @@ export default function SmartTailorEngine({
                               </WaterButton>
                               <WaterButton
                                 onClick={() => handleSaveEdit(sug.id)}
-                                className="px-3 py-1 bg-indigo-600 text-white text-xs font-extrabold rounded-lg hover:bg-indigo-700"
+                                className="px-3 py-1 bg-[#FF5400] text-white text-xs font-extrabold rounded-lg hover:bg-black"
                               >
                                 Save & Accept
                               </WaterButton>
@@ -500,7 +500,7 @@ export default function SmartTailorEngine({
                     {/* Explanation and Requirement Tags Footer */}
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100 text-xs">
                       <div className="flex items-center gap-1.5 text-gray-500 text-[11px]">
-                        <Info className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                        <Info className="w-3.5 h-3.5 text-[#FF5400] shrink-0" />
                         <span><strong className="text-gray-700">Why this helps:</strong> {sug.explanation}</span>
                       </div>
 
@@ -553,7 +553,7 @@ export default function SmartTailorEngine({
 
           <WaterButton
             onClick={onApplyChangesAndProceed}
-            className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black shadow-md flex items-center gap-1.5 cursor-pointer"
+            className="px-6 py-2.5 bg-[#FF5400] hover:bg-black text-white rounded-xl text-xs font-black shadow-md flex items-center gap-1.5 cursor-pointer"
           >
             <span>Apply Optimization Plan ({acceptedCount}) & Proceed to Design</span>
             <ArrowRight className="w-4 h-4" />

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+﻿import React, { useState, useRef } from 'react';
 import { 
   FileText, Sparkles, Upload, CheckCircle2, AlertCircle, 
   ShieldCheck, ArrowRight, Play, Pause, Square, ExternalLink,
@@ -139,7 +139,7 @@ export default function AutoApplyResumeCategoryManager({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-slate-100 pb-4 sm:pb-5">
         <div className="space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35">
               Resume Strategy
             </span>
             <span className="text-slate-300">•</span>
@@ -157,7 +157,7 @@ export default function AutoApplyResumeCategoryManager({
           {!isBotRunning ? (
             <WaterButton
               onClick={onStartAutomation}
-              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-black text-xs flex items-center gap-2 shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-[#FF5400] hover:bg-black active:scale-95 text-white font-black text-xs flex items-center gap-2 shadow-md shadow-[#FF5400]/20 transition-all cursor-pointer"
             >
               <Play className="w-4 h-4 fill-white" />
               <span>Start Automation</span>
@@ -201,7 +201,7 @@ export default function AutoApplyResumeCategoryManager({
           onClick={() => onUpdatePersona({ resumeStrategy: 'single_master' })}
           className={`p-4 sm:p-5 rounded-2xl border-2 text-left transition-all cursor-pointer relative flex flex-col justify-between space-y-3 sm:space-y-4 ${
             currentStrategy === 'single_master'
-              ? 'border-indigo-600 bg-indigo-50/40 shadow-xs ring-2 ring-indigo-600/10'
+              ? 'border-[#FF5400] bg-[#F9E2E1]/40 shadow-xs ring-2 ring-indigo-600/10'
               : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
           }`}
         >
@@ -209,7 +209,7 @@ export default function AutoApplyResumeCategoryManager({
             <div className="flex items-center justify-between">
               <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${
                 currentStrategy === 'single_master'
-                  ? 'bg-indigo-600 text-white'
+                  ? 'bg-[#FF5400] text-white'
                   : 'bg-slate-100 text-slate-600'
               }`}>
                 <FileText className="w-3 h-3" />
@@ -217,7 +217,7 @@ export default function AutoApplyResumeCategoryManager({
               </span>
 
               {currentStrategy === 'single_master' && (
-                <span className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-black shadow-xs">
+                <span className="w-5 h-5 rounded-full bg-[#FF5400] text-white flex items-center justify-center text-xs font-black shadow-xs">
                   ✓
                 </span>
               )}
@@ -238,7 +238,7 @@ export default function AutoApplyResumeCategoryManager({
               <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
               <span>Fast & High Volume</span>
             </span>
-            <span className="text-indigo-600 font-black truncate max-w-[140px] sm:max-w-none text-right">
+            <span className="text-[#FF5400] font-black truncate max-w-[140px] sm:max-w-none text-right">
               {persona.targetResumeName || 'Master_Resume.pdf'}
             </span>
           </div>
@@ -249,7 +249,7 @@ export default function AutoApplyResumeCategoryManager({
           onClick={() => onUpdatePersona({ resumeStrategy: 'tailored_per_job' })}
           className={`p-4 sm:p-5 rounded-2xl border-2 text-left transition-all cursor-pointer relative flex flex-col justify-between space-y-3 sm:space-y-4 ${
             currentStrategy === 'tailored_per_job'
-              ? 'border-indigo-600 bg-indigo-50/40 shadow-xs ring-2 ring-indigo-600/10'
+              ? 'border-[#FF5400] bg-[#F9E2E1]/40 shadow-xs ring-2 ring-indigo-600/10'
               : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
           }`}
         >
@@ -257,7 +257,7 @@ export default function AutoApplyResumeCategoryManager({
             <div className="flex items-center justify-between">
               <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${
                 currentStrategy === 'tailored_per_job'
-                  ? 'bg-indigo-600 text-white'
+                  ? 'bg-[#FF5400] text-white'
                   : 'bg-slate-100 text-slate-600'
               }`}>
                 <Sparkles className="w-3 h-3" />
@@ -265,7 +265,7 @@ export default function AutoApplyResumeCategoryManager({
               </span>
 
               {currentStrategy === 'tailored_per_job' && (
-                <span className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-black shadow-xs">
+                <span className="w-5 h-5 rounded-full bg-[#FF5400] text-white flex items-center justify-center text-xs font-black shadow-xs">
                   ✓
                 </span>
               )}
@@ -282,11 +282,11 @@ export default function AutoApplyResumeCategoryManager({
           </div>
 
           <div className="pt-3 border-t border-slate-200/80 flex items-center justify-between text-[11px] font-bold text-slate-600 gap-2">
-            <span className="flex items-center gap-1.5 text-indigo-600 shrink-0">
-              <Sparkles className="w-4 h-4 text-indigo-500 shrink-0" />
+            <span className="flex items-center gap-1.5 text-[#FF5400] shrink-0">
+              <Sparkles className="w-4 h-4 text-[#FF5400] shrink-0" />
               <span>Tailored per JD</span>
             </span>
-            <span className="text-indigo-700 font-black truncate max-w-[140px] sm:max-w-none text-right">
+            <span className="text-[#FF5400] font-black truncate max-w-[140px] sm:max-w-none text-right">
               {activeTemplate.name}
             </span>
           </div>
@@ -296,29 +296,29 @@ export default function AutoApplyResumeCategoryManager({
 
       {/* DYNAMIC WORKFLOW DIAGRAM FOR CATEGORY 2 */}
       {currentStrategy === 'tailored_per_job' && (
-        <div className="p-4 bg-indigo-50/60 border border-indigo-100 rounded-2xl space-y-2 animate-fade-in">
-          <p className="text-[11px] font-black text-indigo-900 uppercase tracking-wider flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+        <div className="p-4 bg-[#F9E2E1]/60 border border-[#FF5400]/25 rounded-2xl space-y-2 animate-fade-in">
+          <p className="text-[11px] font-black text-black uppercase tracking-wider flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
             <span>Category 2 Automation Lifecycle</span>
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-[10px] font-extrabold text-slate-700">
-            <div className="bg-white p-2.5 rounded-xl border border-indigo-200/80 shadow-2xs">
+            <div className="bg-white p-2.5 rounded-xl border border-[#FF5400]/35/80 shadow-2xs">
               <span className="text-base block mb-0.5">📄</span>
               <span>1. Base Resume</span>
             </div>
-            <div className="bg-white p-2.5 rounded-xl border border-indigo-200/80 shadow-2xs">
+            <div className="bg-white p-2.5 rounded-xl border border-[#FF5400]/35/80 shadow-2xs">
               <span className="text-base block mb-0.5">🔍</span>
               <span>2. Extract Profile</span>
             </div>
-            <div className="bg-white p-2.5 rounded-xl border border-indigo-200/80 shadow-2xs">
+            <div className="bg-white p-2.5 rounded-xl border border-[#FF5400]/35/80 shadow-2xs">
               <span className="text-base block mb-0.5">📑</span>
               <span>3. Scrape JD</span>
             </div>
-            <div className="bg-white p-2.5 rounded-xl border border-indigo-200/80 shadow-2xs">
+            <div className="bg-white p-2.5 rounded-xl border border-[#FF5400]/35/80 shadow-2xs">
               <span className="text-base block mb-0.5">🎯</span>
               <span>4. ATS Keyword Fit</span>
             </div>
-            <div className="bg-white p-2.5 rounded-xl border border-indigo-200/80 shadow-2xs col-span-2 sm:col-span-1">
+            <div className="bg-white p-2.5 rounded-xl border border-[#FF5400]/35/80 shadow-2xs col-span-2 sm:col-span-1">
               <span className="text-base block mb-0.5">🚀</span>
               <span>5. Apply & Sync</span>
             </div>
@@ -332,7 +332,7 @@ export default function AutoApplyResumeCategoryManager({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-              <Upload className="w-3.5 h-3.5 text-indigo-600" />
+              <Upload className="w-3.5 h-3.5 text-[#FF5400]" />
               <span>{currentStrategy === 'tailored_per_job' ? 'Upload Master Resume for JD Tailoring' : 'Upload or Select Your Master Resume'}</span>
             </h4>
             <p className="text-[11px] text-slate-500 font-medium">
@@ -346,7 +346,7 @@ export default function AutoApplyResumeCategoryManager({
                 type="button"
                 onClick={() => setResumeSourceMode('upload')}
                 className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
-                  resumeSourceMode === 'upload' ? 'bg-indigo-600 text-white font-black' : 'hover:bg-slate-50'
+                  resumeSourceMode === 'upload' ? 'bg-[#FF5400] text-white font-black' : 'hover:bg-slate-50'
                 }`}
               >
                 Upload File
@@ -355,7 +355,7 @@ export default function AutoApplyResumeCategoryManager({
                 type="button"
                 onClick={() => setResumeSourceMode('pre_existing')}
                 className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
-                  resumeSourceMode === 'pre_existing' ? 'bg-indigo-600 text-white font-black' : 'hover:bg-slate-50'
+                  resumeSourceMode === 'pre_existing' ? 'bg-[#FF5400] text-white font-black' : 'hover:bg-slate-50'
                 }`}
               >
                 Saved on LinkedIn
@@ -370,7 +370,7 @@ export default function AutoApplyResumeCategoryManager({
             onDragOver={(e) => e.preventDefault()}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className="border-2 border-dashed border-slate-300 hover:border-indigo-500 hover:bg-indigo-50/20 rounded-2xl p-6 text-center transition-all cursor-pointer bg-white group space-y-2"
+            className="border-2 border-dashed border-slate-300 hover:border-[#FF5400] hover:bg-[#F9E2E1]/20 rounded-2xl p-6 text-center transition-all cursor-pointer bg-white group space-y-2"
           >
             <input
               ref={fileInputRef}
@@ -384,9 +384,9 @@ export default function AutoApplyResumeCategoryManager({
               }}
             />
 
-            <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto group-hover:scale-105 transition-transform shadow-2xs">
+            <div className="w-12 h-12 rounded-2xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center mx-auto group-hover:scale-105 transition-transform shadow-2xs">
               {isExtracting ? (
-                <RefreshCw className="w-6 h-6 animate-spin text-indigo-600" />
+                <RefreshCw className="w-6 h-6 animate-spin text-[#FF5400]" />
               ) : (
                 <Upload className="w-6 h-6" />
               )}
@@ -415,7 +415,7 @@ export default function AutoApplyResumeCategoryManager({
                 value={persona.targetResumeName}
                 onChange={(e) => onUpdatePersona({ targetResumeName: e.target.value, resumeFilename: e.target.value })}
                 placeholder="e.g. Candidate_Resume.pdf"
-                className="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-600"
+                className="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:outline-none focus:border-[#FF5400]"
               />
             </div>
             <p className="text-[11px] text-slate-400">
@@ -465,14 +465,14 @@ export default function AutoApplyResumeCategoryManager({
           <div className="bg-white p-2.5 rounded-xl border border-slate-200 flex items-center justify-between">
             <div>
               <span className="text-[10px] font-bold text-slate-400 block uppercase">ATS Template</span>
-              <span className="font-extrabold text-indigo-600 truncate block">
+              <span className="font-extrabold text-[#FF5400] truncate block">
                 {activeTemplate.name}
               </span>
             </div>
             <WaterButton
               type="button"
               onClick={onOpenTemplateModal}
-              className="p-1 text-slate-400 hover:text-indigo-600 transition-colors"
+              className="p-1 text-slate-400 hover:text-[#FF5400] transition-colors"
               title="Change ATS Template Style"
             >
               <Edit2 className="w-3.5 h-3.5" />
@@ -518,7 +518,7 @@ export default function AutoApplyResumeCategoryManager({
                   ? (isPaused ? `Paused on ${targetPortal}` : `Auto-Applying on ${targetPortal}`) 
                   : `Ready to Apply on ${targetPortal}`}
               </p>
-              <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-[#F9E2E1]0/20 text-[#ffb399] border border-[#FF5400]/30">
                 {currentStrategy === 'tailored_per_job' ? 'Category 2' : 'Category 1'}
               </span>
             </div>
@@ -545,7 +545,7 @@ export default function AutoApplyResumeCategoryManager({
               <WaterButton
                 type="button"
                 onClick={onStartAutomation}
-                className="flex-1 sm:flex-initial h-11 sm:h-10 px-5 sm:px-6 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-indigo-600/30 transition-all cursor-pointer"
+                className="flex-1 sm:flex-initial h-11 sm:h-10 px-5 sm:px-6 rounded-xl bg-[#FF5400] hover:bg-[#F9E2E1]0 active:scale-95 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-[#FF5400]/30 transition-all cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-white shrink-0" />
                 <span>Start Automation Now</span>

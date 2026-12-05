@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Sparkles, Square, Lock, Bell, CheckCircle2, ShieldCheck, Zap, ArrowRight, FileText, Check, Download, Laptop, ExternalLink, Clock, Sliders
 } from 'lucide-react';
@@ -793,7 +793,7 @@ export default function AutoApplyBot({
 
       {/* Subtle, Clean Radial Glow Accents (Zero clutter, zero distraction) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden -z-10 flex items-center justify-center">
-        <div className="w-[500px] h-[350px] bg-indigo-500/5 rounded-full blur-3xl" />
+        <div className="w-[500px] h-[350px] bg-[#F9E2E1]0/5 rounded-full blur-3xl" />
         <div className="w-[400px] h-[300px] bg-amber-500/5 rounded-full blur-3xl ml-32 -mt-20" />
       </div>
 
@@ -817,7 +817,7 @@ export default function AutoApplyBot({
             </span>
             <WaterButton
               onClick={() => setActiveView('announcement')}
-              className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors cursor-pointer"
+              className="text-xs font-bold text-[#FF5400] hover:text-black transition-colors cursor-pointer"
             >
               ← Back to Program Overview &amp; Setup Guide
             </WaterButton>
@@ -874,7 +874,7 @@ export default function AutoApplyBot({
         <div className="w-full max-w-xl bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-9 shadow-xl relative text-center animate-fade-in my-auto">
           
           {/* Lock / Rocket Icon with Glowing Ping */}
-          <div className="relative inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 mb-3 sm:mb-5">
+          <div className="relative inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-[#F9E2E1]0/10 border border-[#FF5400]/20 text-[#FF5400] mb-3 sm:mb-5">
             {earlyAccessStatus === 'approved' ? (
               <CheckCircle2 className="w-6 h-6 sm:w-8 sm:h-8 text-emerald-600" />
             ) : earlyAccessStatus === 'pending' ? (
@@ -887,7 +887,7 @@ export default function AutoApplyBot({
                 earlyAccessStatus === 'approved' ? 'bg-emerald-400' : earlyAccessStatus === 'pending' ? 'bg-amber-400' : 'bg-indigo-400'
               }`}></span>
               <span className={`relative inline-flex rounded-full h-3.5 w-3.5 ${
-                earlyAccessStatus === 'approved' ? 'bg-emerald-500' : earlyAccessStatus === 'pending' ? 'bg-amber-500' : 'bg-indigo-500'
+                earlyAccessStatus === 'approved' ? 'bg-emerald-500' : earlyAccessStatus === 'pending' ? 'bg-amber-500' : 'bg-[#F9E2E1]0'
               }`}></span>
             </span>
           </div>
@@ -905,7 +905,7 @@ export default function AutoApplyBot({
                 <span>Request Under Admin Review</span>
               </span>
             ) : (
-              <span className="px-3 py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
+              <span className="px-3 py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35">
                 Limited Early Access Program • Private Cohort
               </span>
             )}
@@ -926,7 +926,7 @@ export default function AutoApplyBot({
           {/* Highlights: Compact on mobile, 3-card on desktop */}
           <div className="mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 text-left">
             <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-slate-50 border border-slate-200/70 flex sm:flex-col items-center sm:items-start gap-2.5 sm:gap-0 justify-between">
-              <div className="flex items-center gap-1.5 text-indigo-600 font-bold text-xs sm:mb-1 shrink-0">
+              <div className="flex items-center gap-1.5 text-[#FF5400] font-bold text-xs sm:mb-1 shrink-0">
                 <Zap className="w-3.5 h-3.5 shrink-0" />
                 <span>Multi-Portal</span>
               </div>
@@ -970,7 +970,7 @@ export default function AutoApplyBot({
 
                 <WaterButton
                   onClick={() => setActiveView('dashboard')}
-                  className="w-full sm:w-auto min-h-[48px] px-5 py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all cursor-pointer active:scale-98"
+                  className="w-full sm:w-auto min-h-[48px] px-5 py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 bg-[#F9E2E1] hover:bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35 transition-all cursor-pointer active:scale-98"
                 >
                   <Sliders className="w-4 h-4" />
                   <span>Open Auto-Apply Dashboard</span>
@@ -987,7 +987,7 @@ export default function AutoApplyBot({
             ) : (
               <WaterButton
                 onClick={() => setIsEarlyAccessModalOpen(true)}
-                className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98"
+                className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 bg-[#FF5400] hover:bg-black text-white shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>Request Early Access</span>
@@ -1000,7 +1000,7 @@ export default function AutoApplyBot({
                 onClick={onNavigateToResumeStudio}
                 className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 transition-all cursor-pointer active:scale-98"
               >
-                <FileText className="w-4 h-4 text-[#4f46e5]" />
+                <FileText className="w-4 h-4 text-[#FF5400]" />
                 <span>Build ATS Resume Now</span>
                 <ArrowRight className="w-4 h-4 ml-0.5 text-slate-400" />
               </WaterButton>

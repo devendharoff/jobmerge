@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+﻿import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { 
   User, Briefcase, GraduationCap, Code, FolderGit2, Award, FileText, 
   Check, ChevronRight, ChevronDown, ChevronUp, ArrowLeft, ArrowRight, 
@@ -498,7 +498,7 @@ export default function GoResumeMobileWizard({
                 }}
                 className={`h-8 px-3.5 rounded-full text-xs font-semibold shrink-0 transition-all flex items-center gap-1.5 cursor-pointer select-none ${
                   isActive
-                    ? 'bg-[#4f46e5] text-white font-bold shadow-xs scale-102 ring-2 ring-[#4f46e5]/20'
+                    ? 'bg-[#FF5400] text-white font-bold shadow-xs scale-102 ring-2 ring-[#FF5400]/20'
                     : isCompleted
                       ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/90 hover:bg-emerald-100/70'
                       : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 hover:text-slate-900'
@@ -525,7 +525,7 @@ export default function GoResumeMobileWizard({
       <div className="mx-4 mt-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs space-y-2.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-[#4f46e5] flex items-center justify-center font-black text-xs border border-indigo-100 shadow-2xs">
+            <div className="w-8 h-8 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center font-black text-xs border border-[#FF5400]/25 shadow-2xs">
               {score}%
             </div>
             <div>
@@ -545,7 +545,7 @@ export default function GoResumeMobileWizard({
           <WaterButton
             type="button"
             onClick={onOpenPreview}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#4f46e5] border border-indigo-200 text-xs font-bold transition-all active:scale-95 cursor-pointer shrink-0 shadow-2xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F9E2E1] hover:bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35 text-xs font-bold transition-all active:scale-95 cursor-pointer shrink-0 shadow-2xs"
             title="Preview Resume"
           >
             <Eye className="w-3.5 h-3.5" />
@@ -556,7 +556,7 @@ export default function GoResumeMobileWizard({
         {/* Animated Progress Bar */}
         <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
           <div 
-            className="bg-gradient-to-r from-[#4f46e5] to-emerald-500 h-full rounded-full transition-all duration-500 ease-out"
+            className="bg-gradient-to-r from-[#FF5400] to-emerald-500 h-full rounded-full transition-all duration-500 ease-out"
             style={{ width: `${Math.max(12, Math.min(score, 100))}%` }}
           />
         </div>
@@ -583,7 +583,7 @@ export default function GoResumeMobileWizard({
             <div className="p-4 bg-white border border-slate-200 rounded-2xl shadow-2xs space-y-3">
               <div className="flex items-center gap-3.5">
                 {/* Circular Avatar */}
-                <div className="relative w-16 h-16 rounded-full bg-indigo-50 text-[#4f46e5] font-black text-xl flex items-center justify-center shrink-0 border border-indigo-100 overflow-hidden shadow-2xs">
+                <div className="relative w-16 h-16 rounded-full bg-[#F9E2E1] text-[#FF5400] font-black text-xl flex items-center justify-center shrink-0 border border-[#FF5400]/25 overflow-hidden shadow-2xs">
                   {data.personal?.photoUrl && supportsPhoto ? (
                     <img src={data.personal.photoUrl} alt="Avatar" className="w-full h-full object-cover" />
                   ) : (
@@ -596,11 +596,11 @@ export default function GoResumeMobileWizard({
                   {supportsPhoto ? (
                     <div className="space-y-1">
                       <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                        <Camera className="w-3.5 h-3.5 text-[#4f46e5]" />
+                        <Camera className="w-3.5 h-3.5 text-[#FF5400]" />
                         Template supports Photo
                       </span>
                       <div className="flex items-center gap-2.5">
-                        <label className="text-xs font-bold text-[#4f46e5] hover:underline cursor-pointer flex items-center gap-1">
+                        <label className="text-xs font-bold text-[#FF5400] hover:underline cursor-pointer flex items-center gap-1">
                           <Upload className="w-3 h-3" />
                           <span>{data.personal?.photoUrl ? 'Change Photo' : 'Upload Photo'}</span>
                           <input 
@@ -643,7 +643,7 @@ export default function GoResumeMobileWizard({
                   <WaterButton
                     type="button"
                     onClick={onOpenTemplateGallery}
-                    className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#4f46e5] transition-colors pt-0.5"
+                    className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#FF5400] transition-colors pt-0.5"
                   >
                     <Edit3 className="w-3 h-3 text-slate-400" />
                     <span>Switch Template ({selectedTemplate.name})</span>
@@ -670,7 +670,7 @@ export default function GoResumeMobileWizard({
                   value={data.personal?.title || ''}
                   onChange={(e) => updatePersonal('title', e.target.value)}
                   placeholder="add your job title"
-                  className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-1 focus:ring-[#4f46e5] transition-all shadow-2xs"
+                  className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-1 focus:ring-[#FF5400] transition-all shadow-2xs"
                 />
               </div>
 
@@ -685,7 +685,7 @@ export default function GoResumeMobileWizard({
                     value={firstName}
                     onChange={(e) => handleNameUpdate(e.target.value, lastName)}
                     placeholder="First Name"
-                    className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-1 focus:ring-[#4f46e5] transition-all shadow-2xs"
+                    className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-1 focus:ring-[#FF5400] transition-all shadow-2xs"
                   />
                 </div>
 
@@ -698,7 +698,7 @@ export default function GoResumeMobileWizard({
                     value={lastName}
                     onChange={(e) => handleNameUpdate(firstName, e.target.value)}
                     placeholder="Last Name"
-                    className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-1 focus:ring-[#4f46e5] transition-all shadow-2xs"
+                    className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-1 focus:ring-[#FF5400] transition-all shadow-2xs"
                   />
                 </div>
               </div>
@@ -716,7 +716,7 @@ export default function GoResumeMobileWizard({
                       value={data.personal?.email || ''}
                       onChange={(e) => updatePersonal('email', e.target.value)}
                       placeholder="add your email"
-                      className="w-full h-12 rounded-[12px] border border-slate-200 bg-white pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-1 focus:ring-[#4f46e5] transition-all shadow-2xs"
+                      className="w-full h-12 rounded-[12px] border border-slate-200 bg-white pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-1 focus:ring-[#FF5400] transition-all shadow-2xs"
                     />
                   </div>
                 </div>
@@ -737,7 +737,7 @@ export default function GoResumeMobileWizard({
                       value={data.personal?.phone || ''}
                       onChange={(e) => updatePersonal('phone', e.target.value)}
                       placeholder="add phone number"
-                      className="w-full h-12 rounded-[12px] border border-slate-200 bg-white pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-1 focus:ring-[#4f46e5] transition-all shadow-2xs"
+                      className="w-full h-12 rounded-[12px] border border-slate-200 bg-white pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-1 focus:ring-[#FF5400] transition-all shadow-2xs"
                     />
                   </div>
                 </div>
@@ -753,7 +753,7 @@ export default function GoResumeMobileWizard({
                     value={data.personal?.location || ''}
                     onChange={(e) => updatePersonal('location', e.target.value)}
                     placeholder="e.g. San Francisco, USA"
-                    className="w-full h-12 rounded-[12px] border border-slate-200 bg-white pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-1 focus:ring-[#4f46e5] transition-all shadow-2xs"
+                    className="w-full h-12 rounded-[12px] border border-slate-200 bg-white pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-1 focus:ring-[#FF5400] transition-all shadow-2xs"
                   />
                 </div>
               </div>
@@ -770,7 +770,7 @@ export default function GoResumeMobileWizard({
                       value={data.personal?.linkedin || ''}
                       onChange={(e) => updatePersonal('linkedin', e.target.value)}
                       placeholder="linkedin.com/in/username"
-                      className="w-full h-11 rounded-[12px] border border-slate-200 bg-white pl-10 pr-3.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5]"
+                      className="w-full h-11 rounded-[12px] border border-slate-200 bg-white pl-10 pr-3.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400]"
                     />
                   </div>
 
@@ -781,7 +781,7 @@ export default function GoResumeMobileWizard({
                       value={data.personal?.github || ''}
                       onChange={(e) => updatePersonal('github', e.target.value)}
                       placeholder="github.com/username"
-                      className="w-full h-11 rounded-[12px] border border-slate-200 bg-white pl-10 pr-3.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5]"
+                      className="w-full h-11 rounded-[12px] border border-slate-200 bg-white pl-10 pr-3.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400]"
                     />
                   </div>
 
@@ -792,7 +792,7 @@ export default function GoResumeMobileWizard({
                       value={data.personal?.portfolio || ''}
                       onChange={(e) => updatePersonal('portfolio', e.target.value)}
                       placeholder="portfolio website url"
-                      className="w-full h-11 rounded-[12px] border border-slate-200 bg-white pl-10 pr-3.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5]"
+                      className="w-full h-11 rounded-[12px] border border-slate-200 bg-white pl-10 pr-3.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400]"
                     />
                   </div>
                 </div>
@@ -819,7 +819,7 @@ export default function GoResumeMobileWizard({
                   type="button"
                   onClick={generateAiSummary}
                   disabled={isGeneratingSummary}
-                  className="px-3.5 py-1.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                  className="px-3.5 py-1.5 bg-[#FF5400] hover:bg-[#e04800] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
                 >
                   {isGeneratingSummary ? (
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -837,7 +837,7 @@ export default function GoResumeMobileWizard({
                   value={data.summary || ''}
                   onChange={(e) => onChange({ ...data, summary: e.target.value })}
                   placeholder="Results-driven professional with proven expertise in building robust applications, improving operational metrics, and driving product innovation..."
-                  className="w-full p-3.5 bg-white border border-slate-200 rounded-[12px] text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-1 focus:ring-[#4f46e5] transition-all leading-relaxed shadow-2xs"
+                  className="w-full p-3.5 bg-white border border-slate-200 rounded-[12px] text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-1 focus:ring-[#FF5400] transition-all leading-relaxed shadow-2xs"
                 />
                 <div className="flex items-center justify-between text-[11px] text-slate-400 mt-1 px-1">
                   <span>Recommended: 200–400 characters</span>
@@ -860,9 +860,9 @@ export default function GoResumeMobileWizard({
                       key={sIdx}
                       type="button"
                       onClick={() => onChange({ ...data, summary: starter })}
-                      className="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50 text-xs text-slate-700 transition-all flex items-start gap-2 cursor-pointer shadow-2xs"
+                      className="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-[#FF5400]/50 hover:bg-[#F9E2E1]/50 text-xs text-slate-700 transition-all flex items-start gap-2 cursor-pointer shadow-2xs"
                     >
-                      <Plus className="w-3.5 h-3.5 text-[#4f46e5] shrink-0 mt-0.5" />
+                      <Plus className="w-3.5 h-3.5 text-[#FF5400] shrink-0 mt-0.5" />
                       <span className="leading-relaxed">{starter}</span>
                     </WaterButton>
                   ))}
@@ -896,7 +896,7 @@ export default function GoResumeMobileWizard({
                       className="p-4 flex items-center justify-between cursor-pointer hover:bg-slate-50 transition-colors gap-3"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-8 h-8 rounded-xl bg-indigo-50 text-[#4f46e5] flex items-center justify-center font-bold text-xs shrink-0 border border-indigo-100 shadow-2xs">
+                        <div className="w-8 h-8 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center font-bold text-xs shrink-0 border border-[#FF5400]/25 shadow-2xs">
                           #{idx + 1}
                         </div>
                         <div className="min-w-0">
@@ -939,7 +939,7 @@ export default function GoResumeMobileWizard({
                             value={exp.role || ''}
                             onChange={(e) => updateExperienceItem(expId, 'role', e.target.value)}
                             placeholder="e.g. Senior Software Engineer"
-                            className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-1 focus:ring-[#4f46e5]"
+                            className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-1 focus:ring-[#FF5400]"
                           />
                         </div>
 
@@ -952,7 +952,7 @@ export default function GoResumeMobileWizard({
                             value={exp.company || ''}
                             onChange={(e) => updateExperienceItem(expId, 'company', e.target.value)}
                             placeholder="e.g. Google, Stripe"
-                            className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-1 focus:ring-[#4f46e5]"
+                            className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-1 focus:ring-[#FF5400]"
                           />
                         </div>
 
@@ -963,7 +963,7 @@ export default function GoResumeMobileWizard({
                             value={exp.location || ''}
                             onChange={(e) => updateExperienceItem(expId, 'location', e.target.value)}
                             placeholder="your city"
-                            className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-1 focus:ring-[#4f46e5]"
+                            className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-1 focus:ring-[#FF5400]"
                           />
                         </div>
 
@@ -975,7 +975,7 @@ export default function GoResumeMobileWizard({
                             value={exp.dates || ''}
                             onChange={(e) => updateExperienceItem(expId, 'dates', e.target.value)}
                             placeholder="e.g. May 2021 - Present"
-                            className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5]"
+                            className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400]"
                           />
 
                           <label className="flex items-center gap-2 mt-1 cursor-pointer">
@@ -989,7 +989,7 @@ export default function GoResumeMobileWizard({
                                   updateExperienceItem(expId, 'dates', exp.dates.replace(/\s*-\s*Present/i, ''));
                                 }
                               }}
-                              className="h-4 w-4 rounded border-slate-300 text-[#4f46e5] focus:ring-[#4f46e5]"
+                              className="h-4 w-4 rounded border-slate-300 text-[#FF5400] focus:ring-[#FF5400]"
                             />
                             <span className="text-xs text-[#4B4E5A]">Currently here</span>
                           </label>
@@ -1003,13 +1003,13 @@ export default function GoResumeMobileWizard({
                               type="button"
                               onClick={() => handleEnhanceExperience(expId)}
                               disabled={enhancingExpId === expId || !exp.description?.trim()}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[#4f46e5] text-[11px] font-bold border border-indigo-200 transition-all active:scale-95 disabled:opacity-40 cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F9E2E1] hover:bg-[#F9E2E1] text-[#FF5400] text-[11px] font-bold border border-[#FF5400]/35 transition-all active:scale-95 disabled:opacity-40 cursor-pointer"
                               title="Enhance bullet points into Google XYZ action verbs"
                             >
                               {enhancingExpId === expId ? (
-                                <RefreshCw className="w-3 h-3 animate-spin text-[#4f46e5]" />
+                                <RefreshCw className="w-3 h-3 animate-spin text-[#FF5400]" />
                               ) : (
-                                <Sparkles className="w-3 h-3 text-[#4f46e5]" />
+                                <Sparkles className="w-3 h-3 text-[#FF5400]" />
                               )}
                               <span>Enhance Bullets</span>
                             </WaterButton>
@@ -1019,20 +1019,20 @@ export default function GoResumeMobileWizard({
                             value={exp.description || ''}
                             onChange={(e) => updateExperienceItem(expId, 'description', e.target.value)}
                             placeholder="• Built distributed microservices serving production traffic&#10;• Optimized database indexing to reduce query response times"
-                            className="w-full p-3.5 bg-white border border-slate-200 rounded-[12px] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] leading-relaxed shadow-2xs"
+                            className="w-full p-3.5 bg-white border border-slate-200 rounded-[12px] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] leading-relaxed shadow-2xs"
                           />
 
                           {/* Grounded Bullet Enhancement Diff Card */}
                           {enhancedExpBullets?.id === expId && (
-                            <div className="mt-2.5 p-3 rounded-xl bg-indigo-50/80 border border-indigo-200 space-y-2 animate-in fade-in duration-150">
+                            <div className="mt-2.5 p-3 rounded-xl bg-[#F9E2E1]/80 border border-[#FF5400]/35 space-y-2 animate-in fade-in duration-150">
                               <div className="flex items-center justify-between text-[11px]">
-                                <span className="font-bold text-indigo-900 flex items-center gap-1">
-                                  <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                                <span className="font-bold text-black flex items-center gap-1">
+                                  <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
                                   <span>Grounded AI Enhancement</span>
                                 </span>
-                                <span className="text-[10px] text-indigo-700 font-semibold bg-indigo-100/70 px-1.5 py-0.2 rounded-full">Zero Invented Facts</span>
+                                <span className="text-[10px] text-[#FF5400] font-semibold bg-[#F9E2E1]/70 px-1.5 py-0.2 rounded-full">Zero Invented Facts</span>
                               </div>
-                              <div className="p-2.5 rounded-lg bg-white border border-indigo-100 text-xs text-slate-800 font-medium whitespace-pre-line leading-relaxed shadow-2xs">
+                              <div className="p-2.5 rounded-lg bg-white border border-[#FF5400]/25 text-xs text-slate-800 font-medium whitespace-pre-line leading-relaxed shadow-2xs">
                                 {enhancedExpBullets.appliedText}
                               </div>
                               <div className="flex items-center justify-end gap-2 pt-1">
@@ -1049,7 +1049,7 @@ export default function GoResumeMobileWizard({
                                     updateExperienceItem(expId, 'description', enhancedExpBullets.appliedText);
                                     setEnhancedExpBullets(null);
                                   }}
-                                  className="px-3.5 py-1.5 bg-[#4f46e5] text-white text-xs font-bold rounded-lg shadow-xs hover:bg-[#4338ca] active:scale-95 cursor-pointer"
+                                  className="px-3.5 py-1.5 bg-[#FF5400] text-white text-xs font-bold rounded-lg shadow-xs hover:bg-[#e04800] active:scale-95 cursor-pointer"
                                 >
                                   Apply to Experience
                                 </WaterButton>
@@ -1069,7 +1069,7 @@ export default function GoResumeMobileWizard({
             <WaterButton
               type="button"
               onClick={addExperienceItem}
-              className="w-full h-12 border-2 border-dashed border-indigo-200 text-[#4f46e5] rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-indigo-50 transition-all cursor-pointer shadow-2xs active:scale-98"
+              className="w-full h-12 border-2 border-dashed border-[#FF5400]/35 text-[#FF5400] rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#F9E2E1] transition-all cursor-pointer shadow-2xs active:scale-98"
             >
               <Plus className="w-4 h-4" />
               <span>Add Work Experience</span>
@@ -1099,7 +1099,7 @@ export default function GoResumeMobileWizard({
                       className="p-4 flex items-center justify-between cursor-pointer hover:bg-slate-50 transition-colors gap-3"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-8 h-8 rounded-xl bg-indigo-50 text-[#4f46e5] flex items-center justify-center font-bold text-xs shrink-0 border border-indigo-100 shadow-2xs">
+                        <div className="w-8 h-8 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center font-bold text-xs shrink-0 border border-[#FF5400]/25 shadow-2xs">
                           #{idx + 1}
                         </div>
                         <div className="min-w-0">
@@ -1141,7 +1141,7 @@ export default function GoResumeMobileWizard({
                             value={edu.school || ''}
                             onChange={(e) => updateEducationItem(eduId, 'school', e.target.value)}
                             placeholder="e.g. Stanford University"
-                            className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5]"
+                            className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400]"
                           />
                         </div>
 
@@ -1154,7 +1154,7 @@ export default function GoResumeMobileWizard({
                             value={edu.degree || ''}
                             onChange={(e) => updateEducationItem(eduId, 'degree', e.target.value)}
                             placeholder="e.g. B.S. in Computer Science"
-                            className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5]"
+                            className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400]"
                           />
                         </div>
 
@@ -1166,7 +1166,7 @@ export default function GoResumeMobileWizard({
                               value={edu.year || ''}
                               onChange={(e) => updateEducationItem(eduId, 'year', e.target.value)}
                               placeholder="e.g. 2024"
-                              className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5]"
+                              className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400]"
                             />
                           </div>
 
@@ -1177,7 +1177,7 @@ export default function GoResumeMobileWizard({
                               value={edu.gpa || ''}
                               onChange={(e) => updateEducationItem(eduId, 'gpa', e.target.value)}
                               placeholder="e.g. 3.9 / 4.0 or First Class"
-                              className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5]"
+                              className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400]"
                             />
                           </div>
                         </div>
@@ -1191,7 +1191,7 @@ export default function GoResumeMobileWizard({
             <WaterButton
               type="button"
               onClick={addEducationItem}
-              className="w-full h-12 border-2 border-dashed border-indigo-200 text-[#4f46e5] rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-indigo-50 transition-all cursor-pointer shadow-2xs active:scale-98"
+              className="w-full h-12 border-2 border-dashed border-[#FF5400]/35 text-[#FF5400] rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#F9E2E1] transition-all cursor-pointer shadow-2xs active:scale-98"
             >
               <Plus className="w-4 h-4" />
               <span>Add Education</span>
@@ -1225,12 +1225,12 @@ export default function GoResumeMobileWizard({
                     }
                   }}
                   placeholder="e.g. React, Next.js, Python"
-                  className="flex-1 h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] focus:ring-1 focus:ring-[#4f46e5]"
+                  className="flex-1 h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:ring-1 focus:ring-[#FF5400]"
                 />
                 <WaterButton
                   type="button"
                   onClick={() => addSkill(newSkillInput)}
-                  className="h-12 px-5 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl font-bold text-xs shadow-xs transition-all active:scale-95 cursor-pointer"
+                  className="h-12 px-5 bg-[#FF5400] hover:bg-[#e04800] text-white rounded-xl font-bold text-xs shadow-xs transition-all active:scale-95 cursor-pointer"
                 >
                   Add
                 </WaterButton>
@@ -1240,7 +1240,7 @@ export default function GoResumeMobileWizard({
               <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-normal text-[#4B4E5A]">
-                    Proficiency Level — <span className="font-bold text-[#4f46e5]">{newSkillLevel}</span>
+                    Proficiency Level — <span className="font-bold text-[#FF5400]">{newSkillLevel}</span>
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -1279,13 +1279,13 @@ export default function GoResumeMobileWizard({
                   {currentSkillsList.map((skill, idx) => (
                     <span 
                       key={idx}
-                      className="px-3 py-1.5 rounded-xl bg-indigo-50 text-[#4f46e5] text-xs font-bold flex items-center gap-2 border border-indigo-200 shadow-2xs"
+                      className="px-3 py-1.5 rounded-xl bg-[#F9E2E1] text-[#FF5400] text-xs font-bold flex items-center gap-2 border border-[#FF5400]/35 shadow-2xs"
                     >
                       <span>{skill}</span>
                       <WaterButton 
                         type="button" 
                         onClick={() => removeSkill(skill)}
-                        className="text-indigo-400 hover:text-rose-600 font-bold transition-colors cursor-pointer"
+                        className="text-[#FF5400] hover:text-rose-600 font-bold transition-colors cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                       </WaterButton>
@@ -1311,9 +1311,9 @@ export default function GoResumeMobileWizard({
                         key={idx}
                         type="button"
                         onClick={() => addSkill(skill)}
-                        className="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-[#4f46e5] border border-slate-200 hover:border-indigo-200 text-xs font-medium flex items-center gap-1 transition-all cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-[#F9E2E1] text-slate-700 hover:text-[#FF5400] border border-slate-200 hover:border-[#FF5400]/35 text-xs font-medium flex items-center gap-1 transition-all cursor-pointer"
                       >
-                        <Plus className="w-3 h-3 text-indigo-500" />
+                        <Plus className="w-3 h-3 text-[#FF5400]" />
                         <span>{skill}</span>
                       </WaterButton>
                     ))}
@@ -1346,7 +1346,7 @@ export default function GoResumeMobileWizard({
                       className="p-4 flex items-center justify-between cursor-pointer hover:bg-slate-50 transition-colors gap-3"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-8 h-8 rounded-xl bg-indigo-50 text-[#4f46e5] flex items-center justify-center font-bold text-xs shrink-0 border border-indigo-100 shadow-2xs">
+                        <div className="w-8 h-8 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center font-bold text-xs shrink-0 border border-[#FF5400]/25 shadow-2xs">
                           #{idx + 1}
                         </div>
                         <div className="min-w-0">
@@ -1386,7 +1386,7 @@ export default function GoResumeMobileWizard({
                             value={proj.title || ''}
                             onChange={(e) => updateProjectItem(projId, 'title', e.target.value)}
                             placeholder="e.g. AI Workflow Platform"
-                            className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5]"
+                            className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400]"
                           />
                         </div>
 
@@ -1397,7 +1397,7 @@ export default function GoResumeMobileWizard({
                             value={proj.technologies || ''}
                             onChange={(e) => updateProjectItem(projId, 'technologies', e.target.value)}
                             placeholder="e.g. React, Next.js, Node.js, PostgreSQL"
-                            className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5]"
+                            className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400]"
                           />
                         </div>
 
@@ -1408,7 +1408,7 @@ export default function GoResumeMobileWizard({
                             value={proj.url || ''}
                             onChange={(e) => updateProjectItem(projId, 'url', e.target.value)}
                             placeholder="https://github.com/..."
-                            className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5]"
+                            className="w-full h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400]"
                           />
                         </div>
 
@@ -1419,13 +1419,13 @@ export default function GoResumeMobileWizard({
                               type="button"
                               onClick={() => handleStructureProject(projId)}
                               disabled={structuringProjId === projId || !proj.description?.trim()}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[#4f46e5] text-[11px] font-bold border border-indigo-200 transition-all active:scale-95 disabled:opacity-40 cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F9E2E1] hover:bg-[#F9E2E1] text-[#FF5400] text-[11px] font-bold border border-[#FF5400]/35 transition-all active:scale-95 disabled:opacity-40 cursor-pointer"
                               title="Structure into Problem, Implementation, and Outcome"
                             >
                               {structuringProjId === projId ? (
-                                <RefreshCw className="w-3 h-3 animate-spin text-[#4f46e5]" />
+                                <RefreshCw className="w-3 h-3 animate-spin text-[#FF5400]" />
                               ) : (
-                                <Sparkles className="w-3 h-3 text-[#4f46e5]" />
+                                <Sparkles className="w-3 h-3 text-[#FF5400]" />
                               )}
                               <span>Structure with AI</span>
                             </WaterButton>
@@ -1435,20 +1435,20 @@ export default function GoResumeMobileWizard({
                             value={proj.description || ''}
                             onChange={(e) => updateProjectItem(projId, 'description', e.target.value)}
                             placeholder="Describe what problem you solved, technical architecture, and key deliverables..."
-                            className="w-full p-3.5 bg-white border border-slate-200 rounded-[12px] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] leading-relaxed shadow-2xs"
+                            className="w-full p-3.5 bg-white border border-slate-200 rounded-[12px] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] leading-relaxed shadow-2xs"
                           />
 
                           {/* Grounded Project Structure Diff Card */}
                           {structuredProjectResult?.id === projId && (
-                            <div className="mt-2.5 p-3 rounded-xl bg-indigo-50/80 border border-indigo-200 space-y-2 animate-in fade-in duration-150">
+                            <div className="mt-2.5 p-3 rounded-xl bg-[#F9E2E1]/80 border border-[#FF5400]/35 space-y-2 animate-in fade-in duration-150">
                               <div className="flex items-center justify-between text-[11px]">
-                                <span className="font-bold text-indigo-900 flex items-center gap-1">
-                                  <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                                <span className="font-bold text-black flex items-center gap-1">
+                                  <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
                                   <span>Structured Project Overview</span>
                                 </span>
-                                <span className="text-[10px] text-indigo-700 font-semibold bg-indigo-100/70 px-1.5 py-0.2 rounded-full">Grounded & Verified</span>
+                                <span className="text-[10px] text-[#FF5400] font-semibold bg-[#F9E2E1]/70 px-1.5 py-0.2 rounded-full">Grounded & Verified</span>
                               </div>
-                              <div className="p-2.5 rounded-lg bg-white border border-indigo-100 text-xs text-slate-800 font-medium whitespace-pre-line leading-relaxed shadow-2xs">
+                              <div className="p-2.5 rounded-lg bg-white border border-[#FF5400]/25 text-xs text-slate-800 font-medium whitespace-pre-line leading-relaxed shadow-2xs">
                                 {structuredProjectResult.formattedDescription}
                               </div>
                               <div className="flex items-center justify-end gap-2 pt-1">
@@ -1465,7 +1465,7 @@ export default function GoResumeMobileWizard({
                                     updateProjectItem(projId, 'description', structuredProjectResult.formattedDescription);
                                     setStructuredProjectResult(null);
                                   }}
-                                  className="px-3.5 py-1.5 bg-[#4f46e5] text-white text-xs font-bold rounded-lg shadow-xs hover:bg-[#4338ca] active:scale-95 cursor-pointer"
+                                  className="px-3.5 py-1.5 bg-[#FF5400] text-white text-xs font-bold rounded-lg shadow-xs hover:bg-[#e04800] active:scale-95 cursor-pointer"
                                 >
                                   Apply to Project
                                 </WaterButton>
@@ -1483,7 +1483,7 @@ export default function GoResumeMobileWizard({
             <WaterButton
               type="button"
               onClick={addProjectItem}
-              className="w-full h-12 border-2 border-dashed border-indigo-200 text-[#4f46e5] rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-indigo-50 transition-all cursor-pointer shadow-2xs active:scale-98"
+              className="w-full h-12 border-2 border-dashed border-[#FF5400]/35 text-[#FF5400] rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#F9E2E1] transition-all cursor-pointer shadow-2xs active:scale-98"
             >
               <Plus className="w-4 h-4" />
               <span>Add Standout Project</span>
@@ -1502,15 +1502,15 @@ export default function GoResumeMobileWizard({
               {/* Header */}
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-indigo-50 text-[#4f46e5] flex items-center justify-center font-bold text-sm shrink-0 border border-indigo-100 shadow-2xs">
-                    <Award className="w-5 h-5 text-[#4f46e5]" />
+                  <div className="w-9 h-9 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center font-bold text-sm shrink-0 border border-[#FF5400]/25 shadow-2xs">
+                    <Award className="w-5 h-5 text-[#FF5400]" />
                   </div>
                   <div className="min-w-0">
                     <h4 className="text-sm font-bold text-slate-900 truncate">Certifications & Honors</h4>
                     <p className="text-xs text-slate-500 mt-0.5 truncate">Verified credentials highlight specialized skills</p>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-[#4f46e5] border border-indigo-200 shrink-0">
+                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35 shrink-0">
                   {(data.certifications || []).length} added
                 </span>
               </div>
@@ -1533,7 +1533,7 @@ export default function GoResumeMobileWizard({
                     }
                   }}
                   placeholder="e.g. AWS Solutions Architect, PMP..."
-                  className="flex-1 min-w-0 h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4f46e5] shadow-2xs"
+                  className="flex-1 min-w-0 h-12 rounded-[12px] border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] shadow-2xs"
                 />
                 <WaterButton
                   type="button"
@@ -1545,7 +1545,7 @@ export default function GoResumeMobileWizard({
                       setNewCertInput('');
                     }
                   }}
-                  className="h-12 px-4 sm:px-5 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl font-bold text-xs shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
+                  className="h-12 px-4 sm:px-5 bg-[#FF5400] hover:bg-[#e04800] text-white rounded-xl font-bold text-xs shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
                 >
                   Add
                 </WaterButton>
@@ -1556,10 +1556,10 @@ export default function GoResumeMobileWizard({
                 {(data.certifications || []).map((cert, idx) => (
                   <div 
                     key={idx}
-                    className="p-3 bg-white border border-slate-200 hover:border-indigo-200 rounded-xl flex items-center justify-between gap-2 text-xs font-semibold text-slate-800 shadow-2xs transition-all w-full min-w-0"
+                    className="p-3 bg-white border border-slate-200 hover:border-[#FF5400]/35 rounded-xl flex items-center justify-between gap-2 text-xs font-semibold text-slate-800 shadow-2xs transition-all w-full min-w-0"
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <Award className="w-4 h-4 text-[#4f46e5] shrink-0" />
+                      <Award className="w-4 h-4 text-[#FF5400] shrink-0" />
                       <input
                         type="text"
                         value={cert}
@@ -1623,7 +1623,7 @@ export default function GoResumeMobileWizard({
                         className={`w-full p-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-2 transition-all cursor-pointer text-left ${
                           isAdded
                             ? 'bg-emerald-50 text-emerald-800 border-emerald-200 opacity-60 cursor-default'
-                            : 'bg-slate-50/80 hover:bg-indigo-50 text-slate-700 hover:text-[#4f46e5] border-slate-200 hover:border-indigo-200 active:scale-[0.99]'
+                            : 'bg-slate-50/80 hover:bg-[#F9E2E1] text-slate-700 hover:text-[#FF5400] border-slate-200 hover:border-[#FF5400]/35 active:scale-[0.99]'
                         }`}
                       >
                         <span className="truncate flex-1 font-semibold">{cand}</span>
@@ -1632,7 +1632,7 @@ export default function GoResumeMobileWizard({
                             <Check className="w-3.5 h-3.5" /> Added
                           </span>
                         ) : (
-                          <span className="flex items-center gap-1 text-[11px] font-bold text-[#4f46e5] shrink-0">
+                          <span className="flex items-center gap-1 text-[11px] font-bold text-[#FF5400] shrink-0">
                             <Plus className="w-3.5 h-3.5" /> Add
                           </span>
                         )}
@@ -1667,7 +1667,7 @@ export default function GoResumeMobileWizard({
                   }}
                   className={`transition-all duration-200 cursor-pointer ${
                     idx === activeStep 
-                      ? 'w-7 h-2 rounded-full bg-[#4f46e5]' 
+                      ? 'w-7 h-2 rounded-full bg-[#FF5400]' 
                       : st.isCompleted
                         ? 'w-2 h-2 rounded-full bg-emerald-500'
                         : 'w-2 h-2 rounded-full bg-slate-200 hover:bg-slate-300'
@@ -1700,7 +1700,7 @@ export default function GoResumeMobileWizard({
             <WaterButton
               type="button"
               onClick={handleNext}
-              className="flex-1 h-12 bg-[#4f46e5] hover:bg-[#4338ca] active:scale-98 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 h-12 bg-[#FF5400] hover:bg-[#e04800] active:scale-98 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>
                 {activeStep < steps.length - 1 
@@ -1728,7 +1728,7 @@ export default function GoResumeMobileWizard({
             {/* Modal Header */}
             <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 shrink-0">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-indigo-50 text-[#4f46e5] flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center font-bold">
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div>
@@ -1750,7 +1750,7 @@ export default function GoResumeMobileWizard({
               {summaryVariants.map((v) => (
                 <div
                   key={v.id}
-                  className="p-4 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30 transition-all space-y-2.5 shadow-2xs"
+                  className="p-4 rounded-xl border border-slate-200 hover:border-[#FF5400]/50 hover:bg-[#F9E2E1]/30 transition-all space-y-2.5 shadow-2xs"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-900">{v.title}</span>
@@ -1773,7 +1773,7 @@ export default function GoResumeMobileWizard({
                       onChange({ ...data, summary: v.text });
                       setIsSummaryModalOpen(false);
                     }}
-                    className="w-full py-2 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-xl shadow-xs transition-all active:scale-98 flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-2 bg-[#FF5400] hover:bg-[#e04800] text-white text-xs font-bold rounded-xl shadow-xs transition-all active:scale-98 flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>Apply This Summary</span>

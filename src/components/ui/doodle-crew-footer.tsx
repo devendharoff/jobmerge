@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import * as React from "react"
 
@@ -263,12 +263,12 @@ export interface DoodleCrewFooterProps {
 }
 
 const PRESETS = {
-  auto: { background: "var(--color-background, #ffffff)", ink: "var(--color-foreground, #0d0d0d)", accent: "#5538F5" },
-  paper: { background: "#ffffff", ink: "#111827", accent: "#5538F5" },
-  night: { background: "#0e0e10", ink: "#f4f1ea", accent: "#8B5CF6" },
-  riso: { background: "#f4f2ff", ink: "#2433c9", accent: "#5538F5" },
-  sunny: { background: "#ffd94a", ink: "#141414", accent: "#5538F5" },
-  jobmerge: { background: "#F8F7FF", ink: "#111827", accent: "#5538F5" },
+  auto: { background: "var(--color-background, #ffffff)", ink: "var(--color-foreground, #0d0d0d)", accent: "#FF5400" },
+  paper: { background: "#ffffff", ink: "#111827", accent: "#FF5400" },
+  night: { background: "#0e0e10", ink: "#f4f1ea", accent: "#ff8547" },
+  riso: { background: "#f4f2ff", ink: "#2433c9", accent: "#FF5400" },
+  sunny: { background: "#ffd94a", ink: "#141414", accent: "#FF5400" },
+  jobmerge: { background: "#F9E2E1", ink: "#111827", accent: "#FF5400" },
 }
 
 const DEFAULT_CREW: CrewMember[] = [
@@ -294,7 +294,7 @@ const DEFAULT_ACTIONS: FooterAction[] = [
 
 const DEFAULT_DOODLES: DoodleKind[] = ["flame", "sandwich", "star", "flame", "heart", "sandwich", "bolt", "sparkle"]
 
-const ACCENT = { flame: "#5538F5", flameCore: "#C4B5FD", gold: "#7C3AED", heart: "#8B5CF6", bread: "#EDE9FE", crumb: "#F8F7FF", leaf: "#22C55E", beak: "#7C3AED", cap: "#5538F5" }
+const ACCENT = { flame: "#FF5400", flameCore: "#C4B5FD", gold: "#7C3AED", heart: "#ff8547", bread: "#F9E2E1", crumb: "#F9E2E1", leaf: "#22C55E", beak: "#7C3AED", cap: "#FF5400" }
 
 // ---- the crew's drawings --------------------------------------------------------
 type Eye = { x: number; y: number; r: number; pupil: number; max: number }
@@ -1275,7 +1275,7 @@ const CSS =
   ".dcf-svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}" +
   ".dcf-svg text{fill:var(--dcf-ink)}" +
   ".dcf-art{fill:var(--dcf-bg);stroke:var(--dcf-ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}" +
-  ".dcf-art .n{fill:none}.dcf-art .k{fill:var(--dcf-ink)}.dcf-art .a{fill:var(--dcf-accent)}.dcf-art .o{fill:#7C3AED}.dcf-art .r{fill:#5538F5}" +
+  ".dcf-art .n{fill:none}.dcf-art .k{fill:var(--dcf-ink)}.dcf-art .a{fill:var(--dcf-accent)}.dcf-art .o{fill:#7C3AED}.dcf-art .r{fill:#FF5400}" +
   ".dcf-art .thin{stroke-width:1.5}.dcf-art .thick{stroke-width:3.4}" +
   ".dcf-art .dcf-glint{fill:var(--dcf-bg);stroke:none}" +
   ".dcf-art .dcf-shadow{fill:var(--dcf-ink);stroke:none;opacity:.14}" +

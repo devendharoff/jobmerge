@@ -9,7 +9,7 @@ import { ArrowRight, LayoutDashboard, Menu, X } from "lucide-react";
 export const UNIVERSAL_NAV_ITEMS = [
   { href: "/resume", label: "Resume" },
   { href: "/portfolios", label: "Portfolio" },
-  { href: "/rate-me", label: "Rate Me" },
+  { href: "/readme", label: "README" },
   { href: "/auto-apply", label: "AutoPlay" },
 ] as const;
 
@@ -32,12 +32,12 @@ export function UniversalHeader({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/85 backdrop-blur-xl border-b border-slate-200/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 w-full bg-[#EBEAE6]/90 backdrop-blur-xl border-b border-black/10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[76px] flex items-center justify-between gap-4">
         {/* Brand */}
         <Link
           href="/"
-          className="inline-flex items-center gap-2.5 text-[21px] font-extrabold tracking-tight text-slate-900"
+          className="inline-flex items-center gap-2.5 text-[21px] font-extrabold tracking-tight text-black"
         >
           <img
             src="/jobmerge-icon.svg"
@@ -47,10 +47,10 @@ export function UniversalHeader({
           <span>JobMerge</span>
         </Link>
 
-        {/* Desktop Universal Navigation */}
+        {/* Desktop Universal Navigation — two26 pill style */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600"
+          className="hidden md:flex items-center gap-2 text-[13.5px] font-semibold"
         >
           {UNIVERSAL_NAV_ITEMS.map((item) => {
             const active = pathname === item.href;
@@ -58,16 +58,13 @@ export function UniversalHeader({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative py-1.5 transition-colors ${
+                className={`px-4 py-1.5 rounded-full border transition-all duration-200 ${
                   active
-                    ? "text-[#4f46e5] font-bold"
-                    : "text-slate-600 hover:text-[#4f46e5]"
+                    ? "bg-[#FF5400] border-[#FF5400] text-white shadow-sm"
+                    : "bg-white border-black/10 text-black hover:bg-[#FF5400] hover:border-[#FF5400] hover:text-white"
                 }`}
               >
                 {item.label}
-                {active && (
-                  <span className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#4f46e5]" />
-                )}
               </Link>
             );
           })}
@@ -80,20 +77,24 @@ export function UniversalHeader({
               <button
                 type="button"
                 onClick={onDashboardClick}
-                className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-500/25 transition-all cursor-pointer"
+                className="group inline-flex items-center gap-2 pl-4 pr-2 py-1.5 rounded-full bg-black hover:bg-[#FF5400] text-white text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer"
               >
                 <LayoutDashboard className="w-4 h-4" />
                 <span>Dashboard</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span className="w-7 h-7 rounded-full bg-[#FF5400] group-hover:bg-black text-white flex items-center justify-center transition-colors">
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </span>
               </button>
             ) : (
               <Link
                 href="/?tab=Dashboard"
-                className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-500/25 transition-all"
+                className="group inline-flex items-center gap-2 pl-4 pr-2 py-1.5 rounded-full bg-black hover:bg-[#FF5400] text-white text-xs sm:text-sm font-semibold transition-all duration-200"
               >
                 <LayoutDashboard className="w-4 h-4" />
                 <span>Dashboard</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span className="w-7 h-7 rounded-full bg-[#FF5400] group-hover:bg-black text-white flex items-center justify-center transition-colors">
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </span>
               </Link>
             )
           ) : (
@@ -102,14 +103,14 @@ export function UniversalHeader({
                 <button
                   type="button"
                   onClick={onSignInClick}
-                  className="hidden sm:inline-flex items-center px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-[#4f46e5] hover:bg-indigo-50/60 transition-colors cursor-pointer"
+                  className="hidden sm:inline-flex items-center px-4 py-2 rounded-full bg-white/80 hover:bg-white border border-black/10 text-sm font-semibold text-black hover:text-[#FF5400] transition-colors cursor-pointer"
                 >
                   Sign in
                 </button>
               ) : (
                 <Link
                   href="/?auth=signin"
-                  className="hidden sm:inline-flex items-center px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-[#4f46e5] hover:bg-indigo-50/60 transition-colors"
+                  className="hidden sm:inline-flex items-center px-4 py-2 rounded-full bg-white/80 hover:bg-white border border-black/10 text-sm font-semibold text-black hover:text-[#FF5400] transition-colors"
                 >
                   Sign in
                 </Link>
@@ -119,18 +120,22 @@ export function UniversalHeader({
                 <button
                   type="button"
                   onClick={onSignUpClick}
-                  className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-500/25 transition-all cursor-pointer"
+                  className="group inline-flex items-center gap-2 pl-4 pr-2 py-1.5 rounded-full bg-black hover:bg-[#FF5400] text-white text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer"
                 >
                   <span>Get Started Free</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span className="w-7 h-7 rounded-full bg-[#FF5400] group-hover:bg-black text-white flex items-center justify-center transition-colors">
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
                 </button>
               ) : (
                 <Link
                   href="/?auth=signup"
-                  className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-500/25 transition-all"
+                  className="group inline-flex items-center gap-2 pl-4 pr-2 py-1.5 rounded-full bg-black hover:bg-[#FF5400] text-white text-xs sm:text-sm font-semibold transition-all duration-200"
                 >
                   <span>Get Started Free</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span className="w-7 h-7 rounded-full bg-[#FF5400] group-hover:bg-black text-white flex items-center justify-center transition-colors">
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
                 </Link>
               )}
             </>
@@ -141,7 +146,7 @@ export function UniversalHeader({
             type="button"
             aria-label="Toggle Menu"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 bg-white text-slate-700 hover:text-slate-900 cursor-pointer"
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border-2 border-[#FF5400] bg-[#F9E2E1] text-black cursor-pointer"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -150,7 +155,7 @@ export function UniversalHeader({
 
       {/* Mobile Dropdown Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-200/80 bg-white px-4 py-3 space-y-1 shadow-lg">
+        <div className="md:hidden border-t border-[#FF5400]/20 bg-[#F9E2E1] px-4 py-3 space-y-2 shadow-lg">
           {UNIVERSAL_NAV_ITEMS.map((item) => {
             const active = pathname === item.href;
             return (
@@ -158,10 +163,10 @@ export function UniversalHeader({
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`block px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                className={`block px-4 py-2.5 rounded-full text-sm font-semibold transition-colors ${
                   active
-                    ? "bg-indigo-50 text-[#4f46e5]"
-                    : "text-slate-700 hover:bg-slate-50 hover:text-[#4f46e5]"
+                    ? "bg-[#FF5400] text-white"
+                    : "bg-white text-black hover:bg-[#FF5400] hover:text-white"
                 }`}
               >
                 {item.label}
@@ -172,7 +177,7 @@ export function UniversalHeader({
             <Link
               href="/?auth=signin"
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="block px-4 py-2.5 rounded-full bg-white text-sm font-semibold text-black hover:bg-[#FF5400] hover:text-white"
             >
               Sign in
             </Link>

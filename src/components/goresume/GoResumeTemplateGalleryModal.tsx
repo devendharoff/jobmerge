@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+﻿import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Search, X, Check, ArrowRight, Sparkles, Users, Award, 
   CheckCircle2, ShieldCheck, Flame, SlidersHorizontal, Eye,
@@ -130,7 +130,7 @@ export default function GoResumeTemplateGalleryModal({
               <WaterButton 
                 onClick={() => setIsSearchOpenMobile(!isSearchOpenMobile)}
                 className={`p-2 rounded-full transition-all cursor-pointer ${
-                  isSearchOpenMobile ? 'bg-indigo-50 text-[#4f46e5]' : 'text-slate-700 hover:bg-slate-100'
+                  isSearchOpenMobile ? 'bg-[#F9E2E1] text-[#FF5400]' : 'text-slate-700 hover:bg-slate-100'
                 }`}
                 title="Search templates"
                 aria-label="Search templates"
@@ -149,7 +149,7 @@ export default function GoResumeTemplateGalleryModal({
                 placeholder="Search templates (e.g. Auckland, Genet)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#4f46e5] focus:border-transparent transition-all"
+                className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FF5400] focus:border-transparent transition-all"
               />
               {searchQuery && (
                 <WaterButton 
@@ -182,7 +182,7 @@ export default function GoResumeTemplateGalleryModal({
                 placeholder="Search template name..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#4f46e5]"
+                className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FF5400]"
               />
               {searchQuery && (
                 <WaterButton 
@@ -264,7 +264,7 @@ export default function GoResumeTemplateGalleryModal({
               </p>
               <WaterButton
                 onClick={() => { setSearchQuery(''); setAtsOnly(false); setActiveCategory('All'); }}
-                className="px-4 py-2 bg-white border border-slate-200 text-xs font-bold text-[#4f46e5] rounded-xl hover:bg-slate-50 shadow-xs cursor-pointer"
+                className="px-4 py-2 bg-white border border-slate-200 text-xs font-bold text-[#FF5400] rounded-xl hover:bg-slate-50 shadow-xs cursor-pointer"
               >
                 Reset Filters
               </WaterButton>
@@ -284,7 +284,7 @@ export default function GoResumeTemplateGalleryModal({
                     onDoubleClick={() => handleApply(tpl)}
                     className={`group bg-white rounded-xl sm:rounded-2xl border transition-all duration-150 overflow-hidden flex flex-col cursor-pointer p-2 w-full min-w-0 max-w-full ${
                       isSelected 
-                        ? 'border-[#4f46e5] ring-2 ring-[#4f46e5]/25 shadow-md' 
+                        ? 'border-[#FF5400] ring-2 ring-[#FF5400]/25 shadow-md' 
                         : 'border-slate-200/90 hover:border-slate-300 shadow-2xs hover:shadow-xs'
                     }`}
                   >
@@ -309,7 +309,7 @@ export default function GoResumeTemplateGalleryModal({
                                 <div class="h-1 w-3/4 bg-slate-300 rounded-xs"></div>
                                 <div class="h-1 w-full bg-slate-200 rounded-xs"></div>
                                 <div class="my-1 border-t border-slate-200"></div>
-                                <div class="h-1.5 w-1/3 bg-[#4f46e5] rounded-xs"></div>
+                                <div class="h-1.5 w-1/3 bg-[#FF5400] rounded-xs"></div>
                                 <div class="h-1 w-full bg-slate-200 rounded-xs"></div>
                                 <div class="h-1 w-5/6 bg-slate-200 rounded-xs"></div>
                                 <div class="h-1 w-4/5 bg-slate-200 rounded-xs"></div>
@@ -342,7 +342,7 @@ export default function GoResumeTemplateGalleryModal({
                         <div 
                           className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
                             isSelected 
-                              ? 'border-[#4f46e5] bg-[#4f46e5]' 
+                              ? 'border-[#FF5400] bg-[#FF5400]' 
                               : 'border-slate-300 bg-white group-hover:border-slate-400'
                           }`}
                         >
@@ -380,7 +380,7 @@ export default function GoResumeTemplateGalleryModal({
           {/* Confirm & Proceed Button */}
           <WaterButton
             onClick={handleConfirm}
-            className="px-4 py-2.5 sm:px-6 sm:py-3 bg-[#4f46e5] hover:bg-[#4338ca] active:scale-95 text-white font-semibold text-xs sm:text-base rounded-xl shadow-md transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer"
+            className="px-4 py-2.5 sm:px-6 sm:py-3 bg-[#FF5400] hover:bg-[#e04800] active:scale-95 text-white font-semibold text-xs sm:text-base rounded-xl shadow-md transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer"
           >
             <span>Confirm & Proceed</span>
             <ArrowRight className="w-4 h-4 stroke-[2.5]" />

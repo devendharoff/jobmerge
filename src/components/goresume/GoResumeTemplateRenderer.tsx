@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Mail, Phone, MapPin, Globe, Linkedin, Github, Plus, Trash2, X } from 'lucide-react';
 import { GoResumeTemplate } from '../../data/goresumeTemplates';
 
@@ -182,7 +182,7 @@ export default function GoResumeTemplateRenderer({
         contentEditable suppressContentEditableWarning spellCheck={false}
         onBlur={(e) => { const t = e.currentTarget.textContent?.trim() || ''; if (t !== value) onSave(t); }}
         onKeyDown={(e) => { if (e.key === 'Enter' && as !== 'p') { e.preventDefault(); (e.target as HTMLElement).blur(); } }}
-        className={`outline-none hover:bg-slate-100 focus:bg-indigo-50 focus:ring-1 focus:ring-indigo-500 rounded px-0.5 cursor-text ${className}`}
+        className={`outline-none hover:bg-slate-100 focus:bg-[#F9E2E1] focus:ring-1 focus:ring-[#FF5400] rounded px-0.5 cursor-text ${className}`}
         style={style}
       >
         {value || placeholder}

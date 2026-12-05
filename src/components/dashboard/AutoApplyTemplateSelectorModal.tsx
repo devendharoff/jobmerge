@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { 
   X, Check, ShieldCheck, Sparkles, CheckCircle2, ChevronRight, 
   Eye, Sliders, Palette, Type, AlertCircle, FileText
@@ -90,7 +90,7 @@ export default function AutoApplyTemplateSelectorModal({
               <h2 className="text-lg font-black text-slate-900 tracking-tight">
                 Select Auto-Apply ATS Resume Style
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-100 text-indigo-700">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#F9E2E1] text-[#FF5400]">
                 Core 6 ATS Pack
               </span>
             </div>
@@ -111,9 +111,9 @@ export default function AutoApplyTemplateSelectorModal({
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           
           {/* Top Banner Notice */}
-          <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200/80 flex items-start gap-3">
-            <Sparkles className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
-            <div className="text-xs text-indigo-900 leading-relaxed">
+          <div className="p-4 rounded-2xl bg-[#F9E2E1] border border-[#FF5400]/35/80 flex items-start gap-3">
+            <Sparkles className="w-5 h-5 text-[#FF5400] shrink-0 mt-0.5" />
+            <div className="text-xs text-black leading-relaxed">
               <span className="font-bold">How JobMerge Auto-Apply Works:</span> Your chosen template defines the professional typography, spacing, and layout signature. When auto-applying, JobMerge automatically aligns your verified skills, adapts your summary, and emphasizes role-specific terminology for each opening—guaranteeing 100% ATS readability.
             </div>
           </div>
@@ -129,7 +129,7 @@ export default function AutoApplyTemplateSelectorModal({
                   onClick={() => setSelectedTemplateId(tmpl.id)}
                   className={`group relative rounded-2xl border-2 p-4 transition-all cursor-pointer flex flex-col justify-between ${
                     isSelected
-                      ? 'border-[#4f46e5] bg-indigo-50/40 ring-2 ring-[#4f46e5]/20 shadow-md'
+                      ? 'border-[#FF5400] bg-[#F9E2E1]/40 ring-2 ring-[#FF5400]/20 shadow-md'
                       : 'border-slate-200 hover:border-slate-300 bg-white hover:shadow-md'
                   }`}
                 >
@@ -143,7 +143,7 @@ export default function AutoApplyTemplateSelectorModal({
                         <ShieldCheck className="w-3 h-3" /> 100% ATS
                       </span>
                       <div className={`w-5 h-5 rounded-full flex items-center justify-center border transition-all ${
-                        isSelected ? 'bg-[#4f46e5] border-[#4f46e5] text-white' : 'border-slate-300 bg-white'
+                        isSelected ? 'bg-[#FF5400] border-[#FF5400] text-white' : 'border-slate-300 bg-white'
                       }`}>
                         {isSelected && <Check className="w-3 h-3" />}
                       </div>
@@ -177,7 +177,7 @@ export default function AutoApplyTemplateSelectorModal({
                       <h3 className="text-sm font-black text-slate-900">{tmpl.name}</h3>
                       <span className="text-[10px] font-semibold text-slate-400">Single Column</span>
                     </div>
-                    <p className="text-xs font-bold text-[#4f46e5]">{tmpl.tagline}</p>
+                    <p className="text-xs font-bold text-[#FF5400]">{tmpl.tagline}</p>
                     <p className="text-[11px] text-slate-500 leading-snug line-clamp-2 mt-1">{tmpl.description}</p>
                   </div>
 
@@ -202,7 +202,7 @@ export default function AutoApplyTemplateSelectorModal({
           {/* Accent Color & Typography Selection */}
           <div className="p-5 rounded-2xl border border-slate-200 bg-slate-50/80 space-y-4">
             <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-2">
-              <Palette className="w-4 h-4 text-indigo-600" />
+              <Palette className="w-4 h-4 text-[#FF5400]" />
               <span>Accent Color & Typography</span>
             </h4>
 
@@ -248,7 +248,7 @@ export default function AutoApplyTemplateSelectorModal({
                       onClick={() => setSelectedFont(f.id as any)}
                       className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all ${
                         selectedFont === f.id
-                          ? 'bg-[#4f46e5] text-white border-[#4f46e5]'
+                          ? 'bg-[#FF5400] text-white border-[#FF5400]'
                           : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
                       }`}
                     >
@@ -277,7 +277,7 @@ export default function AutoApplyTemplateSelectorModal({
             </WaterButton>
             <WaterButton
               onClick={handleSave}
-              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-md hover:shadow-lg transition-all flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl bg-[#FF5400] hover:bg-black text-white text-xs font-black shadow-md hover:shadow-lg transition-all flex items-center gap-2"
             >
               {showSavedToast ? (
                 <>
@@ -363,7 +363,7 @@ export default function AutoApplyTemplateSelectorModal({
                   setSelectedTemplateId(previewTemplate.id);
                   setPreviewTemplate(null);
                 }}
-                className="px-4 py-2 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold rounded-xl transition-all"
+                className="px-4 py-2 bg-[#FF5400] hover:bg-[#e04800] text-white text-xs font-bold rounded-xl transition-all"
               >
                 Select {previewTemplate.name}
               </WaterButton>

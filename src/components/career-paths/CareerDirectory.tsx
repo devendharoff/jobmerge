@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import { Career } from '../../types/careerPaths';
 import { CAREER_ROADMAPS } from '../../data/careerRoadmaps';
 import { getCareerIcon } from './CareerIcons';
@@ -45,7 +45,7 @@ export function CareerDirectory({ selectedCareerId, onSelectCareer, className = 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search careers..."
-            className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-gray-200 rounded-xl text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 transition-all"
+            className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-gray-200 rounded-xl text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF5400] focus:bg-white focus:ring-2 focus:ring-[#FF5400]/10 transition-all"
             id="search-careers-sidebar"
           />
           {searchQuery && (
@@ -79,8 +79,8 @@ export function CareerDirectory({ selectedCareerId, onSelectCareer, className = 
                   onClick={() => onSelectCareer(career.id)}
                   className={`group relative p-3 rounded-xl border transition-all duration-150 cursor-pointer text-left flex flex-col justify-between ${
                     isSelected
-                      ? 'border-indigo-600 bg-indigo-50/30 ring-2 ring-indigo-600/10 shadow-2xs'
-                      : 'border-gray-200/90 bg-white hover:border-indigo-300 hover:shadow-2xs'
+                      ? 'border-[#FF5400] bg-[#F9E2E1]/30 ring-2 ring-indigo-600/10 shadow-2xs'
+                      : 'border-gray-200/90 bg-white hover:border-[#FF5400]/50 hover:shadow-2xs'
                   }`}
                   id={`career-card-${career.id}`}
                 >
@@ -88,21 +88,21 @@ export function CareerDirectory({ selectedCareerId, onSelectCareer, className = 
                     <div className="flex items-center justify-between">
                       <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
                         isSelected 
-                          ? 'bg-indigo-600 text-white' 
-                          : 'bg-indigo-50 text-[#4f46e5] group-hover:bg-indigo-600 group-hover:text-white'
+                          ? 'bg-[#FF5400] text-white' 
+                          : 'bg-[#F9E2E1] text-[#FF5400] group-hover:bg-[#FF5400] group-hover:text-white'
                       }`}>
                         <CareerIcon className="w-4 h-4" />
                       </div>
                       <ArrowRight className={`w-3.5 h-3.5 transition-transform ${
                         isSelected 
-                          ? 'text-indigo-600 translate-x-0.5' 
-                          : 'text-slate-300 group-hover:text-indigo-600 group-hover:translate-x-0.5'
+                          ? 'text-[#FF5400] translate-x-0.5' 
+                          : 'text-slate-300 group-hover:text-[#FF5400] group-hover:translate-x-0.5'
                       }`} />
                     </div>
 
                     <div>
                       <h3 className={`text-xs font-black leading-snug font-display line-clamp-1 ${
-                        isSelected ? 'text-indigo-900' : 'text-slate-900 group-hover:text-indigo-600'
+                        isSelected ? 'text-black' : 'text-slate-900 group-hover:text-[#FF5400]'
                       }`}>
                         {career.title}
                       </h3>

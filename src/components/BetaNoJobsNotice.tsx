@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Sparkles, Zap, Globe, ArrowRight, ShieldCheck, CheckCircle2, BookmarkCheck, FileText } from 'lucide-react';
 
 interface BetaNoJobsNoticeProps {
@@ -10,12 +10,12 @@ export default function BetaNoJobsNotice({ onNavigateToAutoApply, onNavigateToRe
   return (
     <div className="space-y-8 animate-fade-in text-left max-w-5xl mx-auto py-4">
       {/* Hero Beta Launch Card */}
-      <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-8 shadow-2xl border border-indigo-500/20 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-8 shadow-2xl border border-[#FF5400]/20 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#F9E2E1]0/10 rounded-full blur-3xl pointer-events-none" />
         
         <div className="relative z-10 space-y-6">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="px-3.5 py-1 bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-black uppercase tracking-wider rounded-full flex items-center gap-2">
+            <span className="px-3.5 py-1 bg-[#F9E2E1]0/20 border border-[#FF5400]/70/30 text-[#ffb399] text-xs font-black uppercase tracking-wider rounded-full flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               Initial Beta Product Phase
             </span>
@@ -36,7 +36,7 @@ export default function BetaNoJobsNotice({ onNavigateToAutoApply, onNavigateToRe
           {/* Key Value Pill Highlights */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
             <div className="bg-white/5 border border-white/10 rounded-2xl p-3.5 flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-300 shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#F9E2E1]0/20 flex items-center justify-center text-[#ffb399] shrink-0">
                 <Globe className="w-5 h-5" />
               </div>
               <div>
@@ -56,7 +56,7 @@ export default function BetaNoJobsNotice({ onNavigateToAutoApply, onNavigateToRe
             </div>
 
             <div className="bg-white/5 border border-white/10 rounded-2xl p-3.5 flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-300 shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#F9E2E1]0/20 flex items-center justify-center text-purple-300 shrink-0">
                 <Zap className="w-5 h-5" />
               </div>
               <div>
@@ -73,17 +73,17 @@ export default function BetaNoJobsNotice({ onNavigateToAutoApply, onNavigateToRe
         {/* Flagship Product 1: Auto Apply Bot */}
         <div 
           onClick={onNavigateToAutoApply}
-          className="bg-white p-7 rounded-3xl border border-gray-200 shadow-md hover:shadow-xl transition-all cursor-pointer group space-y-5 flex flex-col justify-between hover:border-indigo-300 relative overflow-hidden"
+          className="bg-white p-7 rounded-3xl border border-gray-200 shadow-md hover:shadow-xl transition-all cursor-pointer group space-y-5 flex flex-col justify-between hover:border-[#FF5400]/50 relative overflow-hidden"
         >
-          <div className="absolute top-0 right-0 translate-x-4 -translate-y-4 w-32 h-32 bg-indigo-50 rounded-full group-hover:scale-150 transition-transform pointer-events-none" />
+          <div className="absolute top-0 right-0 translate-x-4 -translate-y-4 w-32 h-32 bg-[#F9E2E1] rounded-full group-hover:scale-150 transition-transform pointer-events-none" />
           
           <div className="space-y-3 relative z-10">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[#4f46e5]">
+            <div className="w-12 h-12 rounded-2xl bg-[#F9E2E1] border border-[#FF5400]/25 flex items-center justify-center text-[#FF5400]">
               <Sparkles className="w-6 h-6" />
             </div>
             <div>
-              <span className="text-[10px] font-black text-[#4f46e5] uppercase tracking-wider">Flagship Product #1</span>
-              <h2 className="text-xl font-extrabold text-gray-900 font-display group-hover:text-[#4f46e5] transition-colors mt-0.5">
+              <span className="text-[10px] font-black text-[#FF5400] uppercase tracking-wider">Flagship Product #1</span>
+              <h2 className="text-xl font-extrabold text-gray-900 font-display group-hover:text-[#FF5400] transition-colors mt-0.5">
                 Auto Apply Bot Extension
               </h2>
             </div>
@@ -99,7 +99,7 @@ export default function BetaNoJobsNotice({ onNavigateToAutoApply, onNavigateToRe
 
           <div className="pt-4 border-t border-gray-100 flex items-center justify-between relative z-10">
             <span className="text-xs font-black text-gray-900">Launch Auto Apply Hub</span>
-            <div className="w-9 h-9 rounded-xl bg-[#4f46e5] text-white flex items-center justify-center group-hover:translate-x-1 transition-transform shadow-md">
+            <div className="w-9 h-9 rounded-xl bg-[#FF5400] text-white flex items-center justify-center group-hover:translate-x-1 transition-transform shadow-md">
               <ArrowRight className="w-4 h-4" />
             </div>
           </div>

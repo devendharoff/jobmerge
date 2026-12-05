@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { X, Check, Sparkles } from 'lucide-react';
 import { WaterButton } from './ui/WaterButton';
 import { loadRazorpay } from '../utils/razorpay';
@@ -27,7 +27,7 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
       <div className="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 border border-gray-200/80 shadow-2xl space-y-6 relative overflow-hidden my-8">
         
         {/* Background design glow */}
-        <div className="absolute -top-20 -right-20 w-60 h-60 bg-gradient-to-br from-[#4f46e5]/20 via-purple-500/15 to-pink-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-20 -right-20 w-60 h-60 bg-gradient-to-br from-[#FF5400]/20 via-purple-500/15 to-pink-500/10 rounded-full blur-3xl pointer-events-none" />
         
         {/* Close Button (Hidden during onboarding) */}
         {!isOnboarding && (
@@ -43,7 +43,7 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
 
         {/* Modal Header */}
         <div className="text-center space-y-2 max-w-lg mx-auto pt-2">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-indigo-50 text-[#4f46e5] text-xs font-black uppercase tracking-wider border border-indigo-100">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#F9E2E1] text-[#FF5400] text-xs font-black uppercase tracking-wider border border-[#FF5400]/25">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Early Access Phase • Plans Reveal Soon</span>
           </div>
@@ -118,8 +118,8 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
           </div>
 
           {/* 2. Job Hunter Pro (Highlighted) */}
-          <div className="bg-white border-2 border-[#4f46e5] rounded-3xl p-6 flex flex-col justify-between space-y-6 relative shadow-xl shadow-indigo-500/10 scale-102 z-10">
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-gradient-to-r from-[#4f46e5] to-indigo-600 text-white text-[9px] font-black uppercase tracking-wider rounded-full shadow-sm">
+          <div className="bg-white border-2 border-[#FF5400] rounded-3xl p-6 flex flex-col justify-between space-y-6 relative shadow-xl shadow-[#FF5400]/10 scale-102 z-10">
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-gradient-to-r from-[#FF5400] to-[#e04800] text-white text-[9px] font-black uppercase tracking-wider rounded-full shadow-sm">
               🔥 Most Anticipated
             </div>
 
@@ -127,7 +127,7 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
               <div className="flex justify-between items-start">
                 <div>
                   <h3 className="text-lg font-black text-gray-900 font-display">Job Hunter Pro</h3>
-                  <p className="text-[11px] font-bold text-[#4f46e5] mt-0.5">Accelerate your search 10x</p>
+                  <p className="text-[11px] font-bold text-[#FF5400] mt-0.5">Accelerate your search 10x</p>
                 </div>
                 <span className="px-2.5 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 text-[9px] font-black uppercase rounded-full">
                   Revealing Soon
@@ -138,28 +138,28 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
                 <span className="text-2xl font-black text-gray-900 font-display">
                   Revealing Soon
                 </span>
-                <span className="text-xs font-bold text-indigo-600 font-black">• Launch Perks</span>
+                <span className="text-xs font-bold text-[#FF5400] font-black">• Launch Perks</span>
               </div>
 
               <div className="space-y-2.5 pt-3 border-t border-gray-100 text-xs font-bold text-gray-800">
                 <div className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[#4f46e5] shrink-0 stroke-[3]" />
+                  <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
                   <span>📄 <strong>Unlimited Resumes with all templates</strong></span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[#4f46e5] shrink-0 stroke-[3]" />
+                  <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
                   <span>🤖 <strong>Full ATS Score Checkers</strong> & Optimizer</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[#4f46e5] shrink-0 stroke-[3]" />
+                  <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
                   <span>🚀 <strong>Multi-Portal Auto-Applying</strong></span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[#4f46e5] shrink-0 stroke-[3]" />
+                  <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
                   <span>⚡ Priority Recruiter & Salary Insights</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[#4f46e5] shrink-0 stroke-[3]" />
+                  <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
                   <span>🎯 Direct Referral Alerts</span>
                 </div>
               </div>
@@ -170,8 +170,8 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
               onClick={() => handleCheckout('Pro')}
               className={`w-full py-3 rounded-xl text-xs font-black transition-all cursor-pointer text-center active:scale-98 ${
                 currentPlan === 'Pro'
-                  ? 'bg-indigo-700 text-white shadow-md'
-                  : 'bg-[#4f46e5] hover:bg-[#3f37c9] text-white shadow-md shadow-[#4f46e5]/20'
+                  ? 'bg-black text-white shadow-md'
+                  : 'bg-[#FF5400] hover:bg-[#e04800] text-white shadow-md shadow-[#FF5400]/20'
               }`}
             >
               {currentPlan === 'Pro' ? '✓ Selected Job Hunter Pro' : 'Enjoy Pro Early Access'}
@@ -186,7 +186,7 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
                   <h3 className="text-lg font-black text-gray-900 font-display">Career Accelerator</h3>
                   <p className="text-[11px] font-bold text-gray-400 mt-0.5">Full-suite VIP career support</p>
                 </div>
-                <span className="px-2.5 py-0.5 bg-purple-50 text-purple-700 border border-purple-200 text-[9px] font-black uppercase rounded-full font-extrabold">
+                <span className="px-2.5 py-0.5 bg-[#F9E2E1] text-black border border-[#FF5400]/35 text-[9px] font-black uppercase rounded-full font-extrabold">
                   VIP Suite
                 </span>
               </div>
@@ -195,28 +195,28 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
                 <span className="text-2xl font-black text-gray-900 font-display">
                   Revealing Soon
                 </span>
-                <span className="text-xs font-bold text-purple-600 font-black">• VIP Perks</span>
+                <span className="text-xs font-bold text-[#FF5400] font-black">• VIP Perks</span>
               </div>
 
               <div className="space-y-2.5 pt-3 border-t border-gray-200/80 text-xs font-bold text-gray-700">
                 <div className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-purple-600 shrink-0 stroke-[3]" />
+                  <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
                   <span>♾️ <strong>Unlimited Auto-Apply & Scans</strong></span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-purple-600 shrink-0 stroke-[3]" />
+                  <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
                   <span>📊 <strong>AI-Enabled Custom Reports</strong></span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-purple-600 shrink-0 stroke-[3]" />
+                  <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
                   <span>🎙️ <strong>1-on-1 AI Mock Interview Practice</strong></span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-purple-600 shrink-0 stroke-[3]" />
+                  <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
                   <span>👨‍💼 <strong>Senior Recruiter Human Resume Review</strong></span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-purple-600 shrink-0 stroke-[3]" />
+                  <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
                   <span>💬 24/7 Priority Support & Setup Guidance</span>
                 </div>
               </div>

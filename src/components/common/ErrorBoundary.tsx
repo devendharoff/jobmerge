@@ -1,4 +1,4 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+﻿import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, LayoutDashboard } from 'lucide-react';
 import { WaterButton } from '../ui/WaterButton';
 
@@ -85,7 +85,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <WaterButton
               type="button"
               onClick={this.handleReset}
-              className="px-4 py-2.5 bg-[#4f46e5] hover:bg-[#3f37c9] text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+              className="px-4 py-2.5 bg-[#FF5400] hover:bg-[#e04800] text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Retry Section</span>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import { 
   ShieldCheck, Sparkles, Upload, FileText, CheckCircle2, AlertTriangle, AlertCircle, 
   ArrowRight, RefreshCw, X, Copy, Check, Info, LayoutGrid, FileCheck, Layers, 
@@ -207,8 +207,8 @@ export default function ResumeScoreChecker({
       {/* Top Banner Header */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1.5 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-150 text-[10px] font-black uppercase text-indigo-700 tracking-wider">
-            <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F9E2E1] border border-indigo-150 text-[10px] font-black uppercase text-[#FF5400] tracking-wider">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#FF5400]" />
             <span>Verifiable 100-Point ATS Algorithm</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-display">
@@ -248,7 +248,7 @@ export default function ResumeScoreChecker({
                 } catch (e) {}
                 onNavigateToResumeStudio();
               }}
-              className="px-4 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-2xl text-xs font-black shadow-xs transition-all cursor-pointer flex items-center gap-2 active:scale-98"
+              className="px-4 py-2.5 bg-gradient-to-r from-purple-600 to-[#e04800] hover:from-purple-500 hover:to-indigo-500 text-white rounded-2xl text-xs font-black shadow-xs transition-all cursor-pointer flex items-center gap-2 active:scale-98"
             >
               <Sparkles className="w-4 h-4 text-amber-300" />
               <span>Tailor Resume for this Job</span>
@@ -260,7 +260,7 @@ export default function ResumeScoreChecker({
             <WaterButton
               type="button"
               onClick={onNavigateToResumeStudio}
-              className="px-5 py-2.5 bg-[#4f46e5] hover:bg-[#3f37c9] text-white rounded-2xl text-xs font-black shadow-xs transition-all cursor-pointer flex items-center gap-2 active:scale-98"
+              className="px-5 py-2.5 bg-[#FF5400] hover:bg-[#e04800] text-white rounded-2xl text-xs font-black shadow-xs transition-all cursor-pointer flex items-center gap-2 active:scale-98"
             >
               <Zap className="w-4 h-4 text-amber-300" />
               <span>Open in Resume Studio</span>
@@ -331,10 +331,10 @@ export default function ResumeScoreChecker({
                     onClick={() => fileInputRef.current?.click()}
                     className={`border-2 border-dashed rounded-3xl p-8 text-center transition-all cursor-pointer flex flex-col items-center justify-center space-y-3 ${
                       isDragging 
-                        ? 'border-indigo-500 bg-indigo-50/50 scale-[1.01]' 
+                        ? 'border-[#FF5400] bg-[#F9E2E1]/50 scale-[1.01]' 
                         : selectedFile 
                         ? 'border-emerald-300 bg-emerald-50/30' 
-                        : 'border-gray-200 hover:border-indigo-400 hover:bg-slate-50/50'
+                        : 'border-gray-200 hover:border-[#FF5400]/70 hover:bg-slate-50/50'
                     }`}
                   >
                     <input
@@ -345,13 +345,13 @@ export default function ResumeScoreChecker({
                       className="hidden"
                     />
 
-                    <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shadow-xs">
+                    <div className="w-14 h-14 rounded-2xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center shadow-xs">
                       {isExtractingText ? (
-                        <RefreshCw className="w-6 h-6 animate-spin text-indigo-600" />
+                        <RefreshCw className="w-6 h-6 animate-spin text-[#FF5400]" />
                       ) : selectedFile ? (
                         <FileCheck className="w-7 h-7 text-emerald-600" />
                       ) : (
-                        <Upload className="w-7 h-7 text-indigo-600" />
+                        <Upload className="w-7 h-7 text-[#FF5400]" />
                       )}
                     </div>
 
@@ -407,7 +407,7 @@ export default function ResumeScoreChecker({
                     value={resumeText}
                     onChange={(e) => setResumeText(e.target.value)}
                     placeholder="Paste the full text of your resume here (Summary, Work Experience, Skills, Education)..."
-                    className="w-full bg-slate-50/50 border border-gray-200 rounded-2xl p-4 text-xs font-mono leading-relaxed focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
+                    className="w-full bg-slate-50/50 border border-gray-200 rounded-2xl p-4 text-xs font-mono leading-relaxed focus:outline-none focus:ring-1 focus:ring-[#FF5400] resize-none"
                   />
                   <div className="flex justify-between items-center text-[10px] text-gray-400 font-semibold px-1">
                     <span>{resumeText.split(/\s+/).filter(Boolean).length} words • {resumeText.length} characters</span>
@@ -432,7 +432,7 @@ export default function ResumeScoreChecker({
                   className="w-full p-4 flex items-center justify-between text-left cursor-pointer hover:bg-slate-100/60 transition-colors"
                 >
                   <div className="flex items-center gap-2.5">
-                    <Target className="w-4 h-4 text-indigo-600" />
+                    <Target className="w-4 h-4 text-[#FF5400]" />
                     <div>
                       <span className="font-extrabold text-slate-800 text-xs">Match Against Specific Job (Optional)</span>
                       <p className="text-[10px] text-gray-500 font-medium">Calculate exact 100-point job match compatibility</p>
@@ -445,7 +445,7 @@ export default function ResumeScoreChecker({
                   <div className="p-4 pt-1 space-y-3 border-t border-gray-200 bg-white">
                     {availableJobs && availableJobs.length > 0 && (
                       <div>
-                        <label className="text-[10px] font-black uppercase text-indigo-600 tracking-wider block mb-1">
+                        <label className="text-[10px] font-black uppercase text-[#FF5400] tracking-wider block mb-1">
                           Select from Available JobMerge Roles
                         </label>
                         <select
@@ -460,7 +460,7 @@ export default function ResumeScoreChecker({
                               setJobDescription(foundJob.description || (foundJob.requirements ? foundJob.requirements.join('\n') : ''));
                             }
                           }}
-                          className="w-full px-3 py-2 bg-indigo-50/40 border border-indigo-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+                          className="w-full px-3 py-2 bg-[#F9E2E1]/40 border border-[#FF5400]/35 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#FF5400] cursor-pointer"
                         >
                           <option value="">-- Choose an active job posting, or paste below --</option>
                           {availableJobs.map(j => (
@@ -478,7 +478,7 @@ export default function ResumeScoreChecker({
                           value={targetRole}
                           onChange={(e) => setTargetRole(e.target.value)}
                           placeholder="e.g. Senior Frontend Engineer"
-                          className="w-full px-3 py-2 bg-slate-50 border border-gray-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                          className="w-full px-3 py-2 bg-slate-50 border border-gray-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-[#FF5400]"
                         />
                       </div>
                       <div>
@@ -488,7 +488,7 @@ export default function ResumeScoreChecker({
                           value={targetCompany}
                           onChange={(e) => setTargetCompany(e.target.value)}
                           placeholder="e.g. Google, Stripe, or Startup"
-                          className="w-full px-3 py-2 bg-slate-50 border border-gray-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                          className="w-full px-3 py-2 bg-slate-50 border border-gray-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-[#FF5400]"
                         />
                       </div>
                     </div>
@@ -500,7 +500,7 @@ export default function ResumeScoreChecker({
                         value={jobDescription}
                         onChange={(e) => setJobDescription(e.target.value)}
                         placeholder="Paste target job requirements to compute exact keyword and semantic alignment..."
-                        className="w-full px-3 py-2 bg-slate-50 border border-gray-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
+                        className="w-full px-3 py-2 bg-slate-50 border border-gray-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-1 focus:ring-[#FF5400] resize-none"
                       />
                     </div>
                   </div>
@@ -512,7 +512,7 @@ export default function ResumeScoreChecker({
                 type="button"
                 onClick={handleStartScan}
                 disabled={isScanning || (!resumeText.trim() && !selectedFile)}
-                className="w-full py-4 bg-gradient-to-r from-[#4f46e5] to-[#4338ca] hover:from-[#4338ca] hover:to-[#3730a3] disabled:from-gray-200 disabled:to-gray-200 text-white rounded-2xl text-sm font-black shadow-md shadow-indigo-500/20 transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
+                className="w-full py-4 bg-gradient-to-r from-[#FF5400] to-[#e04800] hover:from-[#e04800] hover:to-[#000000] disabled:from-gray-200 disabled:to-gray-200 text-white rounded-2xl text-sm font-black shadow-md shadow-[#FF5400]/20 transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
               >
                 <ShieldCheck className="w-5 h-5 text-amber-300" />
                 <span>Run 100-Point Resume Audit</span>
@@ -526,7 +526,7 @@ export default function ResumeScoreChecker({
           <div className="lg:col-span-6 space-y-4">
             <div className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
               <div>
-                <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">Scoring Framework</span>
+                <span className="text-[10px] font-black uppercase text-[#FF5400] tracking-wider">Scoring Framework</span>
                 <h3 className="font-extrabold text-slate-900 text-base">The 100-Point Traceable Model</h3>
                 <p className="text-[11px] text-gray-500 font-medium mt-0.5">
                   Unlike black-box ATS checkers that penalize candidates for arbitrary formatting or missing synonyms, our engine scores based on verifiable evidence.
@@ -534,30 +534,30 @@ export default function ResumeScoreChecker({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3.5 bg-indigo-50/50 border border-indigo-100 rounded-2xl space-y-1">
+                <div className="p-3.5 bg-[#F9E2E1]/50 border border-[#FF5400]/25 rounded-2xl space-y-1">
                   <div className="flex justify-between items-center">
-                    <span className="font-extrabold text-indigo-900">Skills Alignment</span>
-                    <span className="px-2 py-0.5 bg-indigo-100 text-indigo-800 rounded-full text-[10px] font-black">35 Pts</span>
+                    <span className="font-extrabold text-black">Skills Alignment</span>
+                    <span className="px-2 py-0.5 bg-[#F9E2E1] text-black rounded-full text-[10px] font-black">35 Pts</span>
                   </div>
                   <p className="text-[11px] text-gray-500 font-medium">
                     Evaluates required vs preferred skills with full synonym recognition (e.g. k8s $\rightarrow$ Kubernetes).
                   </p>
                 </div>
 
-                <div className="p-3.5 bg-blue-50/50 border border-blue-100 rounded-2xl space-y-1">
+                <div className="p-3.5 bg-[#F9E2E1]/50 border border-[#FF5400]/25 rounded-2xl space-y-1">
                   <div className="flex justify-between items-center">
                     <span className="font-extrabold text-blue-900">Experience Relevance</span>
-                    <span className="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-[10px] font-black">25 Pts</span>
+                    <span className="px-2 py-0.5 bg-[#F9E2E1] text-blue-800 rounded-full text-[10px] font-black">25 Pts</span>
                   </div>
                   <p className="text-[11px] text-gray-500 font-medium">
                     Measures role title alignment and responsibilities without penalizing career gaps.
                   </p>
                 </div>
 
-                <div className="p-3.5 bg-purple-50/50 border border-purple-100 rounded-2xl space-y-1">
+                <div className="p-3.5 bg-[#F9E2E1]/50 border border-purple-100 rounded-2xl space-y-1">
                   <div className="flex justify-between items-center">
                     <span className="font-extrabold text-purple-900">Semantic Job Fit</span>
-                    <span className="px-2 py-0.5 bg-purple-100 text-purple-800 rounded-full text-[10px] font-black">20 Pts</span>
+                    <span className="px-2 py-0.5 bg-[#F9E2E1] text-purple-800 rounded-full text-[10px] font-black">20 Pts</span>
                   </div>
                   <p className="text-[11px] text-gray-500 font-medium">
                     Contextual embeddings matching your achievements against real job expectations.
@@ -620,33 +620,33 @@ export default function ResumeScoreChecker({
           {/* Orbital Multi-Layer Pulsing Radar */}
           <div className="relative w-40 h-40 flex items-center justify-center">
             {/* Outer Slow Spinning Dashed Ring */}
-            <div className="absolute inset-0 border-2 border-dashed border-indigo-200 rounded-full animate-spin [animation-duration:14s]"></div>
+            <div className="absolute inset-0 border-2 border-dashed border-[#FF5400]/35 rounded-full animate-spin [animation-duration:14s]"></div>
             
             {/* Concentric Pulsing Rings */}
-            <div className="absolute inset-4 border border-indigo-100 rounded-full"></div>
-            <div className="absolute inset-8 border border-dashed border-indigo-200/70 rounded-full"></div>
-            <div className="absolute inset-12 border border-indigo-300/40 rounded-full"></div>
+            <div className="absolute inset-4 border border-[#FF5400]/25 rounded-full"></div>
+            <div className="absolute inset-8 border border-dashed border-[#FF5400]/35/70 rounded-full"></div>
+            <div className="absolute inset-12 border border-[#FF5400]/50/40 rounded-full"></div>
             
             {/* Radar Sweep Arc */}
-            <div className="absolute inset-0 rounded-full border-t-4 border-r-2 border-t-[#4f46e5] border-r-indigo-400 border-b-transparent border-l-transparent animate-radar"></div>
+            <div className="absolute inset-0 rounded-full border-t-4 border-r-2 border-t-[#FF5400] border-r-indigo-400 border-b-transparent border-l-transparent animate-radar"></div>
             
             {/* Center Glowing Hub */}
-            <div className="w-14 h-14 bg-gradient-to-tr from-[#3f37c9] to-[#4f46e5] text-white rounded-2xl flex flex-col items-center justify-center shadow-lg shadow-indigo-500/30 badge-pulse z-10">
+            <div className="w-14 h-14 bg-gradient-to-tr from-[#e04800] to-[#FF5400] text-white rounded-2xl flex flex-col items-center justify-center shadow-lg shadow-[#FF5400]/30 badge-pulse z-10">
               <ShieldCheck className="w-7 h-7 text-white" />
             </div>
 
             {/* Orbiting Sensor Nodes */}
             <div className="absolute top-2 left-6 w-2.5 h-2.5 bg-emerald-400 rounded-full animate-ping"></div>
-            <div className="absolute bottom-6 right-3 w-2 h-2 bg-[#4f46e5] rounded-full animate-ping [animation-delay:0.7s]"></div>
+            <div className="absolute bottom-6 right-3 w-2 h-2 bg-[#FF5400] rounded-full animate-ping [animation-delay:0.7s]"></div>
             <div className="absolute top-10 right-6 w-2 h-2 bg-blue-400 rounded-full animate-ping [animation-delay:1.4s]"></div>
           </div>
 
           {/* Headline & Dynamic Progress */}
           <div className="space-y-2 max-w-md">
-            <div className="inline-flex items-center gap-2 bg-indigo-50 border border-indigo-200/70 px-3.5 py-1.5 rounded-full text-xs font-black text-indigo-700">
-              <RefreshCw className="w-3.5 h-3.5 animate-spin text-indigo-600" />
+            <div className="inline-flex items-center gap-2 bg-[#F9E2E1] border border-[#FF5400]/35/70 px-3.5 py-1.5 rounded-full text-xs font-black text-[#FF5400]">
+              <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#FF5400]" />
               <span>Multi-Layer ATS Audit in Progress</span>
-              <span className="bg-[#4f46e5] text-white px-2 py-0.5 rounded-full text-[10px] ml-1 font-mono">
+              <span className="bg-[#FF5400] text-white px-2 py-0.5 rounded-full text-[10px] ml-1 font-mono">
                 {scanProgress}%
               </span>
             </div>
@@ -662,11 +662,11 @@ export default function ResumeScoreChecker({
           <div className="w-full max-w-md space-y-1.5">
             <div className="flex justify-between items-center text-[11px] font-bold text-gray-500">
               <span>Fidelity Scan Progress</span>
-              <span className="text-indigo-600 font-black font-mono">{scanProgress}%</span>
+              <span className="text-[#FF5400] font-black font-mono">{scanProgress}%</span>
             </div>
             <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden p-0.5 border border-gray-200/70">
               <div 
-                className="h-full bg-gradient-to-r from-[#4f46e5] via-indigo-500 to-purple-500 rounded-full transition-all duration-300 shadow-sm"
+                className="h-full bg-gradient-to-r from-[#FF5400] via-indigo-500 to-purple-500 rounded-full transition-all duration-300 shadow-sm"
                 style={{ width: `${scanProgress}%` }}
               />
             </div>
@@ -684,12 +684,12 @@ export default function ResumeScoreChecker({
                     isCompleted 
                       ? 'bg-emerald-50/60 border-emerald-200 text-emerald-900 shadow-2xs' 
                       : isActive 
-                      ? 'bg-indigo-50/70 border-indigo-300 text-indigo-900 shadow-xs scale-[1.01]' 
+                      ? 'bg-[#F9E2E1]/70 border-[#FF5400]/50 text-black shadow-xs scale-[1.01]' 
                       : 'bg-gray-50/40 border-gray-100 text-gray-400 opacity-60'
                   }`}
                 >
                   <div className="space-y-0.5 pr-2">
-                    <p className={`text-xs ${isActive ? 'font-black text-indigo-900' : 'font-bold'}`}>
+                    <p className={`text-xs ${isActive ? 'font-black text-black' : 'font-bold'}`}>
                       Phase {idx + 1}: {phase.title}
                     </p>
                     <p className="text-[10px] text-gray-500 leading-tight">
@@ -701,7 +701,7 @@ export default function ResumeScoreChecker({
                     {isCompleted ? (
                       <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                     ) : isActive ? (
-                      <div className="w-4 h-4 border-2 border-indigo-300 border-t-indigo-600 rounded-full animate-spin"></div>
+                      <div className="w-4 h-4 border-2 border-[#FF5400]/50 border-t-indigo-600 rounded-full animate-spin"></div>
                     ) : (
                       <div className="w-3.5 h-3.5 rounded-full bg-gray-200"></div>
                     )}
@@ -740,7 +740,7 @@ export default function ResumeScoreChecker({
                   />
                   <defs>
                     <linearGradient id="scoreGrad" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#4f46e5" />
+                      <stop offset="0%" stopColor="#FF5400" />
                       <stop offset="100%" stopColor="#818cf8" />
                     </linearGradient>
                   </defs>
@@ -759,7 +759,7 @@ export default function ResumeScoreChecker({
                   scoreResult.overallScore >= 80 
                     ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' 
                     : scoreResult.overallScore >= 65 
-                    ? 'bg-indigo-50 text-indigo-800 border border-indigo-200' 
+                    ? 'bg-[#F9E2E1] text-black border border-[#FF5400]/35' 
                     : 'bg-amber-50 text-amber-800 border border-amber-200'
                 }`}>
                   {scoreResult.overallScore >= 80 ? 'High ATS Compatibility' : scoreResult.overallScore >= 65 ? 'Competitive Profile' : 'Needs Optimization'}
@@ -771,7 +771,7 @@ export default function ResumeScoreChecker({
             {/* Right Metric Cards & Summary */}
             <div className="md:col-span-8 space-y-4">
               <div className="space-y-1">
-                <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">Evaluation Summary</span>
+                <span className="text-[10px] font-black uppercase text-[#FF5400] tracking-wider">Evaluation Summary</span>
                 <h2 className="text-xl font-extrabold text-slate-900 font-display">
                   {scoreResult.targetRole ? `${scoreResult.targetRole} Compatibility Profile` : 'ATS Readiness Analysis'}
                 </h2>
@@ -779,7 +779,7 @@ export default function ResumeScoreChecker({
                   {scoreResult.summary}
                 </p>
                 {scoreResult.scoreFormulaExplanation && (
-                  <div className="p-2.5 bg-indigo-50/60 border border-indigo-150 rounded-xl text-[11px] text-indigo-900 font-medium mt-1">
+                  <div className="p-2.5 bg-[#F9E2E1]/60 border border-indigo-150 rounded-xl text-[11px] text-black font-medium mt-1">
                     <strong>Score Calculation:</strong> {scoreResult.scoreFormulaExplanation}
                   </div>
                 )}
@@ -791,9 +791,9 @@ export default function ResumeScoreChecker({
 
               {/* Triple Metric Separation */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                <div className="p-3.5 bg-indigo-50/50 border border-indigo-100 rounded-2xl">
-                  <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">Job Fit Score</span>
-                  <div className="text-2xl font-black text-indigo-600 mt-1">
+                <div className="p-3.5 bg-[#F9E2E1]/50 border border-[#FF5400]/25 rounded-2xl">
+                  <span className="text-[10px] font-black uppercase text-[#FF5400] tracking-wider">Job Fit Score</span>
+                  <div className="text-2xl font-black text-[#FF5400] mt-1">
                     {scoreResult.overallScore}<span className="text-xs text-gray-400">/100</span>
                   </div>
                   <p className="text-[10px] text-gray-500 font-semibold mt-0.5">Weighted Compatibility</p>
@@ -807,9 +807,9 @@ export default function ResumeScoreChecker({
                   <p className="text-[10px] text-gray-500 font-semibold mt-0.5">Intrinsic Structure</p>
                 </div>
 
-                <div className="p-3.5 bg-blue-50/50 border border-blue-100 rounded-2xl">
-                  <span className="text-[10px] font-black uppercase text-blue-700 tracking-wider">Parsing Fidelity</span>
-                  <div className="text-2xl font-black text-blue-700 mt-1">
+                <div className="p-3.5 bg-[#F9E2E1]/50 border border-[#FF5400]/25 rounded-2xl">
+                  <span className="text-[10px] font-black uppercase text-black tracking-wider">Parsing Fidelity</span>
+                  <div className="text-2xl font-black text-black mt-1">
                     {scoreResult.parsingConfidence}%
                   </div>
                   <p className="text-[10px] text-gray-500 font-semibold mt-0.5">Single-Stream Layout</p>
@@ -846,10 +846,10 @@ export default function ResumeScoreChecker({
           <div className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-5">
             <div className="flex justify-between items-center">
               <div>
-                <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">Evaluation Breakdown</span>
+                <span className="text-[10px] font-black uppercase text-[#FF5400] tracking-wider">Evaluation Breakdown</span>
                 <h3 className="font-extrabold text-slate-900 text-base">5-Layer Category Analysis</h3>
               </div>
-              <span className="text-xs font-black text-indigo-600">Total: {scoreResult.overallScore} / 100 pts</span>
+              <span className="text-xs font-black text-[#FF5400]">Total: {scoreResult.overallScore} / 100 pts</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -857,10 +857,10 @@ export default function ResumeScoreChecker({
               <div className="p-4 bg-slate-50/60 rounded-2xl border border-gray-200/70 space-y-2">
                 <div className="flex justify-between items-center text-xs font-bold">
                   <span className="text-slate-800">Skills Alignment (Weight: 35%)</span>
-                  <span className="text-indigo-600 font-black">{scoreResult.categoryBreakdown.skillsAlignment.score} / 35 pts</span>
+                  <span className="text-[#FF5400] font-black">{scoreResult.categoryBreakdown.skillsAlignment.score} / 35 pts</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
-                  <div className="bg-indigo-600 h-2 rounded-full" style={{ width: `${(scoreResult.categoryBreakdown.skillsAlignment.score / 35) * 100}%` }} />
+                  <div className="bg-[#FF5400] h-2 rounded-full" style={{ width: `${(scoreResult.categoryBreakdown.skillsAlignment.score / 35) * 100}%` }} />
                 </div>
                 <p className="text-[10px] text-gray-500 font-medium">{scoreResult.categoryBreakdown.skillsAlignment.notes}</p>
               </div>
@@ -869,10 +869,10 @@ export default function ResumeScoreChecker({
               <div className="p-4 bg-slate-50/60 rounded-2xl border border-gray-200/70 space-y-2">
                 <div className="flex justify-between items-center text-xs font-bold">
                   <span className="text-slate-800">Experience Relevance (Weight: 25%)</span>
-                  <span className="text-indigo-600 font-black">{scoreResult.categoryBreakdown.experienceRelevance.score} / 25 pts</span>
+                  <span className="text-[#FF5400] font-black">{scoreResult.categoryBreakdown.experienceRelevance.score} / 25 pts</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
-                  <div className="bg-indigo-600 h-2 rounded-full" style={{ width: `${(scoreResult.categoryBreakdown.experienceRelevance.score / 25) * 100}%` }} />
+                  <div className="bg-[#FF5400] h-2 rounded-full" style={{ width: `${(scoreResult.categoryBreakdown.experienceRelevance.score / 25) * 100}%` }} />
                 </div>
                 <p className="text-[10px] text-gray-500 font-medium">{scoreResult.categoryBreakdown.experienceRelevance.notes}</p>
               </div>
@@ -881,10 +881,10 @@ export default function ResumeScoreChecker({
               <div className="p-4 bg-slate-50/60 rounded-2xl border border-gray-200/70 space-y-2">
                 <div className="flex justify-between items-center text-xs font-bold">
                   <span className="text-slate-800">Semantic Job Fit (Weight: 20%)</span>
-                  <span className="text-indigo-600 font-black">{scoreResult.categoryBreakdown.semanticFit.score} / 20 pts</span>
+                  <span className="text-[#FF5400] font-black">{scoreResult.categoryBreakdown.semanticFit.score} / 20 pts</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
-                  <div className="bg-indigo-600 h-2 rounded-full" style={{ width: `${(scoreResult.categoryBreakdown.semanticFit.score / 20) * 100}%` }} />
+                  <div className="bg-[#FF5400] h-2 rounded-full" style={{ width: `${(scoreResult.categoryBreakdown.semanticFit.score / 20) * 100}%` }} />
                 </div>
                 <p className="text-[10px] text-gray-500 font-medium">{scoreResult.categoryBreakdown.semanticFit.notes}</p>
               </div>
@@ -893,10 +893,10 @@ export default function ResumeScoreChecker({
               <div className="p-4 bg-slate-50/60 rounded-2xl border border-gray-200/70 space-y-2">
                 <div className="flex justify-between items-center text-xs font-bold">
                   <span className="text-slate-800">Projects & Measurable Metrics (Weight: 10%)</span>
-                  <span className="text-indigo-600 font-black">{scoreResult.categoryBreakdown.projectsAchievements.score} / 10 pts</span>
+                  <span className="text-[#FF5400] font-black">{scoreResult.categoryBreakdown.projectsAchievements.score} / 10 pts</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
-                  <div className="bg-indigo-600 h-2 rounded-full" style={{ width: `${(scoreResult.categoryBreakdown.projectsAchievements.score / 10) * 100}%` }} />
+                  <div className="bg-[#FF5400] h-2 rounded-full" style={{ width: `${(scoreResult.categoryBreakdown.projectsAchievements.score / 10) * 100}%` }} />
                 </div>
                 <p className="text-[10px] text-gray-500 font-medium">{scoreResult.categoryBreakdown.projectsAchievements.notes}</p>
               </div>
@@ -905,10 +905,10 @@ export default function ResumeScoreChecker({
               <div className="p-4 bg-slate-50/60 rounded-2xl border border-gray-200/70 space-y-2 md:col-span-2">
                 <div className="flex justify-between items-center text-xs font-bold">
                   <span className="text-slate-800">Document Parsing & Layout (Weight: 10%)</span>
-                  <span className="text-indigo-600 font-black">{scoreResult.categoryBreakdown.parsingStructure.score} / 10 pts</span>
+                  <span className="text-[#FF5400] font-black">{scoreResult.categoryBreakdown.parsingStructure.score} / 10 pts</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
-                  <div className="bg-indigo-600 h-2 rounded-full" style={{ width: `${(scoreResult.categoryBreakdown.parsingStructure.score / 10) * 100}%` }} />
+                  <div className="bg-[#FF5400] h-2 rounded-full" style={{ width: `${(scoreResult.categoryBreakdown.parsingStructure.score / 10) * 100}%` }} />
                 </div>
                 <p className="text-[10px] text-gray-500 font-medium">{scoreResult.categoryBreakdown.parsingStructure.notes}</p>
               </div>
@@ -918,7 +918,7 @@ export default function ResumeScoreChecker({
           {/* Skills Evidence & Synonym Highlights */}
           <div className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
             <div>
-              <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">Competency Mapping</span>
+              <span className="text-[10px] font-black uppercase text-[#FF5400] tracking-wider">Competency Mapping</span>
               <h3 className="font-extrabold text-slate-900 text-base">Skills Alignment & Synonym Recognition</h3>
               <p className="text-[11px] text-gray-500 font-medium mt-0.5">
                 Recognized synonyms receive full credit without keyword penalties. Missing evidence is distinguished from confirmed qualification gaps.
@@ -1004,7 +1004,7 @@ export default function ResumeScoreChecker({
           {scoreResult.suggestedImprovements && scoreResult.suggestedImprovements.length > 0 && (
             <div className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
               <div>
-                <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">Actionable Fixes</span>
+                <span className="text-[10px] font-black uppercase text-[#FF5400] tracking-wider">Actionable Fixes</span>
                 <h3 className="font-extrabold text-slate-900 text-base">Grounded Before-and-After Bullet Rewrites</h3>
                 <p className="text-[11px] text-gray-500 font-medium mt-0.5">
                   Engineered using the Google X-Y-Z formula based strictly on your actual resume history.
@@ -1015,7 +1015,7 @@ export default function ResumeScoreChecker({
                 {scoreResult.suggestedImprovements.map((imp) => (
                   <div key={imp.id} className="p-4 bg-slate-50/70 border border-gray-200 rounded-2xl space-y-3">
                     <div className="flex justify-between items-center">
-                      <span className="px-2 py-0.5 rounded-lg text-[9px] font-black uppercase bg-indigo-100 text-indigo-800">
+                      <span className="px-2 py-0.5 rounded-lg text-[9px] font-black uppercase bg-[#F9E2E1] text-black">
                         {imp.type.replace('_', ' ')}
                       </span>
                       <WaterButton
@@ -1040,7 +1040,7 @@ export default function ResumeScoreChecker({
                     </div>
 
                     <div className="p-2.5 bg-white rounded-xl border border-gray-150 flex items-start gap-2 text-[10px] text-gray-600">
-                      <Info className="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5" />
+                      <Info className="w-3.5 h-3.5 text-[#FF5400] shrink-0 mt-0.5" />
                       <p><strong className="text-slate-800">Impact:</strong> {imp.rationale}</p>
                     </div>
                   </div>
@@ -1053,7 +1053,7 @@ export default function ResumeScoreChecker({
           <div className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
             <div className="flex justify-between items-center">
               <div>
-                <span className="text-[10px] font-black uppercase text-indigo-600 tracking-wider">Verifiable Evidence Ledger</span>
+                <span className="text-[10px] font-black uppercase text-[#FF5400] tracking-wider">Verifiable Evidence Ledger</span>
                 <h3 className="font-extrabold text-slate-900 text-base">Traceability Matrix Audit</h3>
                 <p className="text-[11px] text-gray-500 font-medium mt-0.5">
                   Inspect the direct text quotes from your document that earned each score point.
@@ -1062,7 +1062,7 @@ export default function ResumeScoreChecker({
               <WaterButton
                 type="button"
                 onClick={() => setShowTraceabilityMatrix(!showTraceabilityMatrix)}
-                className="px-3.5 py-1.5 border border-indigo-200 bg-indigo-50/60 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+                className="px-3.5 py-1.5 border border-[#FF5400]/35 bg-[#F9E2E1]/60 hover:bg-[#F9E2E1] text-[#FF5400] rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
               >
                 <span>{showTraceabilityMatrix ? 'Hide Matrix' : 'View Full Matrix'}</span>
                 {showTraceabilityMatrix ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -1086,7 +1086,7 @@ export default function ResumeScoreChecker({
                       {scoreResult.traceabilityMatrix.map((item, idx) => (
                         <tr key={idx} className="hover:bg-slate-50/60 transition-colors">
                           <td className="py-2.5 px-3 align-top">
-                            <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-indigo-50 text-indigo-700 border border-indigo-200">
+                            <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35">
                               {item.category}
                             </span>
                           </td>
@@ -1125,7 +1125,7 @@ export default function ResumeScoreChecker({
               <WaterButton
                 type="button"
                 onClick={onNavigateToResumeStudio}
-                className="px-5 py-2.5 bg-[#4f46e5] hover:bg-[#3f37c9] text-white rounded-2xl text-xs font-black shadow-xs transition-all cursor-pointer flex items-center gap-2 shrink-0 active:scale-98"
+                className="px-5 py-2.5 bg-[#FF5400] hover:bg-[#e04800] text-white rounded-2xl text-xs font-black shadow-xs transition-all cursor-pointer flex items-center gap-2 shrink-0 active:scale-98"
               >
                 <span>Open in Resume Studio</span>
                 <ArrowRight className="w-4 h-4" />
