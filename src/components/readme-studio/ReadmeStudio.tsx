@@ -392,92 +392,75 @@ export function ReadmeStudio({
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col font-sans selection:bg-[#F9E2E1]0/20 selection:text-[#FF5400] w-full overflow-x-hidden">
-      
-      {/* Top Banner Navigation */}
-      {onNavigateHome && (
-        <header className="bg-white border-b border-slate-200/80 px-4 sm:px-6 py-3 flex items-center justify-between text-xs shadow-2xs sticky top-0 z-30">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35/60">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF5400] animate-pulse" />
-              <span>Workspace • README Studio</span>
+    <div className="w-full max-w-7xl mx-auto space-y-6 text-black font-sans selection:bg-[#F9E2E1] selection:text-[#FF5400] overflow-x-hidden">
+      {/* HERO SECTION - Flat Editorial Header */}
+      <section className="bg-white border border-black/10 rounded-3xl p-5 sm:p-7">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          {/* Left Title & Tagline */}
+          <div className="lg:col-span-7 space-y-2.5 max-w-2xl">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.14em] bg-[#F9E2E1] text-black border border-[#FF5400]/30">
+              <span className="w-2 h-2 rounded-full bg-[#FF5400]" />
+              <span>GitHub README Studio</span>
             </span>
+            <h1
+              className="text-3xl sm:text-4xl lg:text-5xl font-extrabold uppercase tracking-tight text-black leading-[0.98]"
+              style={{ fontFamily: '"Barlow Condensed", Inter, sans-serif' }}
+            >
+              Design your signature GitHub README.
+            </h1>
+            <p className="text-xs sm:text-sm text-[#5c5652] font-normal leading-relaxed">
+              Choose from 78 production-ready themes, sync your real public repos and telemetry in one click, and export clean Markdown.
+            </p>
           </div>
-          <WaterButton 
-            onClick={onNavigateHome}
-            className="text-slate-500 hover:text-[#FF5400] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors min-h-[36px] px-2"
-          >
-            ← Back to Dashboard
-          </WaterButton>
-        </header>
-      )}
+
+          {/* Right Input Widget - Zero Hardcoded Username */}
+          <div className="lg:col-span-5 space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold text-black block">
+                GitHub Username
+              </label>
+              {fetchNotice && (
+                <span className="text-[11px] font-bold text-[#FF5400] flex items-center gap-1 animate-fade-in">
+                  {fetchNotice}
+                </span>
+              )}
+            </div>
+            <div className="bg-[#EBEAE6]/60 border border-black/10 rounded-full p-1.5 flex items-center focus-within:bg-white focus-within:border-[#FF5400] transition-all">
+              <span className="text-[#FF5400] font-bold pl-3 pr-2 text-sm select-none font-mono">@</span>
+              <input
+                type="text"
+                value={usernameInput}
+                onChange={(e) => setUsernameInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleFetchProfile(usernameInput);
+                }}
+                placeholder="your-github-username"
+                className="flex-1 min-w-0 bg-transparent py-2 px-1 text-xs sm:text-sm text-black placeholder-[#5c5652] focus:outline-none font-mono"
+              />
+              <WaterButton
+                type="button"
+                onClick={() => handleFetchProfile(usernameInput)}
+                disabled={isFetching}
+                className="min-h-[40px] bg-black hover:bg-[#FF5400] text-white text-xs font-bold px-4 py-2 rounded-full transition-all disabled:opacity-50 cursor-pointer flex items-center gap-1.5 shrink-0"
+              >
+                {isFetching && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                <span>{isFetching ? 'Syncing...' : (profile.username ? 'Re-sync' : 'Personalize')}</span>
+              </WaterButton>
+            </div>
+            <p className="text-[11px] text-[#5c5652]">
+              {profile.username
+                ? `Connected to @${profile.username}. Telemetry auto-refreshes.`
+                : 'Enter your GitHub username to link public repos, stats, and streaks.'}
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* Main Container */}
-      <main className="max-w-[1360px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-5 sm:space-y-6">
-        
-        {/* HERO SECTION - Wide Editorial 2-Line Architecture */}
-        <section className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-7 shadow-xs">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            
-            {/* Left Title & Tagline */}
-            <div className="lg:col-span-7 space-y-2.5 max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35/60">
-                <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
-                <span>JobMerge Developer Studio</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-slate-900 leading-tight">
-                Design your signature GitHub README.
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-600 font-normal leading-relaxed">
-                Choose from 78 production-ready themes, sync your real public repos and telemetry in one click, and export clean Markdown.
-              </p>
-            </div>
-
-            {/* Right Input Widget - Zero Hardcoded Username */}
-            <div className="lg:col-span-5 space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-slate-800 block">
-                  GitHub Username
-                </label>
-                {fetchNotice && (
-                  <span className="text-[11px] font-bold text-[#FF5400] flex items-center gap-1 animate-fade-in">
-                    {fetchNotice}
-                  </span>
-                )}
-              </div>
-              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-1.5 flex items-center shadow-xs focus-within:bg-white focus-within:border-[#FF5400] focus-within:ring-2 focus-within:ring-[#FF5400]/20 transition-all">
-                <span className="text-[#FF5400] font-bold pl-3 pr-2 text-sm select-none font-mono">@</span>
-                <input 
-                  type="text"
-                  value={usernameInput}
-                  onChange={(e) => setUsernameInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleFetchProfile(usernameInput);
-                  }}
-                  placeholder="your-github-username"
-                  className="flex-1 min-w-0 bg-transparent py-2 px-1 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none font-mono"
-                />
-                <WaterButton
-                  type="button"
-                  onClick={() => handleFetchProfile(usernameInput)}
-                  disabled={isFetching}
-                  className="min-h-[40px] bg-[#FF5400] hover:bg-black text-white text-xs font-bold px-3.5 sm:px-4 py-2 rounded-xl transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5 shrink-0"
-                >
-                  {isFetching ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-                  <span>{isFetching ? 'Syncing...' : (profile.username ? 'Re-sync' : 'Personalize')}</span>
-                </WaterButton>
-              </div>
-              <p className="text-[11px] text-slate-500">
-                {profile.username 
-                  ? `Connected to @${profile.username}. Telemetry auto-refreshes.`
-                  : 'Enter your GitHub username to link public repos, stats, and streaks.'}
-              </p>
-            </div>
-          </div>
-        </section>
+      <div className="space-y-5 sm:space-y-6">
 
         {/* PROFILE STRIP CARD - Uses Real JobMerge User Data */}
-        <section className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs">
+        <section className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 ">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             
             {/* Identity Column */}
@@ -486,12 +469,12 @@ export function ReadmeStudio({
                 <img 
                   src={profile.avatarUrl} 
                   alt={profile.fullName} 
-                  className="w-12 h-12 rounded-full object-cover bg-slate-100 border-2 border-[#FF5400]/25 shadow-2xs"
+                  className="w-12 h-12 rounded-full object-cover bg-slate-100 border-2 border-[#FF5400]/25 "
                   onError={(e) => {
                     (e.target as HTMLImageElement).src = 'https://avatars.githubusercontent.com/u/9919?v=4';
                   }}
                 />
-                <span className={`w-3 h-3 rounded-full border-2 border-white absolute bottom-0 right-0 shadow-2xs ${profile.username ? 'bg-emerald-500' : 'bg-slate-300'}`} />
+                <span className={`w-3 h-3 rounded-full border-2 border-white absolute bottom-0 right-0  ${profile.username ? 'bg-emerald-500' : 'bg-slate-300'}`} />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -556,7 +539,7 @@ export function ReadmeStudio({
               {onOpenResumeBuilder && (
                 <WaterButton
                   onClick={onOpenResumeBuilder}
-                  className="min-h-[44px] px-4 py-2.5 bg-[#F9E2E1] hover:bg-[#F9E2E1] border border-[#FF5400]/35/80 text-[#FF5400] rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs"
+                  className="min-h-[44px] px-4 py-2.5 bg-[#F9E2E1] hover:bg-[#F9E2E1] border border-[#FF5400]/35/80 text-[#FF5400] rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 "
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span>Open Resume Studio</span>
@@ -567,12 +550,12 @@ export function ReadmeStudio({
         </section>
 
         {/* MOBILE SEGMENTED CONTROL (<lg screens) */}
-        <div className="lg:hidden flex rounded-xl bg-slate-200/70 p-1 text-xs font-bold shadow-inner">
+        <div className="lg:hidden flex rounded-xl bg-slate-200/70 p-1 text-xs font-bold ">
           <WaterButton
             onClick={() => setMobileTab('templates')}
             className={`flex-1 min-h-[42px] py-2 px-3 rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer ${
               mobileTab === 'templates'
-                ? 'bg-white text-[#FF5400] shadow-xs'
+                ? 'bg-white text-[#FF5400] '
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -583,7 +566,7 @@ export function ReadmeStudio({
             onClick={() => setMobileTab('preview')}
             className={`flex-1 min-h-[42px] py-2 px-3 rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer ${
               mobileTab === 'preview'
-                ? 'bg-white text-[#FF5400] shadow-xs'
+                ? 'bg-white text-[#FF5400] '
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -597,7 +580,7 @@ export function ReadmeStudio({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
           {/* LEFT COLUMN: TEMPLATES CATALOG */}
-          <div className={`lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4 ${
+          <div className={`lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5  space-y-4 ${
             mobileTab === 'templates' ? 'block' : 'hidden lg:block'
           }`}>
             
@@ -642,7 +625,7 @@ export function ReadmeStudio({
                   onClick={() => setActiveFilter(f.id)}
                   className={`min-h-[34px] px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                     activeFilter === f.id
-                      ? 'bg-[#FF5400] text-white shadow-xs'
+                      ? 'bg-[#FF5400] text-white '
                       : 'bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200'
                   }`}
                 >
@@ -679,7 +662,7 @@ export function ReadmeStudio({
                   <WaterButton
                     onClick={() => setColorMode('dark')}
                     className={`min-h-[30px] px-2.5 py-1 rounded text-[11px] font-bold transition-all cursor-pointer ${
-                      colorMode === 'dark' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                      colorMode === 'dark' ? 'bg-slate-900 text-white ' : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     Dark
@@ -687,7 +670,7 @@ export function ReadmeStudio({
                   <WaterButton
                     onClick={() => setColorMode('light')}
                     className={`min-h-[30px] px-2.5 py-1 rounded text-[11px] font-bold transition-all cursor-pointer ${
-                      colorMode === 'light' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                      colorMode === 'light' ? 'bg-white text-slate-900 ' : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     Light
@@ -723,14 +706,14 @@ export function ReadmeStudio({
                     onClick={() => handleSelectTemplate(tmpl)}
                     className={`rounded-2xl border transition-all cursor-pointer overflow-hidden flex flex-col justify-between group ${
                       isSelected 
-                        ? 'border-[#FF5400] ring-2 ring-[#FF5400]/25 shadow-md bg-[#F9E2E1]/15' 
-                        : 'border-slate-200/90 hover:border-[#FF5400]/50 bg-white hover:shadow-xs'
+                        ? 'border-[#FF5400] ring-2 ring-[#FF5400]/25  bg-[#F9E2E1]/15' 
+                        : 'border-slate-200/90 hover:border-[#FF5400]/50 bg-white hover:'
                     }`}
                   >
                     {/* Thumbnail Preview Area */}
                     <div className="relative h-28 sm:h-32 bg-[#0d1117] overflow-hidden flex items-center justify-center">
                       {isSelected && (
-                        <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-black tracking-wide uppercase bg-[#FF5400] text-white shadow-md z-10 flex items-center gap-1">
+                        <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-black tracking-wide uppercase bg-[#FF5400] text-white  z-10 flex items-center gap-1">
                           <Check className="w-2.5 h-2.5" />
                           <span>Active</span>
                         </div>
@@ -766,7 +749,7 @@ export function ReadmeStudio({
                       {/* Save Button */}
                       <WaterButton
                         onClick={(e) => toggleSaveTemplate(tmpl.id, e)}
-                        className={`min-h-[28px] absolute top-2 right-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold transition-all z-10 cursor-pointer shadow-xs ${
+                        className={`min-h-[28px] absolute top-2 right-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold transition-all z-10 cursor-pointer  ${
                           isSaved 
                             ? 'bg-[#FF5400] text-white' 
                             : 'bg-black/70 hover:bg-black/90 text-white backdrop-blur-xs'
@@ -800,7 +783,7 @@ export function ReadmeStudio({
           </div>
 
           {/* RIGHT COLUMN: MAIN STAGE & LIVE PREVIEW MOCKUP */}
-          <div className={`lg:col-span-7 bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-6 shadow-xs space-y-5 ${
+          <div className={`lg:col-span-7 bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-6  space-y-5 ${
             mobileTab === 'preview' ? 'block' : 'hidden lg:block'
           }`}>
             
@@ -842,7 +825,7 @@ export function ReadmeStudio({
                 </WaterButton>
                 <WaterButton
                   onClick={handleDownloadReadme}
-                  className="min-h-[44px] bg-[#FF5400] hover:bg-black text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer flex items-center justify-center gap-1.5"
+                  className="min-h-[44px] bg-[#FF5400] hover:bg-black text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all  hover: cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download README</span>
@@ -851,7 +834,7 @@ export function ReadmeStudio({
             </div>
 
             {/* THE MOCKUP FRAME (DYNAMIC LIGHT / DARK GITHUB WINDOW) */}
-            <div className={`rounded-2xl border overflow-hidden shadow-2xl transition-colors duration-200 w-full max-w-full ${
+            <div className={`rounded-2xl border overflow-hidden  transition-colors duration-200 w-full max-w-full ${
               colorMode === 'dark'
                 ? 'border-slate-800 bg-[#0d1117] text-slate-200'
                 : 'border-slate-300 bg-white text-slate-900'
@@ -895,7 +878,7 @@ export function ReadmeStudio({
                       onClick={() => setPreviewTab('preview')}
                       className={`min-h-[28px] px-2.5 py-0.5 rounded text-xs font-bold transition-colors cursor-pointer ${
                         previewTab === 'preview' 
-                          ? (colorMode === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-slate-900 shadow-xs') 
+                          ? (colorMode === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-slate-900 ') 
                           : (colorMode === 'dark' ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900')
                       }`}
                     >
@@ -905,7 +888,7 @@ export function ReadmeStudio({
                       onClick={() => setPreviewTab('code')}
                       className={`min-h-[28px] px-2.5 py-0.5 rounded text-xs font-bold transition-colors cursor-pointer ${
                         previewTab === 'code' 
-                          ? (colorMode === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-slate-900 shadow-xs') 
+                          ? (colorMode === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-slate-900 ') 
                           : (colorMode === 'dark' ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900')
                       }`}
                     >
@@ -946,7 +929,7 @@ export function ReadmeStudio({
         </div>
 
         {/* QUESTIONS, ANSWERED (ACCORDION FAQ) */}
-        <section className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-8 shadow-xs space-y-6 mt-6 sm:mt-8">
+        <section className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-8  space-y-6 mt-6 sm:mt-8">
           <div className="text-center space-y-1.5">
             <h3 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
               Questions, answered
@@ -990,23 +973,7 @@ export function ReadmeStudio({
             ))}
           </div>
         </section>
-
-      </main>
-
-      {/* FLOATING FEEDBACK PILL */}
-      {showFeedback && (
-        <div className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-50 flex items-center gap-2 bg-white border border-slate-200 shadow-xl rounded-full pl-3.5 pr-2.5 py-2 text-xs font-bold text-slate-800 hover:shadow-2xl hover:border-[#FF5400]/50 transition-all cursor-pointer">
-          <MessageSquare className="w-3.5 h-3.5 text-[#FF5400] shrink-0" />
-          <span>Feedback</span>
-          <WaterButton 
-            type="button"
-            onClick={() => setShowFeedback(false)}
-            className="w-4 h-4 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 ml-1 cursor-pointer"
-          >
-            <X className="w-3 h-3" />
-          </WaterButton>
-        </div>
-      )}
+      </div>
     </div>
   );
 }

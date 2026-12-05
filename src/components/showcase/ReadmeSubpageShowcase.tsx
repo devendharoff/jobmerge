@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -9,7 +9,7 @@ const STACK_BADGES = ["TypeScript", "Next.js", "React", "Node.js", "Tailwind", "
 
 export default function ReadmeSubpageShowcase() {
   return (
-    <section className="bg-white rounded-3xl border border-black/10 p-6 sm:p-10 shadow-xs">
+    <section className="bg-white rounded-3xl border border-black/10 p-6 sm:p-10 ">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         {/* Left: Details */}
         <div className="lg:col-span-5 space-y-5">
@@ -32,7 +32,7 @@ export default function ReadmeSubpageShowcase() {
 
           <Link
             href="/?tab=ReadmeStudio"
-            className="group inline-flex items-center gap-2.5 pl-5 pr-2 py-2 rounded-full bg-black hover:bg-[#FF5400] text-white text-sm font-bold shadow-md transition-all"
+            className="group inline-flex items-center gap-2.5 pl-5 pr-2 py-2 rounded-full bg-black hover:bg-[#FF5400] text-white text-sm font-bold  transition-all"
           >
             <Sparkles className="w-4 h-4 text-[#FF5400] group-hover:text-white transition-colors" />
             <span>Open README Studio</span>
@@ -49,7 +49,7 @@ export default function ReadmeSubpageShowcase() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-2xl border border-black/15 bg-[#0d1117] text-slate-100 p-6 sm:p-7 space-y-5 shadow-xl"
+            className="rounded-2xl border border-black/15 bg-[#0d1117] text-slate-100 p-6 sm:p-7 space-y-5 "
           >
             {/* Window Header */}
             <div className="flex items-center justify-between border-b border-slate-800 pb-4">

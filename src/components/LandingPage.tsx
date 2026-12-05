@@ -330,7 +330,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                       onNavigate('SignUp');
                     }
                   }}
-                  className="group inline-flex items-center justify-center gap-2.5 pl-6 pr-2.5 py-2.5 min-h-[48px] bg-black hover:bg-[#FF5400] text-white rounded-full font-bold text-sm shadow-lg transition-all duration-200 cursor-pointer"
+                  className="group inline-flex items-center justify-center gap-2.5 pl-6 pr-2.5 py-2.5 min-h-[48px] bg-black hover:bg-[#FF5400] text-white rounded-full font-bold text-sm  transition-all duration-200 cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4 text-[#FF5400] group-hover:text-white transition-colors" />
                   <span>Create Your ATS-Friendly Job-Ready Resume</span>
@@ -403,7 +403,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
             
             {/* Plan 1: Starter Free Plan */}
-            <div className="bg-white border border-black/10 rounded-3xl p-8 flex flex-col justify-between space-y-6 relative hover:border-[#FF5400]/60 hover:shadow-lg transition-all">
+            <div className="bg-white border border-black/10 rounded-3xl p-8 flex flex-col justify-between space-y-6 relative hover:border-[#FF5400]/60  transition-all">
               <div className="space-y-4">
                 <div className="flex justify-between items-start">
                   <div>
@@ -443,15 +443,15 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <WaterButton
                 type="button"
                 onClick={() => onNavigate('SignUp')}
-                className="w-full py-3.5 bg-[#EBEAE6] border border-black/15 hover:bg-black hover:text-white text-black rounded-full text-xs font-black transition-all cursor-pointer shadow-xs text-center"
+                className="w-full py-3.5 bg-[#EBEAE6] border border-black/15 hover:bg-black hover:text-white text-black rounded-full text-xs font-black transition-all cursor-pointer  text-center"
               >
                 Get Started Free
               </WaterButton>
             </div>
 
             {/* Plan 2: Pro Plan (Highlighted / Most Popular) */}
-            <div className="bg-white border-2 border-[#FF5400] rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-6 relative shadow-xl shadow-[#FF5400]/10 md:scale-[1.03] z-10">
-              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-[#FF5400] text-white text-[10px] font-black uppercase tracking-wider rounded-full shadow-sm">
+            <div className="bg-white border-2 border-[#FF5400] rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-6 relative   md:scale-[1.03] z-10">
+              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-[#FF5400] text-white text-[10px] font-black uppercase tracking-wider rounded-full ">
                 Most Anticipated
               </div>
 
@@ -498,14 +498,14 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <WaterButton
                 type="button"
                 onClick={() => onNavigate('SignUp')}
-                className="w-full py-3.5 bg-black hover:bg-[#FF5400] text-white rounded-full text-xs font-black shadow-md transition-all cursor-pointer text-center active:scale-98"
+                className="w-full py-3.5 bg-black hover:bg-[#FF5400] text-white rounded-full text-xs font-black  transition-all cursor-pointer text-center active:scale-98"
               >
                 Join Pro Early Access →
               </WaterButton>
             </div>
 
             {/* Plan 3: Enterprise / Career Accelerator */}
-            <div className="bg-white border border-black/10 rounded-3xl p-8 flex flex-col justify-between space-y-6 relative hover:border-[#FF5400]/60 hover:shadow-lg transition-all">
+            <div className="bg-white border border-black/10 rounded-3xl p-8 flex flex-col justify-between space-y-6 relative hover:border-[#FF5400]/60  transition-all">
               <div className="space-y-4">
                 <div className="flex justify-between items-start">
                   <div>
@@ -553,7 +553,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <WaterButton
                 type="button"
                 onClick={() => onNavigate('SignUp')}
-                className="w-full py-3.5 bg-black hover:bg-[#FF5400] text-white rounded-full text-xs font-black transition-all cursor-pointer shadow-xs text-center"
+                className="w-full py-3.5 bg-black hover:bg-[#FF5400] text-white rounded-full text-xs font-black transition-all cursor-pointer  text-center"
               >
                 Claim Early VIP Spot
               </WaterButton>
@@ -566,7 +566,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
       {/* CTA Conversion Banner — zero blue, full two26 orange-red + black */}
       <section className="py-12 sm:py-16 bg-[#EBEAE6]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="bg-black rounded-[28px] p-6 sm:p-10 md:p-14 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden shadow-2xl border border-[#FF5400]/30">
+          <div className="bg-black rounded-[28px] p-6 sm:p-10 md:p-14 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden  border border-[#FF5400]/30">
             {/* Background design glow */}
             <div className="absolute top-0 right-0 w-80 h-80 bg-[#FF5400]/25 blur-[90px] rounded-full pointer-events-none" />
             <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#F9E2E1]/10 blur-[70px] rounded-full pointer-events-none" />
@@ -574,9 +574,9 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             <div className="relative z-10 flex flex-col md:flex-row items-center gap-6 text-center md:text-left">
               {/* Stacked candidate avatars */}
               <div className="flex items-center -space-x-3 shrink-0">
-                <img alt="User portrait" className="w-12 h-12 rounded-full border-3 border-[#FF5400] object-cover shadow-sm" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&h=80&q=80" />
-                <img alt="User portrait" className="w-12 h-12 rounded-full border-3 border-[#FF5400] object-cover shadow-sm" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&h=80&q=80" />
-                <img alt="User portrait" className="w-12 h-12 rounded-full border-3 border-[#FF5400] object-cover shadow-sm" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&h=80&q=80" />
+                <img alt="User portrait" className="w-12 h-12 rounded-full border-3 border-[#FF5400] object-cover " src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&h=80&q=80" />
+                <img alt="User portrait" className="w-12 h-12 rounded-full border-3 border-[#FF5400] object-cover " src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&h=80&q=80" />
+                <img alt="User portrait" className="w-12 h-12 rounded-full border-3 border-[#FF5400] object-cover " src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&h=80&q=80" />
               </div>
               <div className="space-y-1.5">
                 <h2
@@ -595,7 +595,7 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
               <WaterButton 
                 type="button"
                 onClick={() => onNavigate('SignUp')}
-                className="group w-full md:w-auto pl-7 pr-3 py-3 bg-[#FF5400] hover:bg-white text-white hover:text-black rounded-full font-black text-xs sm:text-sm hover:shadow-xl transition-all flex items-center justify-center gap-3 cursor-pointer active:scale-98"
+                className="group w-full md:w-auto pl-7 pr-3 py-3 bg-[#FF5400] hover:bg-white text-white hover:text-black rounded-full font-black text-xs sm:text-sm  transition-all flex items-center justify-center gap-3 cursor-pointer active:scale-98"
                 id="cta-signup-btn"
               >
                 <span>Get Started Free</span>

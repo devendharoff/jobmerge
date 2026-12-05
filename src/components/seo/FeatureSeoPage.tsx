@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -120,7 +120,7 @@ export default function FeatureSeoPage({
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
                 href={ctaHref}
-                className="group inline-flex items-center gap-2.5 pl-6 pr-2.5 py-2.5 rounded-full bg-black hover:bg-[#FF5400] text-white text-sm font-bold shadow-lg transition-all"
+                className="group inline-flex items-center gap-2.5 pl-6 pr-2.5 py-2.5 rounded-full bg-black hover:bg-[#FF5400] text-white text-sm font-bold  transition-all"
               >
                 <span>{ctaLabel}</span>
                 <span className="w-7 h-7 rounded-full bg-[#FF5400] group-hover:bg-black text-white flex items-center justify-center transition-colors">
@@ -149,7 +149,7 @@ export default function FeatureSeoPage({
                   delay: idx * 0.08,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="bg-white rounded-3xl border border-black/10 p-6 space-y-3 shadow-xs hover:shadow-md hover:border-[#FF5400]/60 transition-all"
+                className="bg-white rounded-3xl border border-black/10 p-6 space-y-3   hover:border-[#FF5400]/60 transition-all"
               >
                 <div className="w-8 h-8 rounded-full bg-[#F9E2E1] border border-[#FF5400]/25 text-[#FF5400] font-bold text-xs flex items-center justify-center">
                   0{idx + 1}
@@ -197,7 +197,7 @@ export default function FeatureSeoPage({
                       onClick={() => setOpenFaq(isOpen ? null : idx)}
                       className={`w-full text-left px-5 py-4 rounded-full bg-white border transition-all flex items-center justify-between gap-4 cursor-pointer ${
                         isOpen
-                          ? 'border-[#FF5400] shadow-sm'
+                          ? 'border-[#FF5400] '
                           : 'border-black/10 hover:border-[#FF5400]/50'
                       }`}
                     >
@@ -220,7 +220,7 @@ export default function FeatureSeoPage({
                         initial={{ opacity: 0, y: -6 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.22 }}
-                        className="bg-white border border-[#FF5400]/30 rounded-3xl rounded-tl-md px-5 py-4 text-sm text-[#5c5652] leading-relaxed shadow-xs"
+                        className="bg-white border border-[#FF5400]/30 rounded-3xl rounded-tl-md px-5 py-4 text-sm text-[#5c5652] leading-relaxed "
                       >
                         {faq.answer}
                       </motion.div>

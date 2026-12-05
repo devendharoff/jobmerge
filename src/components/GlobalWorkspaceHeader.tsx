@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+﻿import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { 
   Search, Bell, ChevronDown, User, Sparkles, LogOut, CheckCircle2,
   FileText, Zap, Compass, Star, Code2, Check, X
@@ -139,7 +139,7 @@ export default function GlobalWorkspaceHeader({
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => setIsSearchFocused(true)}
               placeholder="Search jobs, skills, or tools..."
-              className="w-full bg-white border border-black/10 focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/15 rounded-full pl-9 pr-14 py-2 text-xs sm:text-sm text-black placeholder:text-[#5c5652] outline-none transition-all shadow-2xs"
+              className="w-full bg-white border border-black/10 focus:border-[#FF5400] focus:ring-2 focus:ring-[#FF5400]/15 rounded-full pl-9 pr-14 py-2 text-xs sm:text-sm text-black placeholder:text-[#5c5652] outline-none transition-all "
             />
             <div className="absolute right-3 flex items-center pointer-events-none">
               <kbd className="px-1.5 py-0.5 rounded text-[10px] font-semibold text-black bg-[#EBEAE6] border border-black/10">
@@ -150,7 +150,7 @@ export default function GlobalWorkspaceHeader({
 
           {/* Quick Search / Command Palette Popover */}
           {isSearchFocused && (
-            <div className="absolute top-full left-0 mt-2 w-full bg-white border border-black/10 rounded-2xl shadow-xl p-2 z-50 animate-in fade-in zoom-in-95 duration-100">
+            <div className="absolute top-full left-0 mt-2 w-full bg-white border border-black/10 rounded-2xl  p-2 z-50 animate-in fade-in zoom-in-95 duration-100">
               <div className="px-3 py-1.5 text-[10px] font-bold text-[#5c5652] uppercase tracking-wider">
                 Quick Navigation
               </div>
@@ -192,7 +192,7 @@ export default function GlobalWorkspaceHeader({
         <div className="flex items-center gap-3 sm:gap-4 shrink-0">
           
           {/* Career Workspace Status Indicator */}
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-black/10 shadow-2xs">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-black/10 ">
             <span className="w-2 h-2 rounded-full bg-[#FF5400]" />
             <span className="text-xs font-semibold text-black hidden sm:inline">
               Career Workspace
@@ -215,7 +215,7 @@ export default function GlobalWorkspaceHeader({
 
             {/* Notifications Dropdown Drawer */}
             {isNotificationsOpen && (
-              <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white border border-black/10 rounded-2xl shadow-xl p-4 z-50 animate-in fade-in zoom-in-95 duration-100 space-y-3">
+              <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white border border-black/10 rounded-2xl  p-4 z-50 animate-in fade-in zoom-in-95 duration-100 space-y-3">
                 <div className="flex items-center justify-between pb-2 border-b border-black/10">
                   <span className="text-xs font-bold text-black">Notifications</span>
                   <span className="text-[10px] font-bold text-white bg-[#FF5400] px-2 py-0.5 rounded-full">New</span>
@@ -254,7 +254,7 @@ export default function GlobalWorkspaceHeader({
                   className="w-8 h-8 rounded-full object-cover border border-black/10 shrink-0"
                 />
               ) : (
-                <div className="w-8 h-8 rounded-full bg-black text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs">
+                <div className="w-8 h-8 rounded-full bg-black text-white font-bold text-xs flex items-center justify-center shrink-0 ">
                   {userInitial}
                 </div>
               )}
@@ -263,7 +263,7 @@ export default function GlobalWorkspaceHeader({
 
             {/* Profile Dropdown Menu */}
             {isDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-60 bg-white border border-black/10 rounded-2xl shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
+              <div className="absolute right-0 mt-2 w-60 bg-white border border-black/10 rounded-2xl  py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
                 <div className="px-4 py-2.5 border-b border-black/10">
                   <p className="text-xs font-bold text-black truncate">{userProfile.name || 'Devender'}</p>
                   {userProfile.email && (

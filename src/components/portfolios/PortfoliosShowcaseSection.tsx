@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { ArrowRight, Layout, Sparkles, Terminal } from 'lucide-react';
 import { PlatformMarquee } from './PlatformMarquee';
 import { WaterButton } from '../ui/WaterButton';
@@ -101,7 +101,7 @@ export function PortfoliosShowcaseSection({
           className={`h-[480px] sm:h-[560px] lg:h-[620px] w-full rounded-3xl border ${
             isDark
               ? 'border-slate-800 bg-[#0d111a]'
-              : 'border-black/10 bg-white shadow-sm'
+              : 'border-black/10 bg-white '
           }`}
         >
           <div className="relative z-10 flex h-full flex-col items-center justify-between py-6 sm:py-10 px-4 sm:px-6 text-center">
@@ -142,7 +142,7 @@ export function PortfoliosShowcaseSection({
                     e.stopPropagation();
                     handlePortfolioClick();
                   }}
-                  className="group inline-flex items-center gap-2.5 pl-6 pr-2.5 py-2.5 bg-black hover:bg-[#FF5400] text-white rounded-full font-bold text-xs sm:text-sm shadow-lg transition-all cursor-pointer"
+                  className="group inline-flex items-center gap-2.5 pl-6 pr-2.5 py-2.5 bg-black hover:bg-[#FF5400] text-white rounded-full font-bold text-xs sm:text-sm  transition-all cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4 text-[#FF5400] group-hover:text-white transition-colors" />
                   <span>Explore All 22 Portfolios</span>
@@ -160,8 +160,8 @@ export function PortfoliosShowcaseSection({
         <div
           className={`rounded-3xl border p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 transition-all ${
             isDark
-              ? 'bg-[#121623] border-slate-800 shadow-xl'
-              : 'bg-white border-black/10 shadow-sm'
+              ? 'bg-[#121623] border-slate-800 '
+              : 'bg-white border-black/10 '
           }`}
         >
           <div className="flex items-center gap-4">
@@ -195,10 +195,10 @@ export function PortfoliosShowcaseSection({
           <WaterButton
             type="button"
             onClick={handlePortfolioClick}
-            className={`w-full sm:w-auto px-6 py-3 rounded-full font-bold text-xs sm:text-sm transition-all cursor-pointer shrink-0 text-center shadow-xs active:scale-98 ${
+            className={`w-full sm:w-auto px-6 py-3 rounded-full font-bold text-xs sm:text-sm transition-all cursor-pointer shrink-0 text-center  active:scale-98 ${
               isDark
                 ? 'bg-white hover:bg-slate-200 text-slate-900'
-                : 'bg-black hover:bg-[#FF5400] text-white shadow-sm'
+                : 'bg-black hover:bg-[#FF5400] text-white '
             }`}
           >
             Open Full Portfolio Hub

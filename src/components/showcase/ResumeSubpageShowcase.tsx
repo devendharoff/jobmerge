@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -12,7 +12,7 @@ export default function ResumeSubpageShowcase() {
     .map((t) => t.thumbnail);
 
   return (
-    <section className="bg-white rounded-3xl border border-black/10 p-6 sm:p-10 shadow-xs overflow-hidden">
+    <section className="bg-white rounded-3xl border border-black/10 p-6 sm:p-10  overflow-hidden">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-5 space-y-5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F9E2E1] border border-[#FF5400]/30 text-black text-[11px] font-bold uppercase tracking-[0.14em]">
@@ -50,7 +50,7 @@ export default function ResumeSubpageShowcase() {
           <div className="pt-2">
             <Link
               href="/?tab=JobStudio"
-              className="group inline-flex items-center gap-2.5 pl-5 pr-2 py-2 rounded-full bg-black hover:bg-[#FF5400] text-white text-sm font-bold shadow-md transition-all"
+              className="group inline-flex items-center gap-2.5 pl-5 pr-2 py-2 rounded-full bg-black hover:bg-[#FF5400] text-white text-sm font-bold  transition-all"
             >
               <span>Open Resume Studio</span>
               <span className="w-7 h-7 rounded-full bg-[#FF5400] group-hover:bg-black text-white flex items-center justify-center transition-colors">

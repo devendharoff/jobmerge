@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -14,7 +14,7 @@ const QUEUE_ITEMS = [
 
 export default function AutoPlaySubpageShowcase() {
   return (
-    <section className="bg-white rounded-3xl border border-black/10 p-6 sm:p-10 shadow-xs">
+    <section className="bg-white rounded-3xl border border-black/10 p-6 sm:p-10 ">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         {/* Left: Details */}
         <div className="lg:col-span-5 space-y-5">
@@ -37,7 +37,7 @@ export default function AutoPlaySubpageShowcase() {
 
           <Link
             href="/?tab=AutoApply"
-            className="group inline-flex items-center gap-2.5 pl-5 pr-2 py-2 rounded-full bg-black hover:bg-[#FF5400] text-white text-sm font-bold shadow-md transition-all"
+            className="group inline-flex items-center gap-2.5 pl-5 pr-2 py-2 rounded-full bg-black hover:bg-[#FF5400] text-white text-sm font-bold  transition-all"
           >
             <Sparkles className="w-4 h-4 text-[#FF5400] group-hover:text-white transition-colors" />
             <span>Launch AutoPlay</span>
@@ -60,7 +60,7 @@ export default function AutoPlaySubpageShowcase() {
                 delay: idx * 0.1,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="flex items-center justify-between gap-4 p-4 rounded-2xl border border-black/10 bg-[#EBEAE6]/50 hover:bg-white hover:border-[#FF5400] hover:shadow-sm transition-all"
+              className="flex items-center justify-between gap-4 p-4 rounded-2xl border border-black/10 bg-[#EBEAE6]/50 hover:bg-white hover:border-[#FF5400]  transition-all"
             >
               <div className="flex items-center gap-3.5 min-w-0">
                 <div className="w-10 h-10 rounded-full bg-black text-white font-bold text-sm flex items-center justify-center shrink-0">

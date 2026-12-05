@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -60,7 +60,7 @@ export function UniversalHeader({
                 href={item.href}
                 className={`px-4 py-1.5 rounded-full border transition-all duration-200 ${
                   active
-                    ? "bg-[#FF5400] border-[#FF5400] text-white shadow-sm"
+                    ? "bg-[#FF5400] border-[#FF5400] text-white "
                     : "bg-white border-black/10 text-black hover:bg-[#FF5400] hover:border-[#FF5400] hover:text-white"
                 }`}
               >
@@ -155,7 +155,7 @@ export function UniversalHeader({
 
       {/* Mobile Dropdown Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-[#FF5400]/20 bg-[#F9E2E1] px-4 py-3 space-y-2 shadow-lg">
+        <div className="md:hidden border-t border-[#FF5400]/20 bg-[#F9E2E1] px-4 py-3 space-y-2 ">
           {UNIVERSAL_NAV_ITEMS.map((item) => {
             const active = pathname === item.href;
             return (

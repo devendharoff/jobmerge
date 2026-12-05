@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -52,7 +52,7 @@ export default function PortfolioSubpageShowcase() {
         axis={49}
         curve={78}
         fade={12}
-        className="h-[480px] sm:h-[560px] lg:h-[600px] w-full rounded-3xl border border-black/10 bg-white shadow-sm"
+        className="h-[480px] sm:h-[560px] lg:h-[600px] w-full rounded-3xl border border-black/10 bg-white "
       >
         <div className="relative z-10 flex h-full flex-col items-center justify-between py-6 sm:py-10 px-4 sm:px-6 text-center">
           <div className="space-y-3 max-w-2xl">
@@ -75,7 +75,7 @@ export default function PortfolioSubpageShowcase() {
             </p>
             <Link
               href="/?tab=Portfolios"
-              className="group inline-flex items-center gap-2.5 pl-6 pr-2.5 py-2.5 rounded-full bg-black hover:bg-[#FF5400] text-white text-sm font-bold shadow-lg transition-all"
+              className="group inline-flex items-center gap-2.5 pl-6 pr-2.5 py-2.5 rounded-full bg-black hover:bg-[#FF5400] text-white text-sm font-bold  transition-all"
             >
               <Sparkles className="w-4 h-4 text-[#FF5400] group-hover:text-white transition-colors" />
               <span>Explore All Portfolios</span>

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import { motion } from 'motion/react';
 import {
   Zap, ArrowRight, FileText, Compass, Star, BarChart3,
@@ -194,7 +194,7 @@ export default function UnifiedDashboardHub({
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <WaterButton
             onClick={() => setIsViewAllModalOpen(true)}
-            className="group inline-flex items-center gap-2.5 pl-5 pr-2.5 py-2.5 min-h-[46px] bg-black hover:bg-[#FF5400] text-white text-xs sm:text-sm font-bold rounded-full shadow-md transition-all cursor-pointer"
+            className="group inline-flex items-center gap-2.5 pl-5 pr-2.5 py-2.5 min-h-[46px] bg-black hover:bg-[#FF5400] text-white text-xs sm:text-sm font-bold rounded-full  transition-all cursor-pointer"
           >
             <span>All Studios</span>
             <span className="w-7 h-7 rounded-full bg-[#FF5400] group-hover:bg-black text-white flex items-center justify-center transition-colors">
@@ -239,7 +239,7 @@ export default function UnifiedDashboardHub({
                   delay: idx * 0.05,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="group bg-white rounded-3xl border border-black/10 hover:border-[#FF5400] p-5 sm:p-6 flex flex-col justify-between gap-5 cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg"
+                className="group bg-white rounded-3xl border border-black/10 hover:border-[#FF5400] p-5 sm:p-6 flex flex-col justify-between gap-5 cursor-pointer transition-all hover:-translate-y-1 "
               >
                 {/* Top Preview Header Strip */}
                 <div className={`rounded-2xl ${card.accentBg} border border-black/5 p-4 flex items-center justify-between`}>
@@ -422,7 +422,7 @@ export default function UnifiedDashboardHub({
 
             <WaterButton
               onClick={onOpenPricing}
-              className="group inline-flex items-center gap-2 pl-5 pr-2 py-2 min-h-[44px] bg-black hover:bg-white text-white hover:text-black text-xs sm:text-sm font-bold rounded-full shadow-md transition-all cursor-pointer"
+              className="group inline-flex items-center gap-2 pl-5 pr-2 py-2 min-h-[44px] bg-black hover:bg-white text-white hover:text-black text-xs sm:text-sm font-bold rounded-full  transition-all cursor-pointer"
             >
               <span>Go Premium</span>
               <span className="w-7 h-7 rounded-full bg-[#FF5400] text-white flex items-center justify-center">
@@ -442,7 +442,7 @@ export default function UnifiedDashboardHub({
           onClick={() => setIsViewAllModalOpen(false)}
         >
           <div
-            className="bg-[#EBEAE6] rounded-3xl border border-black/15 max-w-2xl w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150"
+            className="bg-[#EBEAE6] rounded-3xl border border-black/15 max-w-2xl w-full p-6  space-y-5 animate-in fade-in zoom-in-95 duration-150"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-black/10">
