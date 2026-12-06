@@ -130,7 +130,7 @@ export interface StrategyPreset {
 export const STRATEGY_PRESETS: StrategyPreset[] = [
   {
     id: 'intern-student',
-    name: '🎓 Internship & Student Co-op (India & Remote)',
+    name: 'Internship & Student Co-op (India & Remote)',
     desc: 'Target Software, Web & Full Stack Internships for college students',
     titles: ['Software Engineering Intern', 'Frontend Intern', 'Web Development Intern', 'React Developer Intern'],
     location: ['Bengaluru', 'Remote', 'India'],
@@ -141,7 +141,7 @@ export const STRATEGY_PRESETS: StrategyPreset[] = [
   },
   {
     id: 'fullstack-india',
-    name: '🔥 Full-Stack Dev (India Remote / Tech Hubs)',
+    name: 'Full-Stack Dev (India Remote / Tech Hubs)',
     desc: 'High-yield Bengaluru, Hyderabad & Remote Indian roles',
     titles: ['Software Engineer', 'Full Stack Developer', 'React Developer'],
     location: ['Bengaluru', 'India'],
@@ -152,7 +152,7 @@ export const STRATEGY_PRESETS: StrategyPreset[] = [
   },
   {
     id: 'entry-tech',
-    name: '🎓 Tech Graduate / Entry-Level (India)',
+    name: 'Tech Graduate / Entry-Level (India)',
     desc: 'Focus on Entry, Associate & Junior Software Engineer roles',
     titles: ['Graduate Software Engineer', 'Junior Frontend Developer', 'Associate Developer'],
     location: ['Bengaluru', 'Hyderabad', 'Pune'],
@@ -163,7 +163,7 @@ export const STRATEGY_PRESETS: StrategyPreset[] = [
   },
   {
     id: 'design-uiux',
-    name: '🎨 UI/UX Product Designer (India)',
+    name: 'UI/UX Product Designer (India)',
     desc: 'Product & Visual Design positions across top Indian tech hubs',
     titles: ['Product Designer', 'UI/UX Designer', 'UX Engineer'],
     location: ['Bengaluru', 'Mumbai', 'Remote'],
@@ -174,7 +174,7 @@ export const STRATEGY_PRESETS: StrategyPreset[] = [
   },
   {
     id: 'aiml-data',
-    name: '🤖 AI / ML & Data Science (India & Global)',
+    name: 'AI / ML & Data Science (India & Global)',
     desc: 'Target Machine Learning & Data positions',
     titles: ['Machine Learning Engineer', 'Data Scientist', 'AI Developer'],
     location: ['Bengaluru', 'Hyderabad', 'India'],

@@ -39,7 +39,6 @@ export default function AutoPlaySubpageShowcase() {
             href="/?tab=AutoApply"
             className="group inline-flex items-center gap-2.5 pl-5 pr-2 py-2 rounded-full bg-black hover:bg-[#FF5400] text-white text-sm font-bold  transition-all"
           >
-            <Sparkles className="w-4 h-4 text-[#FF5400] group-hover:text-white transition-colors" />
             <span>Launch AutoPlay</span>
             <span className="w-7 h-7 rounded-full bg-[#FF5400] group-hover:bg-black text-white flex items-center justify-center transition-colors">
               <ArrowRight className="w-3.5 h-3.5" />

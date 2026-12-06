@@ -332,7 +332,6 @@ export function PortfolioPromptModal({
                 onClick={() => onEditTemplate(portfolio)}
                 className="px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-sm active:scale-95 bg-emerald-600 hover:bg-emerald-500 text-white"
               >
-                <Sparkles className="w-3.5 h-3.5" />
                 <span>Edit This Template</span>
               </WaterButton>
             )}

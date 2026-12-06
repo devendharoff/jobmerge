@@ -54,6 +54,14 @@ export default function UnifiedDashboardHub({
     return trimmed.split(' ')[0];
   }, [userProfile?.name]);
 
+  const greeting = useMemo(() => {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 12) return 'GOOD MORNING';
+    if (hour >= 12 && hour < 17) return 'GOOD AFTERNOON';
+    if (hour >= 17 && hour < 21) return 'GOOD EVENING';
+    return 'WELCOME BACK';
+  }, []);
+
   const completionPercentage = useMemo(() => {
     return computeProfileCompleteness(userProfile);
   }, [userProfile]);
@@ -181,7 +189,7 @@ export default function UnifiedDashboardHub({
             className="text-4xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-tight text-black leading-[0.95]"
             style={{ fontFamily: '"Barlow Condensed", Inter, sans-serif' }}
           >
-            GOOD MORNING, <span className="text-[#FF5400]">{firstName}</span>.
+            {greeting}, <span className="text-[#FF5400]">{firstName}</span>.
             <br />
             LET&apos;S SHIP YOUR NEXT ROLE.
           </h1>
@@ -379,7 +387,6 @@ export default function UnifiedDashboardHub({
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 relative z-10">
             <div className="space-y-2 max-w-md">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black text-white text-[11px] font-bold uppercase tracking-[0.14em]">
-                <Sparkles className="w-3 h-3 text-[#FF5400]" />
                 Pro Accelerator
               </span>
               <h3

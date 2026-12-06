@@ -55,8 +55,7 @@ export function ReadmeTemplateModal({
           <div>
             <div className="flex items-center gap-2">
               <span className="p-1.5 rounded-lg bg-[#F9E2E1]0/10 text-[#FF5400]">
-                <Sparkles className="w-5 h-5" />
-              </span>
+                </span>
               <h2 className="text-xl font-bold text-white">GitHub README Template Catalog</h2>
               <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-800 text-slate-300 border border-slate-700">
                 {README_TEMPLATES.length} Skins Available
@@ -135,7 +134,7 @@ export function ReadmeTemplateModal({
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2">
                       <span className="p-2 rounded-lg bg-slate-800 border border-slate-700/60 text-slate-300 group-hover:text-[#FF5400] group-hover:border-[#FF5400]/40 transition-colors">
-                        {template.category === 'creative' && <Sparkles className="w-4 h-4" />}
+                        
                         {template.category === 'technical' && <Code className="w-4 h-4" />}
                         {template.category === 'recruiter' && <Briefcase className="w-4 h-4" />}
                         {template.category === 'open-source' && <Compass className="w-4 h-4" />}

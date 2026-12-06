@@ -108,7 +108,7 @@ export default function AdminSignIn({ onNavigate, onLoginSuccess }: AdminSignInP
 
           {error && (
             <div className="p-3.5 bg-red-950/50 text-red-300 border border-red-900/50 rounded-xl text-xs font-bold text-center animate-shake">
-              ⚠️ {error}
+              {error}
             </div>
           )}
 

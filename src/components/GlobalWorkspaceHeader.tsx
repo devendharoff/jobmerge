@@ -229,7 +229,6 @@ export default function GlobalWorkspaceHeader({
                     </div>
                   </div>
                   <div className="p-2.5 rounded-xl bg-[#EBEAE6]/60 border border-black/10 flex items-start gap-2.5">
-                    <Sparkles className="w-4 h-4 text-[#FF5400] shrink-0 mt-0.5" />
                     <div className="text-xs">
                       <p className="font-bold text-black">99 ATS Templates Ready</p>
                       <p className="text-[#5c5652] text-[11px] mt-0.5">Explore high-converting templates in Resume Studio.</p>
@@ -296,7 +295,6 @@ export default function GlobalWorkspaceHeader({
                       }}
                       className="w-full px-4 py-2 text-left text-xs font-semibold text-black hover:bg-[#F9E2E1] hover:text-[#FF5400] flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
                       <span>Plan & Billing</span>
                     </WaterButton>
                   )}

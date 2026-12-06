@@ -374,7 +374,7 @@ export function ReadmePreview({ profile, template, theme }: ReadmePreviewProps) 
                   </div>
                   <div className="p-4 rounded-xl border bg-slate-950/60 border-slate-800 text-center space-y-1">
                     <span className="text-[11px] font-mono text-slate-400 uppercase tracking-wider">Commit Streak</span>
-                    <div className="text-2xl font-black" style={{ color: theme.color }}>🔥 Active</div>
+                    <div className="text-2xl font-black" style={{ color: theme.color }}>Active</div>
                     <p className="text-xs text-slate-400">Continuous velocity</p>
                   </div>
                   <div className="p-4 rounded-xl border bg-slate-950/60 border-slate-800 text-center space-y-1">

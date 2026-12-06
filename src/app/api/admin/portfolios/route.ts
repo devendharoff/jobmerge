@@ -64,6 +64,9 @@ export async function POST(request: Request) {
     const author = sanitizeInput(body.author || 'JobMerge Admin').trim();
     const description = sanitizeInput(body.description || '').trim();
     const previewUrl = body.previewUrl ? sanitizeInput(body.previewUrl).trim() : undefined;
+    const sourceZipPath = body.sourceZipPath ? sanitizeInput(body.sourceZipPath).trim() : undefined;
+    const sourceZipUrl = body.sourceZipUrl ? sanitizeInput(body.sourceZipUrl).trim() : undefined;
+    const priceInr = body.priceInr !== undefined ? Math.max(0, Number(body.priceInr) || 0) : 199;
     const videoPreview = body.videoPreview ? sanitizeInput(body.videoPreview).trim() : null;
     const accentColor = sanitizeInput(body.accentColor || '#4f46e5').trim();
     const isPremium = Boolean(body.isPremium);
@@ -100,6 +103,9 @@ export async function POST(request: Request) {
       thumbnail,
       videoPreview,
       previewUrl,
+      sourceZipPath,
+      sourceZipUrl,
+      priceInr,
       isPremium,
       isNew,
       rating,
@@ -125,6 +131,9 @@ export async function POST(request: Request) {
           thumbnail: newTemplate.thumbnail,
           video_preview: newTemplate.videoPreview,
           preview_url: newTemplate.previewUrl || null,
+          source_zip_path: newTemplate.sourceZipPath || null,
+          source_zip_url: newTemplate.sourceZipUrl || null,
+          price_inr: newTemplate.priceInr ?? 199,
           is_premium: newTemplate.isPremium,
           is_new: newTemplate.isNew,
           rating: newTemplate.rating,
@@ -190,6 +199,9 @@ export async function PATCH(request: Request) {
       thumbnail: body.thumbnail ? sanitizeInput(body.thumbnail).trim() : existing.thumbnail,
       videoPreview: body.videoPreview !== undefined ? (body.videoPreview ? sanitizeInput(body.videoPreview).trim() : null) : existing.videoPreview,
       previewUrl: body.previewUrl !== undefined ? (body.previewUrl ? sanitizeInput(body.previewUrl).trim() : undefined) : existing.previewUrl,
+      sourceZipPath: body.sourceZipPath !== undefined ? (body.sourceZipPath ? sanitizeInput(body.sourceZipPath).trim() : undefined) : existing.sourceZipPath,
+      sourceZipUrl: body.sourceZipUrl !== undefined ? (body.sourceZipUrl ? sanitizeInput(body.sourceZipUrl).trim() : undefined) : existing.sourceZipUrl,
+      priceInr: body.priceInr !== undefined ? Math.max(0, Number(body.priceInr) || 0) : (existing.priceInr ?? 199),
       prompt: body.prompt ? body.prompt.trim() : existing.prompt,
       accentColor: body.accentColor ? sanitizeInput(body.accentColor).trim() : existing.accentColor,
       isPremium: body.isPremium !== undefined ? Boolean(body.isPremium) : existing.isPremium,
@@ -215,6 +227,9 @@ export async function PATCH(request: Request) {
             thumbnail: updatedTemplate.thumbnail,
             video_preview: updatedTemplate.videoPreview,
             preview_url: updatedTemplate.previewUrl || null,
+            source_zip_path: updatedTemplate.sourceZipPath || null,
+            source_zip_url: updatedTemplate.sourceZipUrl || null,
+            price_inr: updatedTemplate.priceInr ?? 199,
             prompt: updatedTemplate.prompt,
             accent_color: updatedTemplate.accentColor,
             is_premium: updatedTemplate.isPremium,

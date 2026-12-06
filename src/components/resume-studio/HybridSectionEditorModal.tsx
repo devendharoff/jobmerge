@@ -243,7 +243,6 @@ export default function HybridSectionEditorModal({
                 className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5400]/30 focus:border-[#FF5400] leading-relaxed"
               />
               <div className="p-3 rounded-xl bg-[#F9E2E1]/70 border border-[#FF5400]/25 text-xs text-black flex items-start gap-2">
-                <Sparkles className="w-4 h-4 text-[#FF5400] shrink-0 mt-0.5" />
                 <span>
                   Tip: Keep your summary under 60 words and include 2+ quantifiable outcomes or domain keywords for higher ATS scores.
                 </span>

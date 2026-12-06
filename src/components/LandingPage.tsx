@@ -272,7 +272,6 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
             {/* Left Column: Details & Conversion */}
             <div className="lg:col-span-5 space-y-6">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F9E2E1] border border-[#FF5400]/30 text-black text-[11px] font-bold uppercase tracking-[0.14em]">
-                <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
                 <span>ATS-Safe &amp; Recruiter-Certified</span>
               </div>
 
@@ -332,7 +331,6 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
                   }}
                   className="group inline-flex items-center justify-center gap-2.5 pl-6 pr-2.5 py-2.5 min-h-[48px] bg-black hover:bg-[#FF5400] text-white rounded-full font-bold text-sm  transition-all duration-200 cursor-pointer"
                 >
-                  <Sparkles className="w-4 h-4 text-[#FF5400] group-hover:text-white transition-colors" />
                   <span>Create Your ATS-Friendly Job-Ready Resume</span>
                   <span className="w-8 h-8 rounded-full bg-[#FF5400] group-hover:bg-black text-white flex items-center justify-center transition-colors">
                     <ArrowRight className="w-4 h-4" />
@@ -385,7 +383,6 @@ export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJ
           {/* Header */}
           <div className="text-center space-y-3 max-w-2xl mx-auto">
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-black uppercase tracking-wider border border-[#FF5400]/35">
-              <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
               <span>Early Access Phase • Launch Special</span>
             </span>
             <h2

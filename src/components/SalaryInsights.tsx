@@ -85,7 +85,6 @@ export default function SalaryInsights({
           <p className="text-sm font-semibold text-gray-400 mt-1">Analyze salary structures, market demands, and trending technical stacks.</p>
         </div>
         <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FF5400]/5 text-[#FF5400] text-xs font-bold rounded-lg border border-[#FF5400]/10">
-          <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
           Updated daily
         </div>
       </div>

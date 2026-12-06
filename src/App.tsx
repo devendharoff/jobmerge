@@ -243,7 +243,7 @@ export default function App() {
 
     setShowPricingModal(false);
     setIsOnboardingPlanSelection(false);
-    showToast(`🎉 Plan Activated: ${planTier === 'Free' ? 'Free Starter' : planTier === 'Pro' ? 'Job Hunter Pro' : 'Career Accelerator'}!`);
+    showToast(`Plan Activated: ${planTier === 'Free' ? 'Free Starter' : planTier === 'Pro' ? 'Job Hunter Pro' : 'Career Accelerator'}!`);
   };
 
   const triggerAuthModal = (
@@ -309,7 +309,7 @@ export default function App() {
 
   const handleAdminQuickLogin = () => {
     setActiveScreen('AdminDashboard');
-    showToast('🔐 Enter administrator credentials to continue.');
+    showToast('Enter administrator credentials to continue.');
   };
   const [jobs, setJobs] = useState<Job[]>(INITIAL_JOBS);
   const [selectedJob, setSelectedJob] = useState<Job>(INITIAL_JOBS[0]);
@@ -650,10 +650,10 @@ export default function App() {
     if (isSignedIn && (activeScreen === 'SignIn' || activeScreen === 'SignUp')) {
       if (user?.publicMetadata?.role === 'admin') {
         setActiveScreen('AdminDashboard');
-        showToast(`👑 Welcome back, Super Admin!`);
+        showToast(`Welcome back, Super Admin!`);
       } else {
         setActiveScreen('Dashboard');
-        showToast(`👋 Welcome, ${user?.firstName || user?.fullName || 'Candidate'}!`);
+        showToast(`Welcome, ${user?.firstName || user?.fullName || 'Candidate'}!`);
       }
     }
   }, [isSignedIn, activeScreen, user]);
@@ -682,7 +682,7 @@ export default function App() {
                 plan: updatedPlan
               }));
               localStorage.setItem('jobmerge_user_plan', updatedPlan);
-              showToast(`🎉 Account Plan Auto-Updated to ${updatedPlan === 'Pro' ? 'Job Hunter Pro' : updatedPlan === 'VIP' ? 'Career Accelerator VIP' : 'Free Starter'}!`);
+              showToast(`Account Plan Auto-Updated to ${updatedPlan === 'Pro' ? 'Job Hunter Pro' : updatedPlan === 'VIP' ? 'Career Accelerator VIP' : 'Free Starter'}!`);
             }
             if (payload.new.status) {
               setUserProfile(prev => ({
@@ -691,7 +691,7 @@ export default function App() {
                 statusReason: payload.new.status_reason
               }));
               if (payload.new.status === 'blocked') {
-                showToast(`⚠️ Account Notice: Your account has been suspended by administration.`);
+                showToast(`Account Notice: Your account has been suspended by administration.`);
               }
             }
           }
@@ -1445,7 +1445,6 @@ export default function App() {
       case 'JobStudio':
         return (
           <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35/60">
-            <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
             <span>99 Templates</span>
           </span>
         );
@@ -1466,7 +1465,6 @@ export default function App() {
       case 'Portfolios':
         return (
           <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35/60">
-            <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
             <span>22 Agent Prompts</span>
           </span>
         );
@@ -1591,7 +1589,6 @@ export default function App() {
                 onClick={() => setActiveScreen('Portfolios')}
                 className="hover:text-[#FF5400] transition-colors cursor-pointer flex items-center gap-1"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
                 <span>Portfolios</span>
                 <span className="text-[10px] font-black bg-[#F9E2E1] text-[#FF5400] px-1.5 py-0.5 rounded-full uppercase">New</span>
               </WaterButton>
@@ -1727,7 +1724,6 @@ export default function App() {
                     : 'text-[#FF5400] bg-[#F9E2E1] border border-[#FF5400]/25'
                 }`}
               >
-                <Sparkles className={`w-3.5 h-3.5 ${portfolioTheme === 'dark' ? 'text-[#FF5400]' : 'text-[#FF5400]'}`} />
                 <span>Portfolios</span>
                 <span className="text-[10px] font-black bg-[#F9E2E1] text-[#FF5400] px-1.5 py-0.5 rounded-full uppercase">New</span>
               </WaterButton>
@@ -1939,7 +1935,7 @@ export default function App() {
             });
             setIsLoggedIn(true);
             setActiveScreen('AdminDashboard');
-            showToast('👑 Logged in as Super Admin (avasarama04@gmail.com)');
+            showToast('Logged in as Super Admin (avasarama04@gmail.com)');
           }}
         />
       )}
@@ -1949,7 +1945,7 @@ export default function App() {
           {userProfile.status === 'blocked' && (
             <div className="w-full bg-red-600 text-white px-4 py-2.5 flex items-center justify-between text-xs font-bold shadow-md z-50">
               <div className="flex items-center gap-2">
-                <span className="text-base">🚫</span>
+                <span className="text-base font-bold">!</span>
                 <span>
                   Account Restricted: Your account has been suspended by administration. Reason: {userProfile.statusReason || 'Administrative Review'}. Automated job applying and submissions are halted.
                 </span>
@@ -2355,37 +2351,36 @@ export default function App() {
                     className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
                       activeDashboardTab === 'Profile'
                         ? 'bg-[#FF5400] text-white font-bold'
-                        : 'text-[#475569] hover:text-[#111827] hover:bg-[#F8F8FC]'
+                        : 'text-[#475569] hover:text-black hover:bg-[#EBEAE6]/60'
                     }`}
                   >
-                    <Settings className="w-4.5 h-4.5 text-[#64748B]" />
+                    <Settings className={`w-4.5 h-4.5 ${activeDashboardTab === 'Profile' ? 'text-white' : 'text-[#5c5652]'}`} />
                     <span>Settings</span>
                   </WaterButton>
 
                   {/* Help & Support */}
                   <WaterButton
                     onClick={() => { setShowHelpModal(true); setIsMobileMenuOpen(false); }}
-                    className="w-full flex items-center gap-3 px-3.5 py-2 rounded-2xl text-xs font-semibold text-[#475569] hover:text-[#111827] hover:bg-[#F8F8FC] transition-all cursor-pointer"
+                    className="w-full flex items-center gap-3 px-3.5 py-2 rounded-2xl text-xs font-semibold text-[#475569] hover:text-black hover:bg-[#EBEAE6]/60 transition-all cursor-pointer"
                   >
-                    <HelpCircle className="w-4.5 h-4.5 text-[#64748B]" />
-                    <span>Help & Support</span>
+                    <HelpCircle className="w-4.5 h-4.5 text-[#5c5652]" />
+                    <span>Help &amp; Support</span>
                   </WaterButton>
 
                   {/* Go Premium Sidebar Card */}
                   <div
                     onClick={() => { setIsOnboardingPlanSelection(false); setShowPricingModal(true); setIsMobileMenuOpen(false); }}
-                    className="mt-3 p-4 rounded-2xl bg-gradient-to-br from-[#F9E2E1] to-[#F9E2E1] border border-[#FF5400]/30 text-center relative cursor-pointer group hover:border-[#FF5400]/35 transition-all"
+                    className="mt-3 p-4 rounded-2xl bg-[#F9E2E1] border border-[#FF5400]/30 relative cursor-pointer group hover:border-[#FF5400] transition-all"
                   >
-                    <div className="w-8 h-8 mx-auto mb-2 rounded-xl bg-white/80 border border-[#FF5400]/25 flex items-center justify-center shadow-2xs">
-                      <Sparkles className="w-4 h-4 text-[#FF5400]" />
-                    </div>
-                    <p className="text-xs font-bold text-[#111827]">Go Premium</p>
-                    <p className="text-[11px] text-[#64748B] mt-0.5 leading-snug">
-                      Unlock more powerful features
-                    </p>
-                    <div className="mt-2.5 flex justify-end">
-                      <span className="w-6 h-6 rounded-full bg-[#E5DEFF] text-[#FF5400] group-hover:bg-[#FF5400] group-hover:text-white flex items-center justify-center transition-colors">
-                        <ArrowRight className="w-3 h-3" />
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-bold text-black">Go Premium</p>
+                        <p className="text-[11px] text-[#5c5652] mt-0.5 leading-snug">
+                          Unlock all AI studios
+                        </p>
+                      </div>
+                      <span className="w-7 h-7 rounded-full bg-black text-white group-hover:bg-[#FF5400] flex items-center justify-center transition-colors shrink-0">
+                        <ArrowRight className="w-3.5 h-3.5" />
                       </span>
                     </div>
                   </div>
@@ -2431,19 +2426,21 @@ export default function App() {
           <div className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out ${
             isSidebarCollapsed ? 'lg:ml-20' : 'lg:ml-64'
           }`}>
-            {/* Unified Compact Workspace Header */}
-            <GlobalWorkspaceHeader
-              workspaceKey={getWorkspaceKey(activeDashboardTab)}
-              userProfile={userProfile}
-              onNavigateToProfile={() => setActiveDashboardTab('Profile')}
-              onOpenPricing={() => { setIsOnboardingPlanSelection(false); setShowPricingModal(true); }}
-              onLogout={handleLogout}
-              onNavigateTab={(tab) => {
-                setActiveDashboardTab(tab as any);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              contextualAction={getWorkspaceContextualAction(activeDashboardTab)}
-            />
+            {/* Unified Compact Workspace Header (desktop lg+ only; mobile uses its own top bar) */}
+            <div className="hidden lg:block">
+              <GlobalWorkspaceHeader
+                workspaceKey={getWorkspaceKey(activeDashboardTab)}
+                userProfile={userProfile}
+                onNavigateToProfile={() => setActiveDashboardTab('Profile')}
+                onOpenPricing={() => { setIsOnboardingPlanSelection(false); setShowPricingModal(true); }}
+                onLogout={handleLogout}
+                onNavigateTab={(tab) => {
+                  setActiveDashboardTab(tab as any);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                contextualAction={getWorkspaceContextualAction(activeDashboardTab)}
+              />
+            </div>
 
             {/* Main Workspace Content Area */}
             <main className={`flex-1 w-full max-w-full flex flex-col bg-[#EBEAE6] ${activeDashboardTab === 'JobStudio' ? 'p-0 h-[calc(100vh-56px)] lg:h-screen overflow-hidden' : 'p-4 sm:p-6 lg:p-8 space-y-6 lg:overflow-y-auto pb-32 sm:pb-36 md:pb-10 lg:pb-8'}`}>
@@ -2740,7 +2737,7 @@ export default function App() {
                     setUserProfile(DEFAULT_USER);
                     setIsLoggedIn(false);
                     setActiveScreen('Landing');
-                    showToast('👑 Logged out of Admin Portal');
+                    showToast('Logged out of Admin Portal');
                   }}
                   className="p-1.5 text-slate-400 hover:text-slate-700 rounded-xl"
                   title="Log out"
@@ -2772,7 +2769,6 @@ export default function App() {
                     : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 <span>Portfolio CMS</span>
               </WaterButton>
             </div>
@@ -2824,7 +2820,6 @@ export default function App() {
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <Sparkles className="w-4 h-4 text-amber-500" />
                     <span>Portfolio CMS</span>
                   </div>
                   <span className="text-[10px] bg-amber-50 text-amber-700 border border-amber-200/60 px-2 py-0.5 rounded-full font-black">
@@ -2852,7 +2847,7 @@ export default function App() {
                   setUserProfile(DEFAULT_USER);
                   setIsLoggedIn(false);
                   setActiveScreen('Landing');
-                  showToast('👑 Logged out of Admin Portal');
+                  showToast('Logged out of Admin Portal');
                 }}
                 className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5"
               >
@@ -3264,7 +3259,6 @@ export default function App() {
                 <div className="bg-[#FF5400]/5 border border-[#FF5400]/10 p-4.5 rounded-2xl space-y-2 relative overflow-hidden">
                   <div className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-1.5 bg-[#FF5400]/10 text-[#FF5400] text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
-                      <Sparkles className="w-3.5 h-3.5" />
                       Gemini Match Alignment: {selectedJobDetailModal.aiMatchPercent}%
                     </span>
                     <span className="text-[10px] text-[#FF5400] font-bold flex items-center gap-1">

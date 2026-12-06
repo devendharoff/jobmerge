@@ -250,7 +250,6 @@ export default function ResumeScoreChecker({
               }}
               className="px-4 py-2.5 bg-gradient-to-r from-purple-600 to-[#e04800] hover:from-purple-500 hover:to-indigo-500 text-white rounded-2xl text-xs font-black shadow-xs transition-all cursor-pointer flex items-center gap-2 active:scale-98"
             >
-              <Sparkles className="w-4 h-4 text-amber-300" />
               <span>Tailor Resume for this Job</span>
               <ArrowRight className="w-4 h-4" />
             </WaterButton>

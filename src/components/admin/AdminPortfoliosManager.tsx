@@ -36,6 +36,9 @@ const EMPTY_TEMPLATE: Partial<PortfolioTemplate> = {
   reviewsCount: 15,
   isNew: true,
   isPremium: false,
+  priceInr: 199,
+  sourceZipPath: '',
+  sourceZipUrl: '',
 };
 
 export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ showToast }) => {
@@ -49,6 +52,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
   const [editingTemplate, setEditingTemplate] = useState<Partial<PortfolioTemplate> | null>(null);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [isUploadingZip, setIsUploadingZip] = useState<boolean>(false);
 
   // View Prompt Modal state
   const [viewingPromptTemplate, setViewingPromptTemplate] = useState<PortfolioTemplate | null>(null);
@@ -200,7 +204,6 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
         
         <div className="space-y-2 relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F9E2E1] border border-[#FF5400]/25 text-[#FF5400] text-xs font-bold">
-            <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
             <span>Admin Portfolio CMS</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-display">
@@ -454,8 +457,7 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
             <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/25 flex items-center justify-center">
-                  <Sparkles className="w-5 h-5" />
-                </div>
+                  </div>
                 <div>
                   <h2 className="text-xl font-extrabold text-slate-900">
                     {editingTemplate.id ? 'Edit Portfolio Template' : 'Add New Portfolio Template'}
@@ -610,6 +612,96 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                     placeholder="https://.../preview.mp4"
                     className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#FF5400] shadow-2xs"
                   />
+                </div>
+              </div>
+
+              {/* Source Code ZIP Upload, External ZIP URL & Price (INR) */}
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-slate-800">
+                    Paid Source Code ZIP &amp; Pricing
+                  </span>
+                  <span className="text-[11px] text-slate-500">
+                    Stored in private Supabase bucket (no node_modules)
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-slate-700">Price (INR ₹)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={editingTemplate.priceInr ?? 199}
+                      onChange={(e) => handleFieldChange('priceInr', Math.max(0, Number(e.target.value) || 0))}
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-slate-700">Upload Clean .zip</label>
+                    <label className="flex items-center justify-center gap-1.5 px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold cursor-pointer">
+                      <span>{isUploadingZip ? 'Uploading...' : 'Choose .zip File'}</span>
+                      <input
+                        type="file"
+                        accept=".zip,application/zip"
+                        disabled={isUploadingZip}
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          const slugVal =
+                            editingTemplate.slug ||
+                            (editingTemplate.name || 'template')
+                              .toLowerCase()
+                              .replace(/[^a-z0-9]+/g, '-')
+                              .replace(/^-|-$/g, '');
+                          setIsUploadingZip(true);
+                          try {
+                            const signRes = await fetch('/api/admin/portfolios/upload-zip', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ slug: slugVal, fileSize: file.size }),
+                            });
+                            const signJson = await signRes.json();
+                            if (!signRes.ok || !signJson.success) {
+                              showToast?.(signJson.error || 'Could not start ZIP upload.');
+                              return;
+                            }
+                            const upRes = await fetch(signJson.signedUrl, {
+                              method: 'PUT',
+                              headers: { 'Content-Type': 'application/zip' },
+                              body: file,
+                            });
+                            if (!upRes.ok) {
+                              showToast?.('ZIP upload to Supabase Storage failed.');
+                              return;
+                            }
+                            handleFieldChange('sourceZipPath', signJson.path);
+                            showToast?.(`Uploaded ${signJson.path} to Supabase!`);
+                          } finally {
+                            setIsUploadingZip(false);
+                          }
+                        }}
+                      />
+                    </label>
+                    {editingTemplate.sourceZipPath && (
+                      <p className="text-[10px] text-emerald-600 font-bold truncate">
+                        Saved: {editingTemplate.sourceZipPath}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-slate-700">Or External ZIP URL</label>
+                    <input
+                      type="url"
+                      value={editingTemplate.sourceZipUrl || ''}
+                      onChange={(e) => handleFieldChange('sourceZipUrl', e.target.value)}
+                      placeholder="https://.../template.zip"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900"
+                    />
+                  </div>
                 </div>
               </div>
 

@@ -831,7 +831,6 @@ export function ColdEmailCrowdHero({
         </div>
         <div className="ctas">
           <button type="button" className="btn pri" onClick={onPrimaryCtaClick} id="hero-create-resume-btn">
-            <Sparkles className="w-4 h-4 text-[#FF5400]" />
             <span>Create Your ATS-Friendly Job-Ready Resume</span>
             <span className="badge-arr">
               <ArrowRight className="w-3.5 h-3.5" />
@@ -847,7 +846,7 @@ export function ColdEmailCrowdHero({
       <canvas className="fx" aria-hidden="true" />
       <div className="beacon" aria-hidden="true">
         <div className="btile">
-          <Sparkles className="w-7 h-7 text-white" />
+          <img src="/jobmerge-icon.svg" alt="" className="w-8 h-8 object-contain" />
         </div>
       </div>
       <div className="compose" aria-hidden="true">

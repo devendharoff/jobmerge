@@ -97,8 +97,7 @@ export default function AutoApplyConfiguration({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="p-1 rounded-lg bg-[#F9E2E1] text-[#FF5400]">
-              <Sparkles className="w-4 h-4" />
-            </span>
+              </span>
             <h2 className="text-sm font-black text-slate-900 tracking-tight font-display">
               Strategy Presets
             </h2>
@@ -436,19 +435,19 @@ export default function AutoApplyConfiguration({
             {[
               {
                 id: 'student_intern' as const,
-                emoji: '🎓',
+                emoji: '',
                 title: 'Student / Intern',
                 desc: 'Enrolled in college, seeking 3–6 month internships'
               },
               {
                 id: 'fresher' as const,
-                emoji: '🚀',
+                emoji: '',
                 title: 'Fresher',
                 desc: '0–1 years experience, seeking entry-level jobs'
               },
               {
                 id: 'experienced' as const,
-                emoji: '💼',
+                emoji: '',
                 title: 'Experienced Professional',
                 desc: '1+ years experience in the software/tech industry'
               }
@@ -732,7 +731,7 @@ export default function AutoApplyConfiguration({
             >
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-[10px] font-black uppercase tracking-wider text-[#FF5400] bg-[#F9E2E1] px-2 py-0.5 rounded-full flex items-center gap-1 font-bold">
-                  <Sparkles className="w-3 h-3 text-[#FF5400]" /> Category 2: Smart ATS
+                  Category 2: Smart ATS
                 </span>
                 {persona.resumeStrategy === 'tailored_per_job' && <span className="text-[#FF5400] font-bold text-xs">✓ Selected</span>}
               </div>

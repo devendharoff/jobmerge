@@ -109,8 +109,7 @@ export default function AutoApplyEarlyAccessModal({
         {/* Modal Header */}
         <div className="flex items-start gap-3 sm:gap-4 pr-10">
           <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-[#FF5400] to-indigo-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-[#FF5400]/20">
-            <Sparkles className="w-5 h-5 sm:w-6 sm:h-6" />
-          </div>
+            </div>
           <div>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35 mb-1">
               Private Beta • Limited Cohort

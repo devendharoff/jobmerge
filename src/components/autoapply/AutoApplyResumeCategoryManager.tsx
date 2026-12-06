@@ -260,7 +260,6 @@ export default function AutoApplyResumeCategoryManager({
                   ? 'bg-[#FF5400] text-white'
                   : 'bg-slate-100 text-slate-600'
               }`}>
-                <Sparkles className="w-3 h-3" />
                 <span>Category 2 • Smart ATS</span>
               </span>
 
@@ -283,7 +282,6 @@ export default function AutoApplyResumeCategoryManager({
 
           <div className="pt-3 border-t border-slate-200/80 flex items-center justify-between text-[11px] font-bold text-slate-600 gap-2">
             <span className="flex items-center gap-1.5 text-[#FF5400] shrink-0">
-              <Sparkles className="w-4 h-4 text-[#FF5400] shrink-0" />
               <span>Tailored per JD</span>
             </span>
             <span className="text-[#FF5400] font-black truncate max-w-[140px] sm:max-w-none text-right">
@@ -298,28 +296,27 @@ export default function AutoApplyResumeCategoryManager({
       {currentStrategy === 'tailored_per_job' && (
         <div className="p-4 bg-[#F9E2E1]/60 border border-[#FF5400]/25 rounded-2xl space-y-2 animate-fade-in">
           <p className="text-[11px] font-black text-black uppercase tracking-wider flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
             <span>Category 2 Automation Lifecycle</span>
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-[10px] font-extrabold text-slate-700">
             <div className="bg-white p-2.5 rounded-xl border border-[#FF5400]/35/80 shadow-2xs">
-              <span className="text-base block mb-0.5">📄</span>
+              
               <span>1. Base Resume</span>
             </div>
             <div className="bg-white p-2.5 rounded-xl border border-[#FF5400]/35/80 shadow-2xs">
-              <span className="text-base block mb-0.5">🔍</span>
+              
               <span>2. Extract Profile</span>
             </div>
             <div className="bg-white p-2.5 rounded-xl border border-[#FF5400]/35/80 shadow-2xs">
-              <span className="text-base block mb-0.5">📑</span>
+              
               <span>3. Scrape JD</span>
             </div>
             <div className="bg-white p-2.5 rounded-xl border border-[#FF5400]/35/80 shadow-2xs">
-              <span className="text-base block mb-0.5">🎯</span>
+              
               <span>4. ATS Keyword Fit</span>
             </div>
             <div className="bg-white p-2.5 rounded-xl border border-[#FF5400]/35/80 shadow-2xs col-span-2 sm:col-span-1">
-              <span className="text-base block mb-0.5">🚀</span>
+              
               <span>5. Apply & Sync</span>
             </div>
           </div>

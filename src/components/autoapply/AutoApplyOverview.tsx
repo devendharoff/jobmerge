@@ -268,7 +268,6 @@ export default function AutoApplyOverview({
               onClick={onNavigateToLive}
               className="py-2.5 px-3 rounded-xl bg-[#FF5400] hover:bg-black text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm shadow-[#FF5400]/20 active:scale-95 transition-all cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5 text-indigo-200" />
               <span>View Live</span>
             </WaterButton>
           </div>

@@ -240,12 +240,15 @@ export function buildDocFromUserProfile(
       ? userProfile.name
       : '';
 
+  const rawLoc = classified?.personal?.location || userProfile?.location || '';
+  const looksLikeSkills = /\b(react|typescript|javascript|python|java|node\.js|next\.js|sql|aws|docker|css|html)\b/i.test(rawLoc);
+
   const personal: StudioPersonal = {
     name: classified?.personal?.name || realName || 'Your Name',
     title: classified?.personal?.title || userProfile?.role || 'Target Role / Headline',
     email: classified?.personal?.email || userProfile?.email || '',
     phone: classified?.personal?.phone || userProfile?.phone || '',
-    location: classified?.personal?.location || userProfile?.location || '',
+    location: looksLikeSkills ? '' : rawLoc,
     linkedin: classified?.personal?.linkedin || userProfile?.linkedin || '',
     github: classified?.personal?.github || userProfile?.github || '',
     portfolio: classified?.personal?.portfolio || userProfile?.portfolio || '',

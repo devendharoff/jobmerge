@@ -11,6 +11,9 @@ export interface PortfolioTemplate {
   thumbnail: string;
   videoPreview: string | null;
   previewUrl?: string;
+  sourceZipPath?: string;
+  sourceZipUrl?: string;
+  priceInr?: number;
   isPremium: boolean;
   isNew: boolean;
   rating: string;

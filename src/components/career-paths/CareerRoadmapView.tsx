@@ -87,15 +87,15 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
   const CareerIcon = getCareerIcon(career.icon);
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#f8f9fa] relative overflow-hidden">
+    <div className="flex-1 flex flex-col h-full bg-[#EBEAE6] relative overflow-hidden">
       {/* Top Header Section */}
-      <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-xs border-b border-gray-200/80 px-4 sm:px-6 py-3.5 shadow-2xs shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <header className="sticky top-0 z-20 bg-white border-b border-black/10 px-4 sm:px-6 py-3.5 shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="min-w-0">
           {showBackButton && onBack && (
             <WaterButton
               type="button"
               onClick={onBack}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-[#FF5400] mb-1.5 transition-colors cursor-pointer group"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5c5652] hover:text-[#FF5400] mb-1.5 transition-colors cursor-pointer group"
             >
               <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
               <span>Back to all careers</span>
@@ -103,19 +103,19 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
           )}
 
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#F9E2E1] border border-[#FF5400]/25 text-[#FF5400] flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-10 h-10 rounded-xl bg-[#F9E2E1] border border-[#FF5400]/25 text-[#FF5400] flex items-center justify-center shrink-0">
               <CareerIcon className="w-5 h-5" />
             </div>
             <div className="min-w-0 text-left">
-              <div className="flex items-center gap-2">
-                <h1 className="text-base sm:text-lg font-black text-slate-900 truncate font-display">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-base sm:text-lg font-black text-black font-display">
                   {career.title}
                 </h1>
-                <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/25 uppercase tracking-wide">
+                <span className="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F9E2E1] text-black border border-[#FF5400]/30 uppercase tracking-wide">
                   {career.category}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 truncate max-w-xl font-medium">
+              <p className="text-xs text-[#5c5652] truncate max-w-xl font-medium">
                 {career.description}
               </p>
             </div>
@@ -124,15 +124,15 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
 
         {/* Header Actions: Expand/Collapse All and Stage Counts */}
         <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-          <div className="hidden lg:flex items-center gap-1.5 text-xs font-medium text-slate-500 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+          <div className="hidden xl:flex items-center gap-1.5 text-xs font-medium text-[#5c5652] bg-[#EBEAE6] border border-black/10 px-3 py-1.5 rounded-full">
             <Layers className="w-3.5 h-3.5 text-[#FF5400]" />
             <span>{stats.stagesCount} Stages</span>
-            <span className="text-slate-300">•</span>
+            <span className="text-black/25">•</span>
             <span>{stats.coreTopicsCount} Core Topics</span>
             {stats.specializationsCount > 0 && (
               <>
-                <span className="text-slate-300">•</span>
-                <span className="text-emerald-700 font-semibold">{stats.specializationsCount} Specializations</span>
+                <span className="text-black/25">•</span>
+                <span className="text-[#FF5400] font-semibold">{stats.specializationsCount} Specializations</span>
               </>
             )}
           </div>
@@ -140,7 +140,7 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
           <WaterButton
             type="button"
             onClick={toggleAllStages}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 active:scale-95 border border-gray-200 rounded-xl shadow-2xs transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-black bg-white hover:bg-[#F9E2E1] active:scale-95 border border-black/10 rounded-full transition-all cursor-pointer"
             title={allExpanded ? 'Collapse all stages' : 'Expand all stages'}
           >
             {allExpanded ? (
@@ -162,39 +162,38 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
       <main className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 scroll-smooth">
         <div className="max-w-3xl mx-auto w-full flex flex-col items-center">
           
-          {/* 1. CAREER ROOT NODE (At Top) */}
-          <div className="w-full max-w-xl bg-[#0d2149] text-white rounded-2xl p-6 sm:p-7 shadow-lg border border-slate-700/60 text-center relative overflow-hidden group">
-            {/* Subtle background glow */}
-            <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 bg-[#F9E2E1]0/10 rounded-full blur-2xl pointer-events-none" />
-            <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-48 h-48 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none" />
-
+          {/* 1. CAREER ROOT NODE (At Top) — Flat Black & Orange-Red Editorial Card */}
+          <div className="w-full max-w-xl bg-black text-white rounded-3xl p-6 sm:p-7 border border-black text-center relative overflow-hidden">
             <div className="relative z-10 flex flex-col items-center">
-              <div className="w-13 h-13 rounded-2xl bg-[#FF5400]/30 border border-[#FF5400]/70/30 text-[#ffb399] flex items-center justify-center mb-3 shadow-inner">
+              <div className="w-12 h-12 rounded-2xl bg-[#FF5400] text-white flex items-center justify-center mb-3">
                 <CareerIcon className="w-6 h-6" />
               </div>
 
-              <span className="text-[10px] uppercase font-black tracking-widest text-[#ffb399] bg-indigo-950/80 border border-indigo-700/50 px-3 py-0.5 rounded-full mb-2">
+              <span className="text-[10px] uppercase font-black tracking-widest text-white bg-[#FF5400]/20 border border-[#FF5400]/50 px-3 py-0.5 rounded-full mb-2">
                 {career.category} Career Path
               </span>
 
-              <h2 className="text-xl sm:text-2xl font-black text-white font-display tracking-tight">
+              <h2
+                className="text-2xl sm:text-3xl font-extrabold uppercase text-white tracking-tight"
+                style={{ fontFamily: '"Barlow Condensed", Inter, sans-serif' }}
+              >
                 {career.title}
               </h2>
 
-              <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto mt-2 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#EBEAE6]/80 max-w-md mx-auto mt-2 leading-relaxed">
                 {career.roadmap.description || career.description}
               </p>
 
               {/* Stats badges */}
-              <div className="flex flex-wrap items-center justify-center gap-2 mt-4 pt-4 border-t border-slate-700/60 text-xs">
-                <span className="px-2.5 py-1 rounded-lg bg-slate-800/80 text-slate-300 font-medium">
+              <div className="flex flex-wrap items-center justify-center gap-2 mt-4 pt-4 border-t border-white/15 text-xs">
+                <span className="px-3 py-1 rounded-full bg-white/10 text-[#EBEAE6] font-medium">
                   {stats.stagesCount} Sequential Stages
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-slate-800/80 text-slate-300 font-medium">
+                <span className="px-3 py-1 rounded-full bg-white/10 text-[#EBEAE6] font-medium">
                   {stats.coreTopicsCount} Core Topics
                 </span>
                 {stats.specializationsCount > 0 && (
-                  <span className="px-2.5 py-1 rounded-lg bg-emerald-950/80 border border-emerald-800/60 text-emerald-300 font-medium">
+                  <span className="px-3 py-1 rounded-full bg-[#FF5400] text-white font-semibold">
                     {stats.specializationsCount} Specializations
                   </span>
                 )}
@@ -203,8 +202,8 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
           </div>
 
           {/* Root-to-First-Stage Vertical Connector */}
-          <div className="w-0.5 h-10 bg-indigo-300 relative flex items-center justify-center">
-            <div className="w-2.5 h-2.5 rounded-full bg-[#F9E2E1]0 border-2 border-white shadow-xs" />
+          <div className="w-0.5 h-10 bg-[#FF5400]/45 relative flex items-center justify-center">
+            <div className="w-2.5 h-2.5 rounded-full bg-[#FF5400] border-2 border-[#EBEAE6]" />
           </div>
 
           {/* 2. SEQUENTIAL LEARNING STAGES */}
@@ -228,7 +227,7 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
                       type="button"
                       onClick={() => toggleStage(stage.id)}
                       aria-expanded={isExpanded}
-                      className={`w-full text-left bg-white rounded-2xl border transition-all duration-200 p-4 sm:p-5 shadow-2xs hover:shadow-md group cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-[#FF5400]/20 ${
+                      className={`w-full text-left bg-white rounded-2xl border transition-all duration-200 p-4 sm:p-5   group cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-[#FF5400]/20 ${
                         isExpanded 
                           ? 'border-[#FF5400]/50 ring-2 ring-[#FF5400]/10' 
                           : 'border-slate-200 hover:border-slate-300'
@@ -237,7 +236,7 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
                       <div className="flex items-start justify-between gap-3 sm:gap-4">
                         <div className="flex items-start gap-3.5 min-w-0">
                           {/* Stage Number / Icon Badge */}
-                          <div className="w-10 h-10 rounded-xl bg-[#F9E2E1] border border-[#FF5400]/25 text-[#FF5400] font-mono font-bold text-sm flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
+                          <div className="w-10 h-10 rounded-xl bg-[#F9E2E1] border border-[#FF5400]/25 text-[#FF5400] font-mono font-bold text-sm flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform ">
                             {stage.stageNumber ? `0${stage.stageNumber}`.slice(-2) : index + 1}
                           </div>
 
@@ -247,8 +246,8 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
                                 Stage {stage.stageNumber || index + 1}
                               </span>
                               {specializations.length > 0 && (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                  <Star className="w-2.5 h-2.5 fill-emerald-600" />
+                                <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F9E2E1] text-black border border-[#FF5400]/30">
+                                  <Star className="w-2.5 h-2.5 fill-[#FF5400]" />
                                   Specializations included
                                 </span>
                               )}
@@ -273,7 +272,7 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
                               {coreTopics.length} {coreTopics.length === 1 ? 'Topic' : 'Topics'}
                             </span>
                             {specializations.length > 0 && (
-                              <span className="text-[11px] font-semibold text-emerald-600">
+                              <span className="text-[11px] font-semibold text-[#FF5400]">
                                 +{specializations.length} Tracks
                               </span>
                             )}
@@ -303,12 +302,12 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
                         className="w-full overflow-hidden flex flex-col items-center"
                       >
                         {/* Connecting trunk down to topics */}
-                        <div className="w-0.5 h-6 bg-indigo-200 relative">
-                          <div className="w-1.5 h-1.5 rounded-full bg-indigo-400 absolute bottom-0 left-1/2 -translate-x-1/2" />
+                        <div className="w-0.5 h-6 bg-[#FF5400]/35 relative">
+                          <div className="w-1.5 h-1.5 rounded-full bg-[#FF5400] absolute bottom-0 left-1/2 -translate-x-1/2" />
                         </div>
 
                         {/* Child Container */}
-                        <div className="w-full bg-slate-100/70 border border-slate-200/90 rounded-2xl p-4 sm:p-5 flex flex-col gap-5 shadow-inner">
+                        <div className="w-full bg-slate-100/70 border border-slate-200/90 rounded-2xl p-4 sm:p-5 flex flex-col gap-5 ">
                           
                           {/* Section 1: Key Core Topics */}
                           {coreTopics.length > 0 && (
@@ -327,7 +326,7 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
                                 {coreTopics.map((topic, topicIdx) => (
                                   <div
                                     key={topic.id}
-                                    className="bg-white rounded-xl border border-slate-200/90 hover:border-[#FF5400]/50 p-3 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between group/topic"
+                                    className="bg-white rounded-xl border border-slate-200/90 hover:border-[#FF5400]/50 p-3   transition-all flex flex-col justify-between group/topic"
                                   >
                                     <div>
                                       <div className="flex items-start gap-2">
@@ -371,14 +370,13 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
                             <div className="mt-1 pt-4 border-t border-emerald-200/60">
                               <div className="flex items-center justify-between mb-3">
                                 <div className="flex items-center gap-2">
-                                  <div className="w-6 h-6 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-700 flex items-center justify-center">
-                                    <Sparkles className="w-3.5 h-3.5" />
-                                  </div>
+                                  <div className="w-6 h-6 rounded-lg bg-emerald-100 border border-emerald-300 text-[#FF5400] flex items-center justify-center">
+                                    </div>
                                   <div>
                                     <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-900">
                                       Optional Specialization Pathways ({specializations.length})
                                     </h4>
-                                    <p className="text-[11px] text-emerald-700 font-medium">
+                                    <p className="text-[11px] text-[#FF5400] font-medium">
                                       Advanced tracks to differentiate your profile based on industry interest
                                     </p>
                                   </div>
@@ -389,12 +387,12 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
                                 {specializations.map(spec => (
                                   <div
                                     key={spec.id}
-                                    className="bg-emerald-50/70 hover:bg-emerald-50 border border-emerald-200/90 rounded-xl p-3.5 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between group/spec"
+                                    className="bg-emerald-50/70 hover:bg-emerald-50 border border-emerald-200/90 rounded-xl p-3.5   transition-all flex flex-col justify-between group/spec"
                                   >
                                     <div>
                                       <div className="flex items-center justify-between gap-2 mb-1.5">
                                         <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                          <Star className="w-2.5 h-2.5 fill-emerald-600" />
+                                          <Star className="w-2.5 h-2.5 fill-[#FF5400]" />
                                           Specialization
                                         </span>
                                       </div>
@@ -435,8 +433,8 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
 
                   {/* Inter-Stage Vertical Connector Line */}
                   {!isLastStage && (
-                    <div className="w-0.5 h-8 bg-indigo-200 relative flex items-center justify-center">
-                      <div className="w-2 h-2 rounded-full bg-indigo-300" />
+                    <div className="w-0.5 h-8 bg-[#FF5400]/35 relative flex items-center justify-center">
+                      <div className="w-2 h-2 rounded-full bg-[#FF5400]/45" />
                     </div>
                   )}
 
@@ -447,11 +445,11 @@ export function CareerRoadmapView({ career, onBack, showBackButton = true }: Car
 
           {/* 3. FINAL CAREER READINESS MILESTONE (At Bottom) */}
           <div className="w-0.5 h-10 bg-emerald-300 relative flex items-center justify-center">
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white shadow-xs" />
+            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white " />
           </div>
 
-          <div className="w-full max-w-md bg-white rounded-2xl border border-emerald-200 p-5 shadow-xs text-center flex flex-col items-center">
-            <div className="w-11 h-11 rounded-2xl bg-emerald-500 text-white flex items-center justify-center mb-2 shadow-sm ring-4 ring-emerald-50">
+          <div className="w-full max-w-md bg-white rounded-2xl border border-emerald-200 p-5  text-center flex flex-col items-center">
+            <div className="w-11 h-11 rounded-2xl bg-emerald-500 text-white flex items-center justify-center mb-2  ring-4 ring-emerald-50">
               <CheckCircle2 className="w-6 h-6" />
             </div>
 

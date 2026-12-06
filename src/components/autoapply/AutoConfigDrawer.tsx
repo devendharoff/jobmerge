@@ -381,9 +381,9 @@ export default function AutoApplyConfigDrawer({
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    { id: 'student_intern' as const, emoji: '🎓', label: 'Student / Intern' },
-                    { id: 'fresher' as const, emoji: '🚀', label: 'Fresher (0–1 yr)' },
-                    { id: 'experienced' as const, emoji: '💼', label: 'Experienced' }
+                    { id: 'student_intern' as const, emoji: '', label: 'Student / Intern' },
+                    { id: 'fresher' as const, emoji: '', label: 'Fresher (0–1 yr)' },
+                    { id: 'experienced' as const, emoji: '', label: 'Experienced' }
                   ].map(a => {
                     const isSelected = persona.candidateType === a.id;
                     return (

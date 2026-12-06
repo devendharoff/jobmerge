@@ -58,10 +58,10 @@ export default function ConfirmStartModal({
             <span className="font-bold text-slate-500">Applicant Stage:</span>
             <span className="font-black text-indigo-950 capitalize">
               {persona.candidateType === 'student_intern' 
-                ? '🎓 Student / Intern (0 Yrs Exp)' 
+                ? 'Student / Intern (0 Yrs Exp)' 
                 : persona.candidateType === 'fresher' 
-                ? '🚀 Fresher (0–1 Yrs Exp)' 
-                : '💼 Experienced Professional'}
+                ? 'Fresher (0–1 Yrs Exp)' 
+                : 'Experienced Professional'}
             </span>
           </div>
 

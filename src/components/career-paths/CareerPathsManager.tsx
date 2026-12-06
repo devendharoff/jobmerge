@@ -63,7 +63,7 @@ export function CareerPathsManager({ initialCareerId = null, onNavigateHome }: C
   const selectedCareer = getCareerById(selectedCareerId) || CAREER_ROADMAPS[0];
 
   return (
-    <div className="flex-1 flex w-full h-full overflow-hidden bg-[#f8f9fa] relative">
+    <div className="flex-1 flex w-full h-full overflow-hidden bg-[#EBEAE6] relative">
       {/* 
         DESKTOP TWO-PANEL LAYOUT (>= 1024px)
         Left: ~340px - 400px searchable directory (30-35% width)

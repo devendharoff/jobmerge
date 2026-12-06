@@ -85,7 +85,7 @@ export default function ExternalRedirectModal({
             </div>
 
             <p className="text-[10px] text-gray-500 font-medium">
-              🔒 Protected with SSL encryption & tab security (noopener/noreferrer enabled).
+              Protected with SSL encryption & tab security (noopener/noreferrer enabled).
             </p>
           </div>
         ) : (

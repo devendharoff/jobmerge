@@ -654,7 +654,6 @@ export function PortfolioCustomizerModal({
                       ) : (
                         <>
                           {!isSignedIn && <Lock className="w-3.5 h-3.5 text-amber-300" />}
-                          <Sparkles className="w-4 h-4" />
                           <span>Rewrite Content with AI</span>
                         </>
                       )}

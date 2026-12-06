@@ -15,6 +15,7 @@ import { PortfolioPromptModal } from './PortfolioPromptModal';
 import { PortfolioCustomizerModal } from './PortfolioCustomizerModal';
 import { PlatformMarquee } from './PlatformMarquee';
 import { WaterButton } from '../ui/WaterButton';
+import { loadRazorpay } from '../../utils/razorpay';
 
 interface PortfoliosManagerProps {
   theme?: 'dark' | 'light';
@@ -66,6 +67,97 @@ export function PortfoliosManager({
     setModalInitialTab(tab);
   };
 
+  const triggerBrowserDownload = (url: string, fileName: string) => {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.rel = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+
+  const handleDownloadCode = async (portfolio: PortfolioTemplate) => {
+    if (!isSignedIn) {
+      onAuthRequired?.('Sign in or create a free account to unlock and download portfolio source code.');
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/portfolios/download?slug=${encodeURIComponent(portfolio.slug)}`, {
+        cache: 'no-store',
+      });
+      const json = await res.json();
+
+      if (res.ok && json.success && json.downloadUrl) {
+        triggerBrowserDownload(json.downloadUrl, json.fileName || `${portfolio.slug}.zip`);
+        return;
+      }
+
+      if (res.status === 402 && json.requiresPayment) {
+        const checkoutRes = await fetch('/api/portfolios/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug: portfolio.slug }),
+        });
+        const order = await checkoutRes.json();
+        if (!checkoutRes.ok || !order.success) {
+          alert(order.error || 'Could not start payment.');
+          return;
+        }
+
+        const loaded = await loadRazorpay();
+        if (!loaded || !(window as any).Razorpay) {
+          alert('Failed to load Razorpay checkout. Please disable ad-blockers and try again.');
+          return;
+        }
+
+        const rzp = new (window as any).Razorpay({
+          key: order.keyId,
+          amount: order.amount,
+          currency: order.currency || 'INR',
+          name: 'JobMerge Portfolios',
+          description: `Source Code: ${portfolio.name}`,
+          order_id: order.orderId,
+          handler: async (response: any) => {
+            const verifyRes = await fetch('/api/portfolios/verify-payment', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                slug: portfolio.slug,
+                amountInr: order.priceInr,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              }),
+            });
+            const verifyJson = await verifyRes.json();
+            if (!verifyRes.ok || !verifyJson.success) {
+              alert(verifyJson.error || 'Payment verification failed.');
+              return;
+            }
+            const dlRes = await fetch(`/api/portfolios/download?slug=${encodeURIComponent(portfolio.slug)}`, {
+              cache: 'no-store',
+            });
+            const dlJson = await dlRes.json();
+            if (dlRes.ok && dlJson.success && dlJson.downloadUrl) {
+              triggerBrowserDownload(dlJson.downloadUrl, dlJson.fileName || `${portfolio.slug}.zip`);
+            } else {
+              alert(dlJson.error || 'Payment succeeded! Contact support if download did not start.');
+            }
+          },
+          theme: { color: '#4f46e5' },
+        });
+        rzp.open();
+        return;
+      }
+
+      alert(json.error || 'Source code is not available yet.');
+    } catch (err: any) {
+      alert(err?.message || 'Network error while preparing download.');
+    }
+  };
+
   // Filter and sort portfolios
   const filteredPortfolios = useMemo(() => {
     let result = portfolios.filter((portfolio) => {
@@ -94,95 +186,54 @@ export function PortfoliosManager({
 
   return (
     <div className={`flex-1 flex flex-col min-h-0 overflow-y-auto transition-colors duration-200 relative ${
-      isDark ? 'bg-[#0a0d14] text-slate-100' : 'bg-[#f8f9fa] text-slate-900'
+      isDark ? 'bg-[#0a0d14] text-slate-100' : 'bg-[#EBEAE6] text-black'
     }`}>
       {/* Main Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8 relative z-10">
-        {/* Supported AI Agent Platforms Marquee */}
-        <PlatformMarquee isDark={isDark} />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 w-full space-y-6 relative z-10">
+        {/* Flat Editorial Header (No nested box-in-box or marquee clutter) */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-black/10">
+          <div className="space-y-2 max-w-2xl">
+            <span className={`inline-flex items-center gap-2 px-3 py-1 rounded-full font-bold text-[11px] uppercase tracking-[0.14em] ${
+              isDark
+                ? 'bg-slate-900 text-[#ffb399] border border-[#FF5400]/25'
+                : 'bg-white text-black border border-black/10'
+            }`}>
+              <span className="w-2 h-2 rounded-full bg-[#FF5400]" />
+              <span>22 Handcrafted Templates</span>
+            </span>
 
-        {/* Hero Section — Clean Editorial Split Layout */}
-        <div className={`rounded-3xl border p-6 sm:p-8 transition-colors ${
-          isDark
-            ? 'bg-[#111522] border-slate-800/90'
-            : 'bg-white border-[#E0DDD7] shadow-xs'
-        }`}>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-            {/* Left: Title & Value Proposition */}
-            <div className="lg:col-span-7 space-y-3">
-              <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold text-xs transition-colors ${
-                isDark 
-                  ? 'bg-[#F9E2E1]0/15 text-[#ffb399] border border-[#FF5400]/25' 
-                  : 'bg-[#F9E2E1] text-[#FF5400] border border-[#E4DCFC]'
-              }`}>
-                <Layers className="w-3.5 h-3.5" />
-                <span>22 Handcrafted Templates</span>
-              </span>
+            <h1
+              className={`text-3xl sm:text-4xl lg:text-5xl font-extrabold uppercase tracking-tight leading-[0.98] ${
+                isDark ? 'text-white' : 'text-black'
+              }`}
+              style={{ fontFamily: '"Barlow Condensed", Inter, sans-serif' }}
+            >
+              VIBE CODE <span className="text-[#FF5400]">BETTER PORTFOLIOS</span>
+            </h1>
 
-              <h1 className={`text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight font-display leading-[1.15] ${
-                isDark ? 'text-white' : 'text-[#111827]'
-              }`}>
-                Vibe Code Better Portfolios
-              </h1>
-
-              <p className={`text-xs sm:text-sm max-w-xl leading-relaxed ${
-                isDark ? 'text-slate-400' : 'text-[#64748B]'
-              }`}>
-                Explore live interactive portfolio websites, copy their production-ready AI prompts, and ship your own site in minutes.
-              </p>
-            </div>
-
-            {/* Right: Clean 3-Step Workflow Strip */}
-            <div className="lg:col-span-5 grid grid-cols-3 gap-2.5 sm:gap-3">
-              {[
-                { step: '01', title: 'Preview', desc: 'Test live designs' },
-                { step: '02', title: 'Copy Prompt', desc: 'One-click AI spec' },
-                { step: '03', title: 'Ship Fast', desc: 'Paste & deploy' },
-              ].map((item) => (
-                <div
-                  key={item.step}
-                  className={`rounded-2xl border p-3 sm:p-3.5 space-y-1 transition-colors ${
-                    isDark
-                      ? 'bg-slate-900/70 border-slate-800'
-                      : 'bg-[#EBEAE6] border-[#E0DDD7]'
-                  }`}
-                >
-                  <span className={`block text-[10px] font-bold tracking-wider uppercase ${
-                    isDark ? 'text-[#FF5400]' : 'text-[#FF5400]'
-                  }`}>
-                    {item.step}
-                  </span>
-                  <p className={`text-xs sm:text-sm font-bold leading-tight ${
-                    isDark ? 'text-white' : 'text-[#111827]'
-                  }`}>
-                    {item.title}
-                  </p>
-                  <p className={`text-[11px] leading-snug ${
-                    isDark ? 'text-slate-400' : 'text-[#64748B]'
-                  }`}>
-                    {item.desc}
-                  </p>
-                </div>
-              ))}
-            </div>
+            <p className={`text-xs sm:text-sm max-w-xl leading-relaxed ${
+              isDark ? 'text-slate-400' : 'text-[#5c5652]'
+            }`}>
+              Explore live interactive portfolio websites, copy their production-ready AI prompts, and ship your own site in minutes.
+            </p>
           </div>
         </div>
 
         {/* Filter Bar */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-2">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           {/* Left Pill Group: Featured | Newest | Free */}
-          <div className={`flex items-center gap-1.5 p-1.5 rounded-2xl border transition-colors ${
+          <div className={`flex items-center gap-1.5 p-1.5 rounded-full border transition-colors ${
             isDark 
               ? 'bg-[#131722] border-slate-800' 
-              : 'bg-white border-gray-200/90 shadow-xs'
+              : 'bg-white border-black/10'
           }`}>
             <WaterButton
               type="button"
               onClick={() => setFilterMode('featured')}
-              className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 filterMode === 'featured'
-                  ? isDark ? 'bg-white text-slate-950 shadow-sm' : 'bg-slate-900 text-white shadow-xs'
-                  : isDark ? 'text-slate-400 hover:text-white hover:bg-slate-800/60' : 'text-slate-600 hover:text-slate-950 hover:bg-slate-100/80'
+                  ? isDark ? 'bg-white text-black' : 'bg-[#FF5400] text-white'
+                  : isDark ? 'text-slate-400 hover:text-white' : 'text-black/70 hover:text-black hover:bg-[#EBEAE6]'
               }`}
             >
               Featured
@@ -190,10 +241,10 @@ export function PortfoliosManager({
             <WaterButton
               type="button"
               onClick={() => setFilterMode('newest')}
-              className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 filterMode === 'newest'
-                  ? isDark ? 'bg-white text-slate-950 shadow-sm' : 'bg-slate-900 text-white shadow-xs'
-                  : isDark ? 'text-slate-400 hover:text-white hover:bg-slate-800/60' : 'text-slate-600 hover:text-slate-950 hover:bg-slate-100/80'
+                  ? isDark ? 'bg-white text-black' : 'bg-[#FF5400] text-white'
+                  : isDark ? 'text-slate-400 hover:text-white' : 'text-black/70 hover:text-black hover:bg-[#EBEAE6]'
               }`}
             >
               Newest
@@ -201,10 +252,10 @@ export function PortfoliosManager({
             <WaterButton
               type="button"
               onClick={() => setFilterMode('all')}
-              className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 filterMode === 'all'
-                  ? isDark ? 'bg-white text-slate-950 shadow-sm' : 'bg-slate-900 text-white shadow-xs'
-                  : isDark ? 'text-slate-400 hover:text-white hover:bg-slate-800/60' : 'text-slate-600 hover:text-slate-950 hover:bg-slate-100/80'
+                  ? isDark ? 'bg-white text-black' : 'bg-[#FF5400] text-white'
+                  : isDark ? 'text-slate-400 hover:text-white' : 'text-black/70 hover:text-black hover:bg-[#EBEAE6]'
               }`}
             >
               Free
@@ -214,17 +265,17 @@ export function PortfoliosManager({
           {/* Center Search Input */}
           <div className="relative w-full md:max-w-xs">
             <Search className={`w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 ${
-              isDark ? 'text-slate-500' : 'text-gray-400'
+              isDark ? 'text-slate-500' : 'text-[#5c5652]'
             }`} />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search portfolios..."
-              className={`w-full pl-9 pr-3 py-2 text-xs rounded-xl border transition-colors focus:outline-none focus:ring-2 ${
+              className={`w-full pl-9 pr-3 py-2 text-xs rounded-full border transition-colors focus:outline-none ${
                 isDark 
-                  ? 'bg-[#131722] border-slate-800 text-white placeholder-slate-500 focus:border-slate-500 focus:ring-slate-500/20' 
-                  : 'bg-white border-gray-200 text-gray-900 placeholder-gray-400 shadow-xs focus:border-slate-900 focus:ring-slate-900/10'
+                  ? 'bg-[#131722] border-slate-800 text-white placeholder-slate-500 focus:border-[#FF5400]' 
+                  : 'bg-white border-black/10 text-black placeholder-[#5c5652] focus:border-[#FF5400]'
               }`}
             />
           </div>
@@ -266,6 +317,7 @@ export function PortfoliosManager({
                 isSignedIn={isSignedIn}
                 onOpenModal={handleOpenModal}
                 onCustomize={(p) => setCustomizingPortfolio(p)}
+                onDownloadCode={handleDownloadCode}
                 onAuthRequired={onAuthRequired}
               />
             ))}

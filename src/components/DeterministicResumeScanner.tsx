@@ -746,12 +746,12 @@ export default function DeterministicResumeScanner({
                     <div className="flex flex-wrap gap-2">
                       {extractedResume.certifications.map((c, idx) => (
                         <span key={`cert_${idx}`} className="px-3 py-1.5 bg-[#F9E2E1] border border-[#FF5400]/35 text-black text-xs font-bold rounded-xl">
-                          📜 {c.name}
+                          {c.name}
                         </span>
                       ))}
                       {extractedResume.achievements.map((a, idx) => (
                         <span key={`ach_${idx}`} className="px-3 py-1.5 bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold rounded-xl">
-                          🏆 {a.title}
+                          {a.title}
                         </span>
                       ))}
                     </div>

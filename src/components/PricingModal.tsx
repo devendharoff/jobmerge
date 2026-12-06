@@ -1,5 +1,5 @@
 ﻿import React from 'react';
-import { X, Check, Sparkles } from 'lucide-react';
+import { X, Check } from 'lucide-react';
 import { WaterButton } from './ui/WaterButton';
 import { loadRazorpay } from '../utils/razorpay';
 
@@ -11,7 +11,13 @@ interface PricingModalProps {
   isOnboarding?: boolean;
 }
 
-export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPlan = 'Free', isOnboarding = false }: PricingModalProps) {
+export default function PricingModal({
+  isOpen,
+  onClose,
+  onSelectPlan,
+  currentPlan = 'Free',
+  isOnboarding = false,
+}: PricingModalProps) {
   if (!isOpen) return null;
 
   const handleCheckout = async (planTier: 'Free' | 'Pro' | 'Accelerator' | 'VIP') => {
@@ -23,83 +29,88 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto animate-fade-in">
-      <div className="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 border border-gray-200/80 shadow-2xl space-y-6 relative overflow-hidden my-8">
-        
-        {/* Background design glow */}
-        <div className="absolute -top-20 -right-20 w-60 h-60 bg-gradient-to-br from-[#FF5400]/20 via-purple-500/15 to-pink-500/10 rounded-full blur-3xl pointer-events-none" />
-        
+    <div
+      className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-6"
+      onClick={!isOnboarding ? onClose : undefined}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-[#EBEAE6] rounded-3xl max-w-5xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-8 border border-black/15 space-y-6 relative"
+      >
         {/* Close Button (Hidden during onboarding) */}
         {!isOnboarding && (
-          <WaterButton 
+          <WaterButton
             type="button"
             onClick={onClose}
-            className="absolute top-5 right-5 p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors cursor-pointer z-20"
+            className="absolute top-4 right-4 sm:top-5 sm:right-5 w-9 h-9 flex items-center justify-center bg-white text-black hover:bg-[#FF5400] hover:text-white border border-black/10 rounded-full transition-colors cursor-pointer z-20"
             aria-label="Close modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </WaterButton>
         )}
 
         {/* Modal Header */}
-        <div className="text-center space-y-2 max-w-lg mx-auto pt-2">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#F9E2E1] text-[#FF5400] text-xs font-black uppercase tracking-wider border border-[#FF5400]/25">
-            <Sparkles className="w-3.5 h-3.5" />
+        <div className="text-center space-y-3 max-w-xl mx-auto pt-1 pr-6 sm:pr-0">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white text-black text-[11px] font-bold uppercase tracking-[0.14em] border border-[#FF5400]/35">
+            <span className="w-2 h-2 rounded-full bg-[#FF5400]" />
             <span>Early Access Phase • Plans Reveal Soon</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight font-display">
-            Plans Will Be Revealed Soon
+
+          <h2
+            className="text-3xl sm:text-4xl lg:text-5xl font-extrabold uppercase text-black tracking-tight leading-[0.98]"
+            style={{ fontFamily: '"Barlow Condensed", Inter, sans-serif' }}
+          >
+            PLANS WILL BE <span className="text-[#FF5400]">REVEALED SOON</span>
           </h2>
-          <p className="text-xs sm:text-sm font-semibold text-gray-500 leading-relaxed">
-            We are currently in early launch! Core features, resume reviews, and application tools are open for early adopters. Official pricing and subscription plans will be unveiled soon.
+
+          <p className="text-xs sm:text-sm font-medium text-[#5c5652] leading-relaxed">
+            Core features, resume reviews, and application tools are open for early adopters while official subscription tiers are finalized.
           </p>
 
-          {/* Launch Status Pill */}
-          <div className="pt-2 flex items-center justify-center">
-            <div className="px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Full feature access currently unlocked for early users</span>
+          <div className="pt-1 flex items-center justify-center">
+            <div className="px-4 py-1.5 rounded-full bg-[#F9E2E1] border border-[#FF5400]/30 text-black text-xs font-semibold inline-flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#FF5400]" />
+              <span>Full feature access unlocked for early users</span>
             </div>
           </div>
         </div>
 
         {/* Pricing Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch pt-2">
-
           {/* 1. Free Starter Plan */}
-          <div className="bg-gray-50/90 border border-gray-200 rounded-3xl p-6 flex flex-col justify-between space-y-6 relative hover:shadow-md transition-all">
+          <div className="bg-white border border-black/10 rounded-3xl p-6 flex flex-col justify-between space-y-6">
             <div className="space-y-4">
-              <div className="flex justify-between items-start">
-                <div>
-                  <h3 className="text-lg font-black text-gray-900 font-display">Free Starter</h3>
-                  <p className="text-[11px] font-bold text-gray-400 mt-0.5">Core job search & tracking</p>
+              <div className="flex justify-between items-start gap-2">
+                <div className="min-w-0">
+                  <h3 className="text-lg font-extrabold text-black font-display">Free Starter</h3>
+                  <p className="text-xs font-medium text-[#5c5652] mt-0.5">Core job search &amp; tracking</p>
                 </div>
-                <span className="px-2.5 py-0.5 bg-gray-200 text-gray-700 text-[9px] font-black uppercase rounded-full">
+                <span className="px-2.5 py-1 bg-[#EBEAE6] text-black text-[10px] font-bold uppercase rounded-full whitespace-nowrap shrink-0">
                   Active
                 </span>
               </div>
 
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-3xl font-black text-gray-900 font-display">Free</span>
-                <span className="text-xs font-bold text-emerald-600 font-black">/ Early Access</span>
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <span className="text-3xl font-extrabold text-black font-display">Free</span>
+                <span className="text-xs font-bold text-[#FF5400] whitespace-nowrap">/ Early Access</span>
               </div>
 
-              <div className="space-y-2.5 pt-3 border-t border-gray-200/80 text-xs font-bold text-gray-700">
+              <div className="space-y-2.5 pt-3 border-t border-black/10 text-xs font-medium text-black/80">
                 <div className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[3]" />
-                  <span>📄 <strong>Unlimited Resumes</strong></span>
+                  <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
+                  <span><strong>Unlimited Resumes</strong></span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[3]" />
-                  <span>🚀 <strong>Auto Applications</strong> (LinkedIn + Indeed)</span>
+                  <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
+                  <span><strong>Auto Applications</strong> (LinkedIn + Indeed)</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[3]" />
-                  <span>⚡ Job Search & Salary Trends</span>
+                  <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
+                  <span>Job Search &amp; Salary Trends</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[3]" />
-                  <span>🤖 AI ATS Resume Score Checker</span>
+                  <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
+                  <span>AI ATS Resume Score Checker</span>
                 </div>
               </div>
             </div>
@@ -107,60 +118,60 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
             <WaterButton
               type="button"
               onClick={() => handleCheckout('Free')}
-              className={`w-full py-3 border rounded-xl text-xs font-black transition-all cursor-pointer text-center ${
+              className={`w-full py-3 rounded-full text-xs font-bold transition-colors cursor-pointer text-center border ${
                 currentPlan === 'Free'
-                  ? 'bg-gray-200 text-gray-800 border-gray-300'
-                  : 'bg-white border-gray-300 hover:bg-gray-100 text-gray-700'
+                  ? 'bg-[#EBEAE6] text-black border-black/15'
+                  : 'bg-white border-black/15 hover:bg-black hover:text-white text-black'
               }`}
             >
-              {currentPlan === 'Free' ? '✓ Selected Free Starter' : 'Continue with Starter'}
+              {currentPlan === 'Free' ? 'Selected Free Starter' : 'Continue with Starter'}
             </WaterButton>
           </div>
 
           {/* 2. Job Hunter Pro (Highlighted) */}
-          <div className="bg-white border-2 border-[#FF5400] rounded-3xl p-6 flex flex-col justify-between space-y-6 relative shadow-xl shadow-[#FF5400]/10 scale-102 z-10">
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-gradient-to-r from-[#FF5400] to-[#e04800] text-white text-[9px] font-black uppercase tracking-wider rounded-full shadow-sm">
-              🔥 Most Anticipated
+          <div className="bg-white border-2 border-[#FF5400] rounded-3xl p-6 flex flex-col justify-between space-y-6 relative">
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3.5 py-0.5 bg-[#FF5400] text-white text-[10px] font-bold uppercase tracking-wider rounded-full whitespace-nowrap">
+              Most Anticipated
             </div>
 
             <div className="space-y-4 pt-1">
-              <div className="flex justify-between items-start">
-                <div>
-                  <h3 className="text-lg font-black text-gray-900 font-display">Job Hunter Pro</h3>
-                  <p className="text-[11px] font-bold text-[#FF5400] mt-0.5">Accelerate your search 10x</p>
+              <div className="flex justify-between items-start gap-2">
+                <div className="min-w-0">
+                  <h3 className="text-lg font-extrabold text-black font-display">Job Hunter Pro</h3>
+                  <p className="text-xs font-medium text-[#FF5400] mt-0.5">Accelerate your search 10x</p>
                 </div>
-                <span className="px-2.5 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 text-[9px] font-black uppercase rounded-full">
-                  Revealing Soon
+                <span className="px-2.5 py-1 bg-[#F9E2E1] text-black border border-[#FF5400]/30 text-[10px] font-bold uppercase rounded-full whitespace-nowrap shrink-0">
+                  Soon
                 </span>
               </div>
 
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-2xl font-black text-gray-900 font-display">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <span className="text-2xl font-extrabold text-black font-display whitespace-nowrap">
                   Revealing Soon
                 </span>
-                <span className="text-xs font-bold text-[#FF5400] font-black">• Launch Perks</span>
+                <span className="text-xs font-bold text-[#FF5400] whitespace-nowrap">• Launch Perks</span>
               </div>
 
-              <div className="space-y-2.5 pt-3 border-t border-gray-100 text-xs font-bold text-gray-800">
+              <div className="space-y-2.5 pt-3 border-t border-black/10 text-xs font-medium text-black/85">
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
-                  <span>📄 <strong>Unlimited Resumes with all templates</strong></span>
+                  <span><strong>Unlimited Resumes</strong> with all templates</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
-                  <span>🤖 <strong>Full ATS Score Checkers</strong> & Optimizer</span>
+                  <span><strong>Full ATS Score Checkers</strong> &amp; Optimizer</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
-                  <span>🚀 <strong>Multi-Portal Auto-Applying</strong></span>
+                  <span><strong>Multi-Portal Auto-Applying</strong></span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
-                  <span>⚡ Priority Recruiter & Salary Insights</span>
+                  <span>Priority Recruiter &amp; Salary Insights</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
-                  <span>🎯 Direct Referral Alerts</span>
+                  <span>Direct Referral Alerts</span>
                 </div>
               </div>
             </div>
@@ -168,56 +179,56 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
             <WaterButton
               type="button"
               onClick={() => handleCheckout('Pro')}
-              className={`w-full py-3 rounded-xl text-xs font-black transition-all cursor-pointer text-center active:scale-98 ${
+              className={`w-full py-3 rounded-full text-xs font-bold transition-colors cursor-pointer text-center ${
                 currentPlan === 'Pro'
-                  ? 'bg-black text-white shadow-md'
-                  : 'bg-[#FF5400] hover:bg-[#e04800] text-white shadow-md shadow-[#FF5400]/20'
+                  ? 'bg-black text-white'
+                  : 'bg-[#FF5400] hover:bg-black text-white'
               }`}
             >
-              {currentPlan === 'Pro' ? '✓ Selected Job Hunter Pro' : 'Enjoy Pro Early Access'}
+              {currentPlan === 'Pro' ? 'Selected Job Hunter Pro' : 'Join Pro Early Access'}
             </WaterButton>
           </div>
 
           {/* 3. Career Accelerator */}
-          <div className="bg-gray-50/90 border border-gray-200 rounded-3xl p-6 flex flex-col justify-between space-y-6 relative hover:shadow-md transition-all">
+          <div className="bg-white border border-black/10 rounded-3xl p-6 flex flex-col justify-between space-y-6">
             <div className="space-y-4">
-              <div className="flex justify-between items-start">
-                <div>
-                  <h3 className="text-lg font-black text-gray-900 font-display">Career Accelerator</h3>
-                  <p className="text-[11px] font-bold text-gray-400 mt-0.5">Full-suite VIP career support</p>
+              <div className="flex justify-between items-start gap-2">
+                <div className="min-w-0">
+                  <h3 className="text-lg font-extrabold text-black font-display">Career Accelerator</h3>
+                  <p className="text-xs font-medium text-[#5c5652] mt-0.5">Full-suite VIP career support</p>
                 </div>
-                <span className="px-2.5 py-0.5 bg-[#F9E2E1] text-black border border-[#FF5400]/35 text-[9px] font-black uppercase rounded-full font-extrabold">
+                <span className="px-2.5 py-1 bg-black text-white text-[10px] font-bold uppercase rounded-full whitespace-nowrap shrink-0">
                   VIP Suite
                 </span>
               </div>
 
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-2xl font-black text-gray-900 font-display">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <span className="text-2xl font-extrabold text-black font-display whitespace-nowrap">
                   Revealing Soon
                 </span>
-                <span className="text-xs font-bold text-[#FF5400] font-black">• VIP Perks</span>
+                <span className="text-xs font-bold text-[#FF5400] whitespace-nowrap">• VIP Perks</span>
               </div>
 
-              <div className="space-y-2.5 pt-3 border-t border-gray-200/80 text-xs font-bold text-gray-700">
+              <div className="space-y-2.5 pt-3 border-t border-black/10 text-xs font-medium text-black/80">
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
-                  <span>♾️ <strong>Unlimited Auto-Apply & Scans</strong></span>
+                  <span><strong>Unlimited Auto-Apply &amp; Scans</strong></span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
-                  <span>📊 <strong>AI-Enabled Custom Reports</strong></span>
+                  <span><strong>AI-Enabled Custom Reports</strong></span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
-                  <span>🎙️ <strong>1-on-1 AI Mock Interview Practice</strong></span>
+                  <span><strong>1-on-1 AI Mock Interview Practice</strong></span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
-                  <span>👨‍💼 <strong>Senior Recruiter Human Resume Review</strong></span>
+                  <span><strong>Senior Recruiter Human Review</strong></span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#FF5400] shrink-0 stroke-[3]" />
-                  <span>💬 24/7 Priority Support & Setup Guidance</span>
+                  <span>24/7 Priority Support &amp; Setup</span>
                 </div>
               </div>
             </div>
@@ -225,21 +236,20 @@ export default function PricingModal({ isOpen, onClose, onSelectPlan, currentPla
             <WaterButton
               type="button"
               onClick={() => handleCheckout('Accelerator')}
-              className={`w-full py-3 rounded-xl text-xs font-black transition-all cursor-pointer text-center ${
+              className={`w-full py-3 rounded-full text-xs font-bold transition-colors cursor-pointer text-center ${
                 currentPlan === 'Accelerator'
-                  ? 'bg-purple-800 text-white shadow-md'
-                  : 'bg-gray-900 hover:bg-black text-white'
+                  ? 'bg-[#FF5400] text-white'
+                  : 'bg-black hover:bg-[#FF5400] text-white'
               }`}
             >
-              {currentPlan === 'Accelerator' ? '✓ Selected VIP Accelerator' : 'Claim Early VIP Access'}
+              {currentPlan === 'Accelerator' ? 'Selected VIP Accelerator' : 'Claim Early VIP Access'}
             </WaterButton>
           </div>
-
         </div>
 
         {/* Footer Guarantee */}
-        <p className="text-[11px] text-center text-gray-400 font-semibold pt-2">
-          ✨ Early adopters will receive grandfathered launch discounts and exclusive perks when official subscription plans are announced.
+        <p className="text-[11px] text-center text-[#5c5652] font-medium pt-1">
+          Early adopters will receive grandfathered launch discounts and exclusive perks when official subscription plans are announced.
         </p>
       </div>
     </div>

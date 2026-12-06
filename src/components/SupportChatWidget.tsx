@@ -36,7 +36,7 @@ export default function SupportChatWidget() {
     {
       id: 'welcome',
       sender: 'bot',
-      text: 'Hi there! 👋 Welcome to JobMerge Support. How can we help you today with your job search, resume scoring, or account?',
+      text: 'Hi there! Welcome to JobMerge Support. How can we help you today with your job search, resume scoring, or account?',
       timestamp: 'Just now',
     },
   ]);
@@ -50,10 +50,10 @@ export default function SupportChatWidget() {
   }, [messages, isOpen]);
 
   const quickPrompts = [
-    { label: '💳 Refund Policy', key: 'refund' },
-    { label: '📄 ATS Resume Help', key: 'resume' },
-    { label: '🔒 Data Privacy', key: 'privacy' },
-    { label: '✉️ Human Support', key: 'human' },
+    { label: 'Refund Policy', key: 'refund' },
+    { label: 'ATS Resume Help', key: 'resume' },
+    { label: 'Data Privacy', key: 'privacy' },
+    { label: 'Human Support', key: 'human' },
   ];
 
   const handleQuickPrompt = (key: string) => {

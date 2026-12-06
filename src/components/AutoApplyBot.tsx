@@ -99,11 +99,11 @@ export default function AutoApplyBot({
     if (preset.portal) setTargetPortal(preset.portal);
     if (preset.datePosted) setDatePosted(preset.datePosted);
     if (preset.candidateType) updatePersona({ candidateType: preset.candidateType });
-    showToast(`🎯 Applied Preset: ${preset.name}`);
+    showToast(`Applied Preset: ${preset.name}`);
   };
 
   const handleSaveCustomPreset = (name: string) => {
-    showToast(`💾 Saved custom preset "${name}"`);
+    showToast(`Saved custom preset "${name}"`);
   };
 
   const handleExportHistoryCSV = () => {
@@ -129,7 +129,7 @@ export default function AutoApplyBot({
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    showToast('📥 Downloaded application history CSV');
+    showToast('Downloaded application history CSV');
   };
 
   // Persona State for Form Auto-Fill
@@ -657,7 +657,7 @@ export default function AutoApplyBot({
         if (typeof window !== 'undefined') localStorage.setItem('jobmerge_target_portal', targetPortal);
         localStorage.setItem('jobmerge_auto_apply_persona', JSON.stringify(persona));
       } catch (_) {}
-      showToast('💻 Chrome Auto-Apply is available on desktop only. Your screening answers and preferences are saved!');
+      showToast('Chrome Auto-Apply is available on desktop only. Your screening answers and preferences are saved!');
       return;
     }
 
@@ -721,7 +721,7 @@ export default function AutoApplyBot({
     setIsBotRunning(true);
     setIsPaused(false);
     setEngineState('initializing');
-    showToast(`🚀 Opening ${targetPortal} in next tab! Auto-Apply bot is starting...`);
+    showToast(`Opening ${targetPortal} in next tab! Auto-Apply bot is starting...`);
 
     fetch('/api/auto-apply/start', {
       method: 'POST',
@@ -786,7 +786,6 @@ export default function AutoApplyBot({
       {/* Toast Notice */}
       {toastNotice && (
         <div className="fixed top-16 left-3 right-3 sm:top-6 sm:left-auto sm:right-6 z-50 bg-slate-900/95 backdrop-blur-md text-white px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border border-slate-700 animate-slide-in text-left">
-          <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
           <span className="text-xs font-black truncate">{toastNotice}</span>
         </div>
       )}
@@ -879,9 +878,7 @@ export default function AutoApplyBot({
               <CheckCircle2 className="w-6 h-6 sm:w-8 sm:h-8 text-emerald-600" />
             ) : earlyAccessStatus === 'pending' ? (
               <Clock className="w-6 h-6 sm:w-8 sm:h-8 text-amber-600 animate-pulse" />
-            ) : (
-              <Sparkles className="w-6 h-6 sm:w-8 sm:h-8" />
-            )}
+            ) : null}
             <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
               <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
                 earlyAccessStatus === 'approved' ? 'bg-emerald-400' : earlyAccessStatus === 'pending' ? 'bg-amber-400' : 'bg-indigo-400'
@@ -989,7 +986,6 @@ export default function AutoApplyBot({
                 onClick={() => setIsEarlyAccessModalOpen(true)}
                 className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 bg-[#FF5400] hover:bg-black text-white shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98"
               >
-                <Sparkles className="w-4 h-4" />
                 <span>Request Early Access</span>
                 <ArrowRight className="w-4 h-4" />
               </WaterButton>

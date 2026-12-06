@@ -103,7 +103,7 @@ export default function UserProfileManager({
         profileCompleteness: newCompleteness
       });
       setIsSaving(false);
-      if (showToast) showToast('🎉 Profile updated successfully!');
+      if (showToast) showToast('Profile updated successfully!');
     }, 450);
   };
 
@@ -112,7 +112,7 @@ export default function UserProfileManager({
       const file = e.target.files[0];
       const validation = validateImageUpload(file);
       if (!validation.valid) {
-        if (showToast) showToast(`⚠️ ${validation.error}`);
+        if (showToast) showToast(`${validation.error}`);
         if (e.target) e.target.value = '';
         return;
       }
@@ -121,7 +121,7 @@ export default function UserProfileManager({
       reader.onload = () => {
         const b64 = reader.result as string;
         onUpdateUserProfile({ avatarUrl: b64 });
-        if (showToast) showToast('📸 Profile photo updated securely!');
+        if (showToast) showToast('Profile photo updated securely!');
       };
       reader.readAsDataURL(file);
     }
@@ -130,23 +130,21 @@ export default function UserProfileManager({
   return (
     <div className="space-y-6 animate-fade-in flex-1 flex flex-col pb-10">
       
-      {/* Header Profile Card Hero */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#F9E2E1]0/10 rounded-full blur-3xl pointer-events-none"></div>
-        
+      {/* Header Profile Card Hero — Flat Black & Orange-Red Editorial */}
+      <div className="bg-black rounded-3xl p-6 sm:p-8 text-white border border-black relative overflow-hidden">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative z-10">
           <div className="flex items-center gap-4 sm:gap-6">
             <div className="relative group">
               <img 
                 src={userProfile.avatarUrl || 'https://lh3.googleusercontent.com/aida-public/AB6AXuDygoxBzgjRmZYQ4uIK-GWpjX_FRMByJYrQaV21iuO5-rVvqyFlrzVyxl_a1Vcm27q1W7sFuhkMlLVR0tTqYVJoQ_mPM9ClMRvetN0pCsTVbfoPUpak2f47mmUgJszUtvyU7xBedtbLVrFoIn914KkawqLINIJSkVz9Ued9DSm94XU2wea25YULzaNxYy7taAF-ScbG7PpLXXO0ds-Nvkdy27DQk0fsT8Ms7bQZIsO0Q25v5WbYfdSQB_bKWY4CWlCAwVzoiGXYg3RJ'} 
                 alt={name} 
-                className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl object-cover border-2 border-[#FF5400]/70/40 shadow-2xl"
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl object-cover border-2 border-[#FF5400]/60"
               />
               <label 
                 title="Upload Photo (Max 3MB, JPG/PNG/WebP)"
-                className="absolute inset-0 bg-slate-900/60 rounded-3xl opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center cursor-pointer transition-all duration-200 backdrop-blur-[2px] text-white text-[11px] font-medium"
+                className="absolute inset-0 bg-black/70 rounded-3xl opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center cursor-pointer transition-all duration-200 text-white text-[11px] font-medium"
               >
-                <Camera className="w-5 h-5 mb-0.5 text-[#ffb399]" />
+                <Camera className="w-5 h-5 mb-0.5 text-[#FF5400]" />
                 <span>Upload</span>
                 <input 
                   type="file" 
@@ -155,38 +153,43 @@ export default function UserProfileManager({
                   onChange={handleAvatarFileChange} 
                 />
               </label>
-              <div className="absolute bottom-0 right-0 w-6 h-6 bg-emerald-500 rounded-full border-2 border-slate-900 flex items-center justify-center text-white text-[10px] font-black pointer-events-none">
+              <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-[#FF5400] rounded-full border-2 border-black flex items-center justify-center text-white text-[10px] font-black pointer-events-none">
                 ✓
               </div>
             </div>
 
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-display text-white">{name}</h1>
+                <h1
+                  className="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-white leading-none"
+                  style={{ fontFamily: '"Barlow Condensed", Inter, sans-serif' }}
+                >
+                  {name}
+                </h1>
                 <span className={`px-3 py-1 text-[10px] font-black rounded-full uppercase tracking-wider border ${
                   plan === 'Accelerator' 
-                    ? 'bg-[#F9E2E1]0/20 text-purple-200 border-purple-400/30' 
+                    ? 'bg-[#FF5400] text-white border-[#FF5400]' 
                     : plan === 'Pro' 
-                    ? 'bg-[#F9E2E1]0/20 text-indigo-200 border-[#FF5400]/70/30' 
-                    : 'bg-white/10 text-gray-200 border-white/20'
+                    ? 'bg-[#F9E2E1] text-black border-[#F9E2E1]' 
+                    : 'bg-white/10 text-[#EBEAE6] border-white/20'
                 }`}>
                   {plan === 'Accelerator' ? 'VIP Accelerator' : plan === 'Pro' ? 'Job Hunter Pro' : 'Free Starter'}
                 </span>
               </div>
-              <p className="text-sm font-semibold text-indigo-200 flex items-center gap-2">
+              <p className="text-sm font-semibold text-[#EBEAE6] flex items-center gap-2">
                 <Briefcase className="w-4 h-4 text-[#FF5400]" />
                 <span>{role} • {location}</span>
               </p>
-              <p className="text-xs text-gray-400 font-medium">{email}</p>
+              <p className="text-xs text-[#EBEAE6]/70 font-medium">{email}</p>
             </div>
           </div>
 
           <div className="flex flex-col sm:items-end gap-3 w-full sm:w-auto pt-2 sm:pt-0">
-            <div className="bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/15 text-center sm:text-right">
-              <p className="text-[10px] font-black text-indigo-200 uppercase tracking-widest">Profile Strength</p>
+            <div className="bg-white/10 px-4 py-2.5 rounded-2xl border border-white/15 text-center sm:text-right">
+              <p className="text-[10px] font-black text-[#EBEAE6]/75 uppercase tracking-widest">Profile Strength</p>
               <div className="flex items-center gap-2 justify-center sm:justify-end mt-0.5">
-                <span className="text-xl font-extrabold text-emerald-400 font-display">{calculateCompleteness()}%</span>
-                <span className="text-xs font-bold text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded-full border border-emerald-400/30">
+                <span className="text-xl font-extrabold text-[#FF5400] font-display">{calculateCompleteness()}%</span>
+                <span className="text-xs font-bold text-white bg-[#FF5400]/25 px-2.5 py-0.5 rounded-full border border-[#FF5400]/50">
                   {calculateCompleteness() >= 85 ? 'Excellent' : calculateCompleteness() >= 70 ? 'Good' : 'Needs Work'}
                 </span>
               </div>
@@ -195,7 +198,7 @@ export default function UserProfileManager({
             <WaterButton
               onClick={handleSaveProfile}
               disabled={isSaving}
-              className="px-6 py-2.5 bg-[#FF5400] hover:bg-[#e04800] text-white font-extrabold text-xs rounded-2xl shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
+              className="px-6 py-2.5 bg-[#FF5400] hover:bg-white text-white hover:text-black font-extrabold text-xs rounded-full flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
             >
               {isSaving ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               <span>{isSaving ? 'Saving Changes...' : 'Save Profile Changes'}</span>
@@ -204,7 +207,7 @@ export default function UserProfileManager({
         </div>
 
         {/* Tab Navigation Toolbar */}
-        <div className="flex items-center gap-2 mt-8 pt-4 border-t border-white/10 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-2 mt-8 pt-4 border-t border-white/15 overflow-x-auto no-scrollbar">
           {[
             { id: 'profile', label: 'Personal & Contact', icon: User },
             { id: 'career', label: 'Career & Bio', icon: Briefcase },
@@ -218,10 +221,10 @@ export default function UserProfileManager({
               <WaterButton
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`px-4 py-2 rounded-2xl text-xs font-extrabold transition-all cursor-pointer shrink-0 flex items-center gap-2 ${
+                className={`px-4 py-2 rounded-full text-xs font-extrabold transition-all cursor-pointer shrink-0 flex items-center gap-2 ${
                   isActive 
-                    ? 'bg-white text-slate-900 shadow-md font-black' 
-                    : 'text-indigo-200 hover:text-white hover:bg-white/10'
+                    ? 'bg-[#FF5400] text-white font-black' 
+                    : 'text-[#EBEAE6]/80 hover:text-white hover:bg-white/10'
                 }`}
               >
                 <IconComp className="w-4 h-4" />
@@ -233,7 +236,7 @@ export default function UserProfileManager({
       </div>
 
       {/* Main Tab Contents */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/80 shadow-xs space-y-6">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-black/10 space-y-6">
 
         {/* Tab 1: Personal & Contact */}
         {activeTab === 'profile' && (
@@ -484,7 +487,6 @@ export default function UserProfileManager({
                 onClick={onOpenPricing}
                 className="px-5 py-2.5 bg-[#FF5400] hover:bg-[#e04800] text-white font-extrabold text-xs rounded-2xl shadow-md cursor-pointer flex items-center gap-2"
               >
-                <Sparkles className="w-4 h-4" />
                 <span>{plan === 'Free' ? 'Upgrade to Pro' : 'Change Plan'}</span>
               </WaterButton>
             </div>
@@ -506,21 +508,21 @@ export default function UserProfileManager({
               {/* Usage Progress Grid */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
                 <div className="bg-white p-4 rounded-2xl border border-gray-200/80 space-y-1">
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">📄 Resumes Created</p>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Resumes Created</p>
                   <p className="text-lg font-black text-gray-900">
                     {usage.resumesCreated} / {limits.maxResumes === Infinity ? '∞' : limits.maxResumes}
                   </p>
                 </div>
 
                 <div className="bg-white p-4 rounded-2xl border border-gray-200/80 space-y-1">
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">🤖 ATS Score Scans</p>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">ATS Score Scans</p>
                   <p className="text-lg font-black text-gray-900">
                     {usage.atsScansUsed} / {limits.maxAtsScans === Infinity ? '∞' : limits.maxAtsScans}
                   </p>
                 </div>
 
                 <div className="bg-white p-4 rounded-2xl border border-gray-200/80 space-y-1">
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">🚀 Auto Applications</p>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Auto Applications</p>
                   <p className="text-lg font-black text-[#FF5400]">
                     {usage.autoAppliesUsed} / {limits.maxAutoApplies === Infinity ? '∞' : limits.maxAutoApplies}
                   </p>

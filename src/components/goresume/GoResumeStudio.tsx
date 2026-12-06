@@ -1289,8 +1289,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
             <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl border border-slate-200 text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
               <div className="relative w-16 h-16 mx-auto">
                 <div className="w-16 h-16 rounded-2xl bg-[#F9E2E1] flex items-center justify-center text-[#FF5400]">
-                  <Sparkles className="w-8 h-8 animate-pulse" />
-                </div>
+                  </div>
                 <div className="absolute -inset-1 rounded-2xl border-2 border-[#FF5400] border-t-transparent animate-spin" />
               </div>
 
@@ -1853,7 +1852,6 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
             }`}
             title="Improve Text & Fix Mistakes"
           >
-            <Sparkles className="w-4.5 h-4.5 lg:w-5 lg:h-5 group-hover:scale-105 transition-transform text-[#FF5400]" />
             <span className="text-[9px] lg:text-[10px] font-bold mt-0.5 lg:mt-1">Improve</span>
           </button>
 
@@ -1902,7 +1900,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                 {activeDrawer === 'sections' && <Plus className="w-4 h-4 text-[#FF5400]" />}
                 {activeDrawer === 'rearrange' && <ArrowUpDown className="w-4 h-4 text-[#FF5400]" />}
                 {activeDrawer === 'tailor' && <ShieldCheck className="w-4 h-4 text-[#FF5400]" />}
-                {activeDrawer === 'improve' && <Sparkles className="w-4 h-4 text-[#FF5400]" />}
+                
                 {activeDrawer === 'content' && <FileText className="w-4 h-4 text-[#FF5400]" />}
                 {activeDrawer === 'history' && <Clock className="w-4 h-4 text-[#FF5400]" />}
                 
@@ -2327,7 +2325,6 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
                       disabled={isTailoringLoading || !tailoringJobDescription.trim()}
                       className="w-full py-2.5 bg-[#FF5400] hover:bg-[#e04800] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer disabled:opacity-50"
                     >
-                      <Sparkles className="w-4 h-4" />
                       <span>{isTailoringLoading ? 'Analyzing Job & Resume...' : 'Analyze Match & Tailor'}</span>
                     </WaterButton>
                   </div>
@@ -2647,8 +2644,7 @@ export default function GoResumeStudio({ userProfile, onOpenPricing }: ResumeStu
           <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl border border-slate-200 text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
             <div className="relative w-16 h-16 mx-auto">
               <div className="w-16 h-16 rounded-2xl bg-[#F9E2E1] flex items-center justify-center text-[#FF5400]">
-                <Sparkles className="w-8 h-8 animate-pulse" />
-              </div>
+                </div>
               <div className="absolute -inset-1 rounded-2xl border-2 border-[#FF5400] border-t-transparent animate-spin" />
             </div>
 

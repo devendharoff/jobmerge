@@ -87,8 +87,7 @@ export default function SignUp({ onNavigate, onSignUpSuccess }: SignUpProps) {
           <div className="space-y-6">
             <div className="flex items-start gap-4">
               <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white shrink-0 mt-0.5 border border-white/10">
-                <Sparkles className="w-4.5 h-4.5" />
-              </div>
+                </div>
               <div>
                 <p className="font-black text-sm text-white">Personalized AI Matching</p>
                 <p className="text-xs text-white/70 font-semibold leading-relaxed">Get instantly matching jobs evaluated with dynamic explanations from Gemini models.</p>

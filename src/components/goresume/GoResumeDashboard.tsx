@@ -167,7 +167,6 @@ export default function GoResumeDashboard({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
               <span>AI Studio</span>
             </WaterButton>
           </div>
@@ -211,8 +210,7 @@ export default function GoResumeDashboard({
             <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-2xl bg-[#F9E2E1] border border-[#FF5400]/25 flex items-center justify-center text-[#FF5400] shrink-0">
-                  <Sparkles className="w-6 h-6 text-[#FF5400]" />
-                </div>
+                  </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <h2 className="text-base sm:text-lg font-black text-slate-900 font-display">
@@ -247,7 +245,6 @@ export default function GoResumeDashboard({
                   }}
                   className="px-3 py-2 bg-[#F9E2E1]/70 hover:bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35/60 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
                   <span>Tailor to Job</span>
                 </WaterButton>
                 <WaterButton
@@ -323,7 +320,6 @@ export default function GoResumeDashboard({
                       : 'text-slate-600 hover:text-[#FF5400]'
                   }`}
                 >
-                  <Sparkles className="w-3 h-3 text-[#FF5400]" />
                   <span>Category 2: AI ({aiCount})</span>
                 </WaterButton>
               </div>
@@ -405,7 +401,7 @@ export default function GoResumeDashboard({
                             </p>
                             {isAiResume ? (
                               <span className="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35 flex items-center gap-0.5">
-                                <Sparkles className="w-2.5 h-2.5" /> AI
+                                AI
                               </span>
                             ) : (
                               <span className="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200 flex items-center gap-0.5">
@@ -460,7 +456,6 @@ export default function GoResumeDashboard({
                           className="px-2.5 py-1.5 bg-[#F9E2E1]/70 hover:bg-[#F9E2E1] text-[#FF5400] text-xs font-bold rounded-xl border border-[#FF5400]/35/70 transition-all flex items-center justify-center gap-1 cursor-pointer"
                           title="Tailor to Job Description with AI"
                         >
-                          <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
                           <span className="hidden sm:inline">Tailor</span>
                         </WaterButton>
 
@@ -532,7 +527,7 @@ export default function GoResumeDashboard({
                                 }}
                                 className="w-full px-3 py-1.5 text-left text-xs font-bold text-[#FF5400] hover:bg-[#F9E2E1] flex items-center gap-2"
                               >
-                                <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" /> Tailor for Job
+                                Tailor for Job
                               </WaterButton>
                               <WaterButton
                                 onClick={() => {
@@ -600,8 +595,7 @@ export default function GoResumeDashboard({
         {dashboardSubTab === 'aistudio' && (
           <div className="p-8 sm:p-10 text-center space-y-5 bg-white rounded-3xl border border-slate-200 max-w-xl mx-auto shadow-sm">
             <div className="w-14 h-14 rounded-2xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center mx-auto shadow-xs border border-[#FF5400]/25">
-              <Sparkles className="w-7 h-7 animate-pulse text-[#FF5400]" />
-            </div>
+              </div>
             <div className="space-y-1.5">
               <span className="text-[10px] font-black uppercase tracking-wider text-[#FF5400] bg-[#F9E2E1] px-3 py-1 rounded-full">
                 Enhancv Benchmark Intelligence
@@ -617,7 +611,6 @@ export default function GoResumeDashboard({
                 onClick={() => setIsOnboardingModalOpen(true)}
                 className="px-4 py-3 bg-[#FF5400] hover:bg-[#e04800] text-white text-xs font-black rounded-xl shadow-xs hover:shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
               >
-                <Sparkles className="w-3.5 h-3.5" />
                 <span>Guided Setup Wizard</span>
               </WaterButton>
 
@@ -681,8 +674,7 @@ export default function GoResumeDashboard({
               >
                 <div className="flex items-center gap-3.5">
                   <div className="w-10 h-10 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center shrink-0">
-                    <Sparkles className="w-5 h-5" />
-                  </div>
+                    </div>
                   <div className="text-left">
                     <span className="text-sm font-bold text-slate-900 group-hover:text-[#FF5400] block">
                       Create with Guided Setup

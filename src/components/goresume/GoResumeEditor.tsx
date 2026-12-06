@@ -474,8 +474,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
         >
           <div className="flex items-center gap-3.5">
             <div className="w-9 h-9 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center shrink-0">
-              <Sparkles className="w-4.5 h-4.5" />
-            </div>
+              </div>
             <div>
               <h3 className="text-base sm:text-[17px] font-bold text-slate-900">Professional Summary</h3>
               <p className="text-xs text-slate-500 font-medium">Elevator pitch and executive positioning</p>
@@ -496,9 +495,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
               >
                 {isEnhancingSummary ? (
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Sparkles className="w-3.5 h-3.5" />
-                )}
+                ) : null}
                 <span>AI Enhance Summary</span>
               </WaterButton>
             </div>
@@ -521,7 +518,6 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
               <div className="p-4 rounded-xl bg-white border border-[#FF5400]/35 shadow-2xs space-y-3 mt-2 animate-in fade-in duration-150">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-[#FF5400]" />
                     <span className="text-xs font-bold text-slate-900">Grounded AI Summary Variants</span>
                     <span className="text-[10px] bg-[#F9E2E1] text-[#FF5400] font-bold px-2 py-0.5 rounded-full border border-[#FF5400]/35">Zero Hallucinations</span>
                   </div>
@@ -667,9 +663,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                       >
                         {enhancingExpIdx === idx ? (
                           <RefreshCw className="w-3 h-3 animate-spin text-[#FF5400]" />
-                        ) : (
-                          <Sparkles className="w-3 h-3 text-[#FF5400]" />
-                        )}
+                        ) : null}
                         <span>Enhance Bullets</span>
                       </WaterButton>
                     </div>
@@ -687,7 +681,6 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                       <div className="p-3 bg-[#F9E2E1]/70 rounded-xl border border-[#FF5400]/35 space-y-2 mt-2 animate-in fade-in duration-150">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-black flex items-center gap-1">
-                            <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
                             <span>Grounded AI Enhancement</span>
                           </span>
                           <span className="text-[10px] text-[#FF5400] font-bold bg-[#F9E2E1]/70 px-1.5 py-0.2 rounded-full">Zero Hallucinations</span>
@@ -1002,9 +995,7 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                       >
                         {structuringProjIdx === idx ? (
                           <RefreshCw className="w-3 h-3 animate-spin text-[#FF5400]" />
-                        ) : (
-                          <Sparkles className="w-3 h-3 text-[#FF5400]" />
-                        )}
+                        ) : null}
                         <span>Structure with AI</span>
                       </WaterButton>
                     </div>
@@ -1022,7 +1013,6 @@ export default function GoResumeEditor({ data, onChange }: GoResumeEditorProps) 
                       <div className="p-3 bg-[#F9E2E1]/70 rounded-xl border border-[#FF5400]/35 space-y-2 mt-2 animate-in fade-in duration-150">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-black flex items-center gap-1">
-                            <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
                             <span>Structured Project Overview</span>
                           </span>
                           <span className="text-[10px] text-[#FF5400] font-bold bg-[#F9E2E1]/70 px-1.5 py-0.2 rounded-full">Grounded & Verified</span>

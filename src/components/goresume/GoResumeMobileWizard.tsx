@@ -563,7 +563,6 @@ export default function GoResumeMobileWizard({
 
         {/* Helpful Tip */}
         <p className="text-[11px] text-slate-500 leading-relaxed flex items-start gap-1">
-          <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
           <span>{currentStep.tip}</span>
         </p>
       </div>
@@ -823,9 +822,7 @@ export default function GoResumeMobileWizard({
                 >
                   {isGeneratingSummary ? (
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Sparkles className="w-3.5 h-3.5" />
-                  )}
+                  ) : null}
                   <span>AI Enhance</span>
                 </WaterButton>
               </div>
@@ -1008,9 +1005,7 @@ export default function GoResumeMobileWizard({
                             >
                               {enhancingExpId === expId ? (
                                 <RefreshCw className="w-3 h-3 animate-spin text-[#FF5400]" />
-                              ) : (
-                                <Sparkles className="w-3 h-3 text-[#FF5400]" />
-                              )}
+                              ) : null}
                               <span>Enhance Bullets</span>
                             </WaterButton>
                           </div>
@@ -1027,7 +1022,6 @@ export default function GoResumeMobileWizard({
                             <div className="mt-2.5 p-3 rounded-xl bg-[#F9E2E1]/80 border border-[#FF5400]/35 space-y-2 animate-in fade-in duration-150">
                               <div className="flex items-center justify-between text-[11px]">
                                 <span className="font-bold text-black flex items-center gap-1">
-                                  <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
                                   <span>Grounded AI Enhancement</span>
                                 </span>
                                 <span className="text-[10px] text-[#FF5400] font-semibold bg-[#F9E2E1]/70 px-1.5 py-0.2 rounded-full">Zero Invented Facts</span>
@@ -1424,9 +1418,7 @@ export default function GoResumeMobileWizard({
                             >
                               {structuringProjId === projId ? (
                                 <RefreshCw className="w-3 h-3 animate-spin text-[#FF5400]" />
-                              ) : (
-                                <Sparkles className="w-3 h-3 text-[#FF5400]" />
-                              )}
+                              ) : null}
                               <span>Structure with AI</span>
                             </WaterButton>
                           </div>
@@ -1443,7 +1435,6 @@ export default function GoResumeMobileWizard({
                             <div className="mt-2.5 p-3 rounded-xl bg-[#F9E2E1]/80 border border-[#FF5400]/35 space-y-2 animate-in fade-in duration-150">
                               <div className="flex items-center justify-between text-[11px]">
                                 <span className="font-bold text-black flex items-center gap-1">
-                                  <Sparkles className="w-3.5 h-3.5 text-[#FF5400]" />
                                   <span>Structured Project Overview</span>
                                 </span>
                                 <span className="text-[10px] text-[#FF5400] font-semibold bg-[#F9E2E1]/70 px-1.5 py-0.2 rounded-full">Grounded & Verified</span>
@@ -1709,9 +1700,7 @@ export default function GoResumeMobileWizard({
               </span>
               {activeStep < steps.length - 1 ? (
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-              ) : (
-                <Sparkles className="w-4 h-4" />
-              )}
+              ) : null}
             </WaterButton>
           </div>
 
@@ -1729,8 +1718,7 @@ export default function GoResumeMobileWizard({
             <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 shrink-0">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-xl bg-[#F9E2E1] text-[#FF5400] flex items-center justify-center font-bold">
-                  <Sparkles className="w-4 h-4" />
-                </div>
+                  </div>
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">Grounded AI Summary Options</h3>
                   <p className="text-[11px] text-slate-500">Fact-checked using your verified experience</p>

@@ -79,8 +79,7 @@ export default function BetaNoJobsNotice({ onNavigateToAutoApply, onNavigateToRe
           
           <div className="space-y-3 relative z-10">
             <div className="w-12 h-12 rounded-2xl bg-[#F9E2E1] border border-[#FF5400]/25 flex items-center justify-center text-[#FF5400]">
-              <Sparkles className="w-6 h-6" />
-            </div>
+              </div>
             <div>
               <span className="text-[10px] font-black text-[#FF5400] uppercase tracking-wider">Flagship Product #1</span>
               <h2 className="text-xl font-extrabold text-gray-900 font-display group-hover:text-[#FF5400] transition-colors mt-0.5">
@@ -91,9 +90,9 @@ export default function BetaNoJobsNotice({ onNavigateToAutoApply, onNavigateToRe
               Automate Easy Apply job applications on LinkedIn, Indeed, Naukri, Unstop, Wellfound, ZipRecruiter, and Glassdoor natively inside your browser.
             </p>
             <div className="flex flex-wrap gap-2 text-[10px] font-bold text-gray-600 pt-1">
-              <span className="px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-lg">💼 LinkedIn Easy Apply</span>
-              <span className="px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-lg">🚀 Naukri FastApply</span>
-              <span className="px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-lg">⚡ Unstop Campus</span>
+              <span className="px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-lg">LinkedIn Easy Apply</span>
+              <span className="px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-lg">Naukri FastApply</span>
+              <span className="px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-lg">Unstop Campus</span>
             </div>
           </div>
 
@@ -126,9 +125,9 @@ export default function BetaNoJobsNotice({ onNavigateToAutoApply, onNavigateToRe
               Scan, score, and tailor your resume against any job description with instant AI bullet optimization, keyword matching, and PDF generation.
             </p>
             <div className="flex flex-wrap gap-2 text-[10px] font-bold text-gray-600 pt-1">
-              <span className="px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-lg">🎯 ATS Score Checker</span>
-              <span className="px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-lg">⚡ AI Resume Builder</span>
-              <span className="px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-lg">📄 Cover Letters</span>
+              <span className="px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-lg">ATS Score Checker</span>
+              <span className="px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-lg">AI Resume Builder</span>
+              <span className="px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-lg">Cover Letters</span>
             </div>
           </div>
 

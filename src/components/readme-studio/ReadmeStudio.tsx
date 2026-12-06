@@ -731,7 +731,7 @@ export function ReadmeStudio({
                         </div>
                         <div className="flex items-center justify-between text-[9px] font-mono text-slate-400">
                           <span className="truncate">{tmpl.id}</span>
-                          {tmpl.animated && <span className="text-[#FF5400] font-sans">⚡ animated</span>}
+                          {tmpl.animated && <span className="text-[#FF5400] font-sans">animated</span>}
                         </div>
                       </div>
 

@@ -654,7 +654,7 @@ export default function UnifiedResumeRenderer({
                   color: darkBg ? '#fff' : '#111827',
                 };
           return (
-            <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, ...chipStyle }}>
+            <span key={i} className="group/skill" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, ...chipStyle }}>
               <EditableText
                 value={sk}
                 editable={editable}
@@ -669,7 +669,7 @@ export default function UnifiedResumeRenderer({
                 <button
                   type="button"
                   onClick={() => updateDoc((prev) => ({ ...prev, skills: prev.skills.filter((_, idx) => idx !== i) }))}
-                  className="print:hidden text-slate-400 hover:text-rose-500 text-[10px] leading-none"
+                  className="print:hidden opacity-0 group-hover/skill:opacity-100 focus:opacity-100 transition-opacity text-slate-400 hover:text-rose-500 text-[10px] leading-none"
                 >
                   ×
                 </button>
@@ -871,6 +871,17 @@ export default function UnifiedResumeRenderer({
       darkBg?: boolean;
     }
   ) => {
+    const isSectionEmpty =
+      (id === 'summary' && !p.summary?.trim()) ||
+      (id === 'experience' && doc.experience.length === 0) ||
+      (id === 'education' && doc.education.length === 0) ||
+      (id === 'achievements' && doc.achievements.length === 0) ||
+      (id === 'skills' && doc.skills.length === 0) ||
+      (id === 'projects' && doc.projects.length === 0) ||
+      (id === 'languages' && doc.languages.length === 0) ||
+      (id === 'certifications' && doc.certifications.length === 0);
+    if (isSectionEmpty) return null;
+
     const col = cfg.accentColor || accent;
     const title = SECTION_LABELS[id] || id;
     const darkBg = Boolean(cfg.darkBg);

@@ -122,8 +122,7 @@ export default function AutoApplySetupModal({
         <div className="px-4 py-3.5 sm:px-6 sm:py-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-slate-50 via-indigo-50/20 to-purple-50/20 shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 pr-2">
             <div className="w-9 sm:w-10 h-9 sm:h-10 rounded-xl sm:rounded-2xl bg-[#FF5400] text-white flex items-center justify-center shadow-md shadow-[#FF5400]/20 shrink-0">
-              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
-            </div>
+              </div>
             <div className="min-w-0">
               <h2 className="text-base sm:text-lg font-black text-slate-900 font-display tracking-tight truncate">
                 Setup Your Auto Apply
@@ -419,14 +418,13 @@ export default function AutoApplySetupModal({
                   >
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#F9E2E1] text-[#FF5400] flex items-center gap-1 font-bold">
-                        <Sparkles className="w-3 h-3 text-[#FF5400]" /> Category 2 (AI Powered)
+                        Category 2 (AI Powered)
                       </span>
                       {persona.resumeStrategy === 'tailored_per_job' && (
                         <CheckCircle2 className="w-5 h-5 text-[#FF5400]" />
                       )}
                     </div>
                     <div className="flex items-center gap-2 mb-1">
-                      <Sparkles className="w-4 h-4 text-[#FF5400] shrink-0" />
                       <h4 className="font-black text-slate-900 text-sm">Tailored Resume Per Job</h4>
                     </div>
                     <p className="text-xs text-slate-500 leading-relaxed">
@@ -542,9 +540,9 @@ export default function AutoApplySetupModal({
                 </label>
                 <div className="grid grid-cols-3 gap-2.5">
                   {[
-                    { id: 'student_intern' as const, emoji: '🎓', label: 'Student / Intern', sub: 'In college' },
-                    { id: 'fresher' as const, emoji: '🚀', label: 'Fresher', sub: '0–1 yr exp' },
-                    { id: 'experienced' as const, emoji: '💼', label: 'Experienced', sub: '1+ yrs exp' }
+                    { id: 'student_intern' as const, emoji: '', label: 'Student / Intern', sub: 'In college' },
+                    { id: 'fresher' as const, emoji: '', label: 'Fresher', sub: '0–1 yr exp' },
+                    { id: 'experienced' as const, emoji: '', label: 'Experienced', sub: '1+ yrs exp' }
                   ].map(arch => {
                     const isSelected = persona.candidateType === arch.id;
                     return (

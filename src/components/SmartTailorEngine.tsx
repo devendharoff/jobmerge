@@ -101,7 +101,6 @@ export default function SmartTailorEngine({
             disabled={isLoading}
             className="px-4 py-2 bg-[#FF5400] hover:bg-[#F9E2E1]0 disabled:bg-slate-700 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer"
           >
-            <Sparkles className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             {isLoading ? 'Analyzing Qualifications...' : 'Regenerate Optimization Plan'}
           </WaterButton>
         </div>
@@ -294,7 +293,6 @@ export default function SmartTailorEngine({
             {/* Suggestion Cards Stack */}
             {filteredSuggestions.length === 0 ? (
               <div className="bg-white border border-gray-200/80 rounded-3xl p-10 text-center space-y-3">
-                <Sparkles className="w-8 h-8 text-[#FF5400] mx-auto" />
                 <h3 className="font-extrabold text-slate-800 text-sm">No optimization steps in this section</h3>
                 <p className="text-xs text-gray-500 max-w-md mx-auto">
                   Your resume content in this section is already well-aligned or has no pending improvements.

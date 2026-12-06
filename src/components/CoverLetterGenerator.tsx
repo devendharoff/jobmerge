@@ -145,7 +145,7 @@ ${candidateName}`;
   const handleCopy = () => {
     navigator.clipboard.writeText(coverLetterText);
     setCopied(true);
-    if (showToast) showToast('📋 Cover letter copied to clipboard!');
+    if (showToast) showToast('Cover letter copied to clipboard!');
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -157,7 +157,7 @@ ${candidateName}`;
     document.body.appendChild(element);
     element.click();
     document.body.removeChild(element);
-    if (showToast) showToast('📥 Cover letter downloaded as TXT!');
+    if (showToast) showToast('Cover letter downloaded as TXT!');
   };
 
   if (!isOpen) return null;
@@ -170,8 +170,7 @@ ${candidateName}`;
         <div className="p-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-[#FF5400] rounded-2xl flex items-center justify-center text-white shadow-md">
-              <Sparkles className="w-5 h-5 animate-pulse" />
-            </div>
+              </div>
             <div>
               <h2 className="text-lg font-extrabold tracking-tight font-display">AI Cover Letter Studio</h2>
               <p className="text-xs text-indigo-200 font-medium">Tailored application letter for <strong className="text-white">{jobTitle}</strong> at <strong className="text-white">{companyName}</strong></p>

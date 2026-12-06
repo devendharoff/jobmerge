@@ -136,8 +136,7 @@ export default function EnhancvOnboardingModal({
         <div className="px-6 sm:px-8 pt-6 pb-4 border-b border-slate-100 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-[#F9E2E1] border border-[#FF5400]/25 text-[#FF5400] flex items-center justify-center font-bold">
-              <Sparkles className="w-4 h-4 text-[#FF5400]" />
-            </div>
+              </div>
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-black uppercase tracking-wider text-[#FF5400] bg-[#F9E2E1] px-2 py-0.5 rounded-full">
@@ -332,7 +331,6 @@ export default function EnhancvOnboardingModal({
             <div className="space-y-4">
               <div className="p-3.5 rounded-2xl bg-[#F9E2E1]/80 border border-[#FF5400]/25 flex items-center justify-between text-xs text-black">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#FF5400] shrink-0" />
                   <span>
                     Ready to build for <strong>{currentContext.targetRole}</strong> ({currentContext.experienceLevel})
                   </span>

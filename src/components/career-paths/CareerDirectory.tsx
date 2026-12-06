@@ -68,7 +68,7 @@ export function CareerDirectory({ selectedCareerId, onSelectCareer, className = 
             <p className="text-[11px] text-slate-400">Try searching with a different term.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 gap-2">
             {filteredCareers.map((career) => {
               const CareerIcon = getCareerIcon(career.icon);
               const isSelected = selectedCareerId === career.id;
@@ -77,40 +77,37 @@ export function CareerDirectory({ selectedCareerId, onSelectCareer, className = 
                 <div
                   key={career.id}
                   onClick={() => onSelectCareer(career.id)}
-                  className={`group relative p-3 rounded-xl border transition-all duration-150 cursor-pointer text-left flex flex-col justify-between ${
+                  className={`group relative p-3.5 rounded-2xl border transition-all duration-150 cursor-pointer text-left flex items-center gap-3 ${
                     isSelected
-                      ? 'border-[#FF5400] bg-[#F9E2E1]/30 ring-2 ring-indigo-600/10 shadow-2xs'
-                      : 'border-gray-200/90 bg-white hover:border-[#FF5400]/50 hover:shadow-2xs'
+                      ? 'border-[#FF5400] bg-[#F9E2E1]/50'
+                      : 'border-black/10 bg-white hover:border-[#FF5400]'
                   }`}
                   id={`career-card-${career.id}`}
                 >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                        isSelected 
-                          ? 'bg-[#FF5400] text-white' 
-                          : 'bg-[#F9E2E1] text-[#FF5400] group-hover:bg-[#FF5400] group-hover:text-white'
-                      }`}>
-                        <CareerIcon className="w-4 h-4" />
-                      </div>
-                      <ArrowRight className={`w-3.5 h-3.5 transition-transform ${
-                        isSelected 
-                          ? 'text-[#FF5400] translate-x-0.5' 
-                          : 'text-slate-300 group-hover:text-[#FF5400] group-hover:translate-x-0.5'
-                      }`} />
-                    </div>
-
-                    <div>
-                      <h3 className={`text-xs font-black leading-snug font-display line-clamp-1 ${
-                        isSelected ? 'text-black' : 'text-slate-900 group-hover:text-[#FF5400]'
-                      }`}>
-                        {career.title}
-                      </h3>
-                      <p className="text-[10px] text-slate-500 mt-1 line-clamp-2 leading-tight font-medium">
-                        {career.description}
-                      </p>
-                    </div>
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                    isSelected 
+                      ? 'bg-[#FF5400] text-white' 
+                      : 'bg-[#F9E2E1] text-[#FF5400] group-hover:bg-[#FF5400] group-hover:text-white'
+                  }`}>
+                    <CareerIcon className="w-4 h-4" />
                   </div>
+
+                  <div className="min-w-0 flex-1">
+                    <h3 className={`text-xs font-extrabold leading-snug font-display ${
+                      isSelected ? 'text-black' : 'text-black group-hover:text-[#FF5400]'
+                    }`}>
+                      {career.title}
+                    </h3>
+                    <p className="text-[11px] text-[#5c5652] mt-0.5 line-clamp-1 leading-tight font-medium">
+                      {career.description}
+                    </p>
+                  </div>
+
+                  <ArrowRight className={`w-3.5 h-3.5 shrink-0 transition-transform ${
+                    isSelected 
+                      ? 'text-[#FF5400] translate-x-0.5' 
+                      : 'text-black/30 group-hover:text-[#FF5400] group-hover:translate-x-0.5'
+                  }`} />
                 </div>
               );
             })}

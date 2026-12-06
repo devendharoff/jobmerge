@@ -737,7 +737,6 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
               : 'bg-white hover:bg-slate-50 text-slate-600 border border-slate-200/80 shadow-2xs'
           }`}
         >
-          <Sparkles className="w-4 h-4 text-amber-500" />
           <span>Auto-Apply Early Access</span>
           {pendingRequestsCount > 0 ? (
             <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-white animate-pulse">
@@ -1214,7 +1213,6 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                   <tr>
                     <td colSpan={6} className="py-16 text-center text-slate-500">
                       <div className="flex flex-col items-center justify-center gap-2">
-                        <Sparkles className="w-8 h-8 text-slate-400" />
                         <p className="font-bold text-sm text-slate-800">No early access requests pending</p>
                         <p className="text-xs text-slate-500 max-w-sm">
                           {requestSearch
@@ -1668,7 +1666,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                           selectedUser.plan === 'Pro' ? 'bg-[#FF5400] text-white cursor-default shadow-xs' : 'bg-[#F9E2E1] hover:bg-[#FF5400] hover:text-white text-[#FF5400] border border-[#FF5400]/35'
                         }`}
                       >
-                        ⚡ Job Hunter Pro (₹499)
+                        Job Hunter Pro (₹499)
                       </WaterButton>
                       <WaterButton
                         onClick={() => handlePlanChange(selectedUser, 'VIP')}
@@ -1677,7 +1675,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
                           selectedUser.plan === 'VIP' ? 'bg-amber-500 text-white cursor-default shadow-xs' : 'bg-amber-50 hover:bg-amber-500 hover:text-white text-amber-800 border border-amber-200'
                         }`}
                       >
-                        👑 Career Accelerator VIP (₹1,499)
+                        Career Accelerator VIP (₹1,499)
                       </WaterButton>
                     </div>
                   </div>
