@@ -19,6 +19,7 @@ import ExternalRedirectModal from './components/ExternalRedirectModal';
 import PricingModal from './components/PricingModal';
 import { supabase, getSupabaseClient } from './supabaseClient';
 import { useUser, useAuth, SignIn as ClerkSignIn, SignUp as ClerkSignUp, SignInButton } from '@clerk/nextjs';
+import { clerkAppearance } from '@/lib/clerkAppearance';
 
 // High-concurrency bundle optimization: Lazy load heavy secondary tab components
 const SalaryInsights = lazy(() => import('./components/SalaryInsights'));
@@ -1241,8 +1242,6 @@ export default function App() {
       } else if (requestedTab === 'FindJobs' || requestedTab === 'ResumeScoreChecker' || requestedTab === 'AutoApply') {
         setActiveScreen('Dashboard');
         setActiveDashboardTab(requestedTab);
-      } else if (urlParams.get('admin') === 'true' || window.location.hash === '#admin') {
-        setActiveScreen('AdminSignIn');
       }
 
       // Secure Admin Hotkey: Ctrl+Shift+A / Cmd+Shift+A
@@ -1864,54 +1863,54 @@ export default function App() {
         </div>
       )}
 
-      {activeScreen === 'SignIn' && (
-        <div className="flex-1 flex flex-col items-center justify-center min-h-[85vh] py-12 px-4 bg-[#f8f9fa] relative">
-          <WaterButton 
-            onClick={() => setActiveScreen('Landing')}
-            className="absolute top-6 left-6 text-xs font-bold text-gray-500 hover:text-gray-900 bg-white border border-gray-200 px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer z-20"
-          >
-            ← Back to JobMerge
-          </WaterButton>
+      {(activeScreen === 'SignIn' || activeScreen === 'SignUp') && (
+        <div className="flex-1 flex flex-col min-h-screen bg-[#f8f9fa] relative overflow-hidden">
+          {/* Subtle warm ambient glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[560px] h-[360px] rounded-full bg-[#FF5400]/8 blur-[120px]"
+          />
 
-          <div className="w-full max-w-md flex flex-col items-center justify-center min-h-[480px]">
-            {!isLoaded ? (
-              <div className="flex flex-col items-center gap-3 py-16">
-                <div className="w-10 h-10 border-3 border-[#FF5400]/35 border-t-indigo-600 rounded-full animate-spin" />
-                <span className="text-xs font-bold text-gray-500 font-display">Connecting to secure sign in...</span>
-              </div>
-            ) : (
-              <ClerkSignIn 
-                routing="hash" 
-                signUpUrl="#sign-up" 
-                fallbackRedirectUrl="/" 
-              />
-            )}
+          {/* Clean top bar (no card overlap) */}
+          <div className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-6 flex items-center justify-between">
+            <WaterButton
+              onClick={() => setActiveScreen('Landing')}
+              className="text-xs font-semibold text-gray-600 hover:text-gray-900 bg-white/90 backdrop-blur-xs border border-gray-200/80 px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors"
+            >
+              ← Back to JobMerge
+            </WaterButton>
+            <div className="flex items-center gap-2">
+              <img src="/jobmerge-icon.svg" alt="JobMerge" className="h-6 w-auto object-contain" />
+              <span className="font-display font-bold text-sm tracking-tight text-gray-900">JobMerge</span>
+            </div>
           </div>
-        </div>
-      )}
 
-      {activeScreen === 'SignUp' && (
-        <div className="flex-1 flex flex-col items-center justify-center min-h-[85vh] py-12 px-4 bg-[#f8f9fa] relative">
-          <WaterButton 
-            onClick={() => setActiveScreen('Landing')}
-            className="absolute top-6 left-6 text-xs font-bold text-gray-500 hover:text-gray-900 bg-white border border-gray-200 px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer z-20"
-          >
-            ← Back to JobMerge
-          </WaterButton>
-
-          <div className="w-full max-w-md flex flex-col items-center justify-center min-h-[480px]">
-            {!isLoaded ? (
-              <div className="flex flex-col items-center gap-3 py-16">
-                <div className="w-10 h-10 border-3 border-[#FF5400]/35 border-t-indigo-600 rounded-full animate-spin" />
-                <span className="text-xs font-bold text-gray-500 font-display">Initializing registration form...</span>
-              </div>
-            ) : (
-              <ClerkSignUp 
-                routing="hash" 
-                signInUrl="#sign-in" 
-                fallbackRedirectUrl="/" 
-              />
-            )}
+          {/* Centered Clerk Card */}
+          <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-10">
+            <div className="w-full max-w-[420px] flex flex-col items-center justify-center min-h-[480px]">
+              {!isLoaded ? (
+                <div className="flex flex-col items-center gap-3 py-16">
+                  <div className="w-9 h-9 border-3 border-[#FF5400]/25 border-t-[#FF5400] rounded-full animate-spin" />
+                  <span className="text-xs font-semibold text-gray-500 font-display">
+                    {activeScreen === 'SignIn' ? 'Connecting to secure sign in...' : 'Initializing registration form...'}
+                  </span>
+                </div>
+              ) : activeScreen === 'SignIn' ? (
+                <ClerkSignIn
+                  routing="hash"
+                  signUpUrl="#sign-up"
+                  fallbackRedirectUrl="/"
+                  appearance={clerkAppearance}
+                />
+              ) : (
+                <ClerkSignUp
+                  routing="hash"
+                  signInUrl="#sign-in"
+                  fallbackRedirectUrl="/"
+                  appearance={clerkAppearance}
+                />
+              )}
+            </div>
           </div>
         </div>
       )}

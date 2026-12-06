@@ -40,6 +40,16 @@ export async function fetchPortfolioTemplates(category?: string, search?: string
   return fallback;
 }
 
+function getAdminAuthHeaders(): Record<string, string> {
+  try {
+    if (typeof window !== 'undefined') {
+      const token = sessionStorage.getItem('jobmerge_admin_token');
+      if (token) return { Authorization: `Bearer ${token}` };
+    }
+  } catch (_) {}
+  return {};
+}
+
 export async function saveAdminPortfolioTemplate(
   templateData: Partial<PortfolioTemplate> & { id?: string }
 ): Promise<{ success: boolean; data?: PortfolioTemplate; error?: string }> {
@@ -51,6 +61,7 @@ export async function saveAdminPortfolioTemplate(
       method,
       headers: {
         'Content-Type': 'application/json',
+        ...getAdminAuthHeaders(),
       },
       body: JSON.stringify(templateData),
     });
@@ -72,6 +83,7 @@ export async function deleteAdminPortfolioTemplate(
   try {
     const res = await fetch(`/api/admin/portfolios?id=${encodeURIComponent(id)}`, {
       method: 'DELETE',
+      headers: getAdminAuthHeaders(),
     });
 
     const json = await res.json();

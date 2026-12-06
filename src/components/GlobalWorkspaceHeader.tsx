@@ -123,7 +123,7 @@ export default function GlobalWorkspaceHeader({
   }, [searchQuery]);
 
   return (
-    <header className={`w-full bg-[#EBEAE6]/95 backdrop-blur-md border-b border-black/10 px-4 sm:px-6 lg:px-8 py-3.5 shrink-0 transition-colors z-30 select-none ${className}`}>
+    <header className={`relative w-full bg-[#EBEAE6]/95 backdrop-blur-md border-b border-black/10 px-4 sm:px-6 lg:px-8 py-3.5 shrink-0 transition-colors z-40 select-none ${className}`}>
       <div className="flex items-center justify-between gap-4">
         
         {/* ================================================================= */}

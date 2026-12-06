@@ -55,6 +55,15 @@ export function verifyAdminToken(tokenStr?: string): boolean {
 }
 
 export function verifyAdminRequest(req: Request): boolean {
+  const cookieHeader = req.headers.get('cookie') || '';
+  const cookieMatch = cookieHeader.match(/(?:^|;\s*)jobmerge_admin_session=([^;]+)/);
+  if (cookieMatch && cookieMatch[1]) {
+    try {
+      const decoded = decodeURIComponent(cookieMatch[1].trim());
+      if (verifyAdminToken(decoded)) return true;
+    } catch {}
+  }
+
   const authHeader = req.headers.get('authorization');
   const adminKey = req.headers.get('x-admin-key');
 

@@ -2,6 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { Inter, Space_Grotesk, JetBrains_Mono } from 'next/font/google';
 import { ClerkProvider } from '@clerk/nextjs';
+import { clerkAppearance } from '@/lib/clerkAppearance';
 import './globals.css';
 import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
@@ -123,7 +124,7 @@ export default function RootLayout({
 
   if (clerkPublishableKey) {
     return (
-      <ClerkProvider publishableKey={clerkPublishableKey}>
+      <ClerkProvider publishableKey={clerkPublishableKey} appearance={clerkAppearance}>
         {content}
       </ClerkProvider>
     );
