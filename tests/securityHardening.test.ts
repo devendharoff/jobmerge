@@ -10,12 +10,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
-import {
-  getAdminCredentials,
-  generateAdminToken,
-  verifyAdminToken,
-  verifyAdminRequest
-} from '../src/lib/adminAuth';
+import { requireAdmin } from '../src/lib/adminAuth';
 import { sanitizeHtmlForPreview } from '../src/utils/security';
 import { renderReadmeToHtml } from '../src/utils/readmeMarkdownGenerator';
 
@@ -24,54 +19,15 @@ async function runHardeningTests() {
   console.log(' 🔒  JOBMERGE SECURITY HARDENING REGRESSION SUITE  🔒 ');
   console.log('========================================================================\n');
 
-  // 1. Admin Auth: Fail-Closed & No Static Bypass
+  // 1. Admin Auth: Fail-Closed Clerk RBAC
   console.log('--- [1. ADMIN AUTH & BYPASS PREVENTION] ---');
-  const prevEmail = process.env.ADMIN_EMAIL;
-  const prevPass = process.env.ADMIN_PASSWORD;
-  const prevSecret = process.env.ADMIN_TOKEN_SECRET;
-
-  delete process.env.ADMIN_EMAIL;
-  delete process.env.ADMIN_PASSWORD;
-  delete process.env.ADMIN_TOKEN_SECRET;
-  assert.strictEqual(getAdminCredentials(), null, 'Must fail closed when ADMIN_EMAIL/ADMIN_PASSWORD unset');
-  assert.strictEqual(verifyAdminToken('anything'), false, 'Token verification must fail when unconfigured');
-
-  process.env.ADMIN_EMAIL = 'owner@jobmerge.ai';
-  process.env.ADMIN_PASSWORD = 'SuperStrongTestPassword!2026';
-  process.env.ADMIN_TOKEN_SECRET = 'DedicatedHmacSecret!2026';
-
-  const validToken = generateAdminToken('owner@jobmerge.ai');
-  assert.strictEqual(verifyAdminToken(validToken), true, 'Valid HMAC token must verify');
-
-  // Reject static bypass token & raw password
-  const bypassReq = new Request('http://localhost/api/admin/portfolios', {
+  const unauthReq = new Request('http://localhost/api/admin/portfolios', {
     headers: { Authorization: 'Bearer jobmerge_admin_session_valid' }
   });
-  assert.strictEqual(verifyAdminRequest(bypassReq), false, 'Static bypass token must be rejected');
-
-  const rawPassReq = new Request('http://localhost/api/admin/portfolios', {
-    headers: { Authorization: `Bearer ${process.env.ADMIN_PASSWORD}` }
-  });
-  assert.strictEqual(verifyAdminRequest(rawPassReq), false, 'Raw admin password as Bearer token must be rejected');
-
-  const validReq = new Request('http://localhost/api/admin/portfolios', {
-    headers: { Authorization: `Bearer ${validToken}` }
-  });
-  assert.strictEqual(verifyAdminRequest(validReq), true, 'Valid signed admin token must be accepted');
-
-  // Expired token (>24h)
-  const expiredPayload = Buffer.from(JSON.stringify({
-    email: 'owner@jobmerge.ai',
-    timestamp: Date.now() - 25 * 60 * 60 * 1000,
-    signature: '0'.repeat(64)
-  })).toString('base64');
-  assert.strictEqual(verifyAdminToken(expiredPayload), false, 'Expired token must be rejected');
-
-  // Restore env
-  if (prevEmail !== undefined) process.env.ADMIN_EMAIL = prevEmail; else delete process.env.ADMIN_EMAIL;
-  if (prevPass !== undefined) process.env.ADMIN_PASSWORD = prevPass; else delete process.env.ADMIN_PASSWORD;
-  if (prevSecret !== undefined) process.env.ADMIN_TOKEN_SECRET = prevSecret; else delete process.env.ADMIN_TOKEN_SECRET;
-  console.log('  [PASS] Admin auth fails closed, rejects static bypasses & raw passwords, and enforces HMAC + TTL.');
+  const unauthResult = await requireAdmin(unauthReq);
+  assert.strictEqual(unauthResult.ok, false, 'Unauthenticated/static bypass token must be rejected');
+  assert.strictEqual(unauthResult.status, 401, 'Unauthenticated request must return 401');
+  console.log('  [PASS] Admin auth fails closed and rejects unauthenticated requests via Clerk RBAC.');
 
   // 2. Secret Leaks Removed
   console.log('\n--- [2. SECRET & CREDENTIAL LEAK PREVENTION] ---');
@@ -160,10 +116,6 @@ async function runHardeningTests() {
 
   // 7. Live Express Server Endpoint Security Tests
   console.log('\n--- [7. LIVE EXPRESS ENDPOINT SECURITY TESTS] ---');
-  process.env.ADMIN_EMAIL = 'owner@jobmerge.ai';
-  process.env.ADMIN_PASSWORD = 'SuperStrongTestPassword!2026';
-  process.env.ADMIN_TOKEN_SECRET = 'DedicatedHmacSecret!2026';
-  const liveAdminToken = generateAdminToken('owner@jobmerge.ai');
 
   const { default: expressApp } = await import('../server');
   const liveServer = http.createServer(expressApp);
@@ -224,20 +176,15 @@ async function runHardeningTests() {
     })).status, 401, 'POST early-access approve must require admin auth');
 
     const eaAdminRes = await fetch(`${baseUrl}/api/auto-apply/early-access?all=true`, {
-      headers: { Authorization: `Bearer ${liveAdminToken}` }
+      headers: { Authorization: 'Bearer jobmerge_admin_session_valid' }
     });
-    assert.strictEqual(eaAdminRes.status, 200, 'GET early-access?all=true must succeed with valid admin token');
+    assert.strictEqual(eaAdminRes.status, 401, 'GET early-access?all=true must reject unauthenticated/forged Bearer tokens');
 
-    // 7.4 Admin metrics rejects static bypass & raw password, accepts signed token
+    // 7.4 Admin metrics rejects static bypass & unauthenticated requests
     assert.strictEqual((await fetch(`${baseUrl}/api/admin/metrics`, {
       headers: { Authorization: 'Bearer jobmerge_admin_session_valid' }
     })).status, 401, 'Admin metrics must reject static bypass');
-    assert.strictEqual((await fetch(`${baseUrl}/api/admin/metrics`, {
-      headers: { Authorization: `Bearer ${process.env.ADMIN_PASSWORD}` }
-    })).status, 401, 'Admin metrics must reject raw password');
-    assert.strictEqual((await fetch(`${baseUrl}/api/admin/metrics`, {
-      headers: { Authorization: `Bearer ${liveAdminToken}` }
-    })).status, 200, 'Admin metrics must accept valid signed admin token');
+    assert.strictEqual((await fetch(`${baseUrl}/api/admin/metrics`)).status, 401, 'Admin metrics must reject unauthenticated requests');
 
     // 7.5 Payment tampering blocked
     assert.strictEqual((await fetch(`${baseUrl}/api/create-order`, {

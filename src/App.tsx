@@ -12,7 +12,6 @@ import {
 import { 
   ActiveScreen, Job, UserProfile, SalaryInsight, UserPlanTier 
 } from './types';
-import AdminSignIn from './components/AdminSignIn';
 import { INITIAL_JOBS, INITIAL_SALARY_INSIGHTS, DEFAULT_USER, getRoleRealisticSpecs } from './data';
 import LandingPage from './components/LandingPage';
 import ExternalRedirectModal from './components/ExternalRedirectModal';
@@ -213,38 +212,36 @@ export default function App() {
   });
 
   const handleSelectPlan = async (planTier: UserPlanTier) => {
-    const updatedProfile = {
-      ...userProfile,
-      plan: planTier,
-      hasSelectedInitialPlan: true
-    };
-    setUserProfile(updatedProfile);
-    try {
-      localStorage.setItem('jobmerge_user_plan', planTier);
-      localStorage.setItem('jobmerge_has_selected_plan', 'true');
-    } catch (e) {}
-
-    try {
-      await supabaseClient.from('profiles').upsert({
-        email: userProfile.email,
-        name: userProfile.name,
-        role: userProfile.role,
-        avatar_url: userProfile.avatarUrl,
-        skills: userProfile.skills,
-        experience_years: userProfile.experienceYears,
-        desired_salary: userProfile.desiredSalary,
-        resume_text: userProfile.resumeText,
-        profile_completeness: userProfile.profileCompleteness,
-        plan: planTier,
-        usage: userProfile.usage
-      });
-    } catch (err) {
-      console.error("Error syncing active plan to Supabase:", err);
+    // Never grant paid plans from client state or direct Supabase upsert.
+    // Re-hydrate authoritative plan entitlement from the server.
+    if (userProfile.email) {
+      try {
+        const subRes = await fetch(`/api/user/subscription-status?email=${encodeURIComponent(userProfile.email)}`, {
+          cache: 'no-store'
+        });
+        if (subRes.ok) {
+          const subData = await subRes.json();
+          const serverTier = (subData.tier || 'Free') as UserPlanTier;
+          setUserProfile(prev => ({
+            ...prev,
+            plan: serverTier,
+            hasSelectedInitialPlan: true,
+            status: subData.status || prev.status,
+            statusReason: subData.statusReason || prev.statusReason
+          }));
+          if (planTier !== 'Free' && serverTier === 'Free') {
+            showToast('Payment pending server verification. Your plan will activate once confirmed.');
+          } else {
+            showToast(`Active Plan: ${serverTier === 'Free' ? 'Free Starter' : serverTier === 'Pro' ? 'Job Hunter Pro' : 'Career Accelerator VIP'}`);
+          }
+        }
+      } catch (err) {
+        console.error('Error refreshing server subscription status:', err);
+      }
     }
 
     setShowPricingModal(false);
     setIsOnboardingPlanSelection(false);
-    showToast(`Plan Activated: ${planTier === 'Free' ? 'Free Starter' : planTier === 'Pro' ? 'Job Hunter Pro' : 'Career Accelerator'}!`);
   };
 
   const triggerAuthModal = (
@@ -303,14 +300,17 @@ export default function App() {
     return DEFAULT_USER;
   });
 
-  // Check if active user has a verified admin session or Clerk admin role metadata
-  const isAdminUser =
-    (typeof window !== 'undefined' && Boolean(sessionStorage.getItem('jobmerge_admin_token'))) ||
-    (user?.publicMetadata?.role === 'admin');
+  // Check if active user has Clerk admin role metadata
+  const isAdminUser = user?.publicMetadata?.role === 'admin';
 
-  const handleAdminQuickLogin = () => {
-    setActiveScreen('AdminDashboard');
-    showToast('Enter administrator credentials to continue.');
+  const handleAdminLogout = async () => {
+    try {
+      await signOut();
+    } catch (_) {}
+    setUserProfile(DEFAULT_USER);
+    setIsLoggedIn(false);
+    setActiveScreen('Landing');
+    showToast('Logged out of Admin Portal');
   };
   const [jobs, setJobs] = useState<Job[]>(INITIAL_JOBS);
   const [selectedJob, setSelectedJob] = useState<Job>(INITIAL_JOBS[0]);
@@ -515,7 +515,7 @@ export default function App() {
               desiredSalary: profile.desired_salary || '₹14L PA',
               resumeText: profile.resume_text || `${finalName}\nSoftware Engineer | ${email}\nLocation: ${finalLocation}\n\nCore Skills: React, JavaScript, TypeScript, Node.js`,
               profileCompleteness: Math.max(profile.profile_completeness || 0, 60),
-              plan: profile.plan || (localStorage.getItem('jobmerge_user_plan') as any) || 'Free',
+              plan: (profile.plan as any) || 'Free',
               status: profile.status || 'active',
               statusReason: profile.status_reason,
               usage: profile.usage || { resumesCreated: 1, atsScansUsed: 1, autoAppliesUsed: 0 }
@@ -815,7 +815,7 @@ export default function App() {
           desiredSalary: profile.desired_salary || '',
           resumeText: profile.resume_text || '',
           profileCompleteness: profile.profile_completeness || 0,
-          plan: profile.plan || (localStorage.getItem('jobmerge_user_plan') as any) || 'Accelerator',
+          plan: (profile.plan as any) || 'Free',
           usage: profile.usage || { resumesCreated: 1, atsScansUsed: 1, autoAppliesUsed: 5 }
         });
       } else {
@@ -1243,16 +1243,6 @@ export default function App() {
         setActiveScreen('Dashboard');
         setActiveDashboardTab(requestedTab);
       }
-
-      // Secure Admin Hotkey: Ctrl+Shift+A / Cmd+Shift+A
-      const handleAdminHotkey = (e: KeyboardEvent) => {
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
-          e.preventDefault();
-          setActiveScreen('AdminSignIn');
-        }
-      };
-      window.addEventListener('keydown', handleAdminHotkey);
-      return () => window.removeEventListener('keydown', handleAdminHotkey);
     }
   }, []);
 
@@ -1502,7 +1492,6 @@ export default function App() {
           onSearch={handleLandingSearch} 
           jobs={jobs} 
           isSignedIn={isSignedIn || isLoggedIn}
-          onAdminLogin={handleAdminQuickLogin}
           onSelectJob={(job) => {
             setSelectedJob(job);
             if (job.category) {
@@ -1913,30 +1902,6 @@ export default function App() {
             </div>
           </div>
         </div>
-      )}
-
-      {activeScreen === 'AdminSignIn' && (
-        <AdminSignIn 
-          onNavigate={setActiveScreen}
-          onLoginSuccess={(email, name) => {
-            setUserProfile({
-              name: 'Super Admin (avasarama04)',
-              email: 'avasarama04@gmail.com',
-              role: 'Platform Owner',
-              avatarUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDygoxBzgjRmZYQ4uIK-GWpjX_FRMByJYrQaV21iuO5-rVvqyFlrzVyxl_a1Vcm27q1W7sFuhkMlLVR0tTqYVJoQ_mPM9ClMRvetN0pCsTVbfoPUpak2f47mmUgJszUtvyU7xBedtbLVrFoIn914KkawqLINIJSkVz9Ued9DSm94XU2wea25YULzaNxYy7taAF-ScbG7PpLXXO0ds-Nvkdy27DQk0fsT8Ms7bQZIsO0Q25v5WbYfdSQB_bKWY4CWlCAwVzoiGXYg3RJ',
-              skills: ['Admin', 'Supabase', 'Analytics'],
-              experienceYears: 10,
-              desiredSalary: '₹50L PA',
-              resumeText: 'Super Admin Profile',
-              profileCompleteness: 100,
-              plan: 'VIP',
-              usage: { resumesCreated: 100, atsScansUsed: 100, autoAppliesUsed: 500 }
-            });
-            setIsLoggedIn(true);
-            setActiveScreen('AdminDashboard');
-            showToast('Logged in as Super Admin (avasarama04@gmail.com)');
-          }}
-        />
       )}
 
       {activeScreen === 'Dashboard' && (
@@ -2732,12 +2697,7 @@ export default function App() {
                   Candidate View
                 </WaterButton>
                 <WaterButton
-                  onClick={() => {
-                    setUserProfile(DEFAULT_USER);
-                    setIsLoggedIn(false);
-                    setActiveScreen('Landing');
-                    showToast('Logged out of Admin Portal');
-                  }}
+                  onClick={handleAdminLogout}
                   className="p-1.5 text-slate-400 hover:text-slate-700 rounded-xl"
                   title="Log out"
                 >
@@ -2842,12 +2802,7 @@ export default function App() {
                 </div>
               </div>
               <WaterButton 
-                onClick={() => {
-                  setUserProfile(DEFAULT_USER);
-                  setIsLoggedIn(false);
-                  setActiveScreen('Landing');
-                  showToast('Logged out of Admin Portal');
-                }}
+                onClick={handleAdminLogout}
                 className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5"
               >
                 Log Out

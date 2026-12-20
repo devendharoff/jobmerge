@@ -18,14 +18,83 @@ export default function PricingModal({
   currentPlan = 'Free',
   isOnboarding = false,
 }: PricingModalProps) {
+  const [checkoutError, setCheckoutError] = React.useState<string | null>(null);
+  const [processingTier, setProcessingTier] = React.useState<string | null>(null);
+
   if (!isOpen) return null;
 
   const handleCheckout = async (planTier: 'Free' | 'Pro' | 'Accelerator' | 'VIP') => {
-    if (planTier !== 'Free') {
-      await loadRazorpay();
+    setCheckoutError(null);
+    if (planTier === 'Free') {
+      onSelectPlan?.('Free');
+      onClose();
+      return;
     }
-    onSelectPlan?.(planTier);
-    onClose();
+
+    const apiTier = planTier === 'Accelerator' ? 'VIP' : planTier;
+    setProcessingTier(planTier);
+
+    try {
+      const orderRes = await fetch('/api/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planTier: apiTier }),
+      });
+      const orderData = await orderRes.json();
+      if (!orderRes.ok || !orderData?.order_id) {
+        setCheckoutError(orderData?.error || 'Unable to start checkout. Please sign in and try again.');
+        setProcessingTier(null);
+        return;
+      }
+
+      const loaded = await loadRazorpay();
+      if (!loaded || !(window as any).Razorpay) {
+        setCheckoutError('Failed to load Razorpay checkout. Please disable ad-blockers and try again.');
+        setProcessingTier(null);
+        return;
+      }
+
+      const rzp = new (window as any).Razorpay({
+        key: orderData.key_id,
+        amount: orderData.amount,
+        currency: orderData.currency || 'INR',
+        name: 'JobMerge',
+        description: `${apiTier} Plan Subscription`,
+        order_id: orderData.order_id,
+        handler: async (response: any) => {
+          try {
+            const verifyRes = await fetch('/api/verify-payment', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                planTier: apiTier,
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            if (!verifyRes.ok || !verifyData?.success) {
+              setCheckoutError(verifyData?.error || 'Payment verification failed. Contact support if charged.');
+              return;
+            }
+            onSelectPlan?.(planTier);
+            onClose();
+          } catch {
+            setCheckoutError('Network error while verifying payment.');
+          } finally {
+            setProcessingTier(null);
+          }
+        },
+        modal: {
+          ondismiss: () => setProcessingTier(null),
+        },
+      });
+      rzp.open();
+    } catch {
+      setCheckoutError('Unable to initiate payment checkout.');
+      setProcessingTier(null);
+    }
   };
 
   return (

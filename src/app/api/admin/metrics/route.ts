@@ -1,21 +1,19 @@
 import { NextResponse } from 'next/server';
-import { verifyAdminRequest } from '@/src/lib/adminAuth';
-import { createClient } from '@supabase/supabase-js';
+import { requireAdmin, getAdminSupabase } from '@/src/lib/adminAuth';
 
 export const dynamic = 'force-dynamic';
 
-const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '';
-const supabase = (SUPABASE_URL && SUPABASE_KEY) ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
-
 export async function GET(req: Request) {
-  if (!verifyAdminRequest(req)) {
-    return NextResponse.json({ success: false, error: 'Unauthorized: Administrator access token required.' }, { status: 401 });
+  const auth = await requireAdmin(req);
+  if (!auth.ok) {
+    return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
   }
+
+  const supabase = getAdminSupabase();
 
   try {
     let totalUsers = 0;
-    let totalApplications = 0;
+    const totalApplications = 0;
     let totalResumes = 0;
     let proCount = 0;
     let vipCount = 0;
@@ -25,11 +23,6 @@ export async function GET(req: Request) {
       try {
         const { count: uCount } = await supabase.from('profiles').select('*', { count: 'exact', head: true });
         totalUsers = uCount || 0;
-      } catch (_) {}
-
-      try {
-        const { count: aCount } = await supabase.from('applications').select('*', { count: 'exact', head: true });
-        totalApplications = aCount || 0;
       } catch (_) {}
 
       try {

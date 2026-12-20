@@ -1,17 +1,15 @@
 import { NextResponse } from 'next/server';
-import { verifyAdminRequest } from '@/src/lib/adminAuth';
-import { createClient } from '@supabase/supabase-js';
+import { requireAdmin, getAdminSupabase } from '@/src/lib/adminAuth';
 
 export const dynamic = 'force-dynamic';
 
-const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '';
-const supabase = (SUPABASE_URL && SUPABASE_KEY) ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
-
 export async function GET(req: Request) {
-  if (!verifyAdminRequest(req)) {
-    return NextResponse.json({ success: false, error: 'Unauthorized: Administrator access token required.' }, { status: 401 });
+  const auth = await requireAdmin(req);
+  if (!auth.ok) {
+    return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
   }
+
+  const supabase = getAdminSupabase();
 
   try {
     let users: any[] = [];

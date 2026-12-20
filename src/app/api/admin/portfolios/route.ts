@@ -4,7 +4,7 @@ import path from 'path';
 import { supabase } from '@/src/supabaseClient';
 import { PortfolioTemplate, PORTFOLIO_TEMPLATES } from '@/src/data/portfoliosData';
 import { sanitizeInput } from '@/src/utils/security';
-import { verifyAdminRequest } from '@/src/lib/adminAuth';
+import { requireAdmin } from '@/src/lib/adminAuth';
 
 const FALLBACK_FILE = path.join(process.cwd(), 'data', 'portfolio_templates.json');
 
@@ -33,8 +33,9 @@ function writeLocalTemplates(templates: PortfolioTemplate[]): void {
   }
 }
 
-function isAuthorizedAdmin(request: Request): boolean {
-  return verifyAdminRequest(request);
+async function isAuthorizedAdmin(request: Request): Promise<boolean> {
+  const auth = await requireAdmin(request);
+  return auth.ok;
 }
 
 /**
@@ -43,7 +44,7 @@ function isAuthorizedAdmin(request: Request): boolean {
  */
 export async function POST(request: Request) {
   try {
-    if (!isAuthorizedAdmin(request)) {
+    if (!(await isAuthorizedAdmin(request))) {
       return NextResponse.json({ success: false, error: 'Unauthorized: Admin privileges required.' }, { status: 403 });
     }
 
@@ -169,7 +170,7 @@ export async function POST(request: Request) {
  */
 export async function PATCH(request: Request) {
   try {
-    if (!isAuthorizedAdmin(request)) {
+    if (!(await isAuthorizedAdmin(request))) {
       return NextResponse.json({ success: false, error: 'Unauthorized: Admin privileges required.' }, { status: 403 });
     }
 
@@ -266,7 +267,7 @@ export async function PATCH(request: Request) {
  */
 export async function DELETE(request: Request) {
   try {
-    if (!isAuthorizedAdmin(request)) {
+    if (!(await isAuthorizedAdmin(request))) {
       return NextResponse.json({ success: false, error: 'Unauthorized: Admin privileges required.' }, { status: 403 });
     }
 

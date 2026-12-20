@@ -1,20 +1,18 @@
 import { NextResponse } from 'next/server';
-import { verifyAdminRequest } from '@/src/lib/adminAuth';
+import { requireAdmin, getAdminSupabase, logAdminAction } from '@/src/lib/adminAuth';
 import { pruneDemoAndTestUsers } from '@/services/adminStore';
-import { createClient } from '@supabase/supabase-js';
 import fs from 'fs';
 import path from 'path';
 
 export const dynamic = 'force-dynamic';
 
-const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '';
-const supabase = (SUPABASE_URL && SUPABASE_KEY) ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
-
 export async function POST(req: Request) {
-  if (!verifyAdminRequest(req)) {
-    return NextResponse.json({ success: false, error: 'Unauthorized: Admin token required.' }, { status: 401 });
+  const auth = await requireAdmin(req);
+  if (!auth.ok) {
+    return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
   }
+
+  const supabase = getAdminSupabase();
 
   try {
     const pruneResult = pruneDemoAndTestUsers();

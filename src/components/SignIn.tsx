@@ -126,15 +126,6 @@ export default function SignIn({ onNavigate, onLoginSuccess }: SignInProps) {
                 Sign up free
               </WaterButton>
             </p>
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-              System Administrator?{' '}
-              <WaterButton 
-                onClick={() => onNavigate('AdminSignIn')} 
-                className="text-[#FF5400] font-black hover:underline cursor-pointer uppercase tracking-wider"
-              >
-                Admin Gateway
-              </WaterButton>
-            </p>
           </div>
         </div>
 

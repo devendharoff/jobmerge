@@ -12,6 +12,21 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  outputFileTracingExcludes: {
+    '/*': [
+      './public/portfolios/**/*',
+      './public/portfolio-showcase/**/*',
+      './public/resume_templates_all/**/*',
+      './public/resume-thumbs/**/*',
+      './portiflios/**/*',
+      './data/portfolio-zips/**/*',
+      './docs/**/*',
+      './tests/**/*',
+      './threat-model/**/*',
+      './jobmerge-extension/**/*',
+      './lib/opendataloader-pdf-cli.jar',
+    ],
+  },
   env: {
     // Map existing VITE_ variables to NEXT_PUBLIC_ for seamless compatibility
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || process.env.VITE_CLERK_PUBLISHABLE_KEY || '',

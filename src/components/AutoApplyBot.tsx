@@ -1,29 +1,39 @@
 ﻿import React, { useState, useEffect, useMemo } from 'react';
-import { 
-  Sparkles, Square, Lock, Bell, CheckCircle2, ShieldCheck, Zap, ArrowRight, FileText, Check, Download, Laptop, ExternalLink, Clock, Sliders
+import { motion } from 'motion/react';
+import {
+  Play,
+  Square,
+  Pause,
+  Search,
+  SlidersHorizontal,
+  ArrowRight,
+  FileText,
+  X,
+  Plus,
+  ExternalLink,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
 } from 'lucide-react';
-import { JobApplication, UserProfile, PLAN_LIMITS } from '../types';
+import { JobApplication, UserProfile } from '../types';
 import AutoApplyTemplateSelectorModal from './dashboard/AutoApplyTemplateSelectorModal';
-import { 
-  ATS_CORE_SIX_TEMPLATES, 
-  getStoredAutoApplyPreference, 
-  AutoApplyStylePreference 
+import {
+  ATS_CORE_SIX_TEMPLATES,
+  getStoredAutoApplyPreference,
+  AutoApplyStylePreference,
 } from '../data/atsCoreTemplates';
-
-import { 
-  TargetPortal, PORTAL_CONFIGS, STRATEGY_PRESETS, 
-  AutoApplyPersona, AutoApplyStats, 
-  ActivityTimelineItem, ApplicationRecord,
-  StrategyPreset, AutoApplyTab
+import {
+  TargetPortal,
+  STRATEGY_PRESETS,
+  AutoApplyPersona,
+  AutoApplyStats,
+  ActivityTimelineItem,
+  ApplicationRecord,
+  StrategyPreset,
 } from './autoapply/types';
-import AutoApplySimpleDashboard from './autoapply/AutoApplySimpleDashboard';
-import AutoApplySetupModal from './autoapply/AutoApplySetupModal';
 import ApplicationDetailDrawer from './autoapply/ApplicationDetailDrawer';
 import ExtensionHelpModal from './autoapply/ExtensionHelpModal';
-import ResumeIoScreeningWizardModal from './autoapply/ResumeIoScreeningWizardModal';
-import AutoApplyPreflightDrawer from './autoapply/AutoApplyPreflightDrawer';
-import AutoApplyEarlyAccessBanner from './autoapply/AutoApplyEarlyAccessBanner';
-import AutoApplyEarlyAccessModal from './autoapply/AutoApplyEarlyAccessModal';
+import FormAnswersDrawer from './autoapply/FormAnswersDrawer';
 import { WaterButton } from './ui/WaterButton';
 
 export type { TargetPortal } from './autoapply/types';
@@ -35,143 +45,71 @@ interface AutoApplyBotProps {
   onNavigateToResumeStudio?: () => void;
 }
 
-export default function AutoApplyBot({ 
-  userProfile, 
-  onSyncApplications, 
-  onOpenPricing,
-  onNavigateToResumeStudio
-}: AutoApplyBotProps) {
-  // Early Access Program State
-  const [isEarlyAccessModalOpen, setIsEarlyAccessModalOpen] = useState<boolean>(false);
-  const [earlyAccessStatus, setEarlyAccessStatus] = useState<'none' | 'pending' | 'approved' | 'rejected'>('none');
-  const [activeView, setActiveView] = useState<'announcement' | 'dashboard'>('dashboard');
+const PORTALS: TargetPortal[] = ['LinkedIn', 'Indeed', 'Naukri', 'Unstop', 'Glassdoor'];
 
-  // Query early access status for candidate on mount / userProfile change
-  useEffect(() => {
-    const candidateEmail = userProfile?.email || 
-      (typeof window !== 'undefined' ? localStorage.getItem('jobmerge_user_email') || localStorage.getItem('jobmerge_early_access_email') : null);
-    
-    if (candidateEmail) {
-      fetch(`/api/auto-apply/early-access?email=${encodeURIComponent(candidateEmail)}`)
-        .then(r => r.json())
-        .then(data => {
-          if (data.status) {
-            setEarlyAccessStatus(data.status);
-            if (data.status === 'approved') {
-              // Approved cohort members default to dashboard or can toggle
-              setActiveView('dashboard');
-            }
-          }
-        })
-        .catch(() => {});
-    }
-  }, [userProfile?.email]);
-  // Target Portal Selection State
+export default function AutoApplyBot({
+  userProfile,
+  onSyncApplications,
+  onNavigateToResumeStudio,
+}: AutoApplyBotProps) {
   const [targetPortal, setTargetPortal] = useState<TargetPortal>(() => {
     try {
       if (typeof window !== 'undefined') {
-        return (localStorage.getItem('jobmerge_target_portal') as any) || 'LinkedIn';
+        return (localStorage.getItem('jobmerge_target_portal') as TargetPortal) || 'LinkedIn';
       }
     } catch (_) {}
     return 'LinkedIn';
   });
 
-  // Target Job Titles & Locations Tag State
   const [targetJobTitles, setTargetJobTitles] = useState<string[]>([
-    'Software Engineer', 'Full Stack Developer', 'React Developer'
+    'Software Engineer',
+    'Full Stack Developer',
+    'React Developer',
   ]);
-  const [targetLocations, setTargetLocations] = useState<string[]>([
-    'Bengaluru', 'India'
-  ]);
-
-  // Filters & Limits State
+  const [targetLocations, setTargetLocations] = useState<string[]>(['Bengaluru', 'Remote']);
+  const [roleInput, setRoleInput] = useState('');
+  const [locationInput, setLocationInput] = useState('');
   const [easyApplyOnly, setEasyApplyOnly] = useState<boolean>(true);
   const [datePosted, setDatePosted] = useState<string>('Past week');
-  const [switchNumber, setSwitchNumber] = useState<number>(30);
   const [totalApplicationsLimit, setTotalApplicationsLimit] = useState<number>(30);
-  const [botStartTime, setBotStartTime] = useState<string | null>(null);
   const [selectedPresetId, setSelectedPresetId] = useState<string>('intern-student');
 
-  const handleApplyPreset = (preset: StrategyPreset) => {
-    setSelectedPresetId(preset.id);
-    if (preset.titles && preset.titles.length > 0) setTargetJobTitles(preset.titles);
-    if (preset.location && preset.location.length > 0) setTargetLocations(preset.location);
-    if (preset.portal) setTargetPortal(preset.portal);
-    if (preset.datePosted) setDatePosted(preset.datePosted);
-    if (preset.candidateType) updatePersona({ candidateType: preset.candidateType });
-    showToast(`Applied Preset: ${preset.name}`);
-  };
-
-  const handleSaveCustomPreset = (name: string) => {
-    showToast(`Saved custom preset "${name}"`);
-  };
-
-  const handleExportHistoryCSV = () => {
-    if (historyJobs.length === 0) {
-      showToast('No applications to export yet.');
-      return;
-    }
-    const headers = ['Title', 'Company', 'Location', 'Platform', 'Status', 'Date Applied', 'Job Link'];
-    const rows = historyJobs.map(j => [
-      `"${(j.title || '').replace(/"/g, '""')}"`,
-      `"${(j.company || '').replace(/"/g, '""')}"`,
-      `"${(j.location || '').replace(/"/g, '""')}"`,
-      `"${j.platform || ''}"`,
-      `"${j.status || ''}"`,
-      `"${j.appliedOn || ''}"`,
-      `"${j.jobLink || ''}"`
-    ]);
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `jobmerge_applications_${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    showToast('Downloaded application history CSV');
-  };
-
-  // Persona State for Form Auto-Fill
   const loadSavedPersona = (): AutoApplyPersona => {
     try {
-      const saved = localStorage.getItem('jobmerge_auto_apply_persona');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {}
-
-    const defaultResumeName = userProfile?.name && userProfile.name !== 'Candidate'
-      ? `${userProfile.name.trim().replace(/\s+/g, '_')}_Resume.pdf`
-      : 'Candidate_Resume.pdf';
-
+      if (typeof window !== 'undefined') {
+        const saved = localStorage.getItem('jobmerge_auto_apply_persona');
+        if (saved) return JSON.parse(saved);
+      }
+    } catch (_) {}
+    const parts = (userProfile?.name || 'Candidate User').split(' ');
     return {
       candidateType: 'experienced',
-      graduationYear: '2026',
+      graduationYear: '2025',
       isCurrentlyEnrolled: 'No',
-      internshipAvailability: 'Yes',
-      gpaScore: '8.0 CGPA',
-      firstName: userProfile?.name?.split(' ')[0] || 'Candidate',
-      lastName: userProfile?.name?.split(' ').slice(1).join(' ') || '',
+      internshipAvailability: 'Immediate',
+      gpaScore: '8.5',
+      firstName: parts[0] || 'Candidate',
+      lastName: parts.slice(1).join(' ') || '',
+      email: userProfile?.email || '',
       phoneNumber: userProfile?.phone || '',
       phoneCountryCode: '+91',
-      currentCity: userProfile?.location || 'Bengaluru, India',
-      postalCode: '560001',
-      experienceYears: userProfile?.experienceYears?.toString() || '2',
-      currentCtc: '800000',
-      desiredSalary: '1200000',
-      noticePeriod: '30',
+      currentCity: userProfile?.location || 'Bengaluru',
+      postalCode: '',
+      experienceYears: '1',
+      desiredSalary: '12 LPA',
+      currentCtc: '',
+      noticePeriod: 'Immediate',
       legallyAuthorized: 'Yes',
       requireVisa: 'No',
       comfortableCommute: 'Yes',
       willingToRelocate: 'Yes',
       educationLevel: "Bachelor's Degree",
-      englishProficiency: 'Professional',
-      websiteUrl: userProfile?.portfolio || '',
+      englishProficiency: 'Fluent',
+      websiteUrl: userProfile?.portfolio || userProfile?.github || '',
       linkedinUrl: userProfile?.linkedin || '',
-      targetResumeName: defaultResumeName,
-      resumeFilename: defaultResumeName,
-      // Default to "Discard & Continue" to instantly clear post-apply popups on LinkedIn
+      targetResumeName: `${(userProfile?.name || 'Candidate').replace(/\s+/g, '_')}_Resume.pdf`,
+      resumeFilename: `${(userProfile?.name || 'Candidate').replace(/\s+/g, '_')}_Resume.pdf`,
       popupDismissAction: 'discard',
-      // Category 1: "Single Resume for All Jobs" mode | Category 2: "Tailored Resume Per Job" mode
       resumeStrategy: 'single_master',
     };
   };
@@ -179,7 +117,7 @@ export default function AutoApplyBot({
   const [persona, setPersona] = useState<AutoApplyPersona>(loadSavedPersona);
 
   const updatePersona = (updates: Partial<AutoApplyPersona>) => {
-    setPersona(prev => {
+    setPersona((prev) => {
       const next = { ...prev, ...updates };
       try {
         localStorage.setItem('jobmerge_auto_apply_persona', JSON.stringify(next));
@@ -188,20 +126,17 @@ export default function AutoApplyBot({
     });
   };
 
-  // Centered Setup Modal State
-  const [isSetupModalOpen, setIsSetupModalOpen] = useState<boolean>(false);
-  const [isScreeningModalOpen, setIsScreeningModalOpen] = useState<boolean>(false);
-  const [isPreflightDrawerOpen, setIsPreflightDrawerOpen] = useState<boolean>(false);
-  const [showDisconnectHelp, setShowDisconnectHelp] = useState<boolean>(false);
-  const [isTemplateModalOpen, setIsTemplateModalOpen] = useState<boolean>(false);
+  const [isFormDrawerOpen, setIsFormDrawerOpen] = useState(false);
+  const [startOnFormSave, setStartOnFormSave] = useState(false);
+  const [showExtensionHelp, setShowExtensionHelp] = useState(false);
+  const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
   const [selectedApplication, setSelectedApplication] = useState<ApplicationRecord | null>(null);
   const [toastNotice, setToastNotice] = useState<string | null>(null);
 
-  // ATS Style Preference State
   const [autoApplyPref, setAutoApplyPref] = useState<AutoApplyStylePreference>(getStoredAutoApplyPreference);
-  const activeAtsTemplate = ATS_CORE_SIX_TEMPLATES.find(t => t.id === autoApplyPref.templateId) || ATS_CORE_SIX_TEMPLATES[0];
+  const activeAtsTemplate =
+    ATS_CORE_SIX_TEMPLATES.find((t) => t.id === autoApplyPref.templateId) || ATS_CORE_SIX_TEMPLATES[0];
 
-  // Retrieve candidate's active master resume if available
   const candidateMasterData = useMemo(() => {
     try {
       const raw = localStorage.getItem('jobmerge_goresume_resumes_v3');
@@ -212,29 +147,25 @@ export default function AutoApplyBot({
           return master.data;
         }
       }
-    } catch (e) {}
+    } catch (_) {}
     return undefined;
   }, []);
 
-  // Chrome Extension Presence & State Machine Integration
-  const [isExtensionConnected, setIsExtensionConnected] = useState<boolean>(false);
-  const [extensionVersion, setExtensionVersion] = useState<string>('');
-  const [engineState, setEngineState] = useState<string>('idle');
-  const [isPaused, setIsPaused] = useState<boolean>(false);
-  const [isBotRunning, setIsBotRunning] = useState<boolean>(false);
-  const [currentJobProcessing, setCurrentJobProcessing] = useState<{ title?: string; company?: string; location?: string; id?: string; url?: string } | null>(null);
+  const [isExtensionConnected, setIsExtensionConnected] = useState(false);
+  const [extensionVersion, setExtensionVersion] = useState('');
+  const [engineState, setEngineState] = useState('idle');
+  const [isPaused, setIsPaused] = useState(false);
+  const [isBotRunning, setIsBotRunning] = useState(false);
+  const [activeFeedTab, setActiveFeedTab] = useState<'live' | 'history'>('live');
+  const [historySearch, setHistorySearch] = useState('');
 
-  // Real Stats & Real Live Feed (ZERO fake mock rows)
-  const [stats, setStats] = useState<AutoApplyStats>({ 
-    applied: 0, 
-    failed: 0, 
-    skipped: 0, 
-    remaining: 30 
+  const [stats, setStats] = useState<AutoApplyStats>({
+    applied: 0,
+    failed: 0,
+    skipped: 0,
+    remaining: 30,
   });
-  const [rawLogs, setRawLogs] = useState<string[]>([]);
   const [liveFeed, setLiveFeed] = useState<ActivityTimelineItem[]>([]);
-
-  // Real Historical Applications (Loaded from localStorage & /api/auto-apply/history)
   const [historyJobs, setHistoryJobs] = useState<ApplicationRecord[]>(() => {
     try {
       const saved = localStorage.getItem('jobmerge_auto_apply_history');
@@ -242,27 +173,30 @@ export default function AutoApplyBot({
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) return parsed;
       }
-    } catch (e) {}
+    } catch (_) {}
     return [];
   });
 
-  // Fetch real applied history from backend & local on mount and on window focus/event
+  const showToast = (msg: string) => {
+    setToastNotice(msg);
+    setTimeout(() => setToastNotice(null), 4000);
+  };
+
+  const handleApplyPreset = (preset: StrategyPreset) => {
+    setSelectedPresetId(preset.id);
+    if (preset.titles?.length) setTargetJobTitles(preset.titles);
+    if (preset.location?.length) setTargetLocations(preset.location);
+    if (preset.portal) setTargetPortal(preset.portal);
+    if (preset.datePosted) setDatePosted(preset.datePosted);
+  };
+
+  // Fetch applied history
   useEffect(() => {
     const fetchAppliedHistory = () => {
-      try {
-        const saved = localStorage.getItem('jobmerge_auto_apply_history');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setHistoryJobs(parsed);
-          }
-        }
-      } catch (_) {}
-
       const emailQuery = userProfile?.email ? `?email=${encodeURIComponent(userProfile.email)}` : '';
       fetch('/api/auto-apply/history' + emailQuery)
-        .then(r => r.json())
-        .then(data => {
+        .then((r) => r.json())
+        .then((data) => {
           if (Array.isArray(data) && data.length > 0) {
             const mapped: ApplicationRecord[] = data.map((d: any, idx: number) => ({
               id: d.Job_ID || `hist-${idx}`,
@@ -273,12 +207,12 @@ export default function AutoApplyBot({
               platform: (d.Platform as TargetPortal) || 'LinkedIn',
               appliedOn: d.Date_Applied || 'Recently',
               status: (d.Status as any) || 'Applied',
-              jobLink: d.Job_Link || '#'
+              jobLink: d.Job_Link || '#',
             }));
-            setHistoryJobs(prev => {
+            setHistoryJobs((prev) => {
               const combined = [...prev];
-              mapped.forEach(m => {
-                if (!combined.some(c => c.jobId === m.jobId || (c.title === m.title && c.company === m.company))) {
+              mapped.forEach((m) => {
+                if (!combined.some((c) => c.jobId === m.jobId || (c.title === m.title && c.company === m.company))) {
                   combined.unshift(m);
                 }
               });
@@ -293,158 +227,97 @@ export default function AutoApplyBot({
     };
 
     fetchAppliedHistory();
-
     window.addEventListener('JOBMERGE_JOB_APPLIED', fetchAppliedHistory);
     window.addEventListener('focus', fetchAppliedHistory);
-
     return () => {
       window.removeEventListener('JOBMERGE_JOB_APPLIED', fetchAppliedHistory);
       window.removeEventListener('focus', fetchAppliedHistory);
     };
-  }, []);
+  }, [userProfile?.email]);
 
-  const showToast = (msg: string) => {
-    setToastNotice(msg);
-    setTimeout(() => setToastNotice(null), 4000);
-  };
-
-  // Tag manipulation handlers
-  const handleAddJobTitle = (title: string) => {
-    if (title.trim() && !targetJobTitles.includes(title.trim())) {
-      setTargetJobTitles(prev => [...prev, title.trim()]);
-    }
-  };
-
-  const handleRemoveJobTitle = (title: string) => {
-    setTargetJobTitles(prev => prev.filter(t => t !== title));
-  };
-
-  const handleAddLocation = (loc: string) => {
-    if (loc.trim() && !targetLocations.includes(loc.trim())) {
-      setTargetLocations(prev => [...prev, loc.trim()]);
-    }
-  };
-
-  const handleRemoveLocation = (loc: string) => {
-    setTargetLocations(prev => prev.filter(l => l !== loc));
-  };
-
-  // Extension Ping-Pong Handshake & Real-Time DOM Event Listener
+  // Chrome Extension Ping & State Sync
   useEffect(() => {
-    const handlePong = (e: any) => {
-      const detail = e.detail || {};
+    const handlePong = (e: Event) => {
+      const detail = (e as CustomEvent).detail || {};
       setIsExtensionConnected(true);
       if (detail.version) setExtensionVersion(detail.version);
-      if (detail.currentState) setEngineState(detail.currentState);
-      if (detail.currentJob) setCurrentJobProcessing(detail.currentJob);
-      if (typeof detail.isApplying === 'boolean') {
-        setIsBotRunning(detail.isApplying);
-        if (detail.isApplying && detail.currentState !== 'paused') setIsPaused(false);
-      }
     };
 
-    const handleReady = (e: any) => {
+    const handleReady = (e: Event) => {
+      const detail = (e as CustomEvent).detail || {};
       setIsExtensionConnected(true);
-      if (e.detail?.version) setExtensionVersion(e.detail.version);
+      if (detail.version) setExtensionVersion(detail.version);
     };
 
-    const handleStateChanged = (e: any) => {
-      const detail = e.detail || {};
+    const handleStateChanged = (e: Event) => {
+      const detail = (e as CustomEvent).detail || {};
       if (detail.state) {
         setEngineState(detail.state);
-        if (detail.state === 'paused') setIsPaused(true);
-        else if (['scanning', 'filling_form', 'submitting', 'preparing_application', 'evaluating'].includes(detail.state)) {
-          setIsBotRunning(true);
-          setIsPaused(false);
-        } else if (['completed', 'cancelled'].includes(detail.state)) {
-          setIsBotRunning(false);
-          setIsPaused(false);
-        }
+        setIsBotRunning(detail.state !== 'idle' && detail.state !== 'completed' && detail.state !== 'cancelled' && detail.state !== 'failed');
       }
-
-      if (detail.currentJob) {
-        setCurrentJobProcessing(detail.currentJob);
-      }
-
       if (detail.log) {
-        setRawLogs(prev => [detail.log, ...prev].slice(0, 100));
-
         const now = new Date();
         const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const isSuccess = detail.log.includes('[SUCCESS]') || detail.log.includes('Successfully submitted') || detail.log.includes('Applied');
-        const isError = detail.log.includes('[ERROR]') || detail.log.includes('failed');
-        const isSkipped = detail.log.includes('Skipped');
+        const status: ActivityTimelineItem['status'] =
+          detail.status === 'Success' ? 'Success' : detail.status === 'Error' ? 'Error' : detail.status === 'Skipped' ? 'Skipped' : 'Processing';
+        setLiveFeed((prev) => [
+          {
+            id: `ext-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+            timestamp: now.toISOString(),
+            timeString: timeStr,
+            action: detail.action || 'Processing Job',
+            role: detail.jobTitle || targetJobTitles[0] || 'Role',
+            company: detail.company || 'Employer',
+            portal: (detail.platform as TargetPortal) || targetPortal,
+            status,
+            rawLog: detail.log,
+          },
+          ...prev,
+        ].slice(0, 50));
 
-        let actionDesc = 'Processing application step';
-        if (detail.state === 'scanning') actionDesc = 'Scanning portal search results';
-        else if (detail.state === 'evaluating') actionDesc = 'Analyzing job description & fit';
-        else if (detail.state === 'preparing_application') actionDesc = 'Matching with verified ATS resume';
-        else if (detail.state === 'filling_form') actionDesc = 'Filling application screening form';
-        else if (detail.state === 'submitting') actionDesc = 'Submitting application';
-        else if (isSuccess) actionDesc = 'Application submitted successfully';
-        else if (isError) actionDesc = 'Submission encountered error';
-
-        const newFeedItem: ActivityTimelineItem = {
-          id: `feed-${Date.now()}-${Math.random()}`,
-          timestamp: now.toISOString(),
-          timeString: timeStr,
-          action: actionDesc,
-          role: detail.currentJob?.title || targetJobTitles[0] || 'Software Engineer',
-          company: detail.currentJob?.company || 'Company',
-          portal: targetPortal,
-          status: isSuccess ? 'Success' : isError ? 'Error' : isSkipped ? 'Skipped' : 'Processing',
-          rawLog: detail.log
-        };
-
-        setLiveFeed(prev => [newFeedItem, ...prev].slice(0, 50));
-
-        if (isSuccess && detail.currentJob?.title && detail.currentJob?.company) {
-          const newAppRecord: ApplicationRecord = {
-            id: `app-${Date.now()}`,
-            jobId: `auto-${Date.now()}`,
-            title: detail.currentJob.title,
-            company: detail.currentJob.company,
-            location: detail.currentJob.location || targetLocations[0] || 'Remote',
-            platform: targetPortal,
-            appliedOn: 'Today, ' + timeStr,
+        if (status === 'Success' && detail.jobTitle && detail.company) {
+          const newRecord: ApplicationRecord = {
+            id: detail.jobId || `app-${Date.now()}`,
+            jobId: detail.jobId || `auto-${Date.now()}`,
+            title: detail.jobTitle,
+            company: detail.company,
+            location: persona.currentCity || targetLocations[0] || 'Remote',
+            platform: (detail.platform as TargetPortal) || targetPortal,
+            appliedOn: `Today, ${timeStr}`,
             status: 'Applied',
             resumeUsed: persona.targetResumeName || persona.resumeFilename,
-            jobLink: detail.currentJob.url || '#'
+            jobLink: detail.url || '#',
           };
-
-          setHistoryJobs(prev => {
-            const updated = [newAppRecord, ...prev];
+          setHistoryJobs((prev) => {
+            if (prev.some((p) => p.jobId === newRecord.jobId)) return prev;
+            const updated = [newRecord, ...prev];
             try {
               localStorage.setItem('jobmerge_auto_apply_history', JSON.stringify(updated));
             } catch (_) {}
             return updated;
           });
-
-          onSyncApplications?.([{
-            id: newAppRecord.id,
-            jobId: newAppRecord.jobId || newAppRecord.id,
-            jobTitle: newAppRecord.title,
-            company: newAppRecord.company,
-            appliedDate: 'Today',
-            status: 'Applied',
-            logoUrl: ''
-          }]);
+          onSyncApplications?.([
+            {
+              id: newRecord.id,
+              jobId: newRecord.jobId || newRecord.id,
+              jobTitle: newRecord.title,
+              company: newRecord.company,
+              appliedDate: 'Today',
+              status: 'Applied',
+              logoUrl: '',
+            },
+          ]);
         }
       }
-
       if (typeof detail.applied === 'number') {
-        setStats(prev => ({ 
-          ...prev, 
-          applied: detail.applied, 
-          remaining: Math.max(0, totalApplicationsLimit - detail.applied) 
+        setStats((prev) => ({
+          ...prev,
+          applied: detail.applied,
+          remaining: Math.max(0, totalApplicationsLimit - detail.applied),
         }));
       }
-      if (typeof detail.failed === 'number') {
-        setStats(prev => ({ ...prev, failed: detail.failed }));
-      }
-      if (typeof detail.skipped === 'number') {
-        setStats(prev => ({ ...prev, skipped: detail.skipped }));
-      }
+      if (typeof detail.failed === 'number') setStats((prev) => ({ ...prev, failed: detail.failed }));
+      if (typeof detail.skipped === 'number') setStats((prev) => ({ ...prev, skipped: detail.skipped }));
     };
 
     const handleBotStarted = () => {
@@ -452,18 +325,14 @@ export default function AutoApplyBot({
       setIsPaused(false);
       setEngineState('initializing');
     };
-
     const handleBotStopped = () => {
       setIsBotRunning(false);
       setIsPaused(false);
       setEngineState('cancelled');
     };
-
     const handlePersonaUpdate = (e: Event) => {
       const customEvt = e as CustomEvent;
-      if (customEvt.detail) {
-        setPersona(prev => ({ ...prev, ...customEvt.detail }));
-      }
+      if (customEvt.detail) setPersona((prev) => ({ ...prev, ...customEvt.detail }));
     };
 
     window.addEventListener('JOBMERGE_PONG', handlePong);
@@ -482,12 +351,7 @@ export default function AutoApplyBot({
       }
     };
     checkDomReady();
-
     window.dispatchEvent(new CustomEvent('JOBMERGE_PING'));
-    const t1 = setTimeout(() => { checkDomReady(); window.dispatchEvent(new CustomEvent('JOBMERGE_PING')); }, 100);
-    const t2 = setTimeout(() => { checkDomReady(); window.dispatchEvent(new CustomEvent('JOBMERGE_PING')); }, 400);
-    const t3 = setTimeout(() => { checkDomReady(); window.dispatchEvent(new CustomEvent('JOBMERGE_PING')); }, 1200);
-
     const pingInterval = setInterval(() => {
       checkDomReady();
       window.dispatchEvent(new CustomEvent('JOBMERGE_PING'));
@@ -500,9 +364,6 @@ export default function AutoApplyBot({
       window.removeEventListener('JOBMERGE_BOT_STARTED', handleBotStarted);
       window.removeEventListener('JOBMERGE_BOT_STOPPED', handleBotStopped);
       window.removeEventListener('JOBMERGE_PERSONA_UPDATE', handlePersonaUpdate);
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
       clearInterval(pingInterval);
     };
   }, [totalApplicationsLimit, targetPortal, targetJobTitles, targetLocations, persona, onSyncApplications]);
@@ -515,19 +376,17 @@ export default function AutoApplyBot({
         if (res.ok) {
           const data = await res.json();
           setIsBotRunning(data.isRunning);
-          setRawLogs(data.logs || []);
           if (data.stats) {
             setStats({
               applied: data.stats.applied || 0,
               failed: data.stats.failed || 0,
               skipped: data.stats.skipped || 0,
-              remaining: Math.max(0, totalApplicationsLimit - (data.stats.applied || 0))
+              remaining: Math.max(0, totalApplicationsLimit - (data.stats.applied || 0)),
             });
           }
         }
-      } catch (err) {}
+      } catch (_) {}
     };
-
     fetchStatus();
     const interval = setInterval(fetchStatus, 3000);
 
@@ -544,120 +403,74 @@ export default function AutoApplyBot({
               setEngineState(lowerStatus);
             }
             if (data.log) {
-              setRawLogs(prev => [data.log, ...prev].slice(0, 100));
-
               const now = new Date();
               const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-              const isSuccess = data.log.includes('✅') || data.log.includes('Successfully applied') || data.log.includes('Applied');
-              const isError = data.log.includes('⚠️') || data.log.includes('failed') || data.log.includes('Error');
-              const isSkipped = data.log.includes('⏭️') || data.log.includes('Skipped');
+              const isSuccess = data.log.includes('Successfully applied') || data.log.includes('Applied');
+              const isError = data.log.includes('failed') || data.log.includes('Error');
+              const isSkipped = data.log.includes('Skipped');
+              const status: ActivityTimelineItem['status'] = isSuccess
+                ? 'Success'
+                : isError
+                ? 'Error'
+                : isSkipped
+                ? 'Skipped'
+                : 'Processing';
 
-              const newFeedItem: ActivityTimelineItem = {
-                id: `feed-sse-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
-                timestamp: now.toISOString(),
-                timeString: timeStr,
-                action: isSuccess ? 'Application Submitted' : isError ? 'Application Failed' : isSkipped ? 'Job Skipped' : 'Scanning Portals',
-                role: data.jobTitle || targetJobTitles[0] || 'Software Engineer',
-                company: data.company || 'Employer',
-                portal: (data.platform as TargetPortal) || targetPortal,
-                status: isSuccess ? 'Success' : isError ? 'Error' : isSkipped ? 'Skipped' : 'Processing',
-                rawLog: data.log
-              };
-
-              setLiveFeed(prev => [newFeedItem, ...prev].slice(0, 50));
-
-              // Real-time synchronization to recent applications table
-              if (isSuccess && data.jobTitle && data.company) {
-                const newRecord: ApplicationRecord = {
-                  id: data.jobId || `app-${Date.now()}`,
-                  jobId: data.jobId || `auto-${Date.now()}`,
-                  title: data.jobTitle,
-                  company: data.company,
-                  location: persona.currentCity || targetLocations[0] || 'Remote',
-                  platform: data.platform || targetPortal,
-                  appliedOn: 'Today, ' + timeStr,
-                  status: 'Applied',
-                  resumeUsed: persona.targetResumeName || persona.resumeFilename,
-                  jobLink: '#'
-                };
-
-                setHistoryJobs(prev => {
-                  if (prev.some(p => p.jobId === newRecord.jobId || (p.title === newRecord.title && p.company === newRecord.company))) {
-                    return prev;
-                  }
-                  const updated = [newRecord, ...prev];
-                  try {
-                    localStorage.setItem('jobmerge_auto_apply_history', JSON.stringify(updated));
-                  } catch (_) {}
-                  return updated;
-                });
-
-                onSyncApplications?.([{
-                  id: newRecord.id,
-                  jobId: newRecord.jobId || newRecord.id,
-                  jobTitle: newRecord.title,
-                  company: newRecord.company,
-                  appliedDate: 'Today',
-                  status: 'Applied',
-                  logoUrl: ''
-                }]);
-              }
-            }
-            if (typeof data.applied === 'number') {
-              setStats(prev => ({
+              setLiveFeed((prev) => [
+                {
+                  id: `feed-sse-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
+                  timestamp: now.toISOString(),
+                  timeString: timeStr,
+                  action: isSuccess ? 'Application Submitted' : isError ? 'Application Failed' : isSkipped ? 'Job Skipped' : 'Scanning Portals',
+                  role: data.jobTitle || targetJobTitles[0] || 'Software Engineer',
+                  company: data.company || 'Employer',
+                  portal: (data.platform as TargetPortal) || targetPortal,
+                  status,
+                  rawLog: data.log,
+                },
                 ...prev,
-                applied: data.applied,
-                remaining: Math.max(0, totalApplicationsLimit - data.applied)
-              }));
+              ].slice(0, 50));
             }
-            if (typeof data.failed === 'number') {
-              setStats(prev => ({ ...prev, failed: data.failed }));
-            }
-            if (typeof data.skipped === 'number') {
-              setStats(prev => ({ ...prev, skipped: data.skipped }));
-            }
-          } catch (e) {}
+          } catch (_) {}
         };
       }
-    } catch (sseErr) {}
+    } catch (_) {}
 
     return () => {
       clearInterval(interval);
       if (eventSource) eventSource.close();
     };
-  }, [totalApplicationsLimit, targetPortal, targetLocations, persona, onSyncApplications]);
+  }, [totalApplicationsLimit, targetPortal, targetJobTitles]);
 
   function buildPortalSearchUrl(portal: string, keyword: string, location: string): string {
-    const keywordEncoded = encodeURIComponent(keyword || 'Software Engineer');
-    const locationEncoded = encodeURIComponent(location || 'Bengaluru, India');
-    
+    const k = encodeURIComponent(keyword || 'Software Engineer');
+    const l = encodeURIComponent(location || 'Bengaluru, India');
     switch (portal) {
       case 'Indeed':
-        return `https://www.indeed.com/jobs?q=${keywordEncoded}&l=${locationEncoded}`;
+        return `https://www.indeed.com/jobs?q=${k}&l=${l}`;
       case 'Naukri':
-        return `https://www.naukri.com/${keywordEncoded.toLowerCase()}-jobs-in-${locationEncoded.toLowerCase()}`;
+        return `https://www.naukri.com/${k.toLowerCase()}-jobs-in-${l.toLowerCase()}`;
       case 'Unstop':
-        return `https://unstop.com/jobs?searchTerm=${keywordEncoded}`;
+        return `https://unstop.com/jobs?searchTerm=${k}`;
       case 'Glassdoor':
-        return `https://www.glassdoor.com/Job/jobs.htm?sc.keyword=${keywordEncoded}&locT=C&locKeyword=${locationEncoded}`;
-      case 'ZipRecruiter':
-        return `https://www.ziprecruiter.com/jobs?search=${keywordEncoded}&location=${locationEncoded}`;
+        return `https://www.glassdoor.com/Job/jobs.htm?sc.keyword=${k}&locT=C&locKeyword=${l}`;
       case 'LinkedIn':
       default:
-        return `https://www.linkedin.com/jobs/search/?keywords=${keywordEncoded}&location=${locationEncoded}&f_AL=true`;
+        return `https://www.linkedin.com/jobs/search/?keywords=${k}&location=${l}&f_AL=true`;
     }
   }
 
-  // Direct Start from Modal & Dashboard buttons (instantly launches next tab & triggers extension)
   const handleLaunchAutomation = async () => {
-    const isMobileDevice = typeof window !== 'undefined' && /Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    const isMobile =
+      typeof window !== 'undefined' &&
+      /Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
-    if (isMobileDevice) {
+    if (isMobile) {
       try {
-        if (typeof window !== 'undefined') localStorage.setItem('jobmerge_target_portal', targetPortal);
+        localStorage.setItem('jobmerge_target_portal', targetPortal);
         localStorage.setItem('jobmerge_auto_apply_persona', JSON.stringify(persona));
       } catch (_) {}
-      showToast('Chrome Auto-Apply is available on desktop only. Your screening answers and preferences are saved!');
+      showToast('Chrome Auto-Apply runs on desktop. Your form answers and target preferences are saved.');
       return;
     }
 
@@ -667,14 +480,10 @@ export default function AutoApplyBot({
       targetLocations[0] || 'Bengaluru, India'
     );
 
-    const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    setBotStartTime(nowStr);
     try {
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('jobmerge_target_portal', targetPortal);
-        localStorage.setItem('jobmerge_auto_apply_persona', JSON.stringify(persona));
-        localStorage.setItem('jobmerge_auto_apply_running', 'true');
-      }
+      localStorage.setItem('jobmerge_target_portal', targetPortal);
+      localStorage.setItem('jobmerge_auto_apply_persona', JSON.stringify(persona));
+      localStorage.setItem('jobmerge_auto_apply_running', 'true');
     } catch (_) {}
 
     const candidatePayload = {
@@ -692,36 +501,33 @@ export default function AutoApplyBot({
       resumeFilename: persona.targetResumeName || persona.resumeFilename,
       targetResumeName: persona.targetResumeName || persona.resumeFilename,
       resumeStrategy: persona.resumeStrategy || 'single_master',
-      resumeData: candidateMasterData || null
+      resumeData: candidateMasterData || null,
     };
 
-    // 1. Dispatch DOM Event to Chrome Extension
-    window.dispatchEvent(new CustomEvent('JOBMERGE_START_BOT', {
-      detail: {
-        keyword: targetJobTitles.join(', '),
-        location: targetLocations.join(', '),
-        limit: totalApplicationsLimit,
-        portal: targetPortal,
-        targetUrl,
-        userEmail: userProfile?.email || '',
-        userInfo: candidatePayload,
-        filters: { easyApplyOnly, datePosted }
-      }
-    }));
+    window.dispatchEvent(
+      new CustomEvent('JOBMERGE_START_BOT', {
+        detail: {
+          keyword: targetJobTitles.join(', '),
+          location: targetLocations.join(', '),
+          limit: totalApplicationsLimit,
+          portal: targetPortal,
+          targetUrl,
+          userEmail: userProfile?.email || '',
+          userInfo: candidatePayload,
+          filters: { easyApplyOnly, datePosted },
+        },
+      })
+    );
 
-    // 2. Open Target Portal immediately in next tab so user sees redirect and extension crawler activates
     try {
-      if (typeof window !== 'undefined') {
-        window.open(targetUrl, '_blank');
-      }
-    } catch (openErr) {
-      console.warn('[JobMerge] Tab redirect error:', openErr);
-    }
+      window.open(targetUrl, '_blank');
+    } catch (_) {}
 
     setIsBotRunning(true);
     setIsPaused(false);
     setEngineState('initializing');
-    showToast(`Opening ${targetPortal} in next tab! Auto-Apply bot is starting...`);
+    setActiveFeedTab('live');
+    showToast(`Opening ${targetPortal} in a new tab. Auto-Apply is starting.`);
 
     fetch('/api/auto-apply/start', {
       method: 'POST',
@@ -732,425 +538,589 @@ export default function AutoApplyBot({
         searchLocation: targetLocations.join(', '),
         easyApplyOnly,
         datePosted,
-        safetyConfig: { switchNumber, totalApplicationsLimit },
-        userInfo: candidatePayload
-      })
-    })
-    .then(async res => {
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        showToast(`ℹ️ Server Notice: ${data.error || 'Running in browser-direct mode'}`);
-      }
-    })
-    .catch(() => null);
+        safetyConfig: { switchNumber: 30, totalApplicationsLimit },
+        userInfo: candidatePayload,
+      }),
+    }).catch(() => null);
   };
 
   const handlePauseBot = () => {
     window.dispatchEvent(new CustomEvent('JOBMERGE_PAUSE_BOT'));
     setIsPaused(true);
     setEngineState('paused');
-    showToast('⏸️ Auto-Apply engine paused.');
+    showToast('Auto-Apply paused.');
   };
 
   const handleResumeBot = () => {
     window.dispatchEvent(new CustomEvent('JOBMERGE_RESUME_BOT'));
     setIsPaused(false);
     setEngineState('scanning');
-    showToast('▶️ Auto-Apply engine resumed.');
+    showToast('Auto-Apply resumed.');
   };
 
-  const handleStopBot = async () => {
+  const handleStopBot = () => {
     window.dispatchEvent(new CustomEvent('JOBMERGE_STOP_BOT'));
     setIsBotRunning(false);
     setIsPaused(false);
     setEngineState('cancelled');
-    setBotStartTime(null);
-    showToast('⏹️ Auto-Apply engine stopped.');
+    showToast('Auto-Apply stopped.');
     fetch('/api/auto-apply/stop', { method: 'POST' }).catch(() => null);
   };
 
   const handleInitiateStartFlow = () => {
-    const isCompleted = persona.screeningCompleted || 
+    const isCompleted =
+      persona.screeningCompleted ||
+      Boolean(persona.firstName && persona.phoneNumber && persona.currentCity) ||
       (typeof window !== 'undefined' && localStorage.getItem('jobmerge_screening_completed') === 'true');
-    
+
     if (!isCompleted) {
-      setIsScreeningModalOpen(true);
+      setStartOnFormSave(true);
+      setIsFormDrawerOpen(true);
     } else {
-      setIsPreflightDrawerOpen(true);
+      handleLaunchAutomation();
     }
   };
 
+  const isFormReady = Boolean(persona.firstName && persona.phoneNumber && persona.currentCity);
+  const progressPct = totalApplicationsLimit > 0 ? Math.min(100, Math.round((stats.applied / totalApplicationsLimit) * 100)) : 0;
+
+  const filteredHistory = useMemo(() => {
+    const q = historySearch.trim().toLowerCase();
+    if (!q) return historyJobs;
+    return historyJobs.filter(
+      (j) =>
+        j.title.toLowerCase().includes(q) ||
+        j.company.toLowerCase().includes(q) ||
+        j.platform.toLowerCase().includes(q)
+    );
+  }, [historyJobs, historySearch]);
+
   return (
-    <div className="w-full flex-1 flex flex-col items-center justify-start min-h-[calc(100vh-14rem)] py-4 sm:py-6 px-4 font-sans relative">
-      
+    <div className="w-full max-w-7xl mx-auto space-y-6 text-black pb-12">
       {/* Toast Notice */}
       {toastNotice && (
-        <div className="fixed top-16 left-3 right-3 sm:top-6 sm:left-auto sm:right-6 z-50 bg-slate-900/95 backdrop-blur-md text-white px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border border-slate-700 animate-slide-in text-left">
-          <span className="text-xs font-black truncate">{toastNotice}</span>
+        <div className="fixed bottom-5 right-5 z-50 bg-black text-white px-4 py-2.5 rounded-full text-xs font-semibold border border-[#FF5400]/50">
+          {toastNotice}
         </div>
       )}
 
-      {/* Subtle, Clean Radial Glow Accents (Zero clutter, zero distraction) */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden -z-10 flex items-center justify-center">
-        <div className="w-[500px] h-[350px] bg-[#F9E2E1]0/5 rounded-full blur-3xl" />
-        <div className="w-[400px] h-[300px] bg-amber-500/5 rounded-full blur-3xl ml-32 -mt-20" />
+      {/* ===================================================================== */}
+      {/* 1. TOP CONTROL BAR */}
+      {/* ===================================================================== */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-black/10">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-black/10 text-[11px] font-bold uppercase tracking-[0.14em] text-black">
+              <span className={`w-2 h-2 rounded-full ${isExtensionConnected ? 'bg-[#FF5400]' : 'bg-black/30'}`} />
+              {isExtensionConnected
+                ? `Extension Connected${extensionVersion ? ` v${extensionVersion}` : ''}`
+                : 'Extension Not Detected'}
+            </span>
+            {!isExtensionConnected && (
+              <WaterButton
+                onClick={() => setShowExtensionHelp(true)}
+                className="text-xs font-bold text-[#FF5400] hover:underline cursor-pointer"
+              >
+                Connect Extension →
+              </WaterButton>
+            )}
+          </div>
+
+          <h1
+            className="text-4xl sm:text-5xl font-extrabold uppercase tracking-tight text-black leading-[0.95]"
+            style={{ fontFamily: '"Barlow Condensed", Inter, sans-serif' }}
+          >
+            AUTO APPLY <span className="text-[#FF5400]">ENGINE</span>
+          </h1>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="px-4 py-2 rounded-full bg-white border border-black/10 text-xs font-mono font-bold text-black">
+            {stats.applied} / {totalApplicationsLimit} RUN
+          </div>
+
+          {!isBotRunning ? (
+            <WaterButton
+              onClick={handleInitiateStartFlow}
+              className="group inline-flex items-center gap-2.5 pl-5 pr-2.5 py-2.5 min-h-[44px] bg-black hover:bg-[#FF5400] active:scale-[0.98] text-white text-xs sm:text-sm font-bold rounded-full transition-all cursor-pointer"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              <span>Start Auto-Apply</span>
+              <span className="w-7 h-7 rounded-full bg-[#FF5400] group-hover:bg-black text-white flex items-center justify-center transition-colors">
+                <ArrowRight className="w-3.5 h-3.5" />
+              </span>
+            </WaterButton>
+          ) : (
+            <div className="flex items-center gap-2">
+              {isPaused ? (
+                <WaterButton
+                  onClick={handleResumeBot}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] bg-[#FF5400] text-white text-xs font-bold rounded-full cursor-pointer"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>Resume</span>
+                </WaterButton>
+              ) : (
+                <WaterButton
+                  onClick={handlePauseBot}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] bg-white border border-black/15 text-black text-xs font-bold rounded-full cursor-pointer"
+                >
+                  <Pause className="w-3.5 h-3.5" />
+                  <span>Pause</span>
+                </WaterButton>
+              )}
+              <WaterButton
+                onClick={handleStopBot}
+                className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] bg-black text-white text-xs font-bold rounded-full cursor-pointer"
+              >
+                <Square className="w-3.5 h-3.5 fill-current" />
+                <span>Stop</span>
+              </WaterButton>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Top Program Announcement Banner - Only displayed on Dashboard view to prevent duplicate banner stacking on mobile */}
-      {activeView === 'dashboard' && (
-        <div className="w-full max-w-5xl mb-4 sm:mb-6">
-          <AutoApplyEarlyAccessBanner
-            status={earlyAccessStatus}
-            onOpenModal={() => setIsEarlyAccessModalOpen(true)}
-          />
-        </div>
-      )}
+      {/* ===================================================================== */}
+      {/* 2. 2-COLUMN COCKPIT: TARGET & RULES (4) + LIVE FEED & HISTORY (8) */}
+      {/* ===================================================================== */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* LEFT COLUMN: Target & Form Rules */}
+        <div className="lg:col-span-4 bg-white rounded-3xl border border-black/10 divide-y divide-black/10 overflow-hidden">
+          {/* 1. Portal Selector */}
+          <div className="p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5c5652]">
+                01 — Target Portal
+              </span>
+              <select
+                value={selectedPresetId}
+                onChange={(e) => {
+                  const found = STRATEGY_PRESETS.find((p) => p.id === e.target.value);
+                  if (found) handleApplyPreset(found);
+                }}
+                aria-label="Strategy preset"
+                className="text-[11px] font-semibold bg-[#EBEAE6] text-black px-2.5 py-1 rounded-full border border-black/10 focus:outline-none cursor-pointer"
+              >
+                {STRATEGY_PRESETS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name.split(' (')[0]}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-      {/* Active View: Dashboard for approved members vs Announcement / Early Access Card */}
-      {activeView === 'dashboard' ? (
-        <div className="w-full max-w-7xl">
-          <div className="flex items-center justify-between mb-4 px-2">
-            <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Cohort Workspace Active</span>
+            <div className="flex flex-wrap gap-1.5">
+              {PORTALS.map((portal) => {
+                const active = targetPortal === portal;
+                return (
+                  <button
+                    key={portal}
+                    type="button"
+                    onClick={() => setTargetPortal(portal)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#FF5400] text-white'
+                        : 'bg-[#EBEAE6]/70 text-black hover:bg-[#F9E2E1]'
+                    }`}
+                  >
+                    {portal}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 2. Target Roles & Locations */}
+          <div className="p-5 space-y-4">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5c5652] block">
+              02 — Roles &amp; Locations
             </span>
+
+            {/* Roles */}
+            <div className="space-y-2">
+              <div className="flex flex-wrap gap-1.5">
+                {targetJobTitles.map((title) => (
+                  <span
+                    key={title}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F9E2E1] text-black text-xs font-semibold"
+                  >
+                    <span>{title}</span>
+                    <button
+                      type="button"
+                      onClick={() => setTargetJobTitles((prev) => prev.filter((t) => t !== title))}
+                      className="text-black/60 hover:text-black cursor-pointer"
+                      aria-label={`Remove ${title}`}
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <div className="flex gap-1.5">
+                <input
+                  type="text"
+                  value={roleInput}
+                  onChange={(e) => setRoleInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && roleInput.trim()) {
+                      e.preventDefault();
+                      if (!targetJobTitles.includes(roleInput.trim())) {
+                        setTargetJobTitles((prev) => [...prev, roleInput.trim()]);
+                      }
+                      setRoleInput('');
+                    }
+                  }}
+                  placeholder="Add job title + Enter"
+                  className="flex-1 min-w-0 px-3 py-1.5 rounded-full border border-black/15 text-xs text-black focus:outline-none focus:border-[#FF5400]"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (roleInput.trim() && !targetJobTitles.includes(roleInput.trim())) {
+                      setTargetJobTitles((prev) => [...prev, roleInput.trim()]);
+                      setRoleInput('');
+                    }
+                  }}
+                  aria-label="Add role"
+                  className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center shrink-0 cursor-pointer hover:bg-[#FF5400]"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Locations */}
+            <div className="space-y-2">
+              <div className="flex flex-wrap gap-1.5">
+                {targetLocations.map((loc) => (
+                  <span
+                    key={loc}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EBEAE6] text-black text-xs font-semibold"
+                  >
+                    <span>{loc}</span>
+                    <button
+                      type="button"
+                      onClick={() => setTargetLocations((prev) => prev.filter((l) => l !== loc))}
+                      className="text-black/60 hover:text-black cursor-pointer"
+                      aria-label={`Remove ${loc}`}
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <div className="flex gap-1.5">
+                <input
+                  type="text"
+                  value={locationInput}
+                  onChange={(e) => setLocationInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && locationInput.trim()) {
+                      e.preventDefault();
+                      if (!targetLocations.includes(locationInput.trim())) {
+                        setTargetLocations((prev) => [...prev, locationInput.trim()]);
+                      }
+                      setLocationInput('');
+                    }
+                  }}
+                  placeholder="Add location + Enter"
+                  className="flex-1 min-w-0 px-3 py-1.5 rounded-full border border-black/15 text-xs text-black focus:outline-none focus:border-[#FF5400]"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (locationInput.trim() && !targetLocations.includes(locationInput.trim())) {
+                      setTargetLocations((prev) => [...prev, locationInput.trim()]);
+                      setLocationInput('');
+                    }
+                  }}
+                  aria-label="Add location"
+                  className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center shrink-0 cursor-pointer hover:bg-[#FF5400]"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* 3. Resume & Run Limits */}
+          <div className="p-5 space-y-4">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5c5652] block">
+              03 — Resume &amp; Limits
+            </span>
+
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <FileText className="w-4 h-4 text-[#FF5400] shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-black truncate">{activeAtsTemplate.name}</p>
+                  <p className="text-[11px] text-[#5c5652]">ATS Master Style</p>
+                </div>
+              </div>
+              <WaterButton
+                onClick={() => setIsTemplateModalOpen(true)}
+                className="px-3 py-1 rounded-full bg-[#EBEAE6] hover:bg-black text-black hover:text-white text-[11px] font-bold transition-colors cursor-pointer shrink-0"
+              >
+                Change
+              </WaterButton>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-bold">
+                <span className="text-[#5c5652]">Max Applications</span>
+                <span className="font-mono text-black">{totalApplicationsLimit}</span>
+              </div>
+              <input
+                type="range"
+                min={5}
+                max={100}
+                step={5}
+                value={totalApplicationsLimit}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  setTotalApplicationsLimit(val);
+                  setStats((prev) => ({ ...prev, remaining: Math.max(0, val - prev.applied) }));
+                }}
+                className="w-full accent-[#FF5400] cursor-pointer"
+              />
+            </div>
+
+            <label className="flex items-center justify-between text-xs font-bold text-black cursor-pointer">
+              <span>Easy Apply Only</span>
+              <input
+                type="checkbox"
+                checked={easyApplyOnly}
+                onChange={(e) => setEasyApplyOnly(e.target.checked)}
+                className="w-4 h-4 accent-[#FF5400] cursor-pointer"
+              />
+            </label>
+          </div>
+
+          {/* 4. Form Answers Readiness */}
+          <div className="p-5 flex items-center justify-between gap-3 bg-[#F9E2E1]/40">
+            <div className="min-w-0">
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#FF5400] block">
+                04 — Form Answers
+              </span>
+              <p className="text-xs font-bold text-black mt-0.5 truncate">
+                {isFormReady ? 'Ready for autofill' : 'Missing contact or location'}
+              </p>
+            </div>
             <WaterButton
-              onClick={() => setActiveView('announcement')}
-              className="text-xs font-bold text-[#FF5400] hover:text-black transition-colors cursor-pointer"
+              onClick={() => {
+                setStartOnFormSave(false);
+                setIsFormDrawerOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-black hover:bg-[#FF5400] text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
             >
-              ← Back to Program Overview &amp; Setup Guide
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Edit Answers</span>
             </WaterButton>
           </div>
-
-          <AutoApplySimpleDashboard
-            isBotRunning={isBotRunning || engineState === 'running' || engineState === 'applying'}
-            isPaused={isPaused}
-            engineState={engineState}
-            targetPortal={targetPortal}
-            stats={stats}
-            totalLimit={totalApplicationsLimit}
-            currentJob={currentJobProcessing}
-            targetJobTitles={targetJobTitles}
-            targetLocations={targetLocations}
-            persona={persona}
-            liveFeed={liveFeed}
-            recentApplications={historyJobs}
-            isExtensionConnected={isExtensionConnected}
-            extensionVersion={extensionVersion}
-            botStartTime={botStartTime}
-            onStart={handleInitiateStartFlow}
-            onPause={handlePauseBot}
-            onResume={handleResumeBot}
-            onStop={handleStopBot}
-            onOpenConfigDrawer={() => setIsSetupModalOpen(true)}
-            onOpenScreeningModal={() => setIsScreeningModalOpen(true)}
-            onOpenExtensionHelp={() => setShowDisconnectHelp(true)}
-            onSelectApplication={(app) => setSelectedApplication(app)}
-            onUpdatePersona={updatePersona}
-            activeTemplate={activeAtsTemplate}
-            onOpenTemplateModal={() => setIsTemplateModalOpen(true)}
-            onSelectPortal={(p) => setTargetPortal(p)}
-            onAddJobTitle={handleAddJobTitle}
-            onRemoveJobTitle={handleRemoveJobTitle}
-            onAddLocation={handleAddLocation}
-            onRemoveLocation={handleRemoveLocation}
-            datePosted={datePosted}
-            onChangeDatePosted={setDatePosted}
-            easyApplyOnly={easyApplyOnly}
-            onToggleEasyApply={() => setEasyApplyOnly(!easyApplyOnly)}
-            onChangeTotalLimit={setTotalApplicationsLimit}
-            switchLimit={switchNumber}
-            onChangeSwitchLimit={setSwitchNumber}
-            selectedPresetId={selectedPresetId}
-            onApplyPreset={handleApplyPreset}
-            onSaveCustomPreset={handleSaveCustomPreset}
-            rawLogs={rawLogs}
-            onExportReport={handleExportHistoryCSV}
-          />
         </div>
-      ) : (
-        /* CENTERED CLEAN ANNOUNCEMENT & EARLY ACCESS HERO CARD */
-        <div className="w-full max-w-xl bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-9 shadow-xl relative text-center animate-fade-in my-auto">
-          
-          {/* Lock / Rocket Icon with Glowing Ping */}
-          <div className="relative inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-[#F9E2E1]0/10 border border-[#FF5400]/20 text-[#FF5400] mb-3 sm:mb-5">
-            {earlyAccessStatus === 'approved' ? (
-              <CheckCircle2 className="w-6 h-6 sm:w-8 sm:h-8 text-emerald-600" />
-            ) : earlyAccessStatus === 'pending' ? (
-              <Clock className="w-6 h-6 sm:w-8 sm:h-8 text-amber-600 animate-pulse" />
-            ) : null}
-            <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-              <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                earlyAccessStatus === 'approved' ? 'bg-emerald-400' : earlyAccessStatus === 'pending' ? 'bg-amber-400' : 'bg-indigo-400'
-              }`}></span>
-              <span className={`relative inline-flex rounded-full h-3.5 w-3.5 ${
-                earlyAccessStatus === 'approved' ? 'bg-emerald-500' : earlyAccessStatus === 'pending' ? 'bg-amber-500' : 'bg-[#F9E2E1]0'
-              }`}></span>
-            </span>
-          </div>
 
-          {/* Status Badge */}
-          <div className="flex items-center justify-center gap-2 mb-2.5 sm:mb-3">
-            {earlyAccessStatus === 'approved' ? (
-              <span className="px-3 py-1 rounded-full text-[11px] sm:text-xs font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Developer Cohort • Access Approved</span>
-              </span>
-            ) : earlyAccessStatus === 'pending' ? (
-              <span className="px-3 py-1 rounded-full text-[11px] sm:text-xs font-black uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-amber-600 animate-pulse" />
-                <span>Request Under Admin Review</span>
-              </span>
-            ) : (
-              <span className="px-3 py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35">
-                Limited Early Access Program • Private Cohort
-              </span>
-            )}
-          </div>
-
-          {/* Heading & Subtitle */}
-          <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-            Autonomous Auto-Apply Bot
-          </h2>
-          <p className="mt-2 text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-            {earlyAccessStatus === 'approved'
-              ? 'Your developer cohort access is active! Download your Chrome Extension package (.zip) and follow our step-by-step developer mode guide to unpack and run.'
-              : earlyAccessStatus === 'pending'
-              ? 'Your early access request is in the administrator queue. Once approved, the extension ZIP and developer mode instructions will unlock right here.'
-              : 'Our high-speed submission bot runs via a specialized desktop Chrome extension. Apply for limited early access with your name and purpose to join the private beta cohort.'}
-          </p>
-
-          {/* Highlights: Compact on mobile, 3-card on desktop */}
-          <div className="mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 text-left">
-            <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-slate-50 border border-slate-200/70 flex sm:flex-col items-center sm:items-start gap-2.5 sm:gap-0 justify-between">
-              <div className="flex items-center gap-1.5 text-[#FF5400] font-bold text-xs sm:mb-1 shrink-0">
-                <Zap className="w-3.5 h-3.5 shrink-0" />
-                <span>Multi-Portal</span>
-              </div>
-              <p className="text-[11px] text-slate-600 leading-snug">
-                LinkedIn Easy Apply, Internshala &amp; Naukri sync.
+        {/* RIGHT COLUMN: Stats Strip + Tabbed Live/History Feed */}
+        <div className="lg:col-span-8 space-y-5">
+          {/* 3-Stat Strip */}
+          <div className="bg-white rounded-3xl border border-black/10 grid grid-cols-3 divide-x divide-black/10">
+            <div className="p-5">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5c5652]">Applied</p>
+              <p className="text-2xl sm:text-3xl font-extrabold font-mono text-black mt-1 tabular-nums">
+                {stats.applied}
               </p>
             </div>
-
-            <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-slate-50 border border-slate-200/70 flex sm:flex-col items-center sm:items-start gap-2.5 sm:gap-0 justify-between">
-              <div className="flex items-center gap-1.5 text-emerald-600 font-bold text-xs sm:mb-1 shrink-0">
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                <span>Deterministic</span>
-              </div>
-              <p className="text-[11px] text-slate-600 leading-snug">
-                Pure ATS accuracy from verified master profile.
+            <div className="p-5">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5c5652]">Skipped</p>
+              <p className="text-2xl sm:text-3xl font-extrabold font-mono text-black mt-1 tabular-nums">
+                {stats.skipped}
               </p>
             </div>
-
-            <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-slate-50 border border-slate-200/70 flex sm:flex-col items-center sm:items-start gap-2.5 sm:gap-0 justify-between">
-              <div className="flex items-center gap-1.5 text-sky-600 font-bold text-xs sm:mb-1 shrink-0">
-                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                <span>Anti-Ban</span>
-              </div>
-              <p className="text-[11px] text-slate-600 leading-snug">
-                Human-cadence scrolling &amp; jitter rate limits.
+            <div className="p-5">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5c5652]">Remaining</p>
+              <p className="text-2xl sm:text-3xl font-extrabold font-mono text-[#FF5400] mt-1 tabular-nums">
+                {stats.remaining}
               </p>
             </div>
           </div>
 
-          {/* Action CTAs */}
-          <div className="mt-5 sm:mt-7 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3">
-            {earlyAccessStatus === 'approved' ? (
-              <>
-                <WaterButton
-                  onClick={() => setIsEarlyAccessModalOpen(true)}
-                  className="w-full sm:w-auto min-h-[48px] px-5 py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98"
+          {/* Live Run Progress Bar (when active or has progress) */}
+          {(isBotRunning || stats.applied > 0) && (
+            <div className="bg-white rounded-2xl border border-black/10 p-4 space-y-2">
+              <div className="flex items-center justify-between text-xs font-bold">
+                <span className="uppercase tracking-wider text-black">
+                  Engine: <span className="text-[#FF5400]">{engineState.replace(/_/g, ' ')}</span>
+                </span>
+                <span className="font-mono text-black">{progressPct}%</span>
+              </div>
+              <div className="h-2 w-full rounded-full bg-[#EBEAE6] overflow-hidden">
+                <div
+                  className="h-full bg-[#FF5400] rounded-full transition-all duration-300"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Tabbed Feed Container */}
+          <div className="bg-white rounded-3xl border border-black/10 overflow-hidden">
+            {/* Tab Bar */}
+            <div className="px-5 py-3.5 border-b border-black/10 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-1.5 p-1 rounded-full bg-[#EBEAE6]">
+                <button
+                  type="button"
+                  onClick={() => setActiveFeedTab('live')}
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                    activeFeedTab === 'live' ? 'bg-black text-white' : 'text-black/70 hover:text-black'
+                  }`}
                 >
-                  <Download className="w-4 h-4" />
-                  <span>Download Extension &amp; Setup Guide</span>
-                </WaterButton>
-
-                <WaterButton
-                  onClick={() => setActiveView('dashboard')}
-                  className="w-full sm:w-auto min-h-[48px] px-5 py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 bg-[#F9E2E1] hover:bg-[#F9E2E1] text-[#FF5400] border border-[#FF5400]/35 transition-all cursor-pointer active:scale-98"
+                  Live Run ({liveFeed.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveFeedTab('history')}
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                    activeFeedTab === 'history' ? 'bg-black text-white' : 'text-black/70 hover:text-black'
+                  }`}
                 >
-                  <Sliders className="w-4 h-4" />
-                  <span>Open Auto-Apply Dashboard</span>
-                </WaterButton>
-              </>
-            ) : earlyAccessStatus === 'pending' ? (
-              <WaterButton
-                onClick={() => setIsEarlyAccessModalOpen(true)}
-                className="w-full sm:w-auto min-h-[48px] px-5 py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 transition-all cursor-pointer active:scale-98"
-              >
-                <Clock className="w-4 h-4 text-amber-600 animate-pulse" />
-                <span>View Request Status (In Admin Review)</span>
-              </WaterButton>
-            ) : (
-              <WaterButton
-                onClick={() => setIsEarlyAccessModalOpen(true)}
-                className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 bg-[#FF5400] hover:bg-black text-white shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98"
-              >
-                <span>Request Early Access</span>
-                <ArrowRight className="w-4 h-4" />
-              </WaterButton>
-            )}
+                  Applied History ({historyJobs.length})
+                </button>
+              </div>
 
-            {onNavigateToResumeStudio && (
-              <WaterButton
-                onClick={onNavigateToResumeStudio}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 transition-all cursor-pointer active:scale-98"
-              >
-                <FileText className="w-4 h-4 text-[#FF5400]" />
-                <span>Build ATS Resume Now</span>
-                <ArrowRight className="w-4 h-4 ml-0.5 text-slate-400" />
-              </WaterButton>
-            )}
+              {activeFeedTab === 'history' && (
+                <div className="relative w-full sm:w-64">
+                  <Search className="w-3.5 h-3.5 text-[#5c5652] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={historySearch}
+                    onChange={(e) => setHistorySearch(e.target.value)}
+                    placeholder="Filter history..."
+                    className="w-full pl-8 pr-3 py-1.5 rounded-full border border-black/15 text-xs text-black focus:outline-none focus:border-[#FF5400]"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Feed Body */}
+            <div className="divide-y divide-black/10 max-h-[520px] overflow-y-auto">
+              {activeFeedTab === 'live' ? (
+                liveFeed.length === 0 ? (
+                  <div className="p-10 text-center space-y-3">
+                    <p
+                      className="text-2xl font-extrabold uppercase text-black"
+                      style={{ fontFamily: '"Barlow Condensed", Inter, sans-serif' }}
+                    >
+                      READY TO RUN ON {targetPortal.toUpperCase()}
+                    </p>
+                    <p className="text-xs sm:text-sm text-[#5c5652] max-w-md mx-auto">
+                      Verify your target roles and form answers on the left, then click Start Auto-Apply to stream live submissions here.
+                    </p>
+                  </div>
+                ) : (
+                  liveFeed.map((item, idx) => (
+                    <motion.div
+                      key={item.id}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.2, delay: Math.min(idx * 0.03, 0.2) }}
+                      className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-[#EBEAE6]/40 transition-colors"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        {item.status === 'Success' ? (
+                          <CheckCircle2 className="w-4 h-4 text-[#FF5400] shrink-0" />
+                        ) : item.status === 'Error' ? (
+                          <AlertCircle className="w-4 h-4 text-black shrink-0" />
+                        ) : (
+                          <Clock className="w-4 h-4 text-[#5c5652] shrink-0" />
+                        )}
+                        <div className="min-w-0">
+                          <p className="text-xs sm:text-sm font-bold text-black truncate">
+                            {item.role} — {item.company}
+                          </p>
+                          <p className="text-[11px] text-[#5c5652] truncate">
+                            {item.action} · {item.portal} · {item.timeString}
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${
+                          item.status === 'Success'
+                            ? 'bg-[#F9E2E1] text-[#FF5400]'
+                            : 'bg-[#EBEAE6] text-black'
+                        }`}
+                      >
+                        {item.status}
+                      </span>
+                    </motion.div>
+                  ))
+                )
+              ) : filteredHistory.length === 0 ? (
+                <div className="p-10 text-center space-y-2">
+                  <p className="text-sm font-bold text-black">No applications recorded yet</p>
+                  <p className="text-xs text-[#5c5652]">
+                    Submitted roles from your Auto-Apply runs appear here automatically.
+                  </p>
+                </div>
+              ) : (
+                filteredHistory.map((job) => (
+                  <div
+                    key={job.id}
+                    onClick={() => setSelectedApplication(job)}
+                    className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-[#EBEAE6]/40 transition-colors cursor-pointer group"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm font-bold text-black group-hover:text-[#FF5400] truncate transition-colors">
+                        {job.title}
+                      </p>
+                      <p className="text-[11px] text-[#5c5652] truncate">
+                        {job.company} · {job.platform} · {job.appliedOn}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="px-2.5 py-1 rounded-full bg-[#F9E2E1] text-black text-[11px] font-bold">
+                        {job.status}
+                      </span>
+                      <ExternalLink className="w-3.5 h-3.5 text-black/40 group-hover:text-[#FF5400]" />
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
-
-          <p className="mt-4 text-[11px] text-slate-400">
-            Approved members receive direct extension (.zip) download and step-by-step Chrome Developer Mode instructions.
-          </p>
         </div>
-      )}
+      </div>
 
-      {/* Early Access Request & Developer Mode Instructions Modal */}
-      <AutoApplyEarlyAccessModal
-        isOpen={isEarlyAccessModalOpen}
-        onClose={() => setIsEarlyAccessModalOpen(false)}
-        userName={userProfile?.name}
-        userEmail={userProfile?.email}
-        onAccessApproved={() => {
-          setEarlyAccessStatus('approved');
-          setActiveView('dashboard');
-        }}
-      />
-
-      {/* CENTERED, PROPERLY SIZED, ENGAGING SETUP MODAL */}
-      <AutoApplySetupModal
-        isOpen={isSetupModalOpen}
-        onClose={() => setIsSetupModalOpen(false)}
-        targetPortal={targetPortal}
-        onSelectPortal={(p) => {
-          setTargetPortal(p);
-          try {
-            if (typeof window !== 'undefined') localStorage.setItem('jobmerge_target_portal', p);
-          } catch (_) {}
-          showToast(`Target portal updated to ${p}`);
-        }}
-        targetJobTitles={targetJobTitles}
-        onAddJobTitle={handleAddJobTitle}
-        onRemoveJobTitle={handleRemoveJobTitle}
-        targetLocations={targetLocations}
-        onAddLocation={handleAddLocation}
-        onRemoveLocation={handleRemoveLocation}
-        datePosted={datePosted}
-        onChangeDatePosted={setDatePosted}
-        easyApplyOnly={easyApplyOnly}
-        onToggleEasyApply={() => setEasyApplyOnly(!easyApplyOnly)}
-        totalLimit={totalApplicationsLimit}
-        onChangeTotalLimit={setTotalApplicationsLimit}
+      {/* Drawers & Modals */}
+      <FormAnswersDrawer
+        isOpen={isFormDrawerOpen}
+        onClose={() => setIsFormDrawerOpen(false)}
         persona={persona}
         onUpdatePersona={updatePersona}
-        onOpenTemplateModal={() => setIsTemplateModalOpen(true)}
-        activeTemplate={activeAtsTemplate}
-        onCompleteAndStart={() => {
-          setIsSetupModalOpen(false);
-          setIsPreflightDrawerOpen(true);
-        }}
+        startOnSave={startOnFormSave}
+        onSaveAndContinue={handleLaunchAutomation}
       />
 
-      {/* Application Detail Inspection Drawer */}
       <ApplicationDetailDrawer
         application={selectedApplication}
         onClose={() => setSelectedApplication(null)}
         persona={persona}
       />
 
-      {/* Extension Troubleshooting Modal */}
       <ExtensionHelpModal
-        isOpen={showDisconnectHelp}
-        onClose={() => setShowDisconnectHelp(false)}
+        isOpen={showExtensionHelp}
+        onClose={() => setShowExtensionHelp(false)}
         onRetry={() => {
-          setShowDisconnectHelp(false);
           window.dispatchEvent(new CustomEvent('JOBMERGE_PING'));
+          setShowExtensionHelp(false);
         }}
-        version={extensionVersion}
       />
 
-      {/* Auto-Apply 6 Core ATS Style Selector Modal */}
       <AutoApplyTemplateSelectorModal
         isOpen={isTemplateModalOpen}
         onClose={() => setIsTemplateModalOpen(false)}
         candidateResumeData={candidateMasterData}
         onSavedPreference={(newPref) => setAutoApplyPref(newPref)}
       />
-
-      {/* Resume.io Exact Architecture Screening Wizard Modal */}
-      <ResumeIoScreeningWizardModal
-        isOpen={isScreeningModalOpen}
-        onClose={() => setIsScreeningModalOpen(false)}
-        persona={persona}
-        onUpdatePersona={updatePersona}
-        onProceedToPreflight={() => {
-          setIsScreeningModalOpen(false);
-          setIsPreflightDrawerOpen(true);
-        }}
-      />
-
-      {/* Auto-Apply Review & Launch Pre-flight Drawer */}
-      <AutoApplyPreflightDrawer
-        isOpen={isPreflightDrawerOpen}
-        onClose={() => setIsPreflightDrawerOpen(false)}
-        targetPortal={targetPortal}
-        targetJobTitles={targetJobTitles}
-        targetLocations={targetLocations}
-        persona={persona}
-        totalLimit={totalApplicationsLimit}
-        easyApplyOnly={easyApplyOnly}
-        datePosted={datePosted}
-        activeTemplate={activeAtsTemplate}
-        isExtensionConnected={isExtensionConnected}
-        extensionVersion={extensionVersion}
-        onEditScreening={() => {
-          setIsPreflightDrawerOpen(false);
-          setIsScreeningModalOpen(true);
-        }}
-        onEditPreferences={() => {
-          setIsPreflightDrawerOpen(false);
-          setIsSetupModalOpen(true);
-        }}
-        onStartAutomation={handleLaunchAutomation}
-      />
-
-      {/* Chrome Extension Auth Bridge Container (NON-NEGOTIABLE DOM ELEMENT) */}
-      <div 
-        id="jobmerge-sync-auth" 
-        style={{ display: 'none' }}
-        data-token=""
-        data-api-url={typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000'}
-        data-user-email={userProfile?.email || ''}
-        data-gemini-key=""
-        data-first-name={persona.firstName}
-        data-last-name={persona.lastName}
-        data-phone={persona.phoneNumber}
-        data-phone-country-code={persona.phoneCountryCode || '+91'}
-        data-city={persona.currentCity}
-        data-candidate-type={persona.candidateType || 'experienced'}
-        data-experience={persona.experienceYears}
-        data-salary={persona.desiredSalary}
-        data-current-ctc={persona.currentCtc}
-        data-notice-period={persona.noticePeriod}
-        data-legally-authorized={persona.legallyAuthorized}
-        data-visa={persona.requireVisa}
-        data-willing-to-relocate={persona.willingToRelocate}
-        data-comfortable-commute={persona.comfortableCommute}
-        data-education-level={persona.educationLevel}
-        data-graduation-year={persona.graduationYear}
-        data-english-proficiency={persona.englishProficiency}
-        data-website={persona.websiteUrl}
-        data-linkedin={persona.linkedinUrl}
-        data-resume-strategy={persona.resumeStrategy || 'single_master'}
-        data-target-resume-name={persona.targetResumeName || persona.resumeFilename || ''}
-        data-resume-filename={persona.targetResumeName || persona.resumeFilename || ''}
-        data-popup-dismiss-action={persona.popupDismissAction || 'discard'}
-      />
-
     </div>
   );
 }

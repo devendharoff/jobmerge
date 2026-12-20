@@ -658,12 +658,10 @@ export const AdminPortfoliosManager: React.FC<AdminPortfoliosManagerProps> = ({ 
                               .replace(/^-|-$/g, '');
                           setIsUploadingZip(true);
                           try {
-                            const adminToken = sessionStorage.getItem('jobmerge_admin_token');
                             const signRes = await fetch('/api/admin/portfolios/upload-zip', {
                               method: 'POST',
                               headers: {
                                 'Content-Type': 'application/json',
-                                ...(adminToken ? { Authorization: `Bearer ${adminToken}` } : {}),
                               },
                               body: JSON.stringify({ slug: slugVal, fileSize: file.size }),
                             });

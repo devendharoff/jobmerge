@@ -1,9 +1,8 @@
-import express from "express";
+﻿import express from "express";
 import path from "path";
 import dotenv from "dotenv";
 import { GoogleGenAI, Type } from "@google/genai";
 import fs from "fs";
-import next from "next";
 import { exec } from "child_process";
 import { promisify } from "util";
 import { fileURLToPath } from "url";
@@ -57,6 +56,16 @@ import {
   deleteAdminNote,
   pruneDemoAndTestUsers
 } from "./services/adminStore.js";
+import {
+  AUTHORIZED_PLAN_PRICES,
+  toCanonicalPlanTier,
+  recordCreatedOrder,
+  getRecordedOrder,
+  isPaymentAlreadyProcessed,
+  markPaymentProcessed,
+  syncPlanToPersistence,
+  processRazorpayWebhook
+} from "./services/billingService.js";
 
 
 dotenv.config();
@@ -161,7 +170,12 @@ export const paymentLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-app.use(express.json({ limit: '50mb' }));
+app.use(express.json({
+  limit: '50mb',
+  verify: (req: any, _res, buf) => {
+    req.rawBody = buf;
+  }
+}));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 // Intercept malformed JSON body parser syntax errors and payload size limits cleanly
@@ -185,23 +199,37 @@ app.use((err: any, req: any, res: any, next: any) => {
 // RAZORPAY PAYMENT GATEWAY ENDPOINTS
 // ==========================================
 
-// Official authorized plan pricing table in paise (1 INR = 100 paise)
-const AUTHORIZED_PLAN_PRICES: Record<string, number> = {
-  Pro: 49900,        // ₹499
-  VIP: 149900,       // ₹1,499
-  Starter: 19900,    // ₹199
-  Enterprise: 299900 // ₹2,999
-};
+// Endpoint 0: Razorpay Webhook Receiver (Raw-Body HMAC-SHA256 Verified & Idempotent)
+app.post("/api/webhooks/razorpay", async (req, res) => {
+  try {
+    const rawBody: Buffer | string | undefined = (req as any).rawBody;
+    if (!rawBody) {
+      return res.status(400).json({ received: false, outcome: "rejected", error: "Missing raw request body." });
+    }
+    const signatureHeader = req.headers["x-razorpay-signature"] as string | undefined;
+    const eventIdHeader = req.headers["x-razorpay-event-id"] as string | undefined;
 
-// Endpoint 1: Create Razorpay Order
+    const result = await processRazorpayWebhook({
+      rawBody,
+      signatureHeader,
+      eventIdHeader
+    });
+    return res.status(result.status).json(result.body);
+  } catch (err: any) {
+    console.error("[BillingWebhook] Express route error:", err?.message || err);
+    return res.status(500).json({ received: false, outcome: "rejected", error: "Webhook processing failed." });
+  }
+});
+
+// Endpoint 1: Create Razorpay Order (Authenticated & Server-Priced)
 app.post("/api/create-order", paymentLimiter, async (req, res) => {
   try {
-    const { amount, currency = "INR", receipt, planTier } = req.body;
-
-    // Validate minimum amount (100 paise = 1 INR)
-    if (!amount || typeof amount !== "number" || amount < 100) {
-      return res.status(400).json({ error: "Invalid amount. Minimum amount is 100 paise (1 INR)." });
+    const session = await authenticateUserRequest(req);
+    if (!session?.userId) {
+      return res.status(401).json({ error: "Unauthorized: Valid user session required to initiate checkout." });
     }
+
+    const { amount, currency = "INR", receipt, planTier } = req.body;
 
     // Defensive Price Tampering Validation:
     // Require a valid authorized planTier and verify amount strictly matches server catalog
@@ -212,25 +240,48 @@ app.post("/api/create-order", paymentLimiter, async (req, res) => {
     }
     const tier = planTier.trim();
     const expectedAmount = AUTHORIZED_PLAN_PRICES[tier];
-    if (Math.round(amount) !== expectedAmount) {
-      console.warn(`Price tampering attempt detected! Provided: ${amount}, Expected: ${expectedAmount} for tier: ${tier}`);
-      return res.status(400).json({ 
-        error: "Invalid transaction amount. Payment amount does not match authorized plan tier pricing." 
-      });
+    const canonicalPlan = toCanonicalPlanTier(tier);
+    if (!canonicalPlan || canonicalPlan === 'Free') {
+      return res.status(400).json({ error: "Invalid paid planTier specified." });
     }
 
+    if (amount !== undefined) {
+      if (typeof amount !== "number" || amount < 100 || Math.round(amount) !== expectedAmount) {
+        console.warn(`Price tampering attempt detected! userId=${session.userId} provided=${amount} expected=${expectedAmount} tier=${tier}`);
+        return res.status(400).json({
+          error: "Invalid transaction amount. Payment amount does not match authorized plan tier pricing."
+        });
+      }
+    }
+
+    if (!razorpayKeyId || !razorpayKeySecret) {
+      return res.status(503).json({ error: "Payment gateway is not configured on the server." });
+    }
+
+    const userEmail = (session.email || '').toLowerCase().trim();
     const options = {
-      amount: Math.round(amount),
-      currency: currency.toUpperCase(),
+      amount: expectedAmount,
+      currency: String(currency || "INR").toUpperCase(),
       receipt: receipt || `rcpt_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
       notes: {
         planTier: tier,
+        userId: session.userId,
+        userEmail,
         app: "JobMerge"
       }
     };
 
     const order = await razorpayInstance.orders.create(options);
-    console.log("Razorpay Real Order Created Successfully:", order.id, "Amount:", order.amount);
+    recordCreatedOrder({
+      orderId: order.id,
+      userId: session.userId,
+      userEmail,
+      planTier: tier,
+      canonicalPlan,
+      amountPaise: Number(order.amount),
+      currency: String(order.currency || 'INR').toUpperCase(),
+    });
+    console.log(`Razorpay Order Created: orderId=${order.id} tier=${tier} userId=${session.userId}`);
 
     return res.json({
       order_id: order.id,
@@ -239,84 +290,157 @@ app.post("/api/create-order", paymentLimiter, async (req, res) => {
       key_id: razorpayKeyId
     });
   } catch (err: any) {
-    console.error("Razorpay Order Creation Error:", err);
-    return res.status(500).json({ 
-      error: "Failed to create Razorpay payment order", 
-      details: err.message || err 
+    console.error("Razorpay Order Creation Error:", err?.message || err);
+    return res.status(500).json({
+      error: "Failed to create Razorpay payment order"
     });
   }
 });
 
-// Endpoint 2: Verify Razorpay Payment Signature
+// Endpoint 2: Verify Razorpay Payment Signature & Persist Entitlement
 app.post("/api/verify-payment", paymentLimiter, async (req, res) => {
   try {
+    const session = await authenticateUserRequest(req);
+    if (!session?.userId) {
+      return res.status(401).json({ success: false, error: "Unauthorized: Valid user session required." });
+    }
+
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature, planTier } = req.body;
 
     if (!razorpayKeySecret) {
-      return res.status(503).json({ error: "Payment verification service is not configured." });
+      return res.status(503).json({ success: false, error: "Payment verification service is not configured." });
     }
 
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-      return res.status(400).json({ error: "Missing required payment verification fields" });
+      return res.status(400).json({ success: false, error: "Missing required payment verification fields" });
     }
 
     // Sanitize and validate plan tier
     const validTiers = Object.keys(AUTHORIZED_PLAN_PRICES);
-    const verifiedPlan = (planTier && validTiers.includes(planTier)) ? planTier : null;
-    if (!verifiedPlan) {
-      return res.status(400).json({ error: "Invalid planTier specified." });
+    const verifiedPlan = (typeof planTier === 'string' && validTiers.includes(planTier.trim())) ? planTier.trim() : null;
+    const canonicalPlan = verifiedPlan ? toCanonicalPlanTier(verifiedPlan) : null;
+    if (!verifiedPlan || !canonicalPlan || canonicalPlan === 'Free') {
+      return res.status(400).json({ success: false, error: "Invalid planTier specified." });
     }
 
-    const body = razorpay_order_id + "|" + razorpay_payment_id;
+    const body = `${razorpay_order_id}|${razorpay_payment_id}`;
     const expectedSignature = crypto
       .createHmac("sha256", razorpayKeySecret)
-      .update(body.toString())
+      .update(body)
       .digest("hex");
 
     const expectedBuffer = Buffer.from(expectedSignature, "utf8");
-    const receivedBuffer = Buffer.from(razorpay_signature, "utf8");
-    const isSignatureValid = 
-      expectedBuffer.length === receivedBuffer.length && 
+    const receivedBuffer = Buffer.from(String(razorpay_signature), "utf8");
+    const isSignatureValid =
+      expectedBuffer.length === receivedBuffer.length &&
       crypto.timingSafeEqual(expectedBuffer, receivedBuffer);
 
-    if (isSignatureValid) {
-      // Server-side Razorpay order verification: confirm order is actually paid and amount matches planTier
-      const expectedAmount = AUTHORIZED_PLAN_PRICES[verifiedPlan];
-      try {
-        const order = await razorpayInstance.orders.fetch(razorpay_order_id);
-        if (!order || order.status !== 'paid' || Number(order.amount) !== expectedAmount) {
-          console.warn(`Razorpay order verification mismatch: status=${order?.status}, amount=${order?.amount}, expected=${expectedAmount}`);
-          return res.status(400).json({
-            success: false,
-            error: "Order payment status or amount does not match authorized plan tier."
-          });
-        }
-      } catch (fetchErr: any) {
-        console.error("Razorpay order fetch failed:", fetchErr?.message || fetchErr);
-        return res.status(502).json({
-          success: false,
-          error: "Unable to verify order status with payment gateway."
-        });
-      }
-
-      console.log(`Razorpay Signature Match! Order: ${razorpay_order_id}, Payment: ${razorpay_payment_id}`);
-      return res.json({
-        success: true,
-        message: "Payment verified successfully",
-        order_id: razorpay_order_id,
-        payment_id: razorpay_payment_id,
-        planTier: verifiedPlan
-      });
-    } else {
-      console.warn("Razorpay Signature Mismatch! Expected:", expectedSignature, "Received:", razorpay_signature);
-      return res.status(400).json({ 
-        success: false, 
-        error: "Invalid signature. Payment verification failed." 
+    if (!isSignatureValid) {
+      console.warn(`Razorpay Signature Mismatch: orderId=${razorpay_order_id} userId=${session.userId}`);
+      return res.status(400).json({
+        success: false,
+        error: "Invalid signature. Payment verification failed."
       });
     }
+
+    // Idempotency & anti-replay check: prevent one user's payment from upgrading another user
+    const existingPayment = isPaymentAlreadyProcessed(razorpay_payment_id);
+    if (existingPayment) {
+      if (existingPayment.userId !== session.userId) {
+        console.warn(`Cross-user payment replay attempt blocked: paymentId=${razorpay_payment_id} actor=${session.userId}`);
+        return res.status(403).json({
+          success: false,
+          error: "Forbidden: Payment belongs to another account."
+        });
+      }
+      return res.json({
+        success: true,
+        duplicate: true,
+        message: "Payment already verified",
+        order_id: razorpay_order_id,
+        payment_id: razorpay_payment_id,
+        planTier: existingPayment.planTier,
+        tier: toCanonicalPlanTier(existingPayment.planTier) || canonicalPlan
+      });
+    }
+
+    // Server-side Razorpay order verification: confirm order is actually paid, matches planTier, and belongs to this user
+    const expectedAmount = AUTHORIZED_PLAN_PRICES[verifiedPlan];
+    const recordedOrder = getRecordedOrder(razorpay_order_id);
+    let order: any;
+    try {
+      order = await razorpayInstance.orders.fetch(razorpay_order_id);
+    } catch (fetchErr: any) {
+      console.error("Razorpay order fetch failed:", fetchErr?.message || fetchErr);
+      return res.status(502).json({
+        success: false,
+        error: "Unable to verify order status with payment gateway."
+      });
+    }
+
+    if (!order || order.status !== 'paid' || Number(order.amount) !== expectedAmount) {
+      console.warn(`Razorpay order verification mismatch: orderId=${razorpay_order_id} status=${order?.status} amount=${order?.amount} expected=${expectedAmount}`);
+      return res.status(400).json({
+        success: false,
+        error: "Order payment status or amount does not match authorized plan tier."
+      });
+    }
+
+    const orderNotes = (order.notes || {}) as Record<string, any>;
+    const orderPlan = typeof orderNotes.planTier === 'string' ? orderNotes.planTier.trim() : recordedOrder?.planTier;
+    if (orderPlan && orderPlan !== verifiedPlan) {
+      return res.status(400).json({
+        success: false,
+        error: "Order plan tier does not match requested plan tier."
+      });
+    }
+
+    const ownerUserId = (typeof orderNotes.userId === 'string' ? orderNotes.userId.trim() : '') || recordedOrder?.userId || '';
+    const ownerEmail = ((typeof orderNotes.userEmail === 'string' ? orderNotes.userEmail : '') || recordedOrder?.userEmail || '').toLowerCase().trim();
+    const sessionEmail = (session.email || '').toLowerCase().trim();
+
+    if (!ownerUserId && !ownerEmail) {
+      return res.status(403).json({
+        success: false,
+        error: "Forbidden: Order ownership could not be verified."
+      });
+    }
+    if ((ownerUserId && ownerUserId !== session.userId) || (ownerEmail && sessionEmail && ownerEmail !== sessionEmail)) {
+      console.warn(`Cross-user order ownership mismatch: orderId=${razorpay_order_id} actor=${session.userId}`);
+      return res.status(403).json({
+        success: false,
+        error: "Forbidden: Order does not belong to the authenticated user."
+      });
+    }
+
+    const targetEmail = sessionEmail || ownerEmail;
+    if (targetEmail) {
+      await syncPlanToPersistence(
+        targetEmail,
+        canonicalPlan,
+        'razorpay_checkout',
+        `Verified payment ${razorpay_payment_id} for order ${razorpay_order_id} (${verifiedPlan})`
+      );
+    }
+    markPaymentProcessed(razorpay_payment_id, {
+      userId: session.userId,
+      userEmail: targetEmail,
+      orderId: razorpay_order_id,
+      planTier: verifiedPlan
+    });
+
+    console.log(`Razorpay Payment Verified: orderId=${razorpay_order_id} paymentId=${razorpay_payment_id} userId=${session.userId} tier=${canonicalPlan}`);
+    return res.json({
+      success: true,
+      message: "Payment verified successfully",
+      order_id: razorpay_order_id,
+      payment_id: razorpay_payment_id,
+      planTier: verifiedPlan,
+      tier: canonicalPlan
+    });
   } catch (err: any) {
-    console.error("Razorpay Verification Error:", err);
-    return res.status(500).json({ error: "Server error during payment verification", details: err.message });
+    console.error("Razorpay Verification Error:", err?.message || err);
+    return res.status(500).json({ success: false, error: "Server error during payment verification" });
   }
 });
 
@@ -796,7 +920,7 @@ function performMathematicalATSAnalysis(rawText: string, resumeFile?: string | n
           details: "CRITICAL: Uploaded file does not follow standard resume bullet points or metric-backed impact format."
         }
       },
-      summary: "⚠️ INVALID DOCUMENT: The uploaded file does not contain standard resume sections or technical work history. ATS systems automatically reject non-resume files.",
+      summary: "âš ï¸ INVALID DOCUMENT: The uploaded file does not contain standard resume sections or technical work history. ATS systems automatically reject non-resume files.",
       strengths: [
         "File uploaded successfully to system."
       ],
@@ -1186,7 +1310,7 @@ app.post("/api/parse-resume", async (req, res) => {
     const safeFileName = fileName ? String(fileName).replace(/[^\w.\-]/g, '_') : 'unnamed';
     console.log(`[ResumeUpload] Received file: ${safeFileName}, base64 length = ${resumeFile?.length ?? 0}`);
 
-    // ── 1. Input validation ───────────────────────────────────────────────────
+    // â”€â”€ 1. Input validation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     if (!resumeFile && !resumeText) {
       return res.status(400).json({
         error: "No file received.",
@@ -1195,10 +1319,10 @@ app.post("/api/parse-resume", async (req, res) => {
       });
     }
 
-    // ── 2. File type detection ────────────────────────────────────────────────
+    // â”€â”€ 2. File type detection â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     const fileType = resumeFile
       ? detectFileType(safeFileName, resumeFile)
-      : "pdf"; // resumeText path — treat as pre-extracted text
+      : "pdf"; // resumeText path â€” treat as pre-extracted text
 
     if (fileType === "unsupported") {
       return res.status(415).json({
@@ -1208,7 +1332,7 @@ app.post("/api/parse-resume", async (req, res) => {
       });
     }
 
-    // ── 3. Text extraction ────────────────────────────────────────────────────
+    // â”€â”€ 3. Text extraction â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     text = resumeText || "";
 
     if (resumeFile) {
@@ -1223,7 +1347,7 @@ app.post("/api/parse-resume", async (req, res) => {
       }
 
       if (fileType === "docx") {
-        console.log(`[ResumeParser] DOCX detected — extracting via Mammoth`);
+        console.log(`[ResumeParser] DOCX detected â€” extracting via Mammoth`);
         try {
           text = await parseDocx(buffer);
         } catch (docxErr: any) {
@@ -1236,7 +1360,7 @@ app.post("/api/parse-resume", async (req, res) => {
         }
       } else {
         // PDF
-        console.log(`[ResumeParser] PDF detected — extracting via pdfjs-dist`);
+        console.log(`[ResumeParser] PDF detected â€” extracting via pdfjs-dist`);
         try {
           text = await parsePdfBuffer(buffer);
         } catch (pdfErr: any) {
@@ -1253,9 +1377,9 @@ app.post("/api/parse-resume", async (req, res) => {
     extractedChars = text.replace(/\s/g, '').length; // non-whitespace chars
     console.log(`[ResumeParser] Extracted ${extractedChars} characters in ${Date.now() - startTime}ms`);
 
-    // ── 4. Scanned / empty PDF guard ──────────────────────────────────────────
+    // â”€â”€ 4. Scanned / empty PDF guard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     if (extractedChars < 80) {
-      console.warn(`[ResumeParser] Extracted text too short (${extractedChars} chars) — likely a scanned PDF`);
+      console.warn(`[ResumeParser] Extracted text too short (${extractedChars} chars) â€” likely a scanned PDF`);
       return res.status(422).json({
         error: "This resume appears to be a scanned image.",
         detail: "We couldn't read text from this PDF. Please upload a text-based PDF or DOCX version of your resume, or use OCR.",
@@ -1264,10 +1388,10 @@ app.post("/api/parse-resume", async (req, res) => {
       });
     }
 
-    // ── 5. Local deterministic pre-parse ──────────────────────────────────────
+    // â”€â”€ 5. Local deterministic pre-parse â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     const localPreParse = extractProfileFromText(text);
 
-    // ── 6. Deterministic Extraction Engine ─────────────────────────────────────
+    // â”€â”€ 6. Deterministic Extraction Engine â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     console.log("[ResumeAPI] Running Fact-Based Deterministic Engine...");
     const buffer = resumeFile ? Buffer.from(resumeFile, 'base64') : Buffer.from(text);
     const effectiveFileName = resumeFile ? safeFileName : 'resume.txt';
@@ -1315,7 +1439,7 @@ app.post("/api/parse-resume", async (req, res) => {
             company: e.company?.raw || "",
             role: e.title?.raw || "",
             dates: e.date?.raw || "",
-            description: Array.isArray(e.description) ? e.description.join('\n• ') : (e.description || ""),
+            description: Array.isArray(e.description) ? e.description.join('\nâ€¢ ') : (e.description || ""),
             technologies: "",
             employmentType: 'Full-time',
             provenance: 'verified'
@@ -1351,7 +1475,7 @@ app.post("/api/parse-resume", async (req, res) => {
       rawText: text
     };
 
-    // ── 7. Semantic AI Extraction / Disambiguation (if Gemini is available) ────
+    // â”€â”€ 7. Semantic AI Extraction / Disambiguation (if Gemini is available) â”€â”€â”€â”€
     const aiClientInstance = getAiClient();
     if (aiClientInstance && process.env.GEMINI_API_KEY) {
       try {
@@ -1402,7 +1526,7 @@ ${text.slice(0, 10000)}
               company: String(e.company || '').trim(),
               role: String(e.role || '').trim(),
               dates: String(e.dates || '').trim(),
-              description: Array.isArray(e.description) ? e.description.join('\n• ') : String(e.description || '').trim(),
+              description: Array.isArray(e.description) ? e.description.join('\nâ€¢ ') : String(e.description || '').trim(),
               technologies: String(e.technologies || '').trim()
             }));
           }
@@ -1434,7 +1558,7 @@ ${text.slice(0, 10000)}
       }
     }
 
-    // ── 8. Confidence scoring & Metadata ──────────────────────────────────────
+    // â”€â”€ 8. Confidence scoring & Metadata â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     const durationMs = Date.now() - startTime;
     mappedProfile.confidenceScores = {
       name: mappedProfile.personal.name ? 98 : 0,
@@ -1490,7 +1614,7 @@ ${text.slice(0, 10000)}
   }
 });
 
-// ── DETERMINISTIC RESUME EXTRACTION API ENDPOINTS (NO LLM / NO AI) ───
+// â”€â”€ DETERMINISTIC RESUME EXTRACTION API ENDPOINTS (NO LLM / NO AI) â”€â”€â”€
 
 // Helper: Verify ownership of a deterministic resume job or stored record
 async function checkResumeOwnership(
@@ -1516,7 +1640,7 @@ app.post("/api/resumes", async (req, res) => {
   try {
     const session = await authenticateUserRequest(req);
     const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
-    const isAdmin = verifyAdminRequest(webReq);
+    const isAdmin = (await requireAdmin(webReq)).ok;
     if (!session && !isAdmin) {
       return res.status(401).json({ error: "Unauthorized: Valid user session required." });
     }
@@ -1578,7 +1702,7 @@ app.get("/api/resumes/:id/status", async (req, res) => {
   try {
     const session = await authenticateUserRequest(req);
     const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
-    const isAdmin = verifyAdminRequest(webReq);
+    const isAdmin = (await requireAdmin(webReq)).ok;
     if (!session && !isAdmin) {
       return res.status(401).json({ error: "Unauthorized: Valid user session required." });
     }
@@ -1653,7 +1777,7 @@ app.get("/api/resumes/:id", async (req, res) => {
   try {
     const session = await authenticateUserRequest(req);
     const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
-    const isAdmin = verifyAdminRequest(webReq);
+    const isAdmin = (await requireAdmin(webReq)).ok;
     if (!session && !isAdmin) {
       return res.status(401).json({ error: "Unauthorized: Valid user session required." });
     }
@@ -1693,7 +1817,7 @@ app.post("/api/resumes/:id/reprocess", async (req, res) => {
   try {
     const session = await authenticateUserRequest(req);
     const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
-    const isAdmin = verifyAdminRequest(webReq);
+    const isAdmin = (await requireAdmin(webReq)).ok;
     if (!session && !isAdmin) {
       return res.status(401).json({ error: "Unauthorized: Valid user session required." });
     }
@@ -1721,7 +1845,7 @@ app.get("/api/resumes/:id/raw", async (req, res) => {
   try {
     const session = await authenticateUserRequest(req);
     const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
-    const isAdmin = verifyAdminRequest(webReq);
+    const isAdmin = (await requireAdmin(webReq)).ok;
     if (!session && !isAdmin) {
       return res.status(401).json({ error: "Unauthorized: Valid user session required." });
     }
@@ -1746,7 +1870,7 @@ app.put("/api/resumes/:id", async (req, res) => {
   try {
     const session = await authenticateUserRequest(req);
     const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
-    const isAdmin = verifyAdminRequest(webReq);
+    const isAdmin = (await requireAdmin(webReq)).ok;
     if (!session && !isAdmin) {
       return res.status(401).json({ error: "Unauthorized: Valid user session required." });
     }
@@ -1805,7 +1929,7 @@ app.get("/api/resumes/user/:email", async (req, res) => {
 
     const session = await authenticateUserRequest(req);
     const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
-    const isAdmin = verifyAdminRequest(webReq);
+    const isAdmin = (await requireAdmin(webReq)).ok;
     if (!session && !isAdmin) {
       return res.status(401).json({ error: "Unauthorized: Valid user session required." });
     }
@@ -1865,7 +1989,7 @@ app.post("/api/resumes/save", async (req, res) => {
 
     const session = await authenticateUserRequest(req);
     const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
-    const isAdmin = verifyAdminRequest(webReq);
+    const isAdmin = (await requireAdmin(webReq)).ok;
     if (!session && !isAdmin) {
       return res.status(401).json({ error: "Unauthorized: Valid user session required." });
     }
@@ -1944,7 +2068,7 @@ app.delete("/api/resumes/delete/:id", async (req, res) => {
 
     const session = await authenticateUserRequest(req);
     const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
-    const isAdmin = verifyAdminRequest(webReq);
+    const isAdmin = (await requireAdmin(webReq)).ok;
     if (!session && !isAdmin) {
       return res.status(401).json({ error: "Unauthorized: Valid user session required." });
     }
@@ -2066,7 +2190,7 @@ app.post("/api/optimize-resume-for-jd", async (req, res) => {
     }
 
     try {
-      const systemPrompt = `You are an elite ATS resume optimization expert. Given a candidate's resume data and a job description, rewrite specific resume sections to naturally align with target terminology — WITHOUT fabricating experience, inventing skills, or creating fake metrics.
+      const systemPrompt = `You are an elite ATS resume optimization expert. Given a candidate's resume data and a job description, rewrite specific resume sections to naturally align with target terminology â€” WITHOUT fabricating experience, inventing skills, or creating fake metrics.
 
 Rules:
 1. NEVER invent job titles, companies, dates, or projects that don't exist in the original.
@@ -2405,7 +2529,7 @@ app.get("/api/auto-apply/early-access", async (req, res) => {
 
     if (getAll || !email) {
       const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
-      if (!verifyAdminRequest(webReq)) {
+      if (!(await requireAdmin(webReq)).ok) {
         return res.status(401).json({ success: false, error: "Unauthorized: Administrator access token required." });
       }
       // Merge with Supabase profiles having early access overrides
@@ -2444,7 +2568,7 @@ app.get("/api/auto-apply/early-access", async (req, res) => {
     if (email) {
       const session = await authenticateUserRequest(req);
       const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
-      const isAdmin = verifyAdminRequest(webReq);
+      const isAdmin = (await requireAdmin(webReq)).ok;
       if (!session && !isAdmin) {
         return res.status(401).json({ success: false, error: "Unauthorized: Valid session required." });
       }
@@ -2512,7 +2636,7 @@ app.post("/api/auto-apply/early-access", async (req, res) => {
       if (existingIdx >= 0) {
         const session = await authenticateUserRequest(req);
         const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
-        if (!session && !verifyAdminRequest(webReq)) {
+        if (!session && !(await requireAdmin(webReq)).ok) {
           return res.status(409).json({ error: "An early access request for this email already exists." });
         }
       }
@@ -2581,7 +2705,7 @@ app.post("/api/auto-apply/early-access", async (req, res) => {
 
     if (action === "approve" || action === "reject") {
       const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
-      if (!verifyAdminRequest(webReq)) {
+      if (!(await requireAdmin(webReq)).ok) {
         return res.status(401).json({ success: false, error: "Unauthorized: Administrator access token required." });
       }
       const match = data.requests.find(r => r.id === requestId);
@@ -2663,9 +2787,9 @@ Hi ${companyName} Engineering Team,
 I'm excited to apply for the ${jobTitle || 'Engineering'} role. With over ${experienceYears}+ years of hands-on experience building high-performance web applications and backend services using ${candidateSkills}, I have consistently delivered robust codebases and scalable software features.
 
 Key highlights I bring to ${companyName}:
-• Strong expertise in ${candidateSkills} with focus on performance optimization.
-• Proven track record of shipping clean, maintainable, component-driven features.
-• Collaborative approach to engineering and rapid adaptability to emerging tech stacks.
+â€¢ Strong expertise in ${candidateSkills} with focus on performance optimization.
+â€¢ Proven track record of shipping clean, maintainable, component-driven features.
+â€¢ Collaborative approach to engineering and rapid adaptability to emerging tech stacks.
 
 I admire ${companyName}'s product trajectory and engineering standards. I would love to bring my technical expertise to your team.
 
@@ -2725,7 +2849,7 @@ ${candidateName}`;
 Tone & Style requested: ${tone || 'Executive'} (Executive = formal & polished, Tech = modern & direct engineer-to-engineer, Direct = brief & punchy).
 
 Rules:
-1. Do NOT sound robotic or use overused AI clichés like "delighted to apply", "testament to", "nestled".
+1. Do NOT sound robotic or use overused AI clichÃ©s like "delighted to apply", "testament to", "nestled".
 2. Tailor specifically to the target Job Title (${jobTitle || 'Software Engineer'}) and Company (${companyName || 'Target Company'}).
 3. Reference candidate's real skills (${candidateSkills}) and experience level (${experienceYears} years).
 4. Keep paragraph formatting clean, professional, and well-spaced with a proper candidate header and date.
@@ -2933,7 +3057,7 @@ app.post("/api/synthesize-resume", async (req, res) => {
     };
 
     if (!ai) {
-      console.log("[SynthAI] No AI client available — building from structured parsedData directly");
+      console.log("[SynthAI] No AI client available â€” building from structured parsedData directly");
       return res.json(fallbackSynthesize());
     }
 
@@ -2942,7 +3066,7 @@ app.post("/api/synthesize-resume", async (req, res) => {
 
 CRITICAL INTEGRITY RULES (NEVER VIOLATE THESE):
 1. DO NOT INVENT companies, schools, job titles, dates, degrees, projects, or certifications. Only use what is present in the provided resume data.
-2. If a piece of information is missing from the resume, output an EMPTY string "" or empty array [] for that field — DO NOT fill it with examples or placeholders.
+2. If a piece of information is missing from the resume, output an EMPTY string "" or empty array [] for that field â€” DO NOT fill it with examples or placeholders.
 3. Keep all factual experience (companies, roles, dates, degrees, projects) EXACTLY as they appear in the resume. Only rewrite the bullet point descriptions to naturally weave in the provided keywords.
 4. Extract ONLY information explicitly present. Do NOT improve, add to, or fabricate the candidate's credentials.
 5. Preserve the candidate's original wording where possible. Only rewrite description bullets for keyword alignment.
@@ -3076,72 +3200,24 @@ function broadcastAdminEvent(event: any) {
   });
 }
 
-// Admin Authentication & Session Management (delegated to shared hardened module)
-import {
-  getAdminCredentials,
-  generateAdminToken,
-  verifyAdminToken,
-  verifyAdminRequest
-} from "./src/lib/adminAuth.js";
+// Admin Authentication & Session Management (delegated to shared Clerk RBAC module)
+import { requireAdmin } from "./src/lib/adminAuth.js";
 
-export const adminAuthMiddleware = (req: express.Request, res: express.Response, next: express.NextFunction) => {
+export const adminAuthMiddleware = async (req: express.Request, res: express.Response, next: express.NextFunction) => {
   const webReq = new Request("http://localhost", {
     headers: req.headers as Record<string, string>
   });
 
-  if (verifyAdminRequest(webReq)) {
+  const auth = await requireAdmin(webReq);
+  if (auth.ok) {
     return next();
   }
 
-  return res.status(401).json({
+  return res.status(auth.status).json({
     success: false,
-    error: "Unauthorized: Valid administrator authorization token required."
+    error: auth.error
   });
 };
-
-// 0. Super Admin Secure Authentication Endpoint
-app.post("/api/admin/login", authLimiter, async (req, res) => {
-  try {
-    const { email, password } = req.body;
-    const creds = getAdminCredentials();
-    if (!creds) {
-      return res.status(503).json({ success: false, error: "Admin authentication is not configured." });
-    }
-    const { email: adminEmail, password: adminPass } = creds;
-
-    if (!email || !password) {
-      return res.status(400).json({ success: false, error: "Email and password are required." });
-    }
-
-    const inputEmail = String(email).toLowerCase().trim();
-    const inputPass = String(password);
-
-    if (inputEmail !== adminEmail) {
-      return res.status(401).json({ success: false, error: "Access Denied: Invalid administrator credentials." });
-    }
-
-    const passBuffer = Buffer.from(inputPass);
-    const expectedBuffer = Buffer.from(adminPass);
-
-    if (passBuffer.length !== expectedBuffer.length || !crypto.timingSafeEqual(passBuffer, expectedBuffer)) {
-      return res.status(401).json({ success: false, error: "Access Denied: Invalid administrator credentials." });
-    }
-
-    const token = generateAdminToken(adminEmail);
-
-    return res.json({
-      success: true,
-      token,
-      admin: {
-        email: adminEmail,
-        name: "Super Admin",
-        role: "Platform Owner"
-      }
-    });
-  } catch (err: any) {
-    return res.status(500).json({ success: false, error: "Authentication service error." });
-  }
-});
 
 // 1. GET Real Authoritative Platform Metrics
 app.get("/api/admin/metrics", adminAuthMiddleware, async (req, res) => {
@@ -3357,7 +3433,7 @@ app.get("/api/admin/users", adminAuthMiddleware, async (req, res) => {
   }
 });
 
-// 3. GET Candidate 360° Dossier (Deep Inspection)
+// 3. GET Candidate 360Â° Dossier (Deep Inspection)
 app.get("/api/admin/user/:email/details", adminAuthMiddleware, async (req, res) => {
   try {
     const email = decodeURIComponent(req.params.email).toLowerCase();
@@ -3941,7 +4017,7 @@ app.delete("/api/admin/portfolios", adminAuthMiddleware, async (req, res) => {
 app.get("/api/user/subscription-status", async (req, res) => {
   const session = await authenticateUserRequest(req);
   const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
-  const isAdmin = verifyAdminRequest(webReq);
+  const isAdmin = (await requireAdmin(webReq)).ok;
   if (!session && !isAdmin) {
     return res.status(401).json({ error: "Unauthorized: Valid user session required." });
   }
@@ -3971,7 +4047,7 @@ app.get("/api/user/profile", async (req, res) => {
   try {
     const session = await authenticateUserRequest(req);
     const webReq = new Request("http://localhost", { headers: req.headers as Record<string, string> });
-    const isAdmin = verifyAdminRequest(webReq);
+    const isAdmin = (await requireAdmin(webReq)).ok;
     if (!session && !isAdmin) {
       return res.status(401).json({ error: "Unauthorized: Valid user session required." });
     }
@@ -4205,7 +4281,7 @@ function generateTailoredResumePdf(data: any): string {
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9.5);
       const skillText = Array.isArray(data.skills) 
-        ? data.skills.map((s: any) => cleanAtsText(s)).filter(Boolean).join(" • ") 
+        ? data.skills.map((s: any) => cleanAtsText(s)).filter(Boolean).join(" â€¢ ") 
         : cleanAtsText(data.skills);
       const splitSkills = doc.splitTextToSize(skillText, pageWidth - (margin * 2));
       doc.text(splitSkills, margin, y);
@@ -4433,11 +4509,21 @@ app.post("/api/auto-apply/sync", async (req, res) => {
   const userKey = targetEmail ? targetEmail.toLowerCase() : resolveUserKey(req);
   const session = getAutoApplySession(userKey);
 
-  // Enforce account governance: Blocked or suspended users cannot run automated applies
+  // Enforce account governance & server-side plan entitlement quotas
   if (targetEmail) {
     const blockCheck = isUserBlocked(targetEmail);
     if (blockCheck.blocked) {
       return res.status(403).json({ error: `Account suspended: ${blockCheck.reason}` });
+    }
+    const gov = getUserGovernance(targetEmail);
+    const dailyLimit = gov.plan === 'Free' ? 5 : gov.plan === 'Pro' ? 100 : 9999;
+    const used = gov.usage?.autoAppliesUsed || 0;
+    if (log && (log.includes('Successfully applied') || log.includes('Applied')) && used >= dailyLimit) {
+      return res.status(403).json({
+        error: `Daily auto-apply quota (${dailyLimit}) reached for ${gov.plan} plan. Upgrade to continue.`,
+        code: 'QUOTA_EXCEEDED',
+        tier: gov.plan
+      });
     }
   }
 
@@ -4468,7 +4554,7 @@ app.post("/api/auto-apply/sync", async (req, res) => {
     }
   }
 
-  if (targetEmail && log && (log.includes('✅ Successfully applied') || log.includes('Applied'))) {
+  if (targetEmail && log && (log.includes('âœ… Successfully applied') || log.includes('Applied'))) {
     incrementUserUsage(targetEmail, 'autoAppliesUsed');
   }
 
@@ -4498,7 +4584,7 @@ app.post("/api/auto-apply/sync", async (req, res) => {
   });
 
   // Save successful application directly to local JSON file & Supabase Database
-  if (log && (log.includes('✅ Successfully applied') || log.includes('Applied') || outcomeStatus === 'Applied')) {
+  if (log && (log.includes('âœ… Successfully applied') || log.includes('Applied') || outcomeStatus === 'Applied')) {
     const uniqueJobId = jobId || `auto-${Date.now()}`;
     const jobRecord = {
       Job_ID: uniqueJobId,
@@ -4598,6 +4684,7 @@ async function startServer() {
   const isDevMode = process.argv.includes('--dev') || process.env.NODE_ENV !== 'production';
   console.log(`[JobMerge] startServer: isDevMode = ${isDevMode}`);
 
+  const { default: next } = await import("next");
   const nextApp = next({ dev: isDevMode, dir: process.cwd() });
   const handle = nextApp.getRequestHandler();
 

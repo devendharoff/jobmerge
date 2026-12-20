@@ -48,13 +48,14 @@ export async function GET(request: Request) {
 
     const priceInr = typeof tpl?.price_inr === 'number' ? tpl.price_inr : 199;
 
-    // Check if template is free or user has purchased it
+    // Check if template is free or user has a verified paid purchase
     if (priceInr > 0) {
       const { data: purchase } = await adminSupabase
         .from('portfolio_purchases')
-        .select('id')
+        .select('id, status')
         .eq('user_id', session.userId)
         .eq('template_slug', slug)
+        .eq('status', 'paid')
         .maybeSingle();
 
       if (!purchase) {

@@ -41,12 +41,7 @@ export async function fetchPortfolioTemplates(category?: string, search?: string
 }
 
 function getAdminAuthHeaders(): Record<string, string> {
-  try {
-    if (typeof window !== 'undefined') {
-      const token = sessionStorage.getItem('jobmerge_admin_token');
-      if (token) return { Authorization: `Bearer ${token}` };
-    }
-  } catch (_) {}
+  // Authentication relies exclusively on the HttpOnly SameSite=Strict cookie set by /api/admin/login.
   return {};
 }
 

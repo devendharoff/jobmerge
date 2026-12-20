@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { createClient } from '@supabase/supabase-js';
 import { auth } from '@clerk/nextjs/server';
-import { verifyAdminRequest } from '@/src/lib/adminAuth';
+import { requireAdmin } from '@/src/lib/adminAuth';
 import { isValidEmail, sanitizeInput } from '@/src/utils/security';
 
 export const dynamic = 'force-dynamic';
@@ -59,7 +59,7 @@ export async function GET(req: Request) {
     const data = readData();
 
     if (getAll || !email) {
-      if (!verifyAdminRequest(req)) {
+      if (!(await requireAdmin(req)).ok) {
         return NextResponse.json(
           { success: false, error: 'Unauthorized: Administrator access token required.' },
           { status: 401 }
@@ -132,7 +132,7 @@ export async function GET(req: Request) {
       if (!isValidEmail(email)) {
         return NextResponse.json({ success: false, error: 'Valid email is required.' }, { status: 400 });
       }
-      const isAdmin = verifyAdminRequest(req);
+      const isAdmin = (await requireAdmin(req)).ok;
       let isAuthedUser = false;
       try {
         const session = await auth();
@@ -205,7 +205,7 @@ export async function POST(req: Request) {
 
       // Prevent unauthenticated callers from overwriting an existing applicant's record (T-003)
       if (existingIdx >= 0) {
-        const isAdmin = verifyAdminRequest(req);
+        const isAdmin = (await requireAdmin(req)).ok;
         let isAuthedOwner = false;
         try {
           const session = await auth();
@@ -289,7 +289,7 @@ export async function POST(req: Request) {
 
     // 2. Admin Action: Approve / Reject
     if (action === 'approve' || action === 'reject') {
-      if (!verifyAdminRequest(req)) {
+      if (!(await requireAdmin(req)).ok) {
         return NextResponse.json(
           { success: false, error: 'Unauthorized: Administrator access token required.' },
           { status: 401 }

@@ -1,78 +1,109 @@
-import crypto from 'crypto';
+import { currentUser } from '@clerk/nextjs/server';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-export function getAdminCredentials(): { email: string; password: string; tokenSecret: string } | null {
-  const email = (process.env.ADMIN_EMAIL || '').toLowerCase().trim();
-  const password = process.env.ADMIN_PASSWORD || '';
-  if (!email || !password) {
+let cachedAdminSupabase: SupabaseClient | null | undefined;
+
+/**
+ * Returns a server-only Supabase client authenticated with SUPABASE_SERVICE_ROLE_KEY.
+ * Never falls back to ANON_KEY for privileged admin operations.
+ */
+export function getAdminSupabase(): SupabaseClient | null {
+  if (cachedAdminSupabase !== undefined) return cachedAdminSupabase;
+  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  if (!url || !serviceKey) {
+    cachedAdminSupabase = null;
     return null;
   }
-  const tokenSecret =
-    process.env.ADMIN_TOKEN_SECRET ||
-    crypto.createHash('sha256').update(`${password}:jobmerge-admin-hmac-v1`).digest('hex');
-  return { email, password, tokenSecret };
+  cachedAdminSupabase = createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  return cachedAdminSupabase;
 }
 
-export function generateAdminToken(email: string): string {
-  const creds = getAdminCredentials();
-  if (!creds) {
-    throw new Error('Admin credentials are not configured.');
-  }
-  const timestamp = Date.now();
-  const signature = crypto
-    .createHmac('sha256', creds.tokenSecret)
-    .update(`${email}:${timestamp}`)
-    .digest('hex');
-  return Buffer.from(JSON.stringify({ email, timestamp, signature })).toString('base64');
+export interface RequireAdminResult {
+  ok: boolean;
+  email: string;
+  clerkUserId: string;
+  status: number;
+  error: string;
 }
 
-export function verifyAdminToken(tokenStr?: string): boolean {
-  if (!tokenStr) return false;
+/**
+ * Pure Clerk RBAC admin verification:
+ * Requires an active Clerk session where `publicMetadata.role === 'admin'`.
+ * `publicMetadata` is server-managed in Clerk and cannot be modified by clients.
+ */
+export async function requireAdmin(_req?: Request): Promise<RequireAdminResult> {
   try {
-    const creds = getAdminCredentials();
-    if (!creds) return false;
-
-    const raw = Buffer.from(tokenStr, 'base64').toString('utf8');
-    const { email, timestamp, signature } = JSON.parse(raw);
-
-    if (typeof email !== 'string' || typeof timestamp !== 'number' || typeof signature !== 'string') {
-      return false;
+    const clerkUser = await currentUser();
+    if (!clerkUser) {
+      return {
+        ok: false,
+        email: '',
+        clerkUserId: '',
+        status: 401,
+        error: 'Unauthorized: Sign in with your Clerk administrator account.',
+      };
     }
-    if (email !== creds.email) return false;
-    // Expire token after 24 hours (and reject future-dated tokens > 5m)
-    const age = Date.now() - timestamp;
-    if (age < -5 * 60 * 1000 || age > 24 * 60 * 60 * 1000) return false;
 
-    const expectedSig = crypto
-      .createHmac('sha256', creds.tokenSecret)
-      .update(`${email}:${timestamp}`)
-      .digest('hex');
-    const sigBuf = Buffer.from(signature, 'utf8');
-    const expBuf = Buffer.from(expectedSig, 'utf8');
-    return sigBuf.length === expBuf.length && crypto.timingSafeEqual(sigBuf, expBuf);
+    const hasAdminRole = clerkUser.publicMetadata?.role === 'admin';
+    if (!hasAdminRole) {
+      return {
+        ok: false,
+        email: '',
+        clerkUserId: clerkUser.id,
+        status: 403,
+        error: 'Forbidden: Clerk administrator role required.',
+      };
+    }
+
+    const primaryEmail =
+      clerkUser.primaryEmailAddress?.emailAddress ||
+      clerkUser.emailAddresses[0]?.emailAddress ||
+      '';
+
+    return {
+      ok: true,
+      email: primaryEmail.toLowerCase().trim(),
+      clerkUserId: clerkUser.id,
+      status: 200,
+      error: '',
+    };
   } catch {
-    return false;
+    return {
+      ok: false,
+      email: '',
+      clerkUserId: '',
+      status: 401,
+      error: 'Unauthorized: Could not verify Clerk session.',
+    };
   }
 }
 
-export function verifyAdminRequest(req: Request): boolean {
-  const cookieHeader = req.headers.get('cookie') || '';
-  const cookieMatch = cookieHeader.match(/(?:^|;\s*)jobmerge_admin_session=([^;]+)/);
-  if (cookieMatch && cookieMatch[1]) {
-    try {
-      const decoded = decodeURIComponent(cookieMatch[1].trim());
-      if (verifyAdminToken(decoded)) return true;
-    } catch {}
+/**
+ * Writes an append-only audit log entry to `admin_audit_logs`.
+ */
+export async function logAdminAction(params: {
+  adminEmail: string;
+  targetUserEmail: string;
+  action: string;
+  previousState?: Record<string, unknown> | null;
+  newState?: Record<string, unknown> | null;
+  reason?: string;
+}): Promise<void> {
+  const sb = getAdminSupabase();
+  if (!sb) return;
+  try {
+    await sb.from('admin_audit_logs').insert({
+      admin_email: params.adminEmail,
+      target_user_email: params.targetUserEmail,
+      action: params.action,
+      previous_state: params.previousState ?? null,
+      new_state: params.newState ?? null,
+      reason: params.reason ?? null,
+    });
+  } catch (err) {
+    console.warn('[AdminAuth] Failed to write audit log:', err);
   }
-
-  const authHeader = req.headers.get('authorization');
-  const adminKey = req.headers.get('x-admin-key');
-
-  let token = '';
-  if (authHeader && authHeader.startsWith('Bearer ')) {
-    token = authHeader.slice(7).trim();
-  } else if (adminKey) {
-    token = adminKey.trim();
-  }
-
-  return verifyAdminToken(token);
 }

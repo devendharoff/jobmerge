@@ -26,11 +26,10 @@ interface LandingPageProps {
   jobs: Job[];
   onSelectJob: (job: Job) => void;
   isSignedIn?: boolean;
-  onAdminLogin?: () => void;
   onAuthRequired?: (targetJob?: Job | null, subtitle?: string) => void;
 }
 
-export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJob, isSignedIn, onAdminLogin, onAuthRequired }: LandingPageProps) {
+export default function LandingPage({ onNavigate, onSearch, jobs = [], onSelectJob, isSignedIn, onAuthRequired }: LandingPageProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [locationQuery, setLocationQuery] = useState('');
   const [emailInput, setEmailInput] = useState('');

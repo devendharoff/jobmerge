@@ -110,12 +110,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentPlan, onPromoteUs
   const [requestSearch, setRequestSearch] = useState<string>('');
 
   const getAdminAuthHeaders = (): Record<string, string> => {
-    try {
-      const token = sessionStorage.getItem('jobmerge_admin_token');
-      if (token) {
-        return { 'Authorization': `Bearer ${token}` };
-      }
-    } catch (_) {}
+    // Authentication relies exclusively on the HttpOnly SameSite=Strict cookie set by /api/admin/login.
     return {};
   };
 

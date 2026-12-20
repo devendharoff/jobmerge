@@ -1,23 +1,14 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-import { verifyAdminRequest } from '@/src/lib/adminAuth';
+import { requireAdmin, getAdminSupabase } from '@/src/lib/adminAuth';
 
 const MAX_ZIP_BYTES = 50 * 1024 * 1024; // 50 MB
 const BUCKET_NAME = 'portfolio-source-zips';
 
-function getAdminSupabase() {
-  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) return null;
-  return createClient(url, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-}
-
 export async function POST(request: Request) {
   try {
-    if (!verifyAdminRequest(request)) {
-      return NextResponse.json({ success: false, error: 'Unauthorized: Admin privileges required.' }, { status: 403 });
+    const auth = await requireAdmin(request);
+    if (!auth.ok) {
+      return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
 
     const body = await request.json();
