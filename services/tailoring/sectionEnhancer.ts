@@ -3,7 +3,7 @@ import {
   SUMMARY_ENHANCEMENT_SYSTEM_INSTRUCTION,
   BULLET_ENHANCEMENT_SYSTEM_INSTRUCTION,
   PROJECT_STRUCTURING_SYSTEM_INSTRUCTION
-} from './prompts.js';
+} from './prompts';
 
 export interface SummaryVariant {
   id: 'impact' | 'technical' | 'executive';

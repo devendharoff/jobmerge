@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { getUserGovernance, setUserPlan } from './adminStore.js';
+import { getUserGovernance, setUserPlan } from './adminStore';
 
 /**
  * Official authorized subscription plan pricing table in paise (1 INR = 100 paise).
