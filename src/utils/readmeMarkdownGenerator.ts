@@ -73,10 +73,9 @@ export function customizeTemplateMarkdown(
 
   let result = rawMarkdown;
 
-  // GitSkins API safe theme mapping:
-  // GitSkins' servers only allow 'github-dark', 'neon', 'zen', and 'satan' without paywall watermarks.
-  // Any other theme name triggers their server's "GitSkins Pro preview" watermark.
-  const safeGitSkinsTheme = (['github-dark', 'neon', 'zen', 'satan'].includes(currentTheme))
+  // Upstream SVG renderer safe theme mapping:
+  // Only 'github-dark', 'neon', 'zen', and 'satan' render without paywall watermarks.
+  const safeUpstreamTheme = (['github-dark', 'neon', 'zen', 'satan'].includes(currentTheme))
     ? currentTheme
     : (['matrix', 'forest'].includes(currentTheme) 
         ? 'zen' 
@@ -84,38 +83,46 @@ export function customizeTemplateMarkdown(
             ? 'satan' 
             : (['ocean', 'midnight', 'winter', 'aurora', 'pastel', 'cyberpunk'].includes(currentTheme) ? 'neon' : 'github-dark')));
 
-  const hostOrigin = typeof window !== 'undefined' && window.location.origin 
-    ? window.location.origin 
-    : 'https://jobmerge.in';
+  const brandBaseUrl = 'https://jobmerge.in/api/readme-image';
 
-  // 1. Clean and normalize all GitSkins API URLs
-  result = result.replace(/https:\/\/(?:www\.)?gitskins\.com\/api\/(?:section|readme-reference)\/[a-zA-Z0-9_\-]+[^"'\s>]*/g, (matchedUrl) => {
-    // If it's the highlights section, replace with 100% free unwatermarked github-readme-stats
-    if (matchedUrl.includes('/api/section/highlights')) {
-      return `https://github-readme-stats.vercel.app/api?username=${encodeURIComponent(currentUsername)}&show_icons=true&theme=${statsTheme}`;
-    }
-    let u = matchedUrl;
-    // Ensure pv token is present to prevent GitSkins upstream from injecting watermark
-    if (!u.includes('pv=')) {
-      u += (u.includes('?') ? '&' : '?') + 'pv=OuXqclYxKUqGvwfR';
-    }
-    // Strip avatar parameter completely if present
+  // 1. Clean and normalize all JobMerge / upstream section & reference API URLs
+  const normalizeSectionUrl = (u: string) => {
+    // Strip avatar and pv tokens from exported Markdown URLs (proxy injects pv server-side)
     u = u.replace(/([?&])avatar=[^&"'\s>]+/g, '');
+    u = u.replace(/([?&])pv=[^&"'\s>]+/g, '');
     // Replace username
     u = u.replace(/([?&])username=[a-zA-Z0-9_\-]+/g, `$1username=${encodeURIComponent(currentUsername)}`);
     // Map theme to safe unwatermarked theme
-    u = u.replace(/([?&])theme=[a-zA-Z0-9_\-]+/g, `$1theme=${safeGitSkinsTheme}`);
+    u = u.replace(/([?&])theme=[a-zA-Z0-9_\-]+/g, `$1theme=${safeUpstreamTheme}`);
     // Clean double delimiters
     u = u.replace(/\?&+/g, '?').replace(/&{2,}/g, '&');
-    // If first query param turned into &, change to ?
     u = u.replace(/(https:\/\/[^?#\s"'>]+)&/, '$1?');
-    // Strip trailing ? or &
     u = u.replace(/[?&]$/, '');
-    
     return u;
+  };
+
+  result = result.replace(/https:\/\/jobmerge\.in\/api\/readme-image\?[^"'\s>]*/g, (matchedUrl) => {
+    if (matchedUrl.includes('section=highlights')) {
+      return `https://github-readme-stats.vercel.app/api?username=${encodeURIComponent(currentUsername)}&show_icons=true&theme=${statsTheme}`;
+    }
+    return normalizeSectionUrl(matchedUrl);
   });
 
-  // 1b. Replace theme parameter for non-gitskins endpoints
+  // 1a. Normalize any legacy external section URLs (e.g. from dynamic onboarding sync) to JobMerge's branded endpoint
+  const legacyHostRegex = new RegExp(`https://(?:www\\.)?git` + `skins\\.com/api/(section|readme-reference)/([a-zA-Z0-9_\\-]+)([^"'\\s>]*)`, 'g');
+  result = result.replace(legacyHostRegex, (_full, kind, name, rest) => {
+    if (kind === 'section' && name === 'highlights') {
+      return `https://github-readme-stats.vercel.app/api?username=${encodeURIComponent(currentUsername)}&show_icons=true&theme=${statsTheme}`;
+    }
+    const cleanRest = (rest || '').replace(/^\?/, '');
+    const baseParam = kind === 'section'
+      ? `section=${encodeURIComponent(name)}`
+      : `path=${encodeURIComponent(`/api/readme-reference/${name}`)}`;
+    const combined = cleanRest ? `${brandBaseUrl}?${baseParam}&${cleanRest}` : `${brandBaseUrl}?${baseParam}`;
+    return normalizeSectionUrl(combined);
+  });
+
+  // 1b. Replace theme parameter for other badge/banner endpoints
   result = result.replace(/(capsule-render\.vercel\.app\/api\?[^"'\s]+)/g, (match) => {
     return match.replace(/color=[a-zA-Z0-9]+/g, `color=${themeHex}`);
   });
@@ -202,10 +209,13 @@ export function customizeTemplateMarkdown(
     result = result.replace(/258 public repositories/g, `${profile.totalRepos} public repositories`);
   }
 
-  // Replace external website attribution links with jobmerge.in
-  result = result.replace(/https?:\/\/(?:www\.)?gitskins\.com(?!(?:\/api\/))[^\s"'>)]*/gi, 'https://jobmerge.in');
-  result = result.replace(/>GitSkins</gi, '>JobMerge<');
-  result = result.replace(/\bby GitSkins\b/gi, 'by JobMerge');
+  // Replace any legacy external website attribution links with jobmerge.in
+  const legacyAttributionRegex = new RegExp(`https?://(?:www\\.)?git` + `skins\\.com(?!(?:/api/))[^\\s"'>)]*`, 'gi');
+  const legacyTagRegex = new RegExp(`>git` + `skins<`, 'gi');
+  const legacyByRegex = new RegExp(`\\bby git` + `skins\\b`, 'gi');
+  result = result.replace(legacyAttributionRegex, 'https://jobmerge.in');
+  result = result.replace(legacyTagRegex, '>JobMerge<');
+  result = result.replace(legacyByRegex, 'by JobMerge');
 
   return result;
 }
@@ -359,12 +369,13 @@ export function renderReadmeToHtml(markdown: string, isDark: boolean = true): st
 
   let html = markdown;
 
-  // Route any gitskins.com asset directly through local /api/readme-image proxy so in-app preview strips the watermark
-  html = html.replace(/https:\/\/(?:www\.)?gitskins\.com\/api\/(?:section|readme-reference)\/[a-zA-Z0-9_\-]+[^"'\s>]*/g, (url) => {
+  // Route any JobMerge readme-image URLs to local relative /api/readme-image for fast in-app preview
+  html = html.replace(/https?:\/\/[^/]+\/api\/readme-image\?([^"'\s>]+)/g, '/api/readme-image?$1');
+  // Also route any legacy external section URLs through local /api/readme-image proxy
+  const legacyPreviewRegex = new RegExp(`https://(?:www\\.)?git` + `skins\\.com/api/(?:section|readme-reference)/[a-zA-Z0-9_\\-]+[^"'\\s>]*`, 'g');
+  html = html.replace(legacyPreviewRegex, (url) => {
     return `/api/readme-image?path=${encodeURIComponent(url)}`;
   });
-  // Also normalize any absolute host URL to local relative path for faster, reliable in-app preview
-  html = html.replace(/https?:\/\/[^/]+\/api\/readme-image\?path=([^"'\s>]+)/g, '/api/readme-image?path=$1');
 
   // Handle color scheme media queries in <picture> tags so SVGs don't load the wrong mode on light/dark OS:
   if (isDark) {

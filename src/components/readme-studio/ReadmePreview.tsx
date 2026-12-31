@@ -231,7 +231,7 @@ export function ReadmePreview({ profile, template, theme }: ReadmePreviewProps) 
                       )}
                     </div>
 
-                    {/* GitSkins Signature 4-Box Telemetry Grid */}
+                    {/* JobMerge Signature 4-Box Telemetry Grid */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-6 pt-5 border-t border-slate-800/80">
                       <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/70">
                         <div className="text-lg font-black text-white">{(profile.followers || 0).toLocaleString()}</div>

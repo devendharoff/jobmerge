@@ -737,7 +737,7 @@ export function ReadmeStudio({
 
                       {tmpl.previewAsset && (
                         <img 
-                          src={tmpl.previewAsset.startsWith('http') ? tmpl.previewAsset : `https://www.gitskins.com${tmpl.previewAsset}`} 
+                          src={tmpl.previewAsset.startsWith('http') ? tmpl.previewAsset : `/api/readme-image?path=${encodeURIComponent(tmpl.previewAsset)}`} 
                           alt={tmpl.label}
                           className="absolute inset-0 w-full h-full object-cover object-top opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
                           onError={(e) => {
