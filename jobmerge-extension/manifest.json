@@ -52,70 +52,70 @@
       "matches": [
         "https://*.linkedin.com/*"
       ],
-      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "linkedin-crawler.js"],
+      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "ai-form-engine.js", "linkedin-crawler.js"],
       "run_at": "document_end"
     },
     {
       "matches": [
         "https://*.indeed.com/*"
       ],
-      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "indeed-crawler.js"],
+      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "ai-form-engine.js", "indeed-crawler.js"],
       "run_at": "document_end"
     },
     {
       "matches": [
         "https://*.ziprecruiter.com/*"
       ],
-      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "ziprecruiter-crawler.js"],
+      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "ai-form-engine.js", "ziprecruiter-crawler.js"],
       "run_at": "document_end"
     },
     {
       "matches": [
         "https://*.glassdoor.com/*"
       ],
-      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "glassdoor-crawler.js"],
+      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "ai-form-engine.js", "glassdoor-crawler.js"],
       "run_at": "document_end"
     },
     {
       "matches": [
         "https://*.naukri.com/*"
       ],
-      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "naukri-crawler.js"],
+      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "ai-form-engine.js", "naukri-crawler.js"],
       "run_at": "document_end"
     },
     {
       "matches": [
         "https://*.unstop.com/*"
       ],
-      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "unstop-crawler.js"],
+      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "ai-form-engine.js", "unstop-crawler.js"],
       "run_at": "document_end"
     },
     {
       "matches": [
         "https://*.lever.co/*"
       ],
-      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "lever-crawler.js"],
+      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "ai-form-engine.js", "lever-crawler.js"],
       "run_at": "document_end"
     },
     {
       "matches": [
         "https://*.greenhouse.io/*"
       ],
-      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "greenhouse-crawler.js"],
+      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "ai-form-engine.js", "greenhouse-crawler.js"],
       "run_at": "document_end"
     },
     {
       "matches": [
         "https://*.wellfound.com/*"
       ],
-      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "wellfound-crawler.js"],
+      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "ai-form-engine.js", "wellfound-crawler.js"],
       "run_at": "document_end"
     },
     {
       "matches": [
         "https://jobs.ashbyhq.com/*"
       ],
-      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "ashby-crawler.js"],
+      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "ai-form-engine.js", "ashby-crawler.js"],
       "run_at": "document_end"
     },
     {
@@ -123,7 +123,7 @@
         "https://www.workatastartup.com/*",
         "https://*.workatastartup.com/*"
       ],
-      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "workatastartup-crawler.js"],
+      "js": ["anti-bot.js", "corner-hud.js", "obstruction-guard.js", "ai-form-engine.js", "workatastartup-crawler.js"],
       "run_at": "document_end"
     }
   ]

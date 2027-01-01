@@ -81,6 +81,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const qEducation = document.getElementById('qEducation');
   const qGraduationYear = document.getElementById('qGraduationYear');
   const qEnglishProficiency = document.getElementById('qEnglishProficiency');
+  const filterDatePosted = document.getElementById('filterDatePosted');
+  const filterRemoteOnly = document.getElementById('filterRemoteOnly');
+  const excludedCompaniesInput = document.getElementById('excludedCompaniesInput');
+  const excludedKeywordsInput = document.getElementById('excludedKeywordsInput');
   const saveQuestionnaireBtn = document.getElementById('saveQuestionnaireBtn');
   const qSaveNotice = document.getElementById('qSaveNotice');
 
@@ -303,7 +307,23 @@ document.addEventListener('DOMContentLoaded', () => {
         ...currentValues
       };
 
-      chrome.storage.local.set({ candidateInfo: updated }, () => {
+      const searchFilters = {
+        datePosted: (filterDatePosted && filterDatePosted.value) || 'any',
+        remoteOnly: Boolean(filterRemoteOnly && filterRemoteOnly.checked)
+      };
+      const excludedCompanies = excludedCompaniesInput
+        ? excludedCompaniesInput.value.split(',').map(s => s.trim()).filter(Boolean)
+        : [];
+      const excludedKeywords = excludedKeywordsInput
+        ? excludedKeywordsInput.value.split(',').map(s => s.trim()).filter(Boolean)
+        : [];
+
+      chrome.storage.local.set({
+        candidateInfo: updated,
+        searchFilters,
+        excludedCompanies,
+        excludedKeywords
+      }, () => {
         broadcastCandidateSync(updated);
         if (showToast && qSaveNotice) {
           qSaveNotice.style.display = 'block';
@@ -342,7 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Auto-sync debounced on input change
-  const inputElements = [qFirstName, qLastName, qPhone, qCity, qExperience, qNoticePeriod, qCurrentCtc, qDesiredSalary, qAuthorized, qVisa, qRelocate, qCommute, qEducation, qGraduationYear, qEnglishProficiency];
+  const inputElements = [qFirstName, qLastName, qPhone, qCity, qExperience, qNoticePeriod, qCurrentCtc, qDesiredSalary, qAuthorized, qVisa, qRelocate, qCommute, qEducation, qGraduationYear, qEnglishProficiency, filterDatePosted, filterRemoteOnly, excludedCompaniesInput, excludedKeywordsInput];
   inputElements.forEach(el => {
     if (el) {
       el.addEventListener('change', () => saveAndSyncQuestionnaire(false));
@@ -520,7 +540,8 @@ document.addEventListener('DOMContentLoaded', () => {
   chrome.storage.local.get([
     'backendUrl', 'userEmail', 'targetPortal', 'searchKeyword', 'searchLocation',
     'appliedCount', 'failedCount', 'isApplying', 'isPaused', 'currentState', 'appLimit',
-    'resumeStrategy', 'candidateInfo', 'targetResumeName', 'currentJob'
+    'resumeStrategy', 'candidateInfo', 'targetResumeName', 'currentJob',
+    'searchFilters', 'excludedCompanies', 'excludedKeywords'
   ], (data) => {
     if (data.backendUrl) hostUrl = data.backendUrl;
 
@@ -563,6 +584,17 @@ document.addEventListener('DOMContentLoaded', () => {
       if (qEnglishProficiency && c.englishProficiency) qEnglishProficiency.value = c.englishProficiency;
     }
 
+    if (data.searchFilters) {
+      if (filterDatePosted && data.searchFilters.datePosted) filterDatePosted.value = data.searchFilters.datePosted;
+      if (filterRemoteOnly) filterRemoteOnly.checked = Boolean(data.searchFilters.remoteOnly);
+    }
+    if (excludedCompaniesInput && Array.isArray(data.excludedCompanies)) {
+      excludedCompaniesInput.value = data.excludedCompanies.join(', ');
+    }
+    if (excludedKeywordsInput && Array.isArray(data.excludedKeywords)) {
+      excludedKeywordsInput.value = data.excludedKeywords.join(', ');
+    }
+
     currentApplied = typeof data.appliedCount === 'number' ? data.appliedCount : 0;
     currentLimit = typeof data.appLimit === 'number' ? data.appLimit : 15;
 
@@ -583,6 +615,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const limit = (limitInput && parseInt(limitInput.value, 10)) || 12;
     const strategy = (strategySelect && strategySelect.value) || 'single_master';
     const resumeName = (resumeNameInput ? resumeNameInput.value.trim() : '') || 'Candidate_Resume.pdf';
+    const filters = {
+      datePosted: (filterDatePosted && filterDatePosted.value) || 'any',
+      remoteOnly: Boolean(filterRemoteOnly && filterRemoteOnly.checked)
+    };
+    const excludedCompanies = excludedCompaniesInput
+      ? excludedCompaniesInput.value.split(',').map(s => s.trim()).filter(Boolean)
+      : [];
+    const excludedKeywords = excludedKeywordsInput
+      ? excludedKeywordsInput.value.split(',').map(s => s.trim()).filter(Boolean)
+      : [];
 
     chrome.storage.local.get(['candidateInfo'], (storeData) => {
       const candidateInfo = storeData.candidateInfo || {};
@@ -599,6 +641,9 @@ document.addEventListener('DOMContentLoaded', () => {
         appLimit: limit,
         resumeStrategy: strategy,
         targetResumeName: resumeName,
+        searchFilters: filters,
+        excludedCompanies,
+        excludedKeywords,
         candidateInfo: candidateInfo,
         isApplying: true,
         isPaused: false,
@@ -616,6 +661,7 @@ document.addEventListener('DOMContentLoaded', () => {
           keyword,
           location,
           limit,
+          filters,
           resumeStrategy: strategy,
           targetResumeName: resumeName
         }, () => {});

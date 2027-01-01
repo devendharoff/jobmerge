@@ -40,6 +40,10 @@ function sanitizeSvg(rawSvg: string): string {
     cleaned = cleaned.replace(/<rect[^>]*fill="#05070a"[^>]*opacity="\.58"\/>/gi, '');
   }
 
+  // 7. Rebrand any remaining upstream branding in SVG text and attributes to JobMerge
+  cleaned = cleaned.replace(/gitskins\.com/gi, 'jobmerge.in');
+  cleaned = cleaned.replace(/gitskins/gi, 'JobMerge');
+
   return cleaned;
 }
 

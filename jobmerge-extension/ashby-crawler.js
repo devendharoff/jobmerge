@@ -3,19 +3,18 @@
   console.log('[JobMerge Extension] Ashby Crawler Loaded');
 
   const antiBot = window.JobMergeAntiBot;
+  const formEngine = window.JobMergeFormEngine;
   let isCrawling = false;
   let isPaused = false;
-  let personalInfo = {};
-  let hostUrl = 'http://localhost:3000';
-  let userEmail = '';
+  let ctx = null;
 
   function shouldContinue() {
     return isCrawling && !isPaused;
   }
 
-  function updateHud(state, log) {
+  function updateHud(state, log, extra = {}) {
     if (window.JobMergeHUD && typeof window.JobMergeHUD.updateState === 'function') {
-      window.JobMergeHUD.updateState(state, { log });
+      window.JobMergeHUD.updateState(state, { log, ...extra });
     }
   }
 
@@ -33,38 +32,48 @@
     }
   });
 
-  chrome.storage.local.get(['isApplying', 'isPaused', 'backendUrl', 'userEmail', 'candidateInfo'], (data) => {
-    if (data.backendUrl) hostUrl = data.backendUrl;
-    if (data.userEmail) userEmail = data.userEmail;
+  chrome.storage.local.get(['isApplying', 'isPaused'], async (data) => {
     isPaused = !!data.isPaused;
+    if (!data.isApplying || !formEngine) return;
 
-    if (data.isApplying) {
-      isCrawling = true;
-      fetch(`${hostUrl}/api/user/profile`)
-        .then(r => r.json())
-        .then(profile => {
-          personalInfo = { ...(data.candidateInfo || {}), ...(profile || {}) };
-          if (profile?.email && !userEmail) userEmail = profile.email;
-          autoFillAshbyForm();
-        })
-        .catch(() => {
-          personalInfo = data.candidateInfo || { firstName: '', lastName: '', phone: '' };
-          autoFillAshbyForm();
-        });
-    }
+    isCrawling = true;
+    ctx = await formEngine.loadCandidateContext();
+    autoFillAshbyForm();
   });
 
   async function autoFillAshbyForm() {
-    if (!shouldContinue()) return;
+    if (!shouldContinue() || !ctx) return;
 
     await window.JobMergeObstructionGuard?.clearObstructions();
-    const challenge = antiBot?.detectBotChallenge();
+    const challenge = antiBot?.detectBotChallenge?.();
     if (challenge) {
       updateHud('needs_user_input', `${challenge}. Complete check and click Resume.`);
       return;
     }
 
-    await antiBot.humanDelay(1400, 2600, shouldContinue);
+    await antiBot.humanDelay(1200, 2200, shouldContinue);
+
+    const title = document.querySelector('h1')?.textContent?.trim() || 'Role';
+    const company = document.title.split('@')[1]?.trim() || window.location.pathname.split('/')[1] || 'Company';
+    const jobId = `ashby-${window.location.pathname.replace(/[^a-z0-9]+/gi, '-')}`;
+
+    const exclusionReason = formEngine.isCompanyOrKeywordExcluded(
+      title,
+      company,
+      ctx.excludedCompanies,
+      ctx.excludedKeywords
+    );
+    if (exclusionReason) {
+      chrome.runtime.sendMessage({ action: 'JOB_SKIPPED', title, company, reason: exclusionReason }).catch(() => {});
+      updateHud('scanning', `Skipped: ${exclusionReason}`);
+      return;
+    }
+
+    if (await formEngine.hasAlreadyApplied(jobId, title, company)) {
+      chrome.runtime.sendMessage({ action: 'JOB_SKIPPED', title, company, reason: 'Already applied' }).catch(() => {});
+      updateHud('scanning', `Already applied to ${title} at ${company}`);
+      return;
+    }
 
     // Click "Apply for this job" tab/button if on job description view
     const applyTabBtn = Array.from(document.querySelectorAll('a, button')).find(el =>
@@ -73,79 +82,63 @@
     if (applyTabBtn) {
       await antiBot.humanScroll(applyTabBtn, shouldContinue);
       applyTabBtn.click();
-      await antiBot.humanDelay(1500, 2700, shouldContinue);
+      await antiBot.humanDelay(1400, 2400, shouldContinue);
     }
 
-    updateHud('filling_form', 'Auto-filling Ashby application form...');
+    const jobDescription = document.querySelector('main, [class*="description"]')?.innerText?.slice(0, 4000) || '';
+    updateHud('tailoring_resume', `Preparing resume for ${title}...`, { currentJob: { title, company } });
 
-    const fullName = `${personalInfo.firstName || 'Applicant'} ${personalInfo.lastName || 'Candidate'}`.trim();
-    const fields = document.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"], input[type="url"], textarea');
+    await formEngine.attachResumeToInputs(document, {
+      hostUrl: ctx.hostUrl,
+      apiToken: ctx.apiToken,
+      personalInfo: ctx.personalInfo,
+      jobTitle: title,
+      company,
+      jobDescription
+    });
 
-    for (const el of fields) {
-      if (!shouldContinue()) return;
-      if (el.value?.trim()) continue;
+    if (!shouldContinue()) return;
+    updateHud('filling_form', `Auto-filling Ashby application form for ${title}...`, { currentJob: { title, company } });
 
-      const labelEl = el.id ? document.querySelector(`label[for="${CSS.escape(el.id)}"]`) : el.closest('label');
-      const hint = `${el.name || ''} ${el.id || ''} ${el.placeholder || ''} ${labelEl?.textContent || ''}`.toLowerCase();
-
-      let val = '';
-      if (hint.includes('first')) val = personalInfo.firstName || '';
-      else if (hint.includes('last')) val = personalInfo.lastName || '';
-      else if (hint.includes('name')) val = fullName;
-      else if (hint.includes('email')) val = personalInfo.email || userEmail || '';
-      else if (hint.includes('phone') || hint.includes('tel')) val = personalInfo.phone || '';
-      else if (hint.includes('linkedin')) val = personalInfo.linkedinUrl || personalInfo.linkedIn || '';
-      else if (hint.includes('website') || hint.includes('portfolio') || hint.includes('github')) val = personalInfo.websiteUrl || '';
-      else if (hint.includes('location') || hint.includes('city')) val = personalInfo.city || '';
-
-      if (val) {
-        await antiBot.humanScroll(el, shouldContinue);
-        await antiBot.humanType(el, val, shouldContinue);
+    const fillResult = await formEngine.fillFormContainer(document, ctx.personalInfo, {
+      hostUrl: ctx.hostUrl,
+      apiToken: ctx.apiToken,
+      shouldContinue,
+      onSensitiveQuestion: async (question) => {
+        isPaused = true;
+        chrome.storage.local.set({ isPaused: true, currentState: 'needs_user_input' });
+        updateHud('needs_user_input', `Manual answer required: "${question.slice(0, 60)}"`);
       }
-    }
+    });
 
-    await antiBot.humanDelay(1200, 2200, shouldContinue);
+    if (!fillResult.completed || !shouldContinue()) return;
+
+    await antiBot.humanDelay(1000, 2000, shouldContinue);
 
     const submitBtn = Array.from(document.querySelectorAll('button[type="submit"], button')).find(b =>
       /submit application/i.test(b.textContent || '')
     );
 
     if (submitBtn && !submitBtn.disabled && shouldContinue()) {
-      const title = document.querySelector('h1')?.textContent?.trim() || 'Role';
-      const company = document.title.split('@')[1]?.trim() || window.location.pathname.split('/')[1] || 'Company';
-
+      updateHud('submitting', `Submitting Ashby application for ${title}...`, { currentJob: { title, company } });
       submitBtn.click();
-      await antiBot.humanDelay(1600, 2800, shouldContinue);
+      await antiBot.humanDelay(1500, 2500, shouldContinue);
 
       const appRecord = {
-        id: `ashby-${Date.now()}`,
-        jobId: `ashby-${Date.now()}`,
+        id: `${jobId}-${Date.now()}`,
+        jobId,
         title,
         company,
-        location: personalInfo.city || 'Remote',
+        location: ctx.personalInfo.city || 'Remote',
         platform: 'Ashby',
         appliedOn: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
         status: 'Applied',
-        resumeUsed: personalInfo.targetResumeName || 'Resume.pdf',
+        resumeUsed: ctx.personalInfo.targetResumeName || 'Resume.pdf',
         jobLink: window.location.href || '#'
       };
 
-      chrome.runtime.sendMessage({ action: 'JOB_APPLIED', title, company, platform: 'Ashby', record: appRecord });
-
-      fetch(`${hostUrl}/api/auto-apply/sync`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          appliedCount: 1,
-          log: `Applied on Ashby: "${title} | ${company}"`,
-          jobTitle: title,
-          company,
-          platform: 'Ashby',
-          userEmail
-        })
-      }).catch(() => {});
-
-      updateHud('syncing', `Submitted Ashby application for ${title}`);
+      formEngine.recordAndSyncApplication(appRecord, ctx.hostUrl, ctx.apiToken, ctx.userEmail);
+      updateHud('syncing', `Submitted Ashby application for ${title}`, { currentJob: { title, company } });
     }
   }
 })();

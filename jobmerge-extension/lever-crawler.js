@@ -2,128 +2,130 @@
 (function() {
   console.log('[JobMerge Extension] Lever Crawler Loaded');
 
-  let personalInfo = {};
-  let hostUrl = 'http://localhost:3000';
+  const antiBot = window.JobMergeAntiBot;
+  const formEngine = window.JobMergeFormEngine;
+  let isCrawling = false;
+  let isPaused = false;
+  let ctx = null;
 
-  let userEmail = '';
+  function shouldContinue() {
+    return isCrawling && !isPaused;
+  }
 
-  chrome.storage.local.get(['isApplying', 'backendUrl', 'userEmail'], (data) => {
-    if (data.backendUrl) hostUrl = data.backendUrl;
-    if (data.userEmail) userEmail = data.userEmail;
+  function updateHud(state, log, extra = {}) {
+    if (window.JobMergeHUD && typeof window.JobMergeHUD.updateState === 'function') {
+      window.JobMergeHUD.updateState(state, { log, ...extra });
+    }
+  }
 
-    if (data.isApplying) {
-      fetch(`${hostUrl}/api/user/profile`)
-        .then(r => r.json())
-        .then(profile => {
-          personalInfo = profile;
-          if (profile.email && !userEmail) userEmail = profile.email;
-          autoFillLeverForm();
-        })
-        .catch(() => {
-          personalInfo = { firstName: '', lastName: '', phone: '' };
-          autoFillLeverForm();
-        });
+  chrome.runtime.onMessage.addListener((message) => {
+    if (message.action === 'STOP_CRAWLING' || message.action === 'STOP_BOT' || message.action === 'BOT_STOPPED') {
+      isCrawling = false;
+      isPaused = false;
+      updateHud('cancelled', 'Lever Auto-Applier stopped');
+    } else if (message.action === 'PAUSE_CRAWLING') {
+      isPaused = true;
+      updateHud('paused', 'Lever Auto-Applier paused');
+    } else if (message.action === 'RESUME_CRAWLING') {
+      isPaused = false;
+      updateHud('filling_form', 'Lever Auto-Applier resumed');
     }
   });
 
+  chrome.storage.local.get(['isApplying', 'isPaused'], async (data) => {
+    isPaused = !!data.isPaused;
+    if (!data.isApplying || !formEngine) return;
+
+    isCrawling = true;
+    ctx = await formEngine.loadCandidateContext();
+    autoFillLeverForm();
+  });
+
   async function autoFillLeverForm() {
+    if (!shouldContinue() || !ctx) return;
+
     await window.JobMergeObstructionGuard?.clearObstructions();
-    if (window.JobMergeAntiBot?.detectBotChallenge?.()) {
-      showNotification('Bot check detected — paused for manual verification', 'warn');
+    const challenge = antiBot?.detectBotChallenge?.();
+    if (challenge) {
+      updateHud('needs_user_input', `${challenge}. Complete check and click Resume.`);
       return;
     }
-    showNotification('Auto-filling Lever application form...', 'info');
-    if (window.JobMergeAntiBot?.humanDelay) await window.JobMergeAntiBot.humanDelay(1100, 2200);
 
-    const nameInput = document.querySelector('input[name="name"]');
-    if (nameInput) await fillInput(nameInput, `${personalInfo.firstName || 'Applicant'} ${personalInfo.lastName || 'Candidate'}`);
+    const title = document.querySelector('.posting-headline h2, h2.posting-headline, h2')?.textContent?.trim() || 'Software Engineer';
+    const company = document.querySelector('.main-header-logo img[alt]')?.getAttribute('alt') || 'Company';
+    const jobId = `lever-${window.location.pathname.replace(/[^a-z0-9]+/gi, '-')}`;
 
-    const emailInput = document.querySelector('input[name="email"]');
-    if (emailInput) await fillInput(emailInput, personalInfo.email || userEmail || 'candidate@example.com');
+    const exclusionReason = formEngine.isCompanyOrKeywordExcluded(
+      title,
+      company,
+      ctx.excludedCompanies,
+      ctx.excludedKeywords
+    );
+    if (exclusionReason) {
+      chrome.runtime.sendMessage({ action: 'JOB_SKIPPED', title, company, reason: exclusionReason }).catch(() => {});
+      updateHud('scanning', `Skipped: ${exclusionReason}`);
+      return;
+    }
 
-    const phoneInput = document.querySelector('input[name="phone"]');
-    if (phoneInput && personalInfo.phone) await fillInput(phoneInput, personalInfo.phone);
+    if (await formEngine.hasAlreadyApplied(jobId, title, company)) {
+      chrome.runtime.sendMessage({ action: 'JOB_SKIPPED', title, company, reason: 'Already applied' }).catch(() => {});
+      updateHud('scanning', `Already applied to ${title} at ${company}`);
+      return;
+    }
 
-    const orgInput = document.querySelector('input[name="org"]');
-    if (orgInput) await fillInput(orgInput, personalInfo.company || 'Tech Solutions');
+    const jobDescription = document.querySelector('.section-wrapper, .posting-page, main')?.innerText?.slice(0, 4000) || '';
+    updateHud('tailoring_resume', `Preparing resume for ${title}...`, { currentJob: { title, company } });
 
-    const linkedinInput = document.querySelector('input[name="urls[LinkedIn]"]');
-    if (linkedinInput) await fillInput(linkedinInput, personalInfo.linkedIn || 'https://linkedin.com/in/candidate');
+    await formEngine.attachResumeToInputs(document, {
+      hostUrl: ctx.hostUrl,
+      apiToken: ctx.apiToken,
+      personalInfo: ctx.personalInfo,
+      jobTitle: title,
+      company,
+      jobDescription
+    });
 
-    if (window.JobMergeAntiBot?.humanDelay) await window.JobMergeAntiBot.humanDelay(1000, 2000);
+    if (!shouldContinue()) return;
+    updateHud('filling_form', `Auto-filling Lever form for ${title}...`, { currentJob: { title, company } });
+    if (antiBot?.humanDelay) await antiBot.humanDelay(900, 1800, shouldContinue);
 
+    const fillResult = await formEngine.fillFormContainer(document, ctx.personalInfo, {
+      hostUrl: ctx.hostUrl,
+      apiToken: ctx.apiToken,
+      shouldContinue,
+      onSensitiveQuestion: async (question) => {
+        isPaused = true;
+        chrome.storage.local.set({ isPaused: true, currentState: 'needs_user_input' });
+        updateHud('needs_user_input', `Manual answer required: "${question.slice(0, 60)}"`);
+      }
+    });
+
+    if (!fillResult.completed || !shouldContinue()) return;
+
+    if (antiBot?.humanDelay) await antiBot.humanDelay(900, 1600, shouldContinue);
     const submitBtn = document.querySelector('button#btn-submit, button[type="submit"]');
-    if (submitBtn) {
-      showNotification('Submitting Lever Application...', 'success');
-      const title = document.querySelector('.posting-headline h2, h2.posting-headline, h2')?.textContent?.trim() || 'Software Engineer';
-      const company = document.querySelector('.main-header-logo img[alt]')?.getAttribute('alt') || 'Company';
-
-      submitBtn.click();
-
-      const appRecord = {
-        id: `lever-${Date.now()}`,
-        jobId: `lever-${Date.now()}`,
-        title,
-        company,
-        location: 'Remote',
-        platform: 'Lever',
-        appliedOn: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-        status: 'Applied',
-        resumeUsed: personalInfo.targetResumeName || 'Resume.pdf',
-        jobLink: window.location.href || '#'
-      };
-
-      chrome.storage.local.get(['appliedJobsHistory'], (res) => {
-        const history = Array.isArray(res.appliedJobsHistory) ? res.appliedJobsHistory : [];
-        if (!history.some(h => h.id === appRecord.id || (h.title === appRecord.title && h.company === appRecord.company))) {
-          history.unshift(appRecord);
-          chrome.storage.local.set({ appliedJobsHistory: history });
-        }
-      });
-
-      chrome.runtime.sendMessage({ action: 'JOB_APPLIED', title, company, record: appRecord });
-
-      const syncPayload = {
-        appliedCount: 1,
-        log: `✅ Applied on Lever: "${title} | ${company}"`,
-        jobTitle: title,
-        company: company,
-        platform: 'Lever',
-        userEmail: userEmail
-      };
-
-      fetch(`${hostUrl}/api/auto-apply/sync`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(syncPayload)
-      }).catch(() => {
-        if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(hostUrl)) return;
-        const fallback = hostUrl.includes('3000') ? 'http://localhost:3001' : 'http://localhost:3000';
-        fetch(`${fallback}/api/auto-apply/sync`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(syncPayload)
-        }).catch(() => {});
-      });
-    }
-  }
-
-  async function fillInput(el, val) {
-    if (window.JobMergeAntiBot?.humanType) {
-      await window.JobMergeAntiBot.humanType(el, val);
+    if (!submitBtn || submitBtn.disabled) {
+      updateHud('needs_user_input', 'Submit button unavailable — please review form.');
       return;
     }
-    el.value = val;
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-    el.dispatchEvent(new Event('change', { bubbles: true }));
-  }
 
-  function showNotification(text, type = 'info') {
-    console.log(`[JobMerge Lever] [${type.toUpperCase()}]: ${text}`);
-    const existingBanner = document.getElementById('jobmerge-banner');
-    if (existingBanner) existingBanner.remove();
-    if (window.JobMergeHUD && typeof window.JobMergeHUD.updateState === 'function') {
-      window.JobMergeHUD.updateState('processing', { log: text });
-    }
+    updateHud('submitting', `Submitting Lever application for ${title}...`, { currentJob: { title, company } });
+    submitBtn.click();
+
+    const appRecord = {
+      id: `${jobId}-${Date.now()}`,
+      jobId,
+      title,
+      company,
+      location: ctx.personalInfo.city || 'Remote',
+      platform: 'Lever',
+      appliedOn: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      status: 'Applied',
+      resumeUsed: ctx.personalInfo.targetResumeName || 'Resume.pdf',
+      jobLink: window.location.href || '#'
+    };
+
+    formEngine.recordAndSyncApplication(appRecord, ctx.hostUrl, ctx.apiToken, ctx.userEmail);
+    updateHud('syncing', `Submitted Lever application for ${title}`, { currentJob: { title, company } });
   }
 })();

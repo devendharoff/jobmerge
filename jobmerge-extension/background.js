@@ -147,16 +147,26 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     const keywordEncoded = encodeURIComponent(message.keyword || 'Software Engineer');
     const locationEncoded = message.location ? encodeURIComponent(message.location) : 'Bengaluru%2C%20India';
+    const filters = message.filters || {};
+    const remoteOnly = Boolean(filters.remoteOnly);
+    const datePosted = filters.datePosted || 'any';
     let targetUrl = '';
 
     if (message.portal === 'Indeed') {
-      targetUrl = `https://www.indeed.com/jobs?q=${keywordEncoded}&l=${locationEncoded}`;
+      const fromage = datePosted === '24h' ? '&fromage=1' : datePosted === 'week' ? '&fromage=7' : datePosted === 'month' ? '&fromage=30' : '';
+      const remoteParam = remoteOnly ? '&remotejob=032b3046-06a3-4876-8dfd-474eb5e7ed11' : '';
+      targetUrl = `https://www.indeed.com/jobs?q=${keywordEncoded}&l=${locationEncoded}${fromage}${remoteParam}`;
     } else if (message.portal === 'ZipRecruiter') {
-      targetUrl = `https://www.ziprecruiter.com/jobs?search=${keywordEncoded}&location=${locationEncoded}`;
+      const daysParam = datePosted === '24h' ? '&days=1' : datePosted === 'week' ? '&days=7' : datePosted === 'month' ? '&days=30' : '';
+      const remoteParam = remoteOnly ? '&refine_by_location_type=only_remote' : '';
+      targetUrl = `https://www.ziprecruiter.com/jobs?search=${keywordEncoded}&location=${locationEncoded}${daysParam}${remoteParam}`;
     } else if (message.portal === 'Glassdoor') {
-      targetUrl = `https://www.glassdoor.com/Job/jobs.htm?sc.keyword=${keywordEncoded}&locT=C&locKeyword=${locationEncoded}`;
+      const ageParam = datePosted === '24h' ? '&fromAge=1' : datePosted === 'week' ? '&fromAge=7' : datePosted === 'month' ? '&fromAge=30' : '';
+      const remoteParam = remoteOnly ? '&remoteWorkType=1' : '';
+      targetUrl = `https://www.glassdoor.com/Job/jobs.htm?sc.keyword=${keywordEncoded}&locT=C&locKeyword=${locationEncoded}${ageParam}${remoteParam}`;
     } else if (message.portal === 'Naukri') {
-      targetUrl = `https://www.naukri.com/${keywordEncoded.toLowerCase()}-jobs-in-${locationEncoded.toLowerCase()}`;
+      const wfhParam = remoteOnly ? '?wfhType=2' : '';
+      targetUrl = `https://www.naukri.com/${keywordEncoded.toLowerCase()}-jobs-in-${locationEncoded.toLowerCase()}${wfhParam}`;
     } else if (message.portal === 'Unstop') {
       targetUrl = `https://unstop.com/jobs?searchTerm=${keywordEncoded}`;
     } else if (message.portal === 'Wellfound') {
@@ -165,11 +175,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       targetUrl = `https://www.workatastartup.com/jobs?query=${keywordEncoded}`;
     } else if (message.portal === 'Ashby') {
       targetUrl = `https://www.google.com/search?q=site:jobs.ashbyhq.com+${keywordEncoded}`;
-    } else if (message.portal === 'Lever' || message.portal === 'Greenhouse') {
-      targetUrl = `https://www.google.com/search?q=${keywordEncoded}+careers`;
+    } else if (message.portal === 'Lever') {
+      targetUrl = `https://www.google.com/search?q=site:jobs.lever.co+${keywordEncoded}`;
+    } else if (message.portal === 'Greenhouse') {
+      targetUrl = `https://www.google.com/search?q=site:boards.greenhouse.io+${keywordEncoded}`;
     } else {
       // LinkedIn (Default with Easy Apply Filter f_AL=true)
-      targetUrl = `https://www.linkedin.com/jobs/search/?keywords=${keywordEncoded}&location=${locationEncoded}&f_AL=true`;
+      const tprParam = datePosted === '24h' ? '&f_TPR=r86400' : datePosted === 'week' ? '&f_TPR=r604800' : datePosted === 'month' ? '&f_TPR=r2592000' : '';
+      const remoteParam = remoteOnly ? '&f_WT=2' : '';
+      targetUrl = `https://www.linkedin.com/jobs/search/?keywords=${keywordEncoded}&location=${locationEncoded}&f_AL=true${tprParam}${remoteParam}`;
     }
 
     console.log('[JobMerge Background] Launching target portal:', message.portal, '->', targetUrl);

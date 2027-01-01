@@ -851,6 +851,36 @@
         </select>
       </div>
 
+      <div class="jm-section-title" style="margin-top: 14px;">Smart Filters & Exclusions</div>
+      <div class="jm-row2">
+        <div class="jm-fgroup">
+          <label>Date Posted</label>
+          <select id="filterDatePosted">
+            <option value="any" selected>Any time</option>
+            <option value="24h">Past 24 hours</option>
+            <option value="week">Past week</option>
+            <option value="month">Past month</option>
+          </select>
+        </div>
+        <div class="jm-fgroup" style="display: flex; align-items: flex-end; padding-bottom: 6px;">
+          <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; margin: 0;">
+            <input id="filterRemoteOnly" type="checkbox" style="width: auto; margin: 0;" />
+            <span>Remote Only</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="jm-row2">
+        <div class="jm-fgroup">
+          <label>Exclude Companies</label>
+          <input id="excludedCompaniesInput" type="text" placeholder="e.g. Acme, FooCorp" />
+        </div>
+        <div class="jm-fgroup">
+          <label>Exclude Title Keywords</label>
+          <input id="excludedKeywordsInput" type="text" placeholder="e.g. Senior, Staff" />
+        </div>
+      </div>
+
       <button id="saveQuestionnaireBtn" class="jm-save-btn" type="button">
         <span>💾 Save & Sync Questionnaire</span>
       </button>
